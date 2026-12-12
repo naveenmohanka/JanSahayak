@@ -1,7 +1,6 @@
 
 package com.kiit.jansahayak.features.household
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -12,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
+
 private val PrimaryGreen = Color(0xFF167D52)
 private val LightGreen = Color(0xFFE8F5EE)
 private val BackgroundColor = Color(0xFFF7F9F7)
@@ -23,7 +22,8 @@ fun HouseholdProfileScreen(
     name: String,
     location: String,
     members: Int,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onAddMemberClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -36,10 +36,7 @@ fun HouseholdProfileScreen(
                 },
                 navigationIcon = {
                     TextButton(onClick = onBackClick) {
-                        Text(
-                            "← Back",
-                            color = PrimaryGreen
-                        )
+                        Text("← Back", color = PrimaryGreen)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -128,7 +125,7 @@ fun HouseholdProfileScreen(
             }
 
             Button(
-                onClick = { },
+                onClick = onAddMemberClick,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PrimaryGreen
@@ -137,22 +134,5 @@ fun HouseholdProfileScreen(
                 Text("Add Family Member")
             }
         }
-    }
-}
-
-@Preview(
-    showBackground = true,
-    showSystemUi = true,
-    name = "Household Profile"
-)
-@Composable
-fun HouseholdProfilePreview() {
-    MaterialTheme {
-        HouseholdProfileScreen(
-            name = "Sharma Family",
-            location = "Supaul, Bihar",
-            members = 4,
-            onBackClick = {}
-        )
     }
 }
