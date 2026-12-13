@@ -67,7 +67,11 @@ def check_eligibility(scheme, user_details):
         })
 
     # One failed mandatory condition means UNMET.
-    if any(r["status"] == "UNMET" for r in results):
+   
+    if not results:
+        overall_status = EligibilityStatus.UNKNOWN
+
+    elif any(r["status"] == "UNMET" for r in results):
         overall_status = EligibilityStatus.UNMET
 
     elif all(r["status"] == "MET" for r in results):
@@ -75,6 +79,7 @@ def check_eligibility(scheme, user_details):
 
     else:
         overall_status = EligibilityStatus.UNKNOWN
+
 
     return {
         "scheme_name": scheme.name,

@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional
 from app.services.scheme_recommendation import recommend_schemes
 from fastapi import FastAPI
@@ -22,13 +22,25 @@ def health_check():
         "status": "healthy"
     }
 
+
 class UserDetails(BaseModel):
     state: str
     district: str
     panchayat: Optional[str] = None
     issue: str
-    income: Optional[float] = None
+    income: Optional[float] = Field(default=None, ge=0)
     occupation: Optional[str] = None
+
+    @field_validator("state", "district", "issue")
+    @classmethod
+    def validate_required_text(cls, value: str) -> str:
+        value = value.strip()
+
+        if not value:
+            raise ValueError("This field cannot be blank.")
+
+        return value
+
 
 
 @app.post("/discover-schemes")

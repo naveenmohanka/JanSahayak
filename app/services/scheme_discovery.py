@@ -1,5 +1,6 @@
 
 from app.services.scheme_catalogue import load_schemes
+from app.schemas.scheme import SchemeStatus
 
 
 def discover_schemes(state: str, district: str, issue: str):
@@ -16,6 +17,8 @@ def discover_schemes(state: str, district: str, issue: str):
     issue = issue.strip().lower()
 
     for scheme in schemes:
+        if scheme.status != SchemeStatus.ACTIVE:
+            continue
 
         # Check whether the scheme applies to this state
         applicable_states = [
