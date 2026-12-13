@@ -3,6 +3,17 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val debugApiTarget = providers.gradleProperty("janSahayakApiTarget")
+    .orElse("emulator")
+    .get()
+val debugApiBaseUrl = when (debugApiTarget) {
+    "emulator" -> "http://10.0.2.2:8000/"
+    "device" -> "http://10.0.162.179:8000/"
+    else -> throw GradleException(
+        "Unknown janSahayakApiTarget '$debugApiTarget'. Use 'emulator' or 'device'."
+    )
+}
+
 android {
     namespace = "com.kiit.jansahayak"
     compileSdk {
@@ -15,11 +26,15 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "API_BASE_URL", "\"https://api.jansahayak.invalid/\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "API_BASE_URL", "\"$debugApiBaseUrl\"")
+        }
         release {
             optimization {
                 enable = true
@@ -33,6 +48,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

@@ -10,7 +10,10 @@ import retrofit2.Response
 import java.io.IOException
 
 sealed interface SchemeDiscoveryResult {
-    data class Success(val response: DiscoverSchemesResponseDto) : SchemeDiscoveryResult
+    data class Success(
+        val response: DiscoverSchemesResponseDto,
+        val statusCode: Int
+    ) : SchemeDiscoveryResult
     data class HttpError(val statusCode: Int) : SchemeDiscoveryResult
     data object NetworkError : SchemeDiscoveryResult
     data object UnexpectedResponse : SchemeDiscoveryResult
@@ -40,7 +43,7 @@ private fun Response<DiscoverSchemesResponseDto>.toDiscoveryResult(): SchemeDisc
     val body = body() ?: return SchemeDiscoveryResult.UnexpectedResponse
     if (!body.hasExpectedStructure()) return SchemeDiscoveryResult.UnexpectedResponse
 
-    return SchemeDiscoveryResult.Success(body)
+    return SchemeDiscoveryResult.Success(body, code())
 }
 
 private fun DiscoverSchemesResponseDto.hasExpectedStructure(): Boolean {
