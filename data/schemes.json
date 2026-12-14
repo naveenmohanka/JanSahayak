@@ -1,67 +1,82 @@
 
-    [
-        {
-            "scheme_id": "PM-KISAN-001",
-            "name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
-            "government_level": "central",
-            "applicable_states": [
-                "all"
-            ],
-            "applicable_districts": null,
-            "issue_categories": [
-                "agriculture"
-            ],
-            "description": "A central government scheme providing income support to eligible landholding farmer families.",
-            "benefits": [
-                "Eligible farmer families receive Rs. 6000 per year through Direct Benefit Transfer in three equal instalments."
-            ],
-            "eligibility_criteria": [],
-            "required_documents": [],
-            "official_source": "https://pmkisan.gov.in/",
-            "last_verified": "2026-12-14",
-            "status": "active"
-        },
-        {
-            "scheme_id": "PMFBY-001",
-            "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
-            "government_level": "central",
-            "applicable_states": [
-                "all"
-            ],
-            "applicable_districts": null,
-            "issue_categories": [
-                "agriculture"
-            ],
-            "description": "A central government crop insurance scheme providing insurance coverage to eligible farmers for notified crops in notified areas, subject to scheme conditions.",
-            "benefits": [
-                "Crop insurance protection against covered crop losses as specified under the scheme."
-            ],
-            "eligibility_criteria": [],
-            "required_documents": [],
-            "official_source": "https://pmfby.gov.in/",
-            "last_verified": "2026-12-14",
-            "status": "active"
-        },
-        {
-            "scheme_id": "PM-KUSUM-001",
-            "name": "Pradhan Mantri Kisan Urja Suraksha evam Utthaan Mahabhiyan (PM-KUSUM)",
-            "government_level": "central",
-            "applicable_states": [
-                "all"
-            ],
-            "applicable_districts": null,
-            "issue_categories": [
-                "agriculture"
-            ],
-            "description": "A central government scheme supporting solar energy installations, standalone solar agricultural pumps and solarisation of existing grid-connected agricultural pumps through state implementing agencies.",
-            "benefits": [
-                "Support for eligible solar agricultural pump installations and pump solarisation.",
-                "Opportunities for eligible participants to generate and sell solar electricity under applicable scheme components."
-            ],
-            "eligibility_criteria": [],
-            "required_documents": [],
-            "official_source": "https://pmkusum.mnre.gov.in/",
-            "last_verified": "2026-12-14",
-            "status": "under_review"
-        }
-    ]
+[
+  {
+    "scheme_id": "PM-KISAN-001",
+    "name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+    "government_level": "central",
+    "applicable_states": ["all"],
+    "applicable_districts": null,
+    "issue_categories": ["agriculture"],
+    "description": "A central government scheme providing income support to eligible landholding farmer families.",
+    "benefits": [
+      "Eligible farmer families receive Rs. 6000 per year through Direct Benefit Transfer in three equal instalments."
+    ],
+    "eligibility_criteria": [],
+    "required_documents": [],
+    "official_source": "https://pmkisan.gov.in/",
+    "source_references": [
+      {
+        "source_id": "pmkisan-guidelines",
+        "field": "benefits",
+        "source_name": "PM-KISAN Operational Guidelines",
+        "url": "https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines%28English%29.pdf",
+        "verified_on": "2026-12-14"
+      }
+    ],
+    "last_verified": null,
+    "status": "active"
+  },
+  {
+    "scheme_id": "PMFBY-001",
+    "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "government_level": "central",
+    "applicable_states": ["all"],
+    "applicable_districts": null,
+    "issue_categories": ["agriculture"],
+    "description": "A central government crop insurance scheme providing insurance coverage to eligible farmers for notified crops in notified areas, subject to scheme conditions.",
+    "benefits": [
+      "Crop insurance protection against covered crop losses as specified under the scheme."
+    ],
+    "eligibility_criteria": [],
+    "required_documents": [],
+    "official_source": "https://pmfby.gov.in/",
+    "source_references": [
+      {
+        "source_id": "pmfby-guidelines",
+        "field": "description",
+        "source_name": "PMFBY Revised Operational Guidelines",
+        "url": "https://pmfby.gov.in/pdf/Revised_Operational_Guidelines.pdf",
+        "verified_on": "2026-12-14"
+      }
+    ],
+    "last_verified": null,
+    "status": "active"
+  },
+  {
+    "scheme_id": "PM-KUSUM-001",
+    "name": "Pradhan Mantri Kisan Urja Suraksha evam Utthaan Mahabhiyan (PM-KUSUM)",
+    "government_level": "central",
+    "applicable_states": ["all"],
+    "applicable_districts": null,
+    "issue_categories": ["agriculture"],
+    "description": "A central government scheme supporting solar energy installations, standalone solar agricultural pumps and solarisation of existing grid-connected agricultural pumps through state implementing agencies.",
+    "benefits": [
+      "Support for eligible solar agricultural pump installations and pump solarisation.",
+      "Opportunities for eligible participants to generate and sell solar electricity under applicable scheme components."
+    ],
+    "eligibility_criteria": [],
+    "required_documents": [],
+    "official_source": "https://pmkusum.mnre.gov.in/",
+    "source_references": [
+      {
+        "source_id": "pmkusum-mnre",
+        "field": "description",
+        "source_name": "MNRE PM-KUSUM Scheme Information",
+        "url": "https://mnre.gov.in/offerings/schemes-and-services/details/pradhan-mantri-kisan-urja-suraksha-evam-utthaan-mahabhiyan-pm-kusum-kzM2IjMtQWa",
+        "verified_on": "2026-12-14"
+      }
+    ],
+    "last_verified": null,
+    "status": "under_review"
+  }
+]

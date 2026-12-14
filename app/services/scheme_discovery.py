@@ -1,58 +1,60 @@
-
 from app.services.scheme_catalogue import load_schemes
 from app.schemas.scheme import SchemeStatus
 
 
-def discover_schemes(state: str, district: str, issue: str):
-    """
-    Find schemes matching the user's state, district and issue.
-    Only searches the verified scheme catalogue.
-    """
-
-    schemes = load_schemes()
-    matching_schemes = []
-
+def _matches_location_and_issue(scheme, state, district, issue):
     state = state.strip().lower()
     district = district.strip().lower()
     issue = issue.strip().lower()
 
-    for scheme in schemes:
-        if scheme.status != SchemeStatus.ACTIVE:
-            continue
+    applicable_states = [
+        value.strip().lower()
+        for value in scheme.applicable_states
+    ]
 
-        # Check whether the scheme applies to this state
-        applicable_states = [
-            s.strip().lower()
-            for s in scheme.applicable_states
+    state_matches = "all" in applicable_states or state in applicable_states
+
+    if not state_matches:
+        return False
+
+    if scheme.applicable_districts:
+        applicable_districts = [
+            value.strip().lower()
+            for value in scheme.applicable_districts
         ]
 
-        state_matches = (
-            "all" in applicable_states
-            or state in applicable_states
-        )
+        if district not in applicable_districts:
+            return False
 
-        if not state_matches:
-            continue
+    issue_categories = [
+        value.strip().lower()
+        for value in scheme.issue_categories
+    ]
 
-        # Check district restrictions, if specified
-        if scheme.applicable_districts:
-            applicable_districts = [
-                d.strip().lower()
-                for d in scheme.applicable_districts
-            ]
+    return issue in issue_categories
 
-            if district not in applicable_districts:
-                continue
 
-        # Check the issue category
-        issue_categories = [
-            category.strip().lower()
-            for category in scheme.issue_categories
-        ]
+def discover_schemes(state: str, district: str, issue: str):
+    """Return matching active schemes only."""
 
-        if issue not in issue_categories:
-            continue
+    schemes = load_schemes()
 
-        matching_schemes.append(scheme)
+    return [
+        scheme
+        for scheme in schemes
+        if scheme.status == SchemeStatus.ACTIVE
+        and _matches_location_and_issue(scheme, state, district, issue)
+    ]
 
-    return matching_schemes
+
+def discover_excluded_schemes(state: str, district: str, issue: str):
+    """Return matching schemes that are not currently active."""
+
+    schemes = load_schemes()
+
+    return [
+        scheme
+        for scheme in schemes
+        if scheme.status != SchemeStatus.ACTIVE
+        and _matches_location_and_issue(scheme, state, district, issue)
+    ]

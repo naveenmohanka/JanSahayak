@@ -1,5 +1,8 @@
 
-from app.services.scheme_discovery import discover_schemes
+from app.services.scheme_discovery import (
+    discover_schemes,
+    discover_excluded_schemes,
+)
 from app.engine.eligibility_engine import check_eligibility
 from app.schemas.response import SchemeDiscoveryResponse
 
@@ -11,63 +14,183 @@ FINAL_DECISION_MESSAGE = (
 
 
 def map_eligibility_status(status):
-    """Convert internal eligibility status to the Android API status."""
-
     if status == "UNMET":
         return "NOT_MET"
-
     return status
 
 
+def format_required_documents(documents):
+    """Convert legacy string documents into structured objects."""
+
+    formatted = []
+
+    for index, document in enumerate(documents, start=1):
+        if isinstance(document, str):
+            formatted.append({
+                "document_id": f"legacy-document-{index}",
+                "name": document,
+            })
+        elif isinstance(document, dict):
+            formatted.append(document)
+        else:
+            formatted.append({
+                "document_id": getattr(
+                    document, "document_id", f"document-{index}"
+                ),
+                "name": document.name,
+                "description": getattr(document, "description", None),
+                "mandatory": getattr(document, "mandatory", None),
+                "applicability": getattr(document, "applicability", None),
+                "source_reference_id": getattr(
+                    document, "source_reference_id", None
+                ),
+            })
+
+    return formatted
+
+
+def format_eligibility_criteria(criteria):
+    """Convert eligibility conditions into API-compatible dictionaries."""
+
+    formatted = []
+
+    for condition in criteria:
+        if isinstance(condition, dict):
+            formatted.append(condition)
+        else:
+            formatted.append({
+                "condition_id": getattr(condition, "condition_id", None),
+                "field": condition.field,
+                "operator": getattr(condition, "operator", None),
+                "value": getattr(condition, "value", None),
+                "description": condition.description,
+                "evaluation_mode": getattr(
+                    condition, "evaluation_mode", "automatic"
+                ),
+                "source_reference_id": getattr(
+                    condition, "source_reference_id", None
+                ),
+            })
+
+    return formatted
+
+
+def build_recommendation(scheme, user_details):
+    """Build one complete scheme recommendation."""
+
+    eligibility = check_eligibility(scheme, user_details)
+
+    return {
+        # Existing API fields
+        "scheme_id": scheme.scheme_id,
+        "name": scheme.name,
+        "government_level": scheme.government_level,
+        "description": scheme.description,
+        "benefits": scheme.benefits,
+        "issue_categories": scheme.issue_categories,
+        "required_documents": format_required_documents(
+            scheme.required_documents
+        ),
+        "official_source": scheme.official_source,
+        "last_verified": scheme.last_verified,
+        "status": scheme.status,
+
+        "eligibility_status": map_eligibility_status(
+            eligibility["eligibility_status"]
+        ),
+
+        "condition_results": [
+            {
+                "field": condition["field"],
+                "description": condition["description"],
+                "status": map_eligibility_status(condition["status"]),
+                "condition_id": condition.get("condition_id"),
+                "source_reference_id": condition.get(
+                    "source_reference_id"
+                ),
+            }
+            for condition in eligibility["condition_results"]
+        ],
+
+        "final_government_decision": FINAL_DECISION_MESSAGE,
+
+        # Approved additional API fields
+        "applicable_states": getattr(scheme, "applicable_states", []),
+        "applicable_districts": getattr(
+            scheme, "applicable_districts", None
+        ),
+        "eligibility_criteria": format_eligibility_criteria(
+            getattr(scheme, "eligibility_criteria", [])
+        ),
+        "application_url": getattr(scheme, "application_url", None),
+        "online_application_steps": getattr(
+            scheme, "online_application_steps", []
+        ),
+        "offline_application_steps": getattr(
+            scheme, "offline_application_steps", []
+        ),
+        "department_name": getattr(scheme, "department_name", None),
+        "office_details": getattr(scheme, "office_details", None),
+        "contact_details": getattr(scheme, "contact_details", None),
+        "source_references": getattr(
+            scheme, "source_references", []
+        ),
+    }
+
+
 def recommend_schemes(user_details):
-    """Discover schemes and return complete recommendation details."""
+    """Return active recommendations and matching excluded schemes."""
+
+    state = user_details.get("state", "")
+    district = user_details.get("district", "")
+    issue = user_details.get("issue", "")
 
     schemes = discover_schemes(
-        state=user_details.get("state", ""),
-        district=user_details.get("district", ""),
-        issue=user_details.get("issue", "")
+        state=state,
+        district=district,
+        issue=issue,
     )
 
-    recommendations = []
+    excluded_schemes = discover_excluded_schemes(
+        state=state,
+        district=district,
+        issue=issue,
+    )
 
-    for scheme in schemes:
-        eligibility = check_eligibility(scheme, user_details)
+    recommendations = [
+        build_recommendation(scheme, user_details)
+        for scheme in schemes
+    ]
 
-        recommendation = {
+    excluded = []
+
+    for scheme in excluded_schemes:
+        status = getattr(scheme.status, "value", scheme.status)
+
+        if status == "under_review":
+            reason = (
+                "This scheme is under review and is not currently "
+                "included in active recommendations."
+            )
+        else:
+            reason = (
+                "This scheme is inactive and is not currently "
+                "included in active recommendations."
+            )
+
+        excluded.append({
             "scheme_id": scheme.scheme_id,
             "name": scheme.name,
-            "government_level": scheme.government_level,
-            "description": scheme.description,
-            "benefits": scheme.benefits,
-            "issue_categories": scheme.issue_categories,
-            "required_documents": scheme.required_documents,
+            "status": scheme.status,
+            "exclusion_reason": reason,
             "official_source": scheme.official_source,
             "last_verified": scheme.last_verified,
-            "status": scheme.status,
-
-            "eligibility_status": map_eligibility_status(
-                eligibility["eligibility_status"]
-            ),
-
-            "condition_results": [
-                {
-                    "field": condition["field"],
-                    "description": condition["description"],
-                    "status": map_eligibility_status(
-                        condition["status"]
-                    )
-                }
-                for condition in eligibility["condition_results"]
-            ],
-
-            "final_government_decision": FINAL_DECISION_MESSAGE
-        }
-
-        recommendations.append(recommendation)
+        })
 
     response = SchemeDiscoveryResponse(
         total_schemes_found=len(recommendations),
-        recommendations=recommendations
+        recommendations=recommendations,
+        excluded_schemes=excluded,
     )
 
     return response.model_dump(mode="json")

@@ -9,13 +9,12 @@ class EligibilityStatus(str, Enum):
 
 
 def compare_values(user_value, operator, required_value):
-    """Compare a user's information with a scheme condition."""
+    """Compare user information with a scheme condition."""
 
     if user_value is None or required_value is None:
         return EligibilityStatus.UNKNOWN
 
     try:
-        # Convert numeric values for comparison
         actual = float(user_value)
         required = float(required_value)
     except (ValueError, TypeError):
@@ -45,29 +44,38 @@ def compare_values(user_value, operator, required_value):
 
 
 def check_eligibility(scheme, user_details):
-    """Evaluate all eligibility conditions for a scheme."""
+    """Evaluate eligibility without guessing missing information."""
 
     results = []
 
     for condition in scheme.eligibility_criteria:
 
         field = condition.field
-        user_value = user_details.get(field)
-
-        status = compare_values(
-            user_value,
-            condition.operator,
-            condition.value
+        evaluation_mode = getattr(
+            condition, "evaluation_mode", "automatic"
         )
 
+        if evaluation_mode != "automatic":
+            status = EligibilityStatus.UNKNOWN
+        else:
+            user_value = user_details.get(field)
+
+            status = compare_values(
+                user_value,
+                getattr(condition, "operator", None),
+                getattr(condition, "value", None)
+            )
+
         results.append({
+            "condition_id": getattr(condition, "condition_id", None),
             "field": field,
             "description": condition.description,
-            "status": status.value
+            "status": status.value,
+            "source_reference_id": getattr(
+                condition, "source_reference_id", None
+            )
         })
 
-    # One failed mandatory condition means UNMET.
-   
     if not results:
         overall_status = EligibilityStatus.UNKNOWN
 
@@ -80,10 +88,8 @@ def check_eligibility(scheme, user_details):
     else:
         overall_status = EligibilityStatus.UNKNOWN
 
-
     return {
         "scheme_name": scheme.name,
         "eligibility_status": overall_status.value,
-        "condition_results": results,
-        "final_government_decision": "Not determined"
+        "condition_results": results
     }
