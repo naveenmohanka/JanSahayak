@@ -1,0 +1,30 @@
+
+package com.kiit.jansahayak.core.navigation
+
+object Routes {
+    const val SPLASH = "splash"
+    const val LANGUAGE_SELECTION = "language_selection"
+    const val PHONE_VERIFICATION = "phone_verification"
+    const val HOME = "home"
+    const val ELIGIBILITY = "eligibility"
+    const val MITRA = "mitra"
+    const val SCHEMES = "schemes"
+    const val SCHEME_DETAIL = "scheme_detail/{schemeId}"
+    const val SAVED = "saved"
+    const val PROFILE = "profile"
+
+    val mitraButtonRoutes = setOf(HOME, ELIGIBILITY, SCHEMES, SCHEME_DETAIL, SAVED, PROFILE)
+
+    const val DASHBOARD = "dashboard"
+
+    const val HOUSEHOLD_PROFILE =
+        "household/{name}/{location}/{members}"
+
+    fun householdProfile(
+        name: String,
+        location: String,
+        members: Int
+    ): String {
+        return "household/${android.net.Uri.encode(name)}/${android.net.Uri.encode(location)}/$members"
+    }
+}
