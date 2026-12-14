@@ -1,3 +1,4 @@
+
 from datetime import date
 from enum import Enum
 from typing import Any, Literal, Optional
@@ -22,7 +23,9 @@ class EligibilityCondition(BaseModel):
     operator: Optional[str] = None
     value: Optional[Any] = None
     description: str
-    evaluation_mode: Literal["automatic", "manual", "informational"] = "automatic"
+    evaluation_mode: Literal[
+        "automatic", "manual", "informational"
+    ] = "automatic"
     source_reference_id: Optional[str] = None
 
 
@@ -75,19 +78,33 @@ class Scheme(BaseModel):
     description: str
     benefits: list[str]
 
-    eligibility_criteria: list[EligibilityCondition] = Field(default_factory=list)
-    required_documents: list[RequiredDocument] = Field(default_factory=list)
+    eligibility_criteria: list[EligibilityCondition] = Field(
+        default_factory=list
+    )
+
+    # Preserve Android's existing List<String> contract.
+    required_documents: list[str] = Field(default_factory=list)
+
+    # Store structured document information separately.
+    required_document_details: list[RequiredDocument] = Field(
+        default_factory=list
+    )
 
     application_url: Optional[HttpUrl] = None
-    online_application_steps: list[ApplicationStep] = Field(default_factory=list)
-    offline_application_steps: list[ApplicationStep] = Field(default_factory=list)
+    online_application_steps: list[ApplicationStep] = Field(
+        default_factory=list
+    )
+    offline_application_steps: list[ApplicationStep] = Field(
+        default_factory=list
+    )
 
     department_name: Optional[str] = None
     office_details: Optional[OfficeDetails] = None
     contact_details: Optional[ContactDetails] = None
 
+    availability_note: Optional[str] = None
+
     official_source: HttpUrl
     source_references: list[SourceReference] = Field(default_factory=list)
     last_verified: Optional[date] = None
     status: SchemeStatus
-

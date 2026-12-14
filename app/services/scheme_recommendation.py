@@ -19,24 +19,17 @@ def map_eligibility_status(status):
     return status
 
 
-def format_required_documents(documents):
-    """Convert legacy string documents into structured objects."""
+def format_document_details(documents):
+    """Convert structured document details into API-compatible dictionaries."""
 
     formatted = []
 
-    for index, document in enumerate(documents, start=1):
-        if isinstance(document, str):
-            formatted.append({
-                "document_id": f"legacy-document-{index}",
-                "name": document,
-            })
-        elif isinstance(document, dict):
+    for document in documents:
+        if isinstance(document, dict):
             formatted.append(document)
         else:
             formatted.append({
-                "document_id": getattr(
-                    document, "document_id", f"document-{index}"
-                ),
+                "document_id": document.document_id,
                 "name": document.name,
                 "description": getattr(document, "description", None),
                 "mandatory": getattr(document, "mandatory", None),
@@ -81,16 +74,17 @@ def build_recommendation(scheme, user_details):
     eligibility = check_eligibility(scheme, user_details)
 
     return {
-        # Existing API fields
+        # Existing Android-compatible API fields
         "scheme_id": scheme.scheme_id,
         "name": scheme.name,
         "government_level": scheme.government_level,
         "description": scheme.description,
         "benefits": scheme.benefits,
         "issue_categories": scheme.issue_categories,
-        "required_documents": format_required_documents(
-            scheme.required_documents
-        ),
+
+        # Preserve List<String> compatibility
+        "required_documents": scheme.required_documents,
+
         "official_source": scheme.official_source,
         "last_verified": scheme.last_verified,
         "status": scheme.status,
@@ -114,7 +108,12 @@ def build_recommendation(scheme, user_details):
 
         "final_government_decision": FINAL_DECISION_MESSAGE,
 
-        # Approved additional API fields
+        # New structured document information
+        "required_document_details": format_document_details(
+            getattr(scheme, "required_document_details", [])
+        ),
+
+        # Additional scheme information
         "applicable_states": getattr(scheme, "applicable_states", []),
         "applicable_districts": getattr(
             scheme, "applicable_districts", None
@@ -135,6 +134,9 @@ def build_recommendation(scheme, user_details):
         "source_references": getattr(
             scheme, "source_references", []
         ),
+
+        # Explicit availability caveat
+        "availability_note": getattr(scheme, "availability_note", None),
     }
 
 

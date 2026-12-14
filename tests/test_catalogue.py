@@ -20,8 +20,26 @@ def valid_scheme():
         "description": "Test scheme description.",
         "benefits": ["Financial assistance"],
         "eligibility_criteria": [],
-        "required_documents": [],
+        "required_documents": ["Income certificate"],
+        "required_document_details": [
+            {
+                "document_id": "income-proof",
+                "name": "Income certificate",
+                "description": "Proof of annual income.",
+                "mandatory": True,
+                "applicability": None,
+                "source_reference_id": None
+            }
+        ],
+        "application_url": None,
+        "online_application_steps": [],
+        "offline_application_steps": [],
+        "department_name": None,
+        "office_details": None,
+        "contact_details": None,
+        "availability_note": None,
         "official_source": "https://example.gov.in/",
+        "source_references": [],
         "last_verified": "2026-12-14",
         "status": "active"
     }
@@ -48,6 +66,57 @@ def test_valid_catalogue_loads(tmp_path, monkeypatch):
 
     assert len(schemes) == 1
     assert schemes[0].scheme_id == "TEST-001"
+
+
+def test_required_documents_remain_strings(tmp_path, monkeypatch):
+    write_catalogue(tmp_path, monkeypatch, [valid_scheme()])
+
+    schemes = load_schemes()
+
+    assert schemes[0].required_documents == ["Income certificate"]
+    assert all(
+        isinstance(document, str)
+        for document in schemes[0].required_documents
+    )
+
+
+def test_structured_document_details_load(tmp_path, monkeypatch):
+    write_catalogue(tmp_path, monkeypatch, [valid_scheme()])
+
+    schemes = load_schemes()
+
+    assert len(schemes[0].required_document_details) == 1
+
+    document = schemes[0].required_document_details[0]
+
+    assert document.document_id == "income-proof"
+    assert document.name == "Income certificate"
+    assert document.mandatory is True
+
+
+def test_nullable_last_verified_loads(tmp_path, monkeypatch):
+    scheme = valid_scheme()
+    scheme["last_verified"] = None
+
+    write_catalogue(tmp_path, monkeypatch, [scheme])
+
+    schemes = load_schemes()
+
+    assert schemes[0].last_verified is None
+
+
+def test_availability_note_loads(tmp_path, monkeypatch):
+    scheme = valid_scheme()
+    scheme["availability_note"] = (
+        "Availability depends on the notified crop, area and season."
+    )
+
+    write_catalogue(tmp_path, monkeypatch, [scheme])
+
+    schemes = load_schemes()
+
+    assert "notified crop" in schemes[0].availability_note
+    assert "season" in schemes[0].availability_note
 
 
 def test_duplicate_scheme_ids_are_rejected(tmp_path, monkeypatch):

@@ -13,6 +13,14 @@
     ],
     "eligibility_criteria": [],
     "required_documents": [],
+    "required_document_details": [],
+    "application_url": null,
+    "online_application_steps": [],
+    "offline_application_steps": [],
+    "department_name": null,
+    "office_details": null,
+    "contact_details": null,
+    "availability_note": null,
     "official_source": "https://pmkisan.gov.in/",
     "source_references": [
       {
@@ -39,6 +47,14 @@
     ],
     "eligibility_criteria": [],
     "required_documents": [],
+    "required_document_details": [],
+    "application_url": null,
+    "online_application_steps": [],
+    "offline_application_steps": [],
+    "department_name": null,
+    "office_details": null,
+    "contact_details": null,
+    "availability_note": "Availability depends on the notified crop, area and season. Current state, district, crop and season notifications must be checked before confirming application availability.",
     "official_source": "https://pmfby.gov.in/",
     "source_references": [
       {
@@ -66,6 +82,14 @@
     ],
     "eligibility_criteria": [],
     "required_documents": [],
+    "required_document_details": [],
+    "application_url": null,
+    "online_application_steps": [],
+    "offline_application_steps": [],
+    "department_name": null,
+    "office_details": null,
+    "contact_details": null,
+    "availability_note": null,
     "official_source": "https://pmkusum.mnre.gov.in/",
     "source_references": [
       {
