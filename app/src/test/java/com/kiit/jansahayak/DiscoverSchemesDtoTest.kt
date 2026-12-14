@@ -2,48 +2,181 @@ package com.kiit.jansahayak
 
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
+import com.google.gson.JsonSyntaxException
+import com.kiit.jansahayak.data.mapper.toDomain
+import com.kiit.jansahayak.data.remote.api.JanSahayakApi
 import com.kiit.jansahayak.data.remote.dto.DiscoverSchemesRequestDto
 import com.kiit.jansahayak.data.remote.dto.DiscoverSchemesResponseDto
+import com.kiit.jansahayak.data.remote.dto.SchemeRecommendationDto
+import com.kiit.jansahayak.data.repository.RemoteSchemeDiscoveryRepository
+import com.kiit.jansahayak.data.repository.SchemeDiscoveryResult
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import retrofit2.Response
+import java.io.IOException
 
 class DiscoverSchemesDtoTest {
     private val gson = GsonBuilder().serializeNulls().create()
 
     @Test
-    fun request_serializesBackendFieldNamesAndNullOptionals() {
+    fun requestSerializesExactBackendFieldNames() {
         val request = DiscoverSchemesRequestDto(
-            state = "Bihar",
-            district = "Supaul",
-            panchayat = null,
-            issue = "agriculture",
-            income = 150000.0,
-            occupation = "farmer"
+            state = "Jharkhand", district = "East Singhbhum", panchayat = "Mango",
+            issue = "agriculture", income = 200000.0, occupation = "farmer"
         )
-
         val json = JsonParser.parseString(gson.toJson(request)).asJsonObject
 
-        assertEquals("Bihar", json.get("state").asString)
-        assertEquals("Supaul", json.get("district").asString)
-        assertTrue(json.has("panchayat"))
-        assertTrue(json.get("panchayat").isJsonNull)
-        assertEquals("agriculture", json.get("issue").asString)
-        assertEquals(150000.0, json.get("income").asDouble, 0.0)
-        assertEquals("farmer", json.get("occupation").asString)
+        assertEquals(
+            setOf("state", "district", "panchayat", "issue", "income", "occupation"),
+            json.keySet()
+        )
+        assertEquals("Jharkhand", json.get("state").asString)
+        assertEquals(200000.0, json.get("income").asDouble, 0.0)
     }
 
     @Test
-    fun response_deserializesSnakeCaseContract() {
-        val response = gson.fromJson(
-            """{"total_schemes_found":1,"recommendations":[{"scheme_name":"Example Scheme","eligibility_status":"MET","condition_results":[{"field":"income","description":"Income condition","status":"MET"}],"final_government_decision":"Not determined"}]}""",
+    fun expandedResponseDeserializesNameAndNestedConditions() {
+        val response = gson.fromJson(responseJson(condition = true), DiscoverSchemesResponseDto::class.java)
+        val scheme = response.recommendations!!.single()
+        val condition = scheme.conditionResults!!.single()
+
+        assertEquals(1, response.totalSchemesFound)
+        assertEquals("PM-KISAN-001", scheme.schemeId)
+        assertEquals("Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)", scheme.name)
+        assertEquals("central", scheme.governmentLevel)
+        assertEquals("income", condition.field)
+        assertEquals("MET", condition.status)
+    }
+
+    @Test
+    fun acceptsEmptyRecommendationsAndEmptyOptionalCollectionsWithUnknownEligibility() {
+        val empty = gson.fromJson(
+            """{"total_schemes_found":0,"recommendations":[]}""",
+            DiscoverSchemesResponseDto::class.java
+        )
+        val recommendation = gson.fromJson(responseJson(condition = false, emptyLists = true), DiscoverSchemesResponseDto::class.java)
+            .recommendations!!.single()
+
+        assertTrue(empty.recommendations!!.isEmpty())
+        assertTrue(recommendation.benefits!!.isEmpty())
+        assertTrue(recommendation.requiredDocuments!!.isEmpty())
+        assertTrue(recommendation.conditionResults!!.isEmpty())
+        assertEquals("UNKNOWN", recommendation.eligibilityStatus)
+    }
+
+    @Test
+    fun mapperPreservesAllUsefulSchemeFields() {
+        val dto = gson.fromJson(responseJson(condition = true), DiscoverSchemesResponseDto::class.java)
+            .recommendations!!.single()
+        val scheme = dto.toDomain()
+
+        assertEquals("PM-KISAN-001", scheme.id)
+        assertEquals(dto.name, scheme.name)
+        assertEquals("agriculture", scheme.category)
+        assertEquals(dto.benefits, scheme.benefitItems)
+        assertEquals(dto.requiredDocuments, scheme.requiredDocuments)
+        assertEquals(dto.officialSource, scheme.officialUrl)
+        assertEquals("central", scheme.governmentLevel)
+        assertEquals("active", scheme.status)
+        assertEquals("UNKNOWN", scheme.eligibilityStatus)
+        assertEquals("income", scheme.conditionResults.single().field)
+        assertEquals(dto.finalGovernmentDecision, scheme.finalGovernmentDecision)
+        assertEquals("2026-12-14", scheme.lastVerified)
+    }
+
+    @Test
+    fun repositoryRejectsCountMismatchAndMissingRequiredFields() = runBlocking {
+        val mismatch = DiscoverSchemesResponseDto(2, emptyList())
+        val missingName = gson.fromJson(
+            responseJson(condition = false).replace("\"name\":\"Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)\",", ""),
             DiscoverSchemesResponseDto::class.java
         )
 
-        assertEquals(1, response.totalSchemesFound)
-        assertEquals("Example Scheme", response.recommendations?.single()?.schemeName)
-        assertEquals("MET", response.recommendations?.single()?.eligibilityStatus)
-        assertEquals("income", response.recommendations?.single()?.conditionResults?.single()?.field)
-        assertEquals("Not determined", response.recommendations?.single()?.finalGovernmentDecision)
+        assertTrue(repository(Response.success(mismatch)).discoverSchemes(request()) is SchemeDiscoveryResult.UnexpectedResponse)
+        assertTrue(repository(Response.success(missingName)).discoverSchemes(request()) is SchemeDiscoveryResult.UnexpectedResponse)
+    }
+
+    @Test
+    fun repositoryAcceptsEmptyAndUnknownEligibilityResponse() = runBlocking {
+        val body = gson.fromJson(responseJson(condition = false, emptyLists = true), DiscoverSchemesResponseDto::class.java)
+        val result = repository(Response.success(body)).discoverSchemes(request()) as SchemeDiscoveryResult.Success
+
+        assertEquals("UNKNOWN", result.schemes.single().eligibilityStatus)
+        assertTrue(result.schemes.single().benefitItems.isEmpty())
+        assertTrue(result.schemes.single().conditionResults.isEmpty())
+    }
+
+    @Test
+    fun repositoryAcceptsNotMetStatusesAndEmptyCatalogue() = runBlocking {
+        val notMetBody = gson.fromJson(
+            responseJson(condition = true)
+                .replace("\"eligibility_status\":\"UNKNOWN\"", "\"eligibility_status\":\"NOT_MET\"")
+                .replace("\"status\":\"MET\"", "\"status\":\"NOT_MET\""),
+            DiscoverSchemesResponseDto::class.java
+        )
+        val notMet = repository(Response.success(notMetBody)).discoverSchemes(request()) as SchemeDiscoveryResult.Success
+        val empty = repository(Response.success(DiscoverSchemesResponseDto(0, emptyList())))
+            .discoverSchemes(request()) as SchemeDiscoveryResult.Success
+
+        assertEquals("NOT_MET", notMet.schemes.single().eligibilityStatus)
+        assertEquals("NOT_MET", notMet.schemes.single().conditionResults.single().status)
+        assertEquals(0, empty.totalCount)
+        assertTrue(empty.schemes.isEmpty())
+    }
+
+    @Test
+    fun repositoryPreservesHttpErrorsAndMapsNetworkFailures() = runBlocking {
+        val httpError = Response.error<DiscoverSchemesResponseDto>(
+            503, "unavailable".toResponseBody("text/plain".toMediaType())
+        )
+        assertEquals(SchemeDiscoveryResult.HttpError(503), repository(httpError).discoverSchemes(request()))
+
+        val networkRepository = RemoteSchemeDiscoveryRepository(object : JanSahayakApi {
+            override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
+                throw IOException("offline")
+            }
+        })
+        assertEquals(SchemeDiscoveryResult.NetworkError, networkRepository.discoverSchemes(request()))
+    }
+
+    @Test
+    fun repositoryMapsMalformedJsonAndRethrowsCancellation() = runBlocking {
+        val malformedRepository = RemoteSchemeDiscoveryRepository(object : JanSahayakApi {
+            override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
+                throw JsonSyntaxException("bad json")
+            }
+        })
+        assertEquals(SchemeDiscoveryResult.UnexpectedResponse, malformedRepository.discoverSchemes(request()))
+
+        val cancelledRepository = RemoteSchemeDiscoveryRepository(object : JanSahayakApi {
+            override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
+                throw CancellationException("cancel")
+            }
+        })
+        try {
+            cancelledRepository.discoverSchemes(request())
+            throw AssertionError("CancellationException should be rethrown")
+        } catch (_: CancellationException) {
+            // Expected: repository cancellation remains cooperative.
+        }
+    }
+
+    private fun repository(response: Response<DiscoverSchemesResponseDto>) =
+        RemoteSchemeDiscoveryRepository(object : JanSahayakApi {
+            override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto) = response
+        })
+
+    private fun request() = DiscoverSchemesRequestDto("Jharkhand", "East Singhbhum", "Mango", "agriculture", 200000.0, "farmer")
+
+    private fun responseJson(condition: Boolean, emptyLists: Boolean = false): String {
+        val conditionJson = if (condition) """[{"field":"income","description":"Income condition","status":"MET"}]""" else "[]"
+        val benefits = if (emptyLists) "[]" else "[\"Income support paid by DBT\"]"
+        val documents = if (emptyLists) "[]" else "[\"Aadhaar\"]"
+        return """{"total_schemes_found":1,"recommendations":[{"scheme_id":"PM-KISAN-001","name":"Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)","government_level":"central","description":"Income support for eligible farmer families.","benefits":$benefits,"issue_categories":["agriculture"],"required_documents":$documents,"official_source":"https://pmkisan.gov.in/","last_verified":"2026-12-14","status":"active","eligibility_status":"UNKNOWN","condition_results":$conditionJson,"final_government_decision":"Final approval is determined by the concerned government authority, not by JanSahayak."}]}"""
     }
 }

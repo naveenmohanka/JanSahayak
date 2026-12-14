@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kiit.jansahayak.features.eligibility.components.eligibilityLabel
 
 private val WarmIvory = Color(0xFFF7EBDD)
 private val ForestGreen = Color(0xFF174B37)
@@ -30,12 +31,17 @@ fun SchemesScreen(onBack: () -> Unit, onSchemeClick: (String) -> Unit, viewModel
     Column(Modifier.fillMaxSize().background(WarmIvory).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Government Schemes", color = ForestGreen, fontWeight = FontWeight.Bold)
         Text("Back", modifier = Modifier.clickable(onClick = onBack), color = ForestGreen)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(schemes) { scheme ->
-                Card(onClick = { onSchemeClick(scheme.id) }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(scheme.name, color = ForestGreen, fontWeight = FontWeight.Bold)
-                        Text(scheme.description, color = Color.DarkGray)
+        if (schemes.isEmpty()) {
+            Text("No active matching schemes were found.", color = Color.DarkGray)
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(schemes) { scheme ->
+                    Card(onClick = { onSchemeClick(scheme.id) }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(scheme.name, color = ForestGreen, fontWeight = FontWeight.Bold)
+                            Text(scheme.description, color = Color.DarkGray)
+                            Text(eligibilityLabel(scheme.eligibilityStatus), color = ForestGreen)
+                        }
                     }
                 }
             }

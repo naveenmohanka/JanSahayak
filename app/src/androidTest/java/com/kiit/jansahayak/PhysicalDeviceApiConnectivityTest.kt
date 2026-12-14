@@ -18,11 +18,11 @@ class PhysicalDeviceApiConnectivityTest {
         runBlocking {
             val result = RemoteSchemeDiscoveryRepository().discoverSchemes(
                 DiscoverSchemesRequestDto(
-                    state = "Bihar",
-                    district = "Supaul",
-                    panchayat = null,
+                    state = "Jharkhand",
+                    district = "East Singhbhum",
+                    panchayat = "Mango",
                     issue = "agriculture",
-                    income = 150000.0,
+                    income = 200000.0,
                     occupation = "farmer"
                 )
             )
@@ -31,7 +31,7 @@ class PhysicalDeviceApiConnectivityTest {
             result as SchemeDiscoveryResult.Success
             Log.i(
                 LOG_TAG,
-                "HTTP ${result.statusCode}: ${Gson().toJson(result.response)}"
+                "HTTP ${result.statusCode}: ${Gson().toJson(result.schemes)}"
             )
         }
     }

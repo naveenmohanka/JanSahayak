@@ -3,8 +3,8 @@ package com.kiit.jansahayak.features.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kiit.jansahayak.core.di.AppContainer
 import com.kiit.jansahayak.data.model.Scheme
-import com.kiit.jansahayak.data.repository.FakeSchemeRepository
 import com.kiit.jansahayak.data.repository.SchemeRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    private val repository: SchemeRepository = FakeSchemeRepository()
+    private val repository: SchemeRepository = AppContainer.schemeRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
