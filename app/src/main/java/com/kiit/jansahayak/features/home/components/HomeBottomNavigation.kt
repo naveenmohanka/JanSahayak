@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak.features.home.components
 
 import androidx.compose.material3.NavigationBar
@@ -7,14 +8,56 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 @Composable
-fun HomeBottomNavigation(onNavigate: (String) -> Unit) {
-    NavigationBar(containerColor = Color.White) {
-        listOf("Home" to "home", "Schemes" to "schemes", "Saved" to "saved", "Profile" to "profile").forEach { (label, route) ->
+fun HomeBottomNavigation(
+    selectedLanguage: String,
+    onNavigate: (String) -> Unit
+) {
+    val isHindi = selectedLanguage.equals(
+        "Hindi",
+        ignoreCase = true
+    )
+
+    val items = listOf(
+        Triple(
+            if (isHindi) "होम" else "Home",
+            "home",
+            "H"
+        ),
+        Triple(
+            if (isHindi) "योजनाएं" else "Schemes",
+            "schemes",
+            "S"
+        ),
+        Triple(
+            if (isHindi) "सहेजे गए" else "Saved",
+            "saved",
+            "♡"
+        ),
+        Triple(
+            if (isHindi) "प्रोफाइल" else "Profile",
+            "profile",
+            "P"
+        )
+    )
+
+    NavigationBar(
+        containerColor = Color.White
+    ) {
+        items.forEach { (label, route, iconText) ->
+
             NavigationBarItem(
                 selected = route == "home",
-                onClick = { if (route != "home") onNavigate(route) },
-                icon = { Text(label.take(1)) },
-                label = { Text(label) }
+                onClick = {
+                    if (route != "home") {
+                        onNavigate(route)
+                    }
+                },
+                icon = {
+                    Text(text = iconText)
+                },
+                label = {
+                    Text(text = label)
+                }
             )
         }
     }

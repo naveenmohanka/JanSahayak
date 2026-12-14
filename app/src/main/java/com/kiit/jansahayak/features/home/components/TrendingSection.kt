@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak.features.home.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -25,32 +26,98 @@ private val ForestGreen = Color(0xFF174B37)
 @Composable
 fun TrendingSection(
     uiState: HomeUiState,
+    selectedLanguage: String,
     onSchemeClick: (String) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Text("New & Trending", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ForestGreen)
-        Text("Explore our sample catalogue; launch dates and popularity are not ranked.", fontSize = 11.sp, color = Color.DarkGray)
+    val isHindi = selectedLanguage.equals("Hindi", ignoreCase = true)
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Text(
+            text = if (isHindi) "नई और लोकप्रिय योजनाएं" else "New & Trending",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = ForestGreen
+        )
+
+        Text(
+            text = if (isHindi)
+                "हमारी योजनाओं की सूची देखें। लोकप्रियता के आधार पर क्रम नहीं दिया गया है।"
+            else
+                "Explore our sample catalogue; launch dates and popularity are not ranked.",
+            fontSize = 11.sp,
+            color = Color.DarkGray
+        )
+
         when {
-            uiState.isLoading -> CircularProgressIndicator(color = ForestGreen)
-            uiState.error != null -> Text(uiState.error, color = Color.DarkGray)
-            uiState.schemes.isEmpty() -> Text("No schemes found. Try another search.", color = Color.Gray)
-            else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(uiState.schemes, key = { it.id }) { scheme ->
-                    Card(
-                        modifier = Modifier.width(236.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+            uiState.isLoading -> {
+                CircularProgressIndicator(color = ForestGreen)
+            }
+
+            uiState.error != null -> {
+                Text(uiState.error, color = Color.DarkGray)
+            }
+
+            uiState.schemes.isEmpty() -> {
+                Text(
+                    text = if (isHindi)
+                        "कोई योजना नहीं मिली। कुछ और खोजें।"
+                    else
+                        "No schemes found. Try another search.",
+                    color = Color.Gray
+                )
+            }
+
+            else -> {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(uiState.schemes, key = { it.id }) { scheme ->
+
+                        Card(
+                            modifier = Modifier.width(236.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
+                            )
                         ) {
-                            Text(scheme.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ForestGreen, maxLines = 1)
-                            Text(scheme.description, fontSize = 12.sp, color = Color.DarkGray, maxLines = 2)
-                            TextButton(
-                                onClick = { onSchemeClick(scheme.id) },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Text("Explore / View Details", color = ForestGreen, fontSize = 12.sp)
+                                Text(
+                                    scheme.name,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ForestGreen,
+                                    maxLines = 1
+                                )
+
+                                Text(
+                                    scheme.description,
+                                    fontSize = 12.sp,
+                                    color = Color.DarkGray,
+                                    maxLines = 2
+                                )
+
+                                TextButton(
+                                    onClick = {
+                                        onSchemeClick(scheme.id)
+                                    },
+                                    contentPadding = PaddingValues(
+                                        horizontal = 8.dp,
+                                        vertical = 2.dp
+                                    )
+                                ) {
+                                    Text(
+                                        text = if (isHindi)
+                                            "देखें / पूरी जानकारी"
+                                        else
+                                            "Explore / View Details",
+                                        color = ForestGreen,
+                                        fontSize = 12.sp
+                                    )
+                                }
                             }
                         }
                     }

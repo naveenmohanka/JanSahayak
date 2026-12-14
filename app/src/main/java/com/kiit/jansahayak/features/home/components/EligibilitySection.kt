@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak.features.home.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +24,74 @@ private val WarmIvory = Color(0xFFF7EBDD)
 private val SageGreen = Color(0xFFE8F0D9)
 
 @Composable
-fun EligibilitySection(onClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = ForestGreen)) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text("YOUR BENEFITS START HERE", color = SageGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Text("Check Your Eligibility", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text("Answer a few simple questions to discover schemes for you.", color = Color.White, fontSize = 13.sp)
-            Button(onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), colors = ButtonDefaults.buttonColors(containerColor = WarmIvory, contentColor = ForestGreen), shape = RoundedCornerShape(12.dp)) {
-                Text("Check My Eligibility", fontWeight = FontWeight.Bold)
+fun EligibilitySection(
+    selectedLanguage: String,
+    onClick: () -> Unit
+) {
+    val isHindi = selectedLanguage.equals("Hindi", ignoreCase = true)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = ForestGreen
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(
+                horizontal = 16.dp,
+                vertical = 14.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Text(
+                text = if (isHindi)
+                    "आपके लाभ यहीं से शुरू होते हैं"
+                else
+                    "YOUR BENEFITS START HERE",
+                color = SageGreen,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = if (isHindi)
+                    "अपनी पात्रता जांचें"
+                else
+                    "Check Your Eligibility",
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = if (isHindi)
+                    "अपने लिए योजनाएं जानने के लिए कुछ आसान सवालों के जवाब दें।"
+                else
+                    "Answer a few simple questions to discover schemes for you.",
+                color = Color.White,
+                fontSize = 13.sp
+            )
+
+            Button(
+                onClick = onClick,
+                contentPadding = PaddingValues(
+                    horizontal = 16.dp,
+                    vertical = 8.dp
+                ),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = WarmIvory,
+                    contentColor = ForestGreen
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = if (isHindi)
+                        "मेरी पात्रता जांचें"
+                    else
+                        "Check My Eligibility",
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }

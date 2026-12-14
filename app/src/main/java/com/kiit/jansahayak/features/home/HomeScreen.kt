@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak.features.home
 
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ private val WarmIvory = Color(0xFFF7EBDD)
 
 @Composable
 fun HomeScreen(
+    selectedLanguage: String,
     homeViewModel: HomeViewModel = viewModel(),
     onNavigate: (String) -> Unit = {}
 ) {
@@ -31,8 +33,14 @@ fun HomeScreen(
 
     Scaffold(
         containerColor = WarmIvory,
-        bottomBar = { HomeBottomNavigation(onNavigate = onNavigate) }
+        bottomBar = {
+            HomeBottomNavigation(
+                selectedLanguage = selectedLanguage,
+                onNavigate = onNavigate
+            )
+        }
     ) { padding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -41,20 +49,39 @@ fun HomeScreen(
                 .padding(bottom = 76.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            HomeHeader(onProfileClick = { onNavigate("profile") })
+
+            HomeHeader(
+                selectedLanguage = selectedLanguage,
+                onProfileClick = {
+                    onNavigate("profile")
+                }
+            )
+
             Column(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+
                 SearchSection(
                     query = uiState.searchQuery,
+                    selectedLanguage = selectedLanguage,
                     onQueryChange = homeViewModel::onSearchQueryChanged
                 )
+
                 TrendingSection(
                     uiState = uiState,
-                    onSchemeClick = { schemeId -> onNavigate("scheme_detail/$schemeId") }
+                    selectedLanguage = selectedLanguage,
+                    onSchemeClick = { schemeId ->
+                        onNavigate("scheme_detail/$schemeId")
+                    }
                 )
-                EligibilitySection(onClick = { onNavigate("eligibility") })
+
+                EligibilitySection(
+                    selectedLanguage = selectedLanguage,
+                    onClick = {
+                        onNavigate("eligibility")
+                    }
+                )
             }
         }
     }

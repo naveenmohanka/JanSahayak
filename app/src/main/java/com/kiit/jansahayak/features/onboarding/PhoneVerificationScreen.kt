@@ -21,16 +21,18 @@ private val WarmIvory = Color(0xFFF7EBDD)
 @Composable
 fun PhoneVerificationScreen(
     selectedLanguage: String,
+    onBack: () -> Unit,
     onContinue: (String) -> Unit
 ) {
     var phoneNumber by remember { mutableStateOf("") }
     var otp by remember { mutableStateOf("") }
     var otpSent by remember { mutableStateOf(false) }
 
-    val isHindi = selectedLanguage == "Hindi"
+    val isHindi = selectedLanguage.equals("Hindi", ignoreCase = true)
 
     val title = if (isHindi) "मोबाइल नंबर सत्यापित करें"
     else "Verify Your Mobile Number"
+
     val description = if (isHindi)
         "JanSahayak जारी रखने के लिए अपना मोबाइल नंबर दर्ज करें।"
     else "Enter your mobile number to continue with JanSahayak."
@@ -38,9 +40,11 @@ fun PhoneVerificationScreen(
     val mobileLabel = if (isHindi) "मोबाइल नंबर" else "Mobile Number"
     val sendOtp = if (isHindi) "OTP भेजें" else "Send OTP"
     val enterOtp = if (isHindi) "OTP दर्ज करें" else "Enter OTP"
+
     val otpDescription = if (isHindi)
         "+91 $phoneNumber पर भेजा गया 6 अंकों का कोड दर्ज करें"
     else "Enter the 6-digit code sent to +91 $phoneNumber"
+
     val resendOtp = if (isHindi) "OTP दोबारा भेजें" else "Resend OTP"
     val verify = if (isHindi) "सत्यापित करें और आगे बढ़ें"
     else "Verify & Continue"
@@ -52,7 +56,21 @@ fun PhoneVerificationScreen(
             .padding(24.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        Spacer(modifier = Modifier.height(35.dp))
+        Spacer(modifier = Modifier.height(20.dp))
+
+        TextButton(
+            onClick = onBack,
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            Text("←", fontSize = 28.sp, color = ForestGreen)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                if (isHindi) "वापस जाएँ" else "Back",
+                color = ForestGreen
+            )
+        }
+
+        Spacer(modifier = Modifier.height(15.dp))
 
         Text(
             "JanSahayak",
@@ -61,7 +79,7 @@ fun PhoneVerificationScreen(
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(45.dp))
+        Spacer(modifier = Modifier.height(35.dp))
 
         Text(
             title,
@@ -184,9 +202,7 @@ fun PhoneVerificationScreen(
                 shape = RoundedCornerShape(12.dp)
             )
 
-            TextButton(
-                onClick = { otp = "" }
-            ) {
+            TextButton(onClick = { otp = "" }) {
                 Text(resendOtp, color = ForestGreen)
             }
 

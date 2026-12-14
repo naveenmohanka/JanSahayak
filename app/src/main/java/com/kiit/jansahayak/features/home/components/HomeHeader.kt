@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak.features.home.components
 
 import androidx.compose.foundation.background
@@ -21,7 +22,12 @@ private val ForestGreen = Color(0xFF174B37)
 private val SageGreen = Color(0xFFE8F0D9)
 
 @Composable
-fun HomeHeader(onProfileClick: () -> Unit) {
+fun HomeHeader(
+    selectedLanguage: String,
+    onProfileClick: () -> Unit
+) {
+    val isHindi = selectedLanguage.equals("Hindi", ignoreCase = true)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -31,14 +37,35 @@ fun HomeHeader(onProfileClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column {
-            Text("JanSahayak", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text("Government schemes, made simpler.", color = SageGreen, fontSize = 11.sp)
+            Text(
+                "JanSahayak",
+                color = Color.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = if (isHindi)
+                    "सरकारी योजनाएं, अब आसान।"
+                else
+                    "Government schemes, made simpler.",
+                color = SageGreen,
+                fontSize = 11.sp
+            )
         }
+
         TextButton(
             onClick = onProfileClick,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+            contentPadding = PaddingValues(
+                horizontal = 12.dp,
+                vertical = 4.dp
+            )
         ) {
-            Text("Profile", color = Color.White, fontSize = 13.sp)
+            Text(
+                text = if (isHindi) "प्रोफ़ाइल" else "Profile",
+                color = Color.White,
+                fontSize = 13.sp
+            )
         }
     }
 }
