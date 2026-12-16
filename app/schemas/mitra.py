@@ -1,0 +1,34 @@
+from typing import Literal
+from pydantic import BaseModel, Field
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=3000)
+
+
+class MitraChatRequest(BaseModel):
+    state: str
+    district: str
+    issue: str
+    scheme_id: str
+
+    panchayat: str | None = None
+    income: float | None = Field(default=None, ge=0)
+    occupation: str | None = None
+
+    message: str = Field(min_length=1, max_length=2000)
+    history: list[ChatMessage] = Field(
+        default_factory=list,
+        max_length=10
+    )
+
+
+
+class MitraChatResponse(BaseModel):
+    reply: str
+    scheme_id: str
+    scheme_name: str
+    language: str
+
+

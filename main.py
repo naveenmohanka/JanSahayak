@@ -2,12 +2,14 @@ from pydantic import BaseModel, Field, field_validator
 from typing import Optional
 from app.services.scheme_recommendation import recommend_schemes
 from fastapi import FastAPI
+from app.api.mitra import router as mitra_router
 
 app = FastAPI(
     title="JanSahayak API",
     description="AI-powered Government Scheme Assistance System",
     version="1.0.0"
 )
+app.include_router(mitra_router)
 
 @app.get("/")
 def home():
