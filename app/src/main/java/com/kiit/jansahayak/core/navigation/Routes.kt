@@ -7,13 +7,22 @@ object Routes {
     const val PHONE_VERIFICATION = "phone_verification"
     const val HOME = "home"
     const val ELIGIBILITY = "eligibility"
+    const val ELIGIBILITY_RESULTS = "eligibility_results"
     const val MITRA = "mitra"
     const val SCHEMES = "schemes"
     const val SCHEME_DETAIL = "scheme_detail/{schemeId}"
     const val SAVED = "saved"
     const val PROFILE = "profile"
 
-    val mitraButtonRoutes = setOf(HOME, ELIGIBILITY, SCHEMES, SCHEME_DETAIL, SAVED, PROFILE)
+    val mitraButtonRoutes = setOf(
+        HOME,
+        ELIGIBILITY,
+        ELIGIBILITY_RESULTS,
+        SCHEMES,
+        SCHEME_DETAIL,
+        SAVED,
+        PROFILE
+    )
 
     const val DASHBOARD = "dashboard"
 

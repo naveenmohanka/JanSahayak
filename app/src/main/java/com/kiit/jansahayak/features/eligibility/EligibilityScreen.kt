@@ -1,75 +1,176 @@
+
 package com.kiit.jansahayak.features.eligibility
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kiit.jansahayak.features.eligibility.components.DiscoveredSchemeCard
 
 private val WarmIvory = Color(0xFFF7EBDD)
+private val ForestGreen = Color(0xFF174B37)
 
 @Composable
-fun EligibilityScreen(onBack: () -> Unit, viewModel: EligibilityViewModel = viewModel()) {
+fun EligibilityScreen(
+    onBack: () -> Unit,
+    onContinue: () -> Unit,
+    viewModel: EligibilityViewModel = viewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.hasSearched) {
+        if (state.hasSearched) {
+            onContinue()
+            viewModel.markResultsNavigationHandled()
+        }
+    }
+
     Column(
-        Modifier.fillMaxSize().background(WarmIvory).verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        Modifier
+            .fillMaxSize()
+            .background(WarmIvory)
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp)
     ) {
-        Text("Check Your Eligibility", style = MaterialTheme.typography.headlineSmall)
-        Text("Enter your location and issue to find matching schemes.")
-        OutlinedTextField(state.state, viewModel::onStateChanged, label = { Text("State *") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(state.district, viewModel::onDistrictChanged, label = { Text("District *") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(state.panchayat, viewModel::onPanchayatChanged, label = { Text("Panchayat (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(state.issue, viewModel::onIssueChanged, label = { Text("Issue, e.g. agriculture *") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(
+        TextButton(onClick = onBack) {
+            Text("← Back", color = ForestGreen)
+        }
+
+        Text(
+            "Check Your Eligibility",
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Bold,
+            color = ForestGreen
+        )
+
+        Text(
+            "Enter your details to discover relevant schemes.",
+            modifier = Modifier.padding(top = 6.dp, bottom = 20.dp),
+            color = Color.DarkGray
+        )
+
+        SectionTitle("Location")
+
+        EligibilityField(
+            "State *",
+            state.state,
+            viewModel::onStateChanged,
+            state.stateError
+        )
+
+        EligibilityField(
+            "District *",
+            state.district,
+            viewModel::onDistrictChanged,
+            state.districtError
+        )
+
+        EligibilityField(
+            "Panchayat (Optional)",
+            state.panchayat,
+            viewModel::onPanchayatChanged
+        )
+
+        SectionTitle("Personal & Household Details")
+
+        EligibilityField(
+            "Annual Household Income (Optional)",
             state.income,
             viewModel::onIncomeChanged,
-            label = { Text("Annual income (optional)") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            state.incomeError,
+            KeyboardType.Decimal
         )
-        OutlinedTextField(state.occupation, viewModel::onOccupationChanged, label = { Text("Occupation (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
 
-        Button(onClick = viewModel::discoverSchemes, enabled = !state.isLoading, modifier = Modifier.fillMaxWidth()) {
-            Text("Discover schemes")
+        EligibilityField(
+            "Occupation (Optional)",
+            state.occupation,
+            viewModel::onOccupationChanged
+        )
+
+        SectionTitle("Scheme-related Information")
+
+        EligibilityField(
+            "Issue or Need *",
+            state.issue,
+            viewModel::onIssueChanged,
+            state.issueError
+        )
+
+        state.validationError?.let {
+            Text(it, color = MaterialTheme.colorScheme.error)
         }
-        if (state.isLoading) CircularProgressIndicator(color = ForestGreen)
-        state.validationError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
-        if (state.hasSearched) {
-            Spacer(Modifier.height(4.dp))
-            if (state.schemes.isEmpty()) {
-                Text("No active matching schemes were found.", style = MaterialTheme.typography.titleMedium)
+        state.error?.let {
+            Text(it, color = MaterialTheme.colorScheme.error)
+        }
+
+        Button(
+            onClick = viewModel::discoverSchemes,
+            enabled = !state.isLoading,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 20.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ForestGreen
+            ),
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            if (state.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = Color.White
+                )
             } else {
-                Text("${state.schemes.size} active scheme${if (state.schemes.size == 1) "" else "s"} found", style = MaterialTheme.typography.titleMedium)
-                state.schemes.forEach { scheme -> DiscoveredSchemeCard(scheme) }
+                Text("Discover Schemes")
             }
         }
-        Button(onClick = onBack) { Text("Back") }
     }
 }
 
-private val ForestGreen = Color(0xFF174B37)
+@Composable
+private fun SectionTitle(title: String) {
+    Text(
+        title,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold,
+        color = ForestGreen,
+        modifier = Modifier.padding(vertical = 12.dp)
+    )
+}
+
+@Composable
+private fun EligibilityField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    error: String? = null,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp),
+        singleLine = true,
+        isError = error != null,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboardType
+        ),
+        supportingText = error?.let {
+            { Text(it) }
+        }
+    )
+}

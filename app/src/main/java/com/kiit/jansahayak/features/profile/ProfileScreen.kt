@@ -2,13 +2,14 @@
 package com.kiit.jansahayak.features.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,15 +26,21 @@ private val SageGreen = Color(0xFFE8F0D9)
 @Composable
 fun ProfileScreen(
     onBack: () -> Unit,
+    onHouseholdClick: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    var showEditDialog by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    var mobile by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+
     Scaffold(
         containerColor = WarmIvory,
         topBar = {
             TopAppBar(
-                title = {
-                    Text("My Profile", fontWeight = FontWeight.Bold)
-                },
+                title = { Text("My Profile", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     TextButton(onClick = onBack) {
                         Text("← Back", color = ForestGreen)
@@ -51,20 +58,15 @@ fun ProfileScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            // Profile Header
             Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = SageGreen
-                ),
+                colors = CardDefaults.cardColors(SageGreen),
                 shape = RoundedCornerShape(22.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(22.dp),
+                    modifier = Modifier.fillMaxWidth().padding(22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Surface(
@@ -74,7 +76,8 @@ fun ProfileScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
-                                "U",
+                                uiState.name.firstOrNull()?.uppercase()
+                                    ?: "U",
                                 color = Color.White,
                                 fontSize = 30.sp,
                                 fontWeight = FontWeight.Bold
@@ -83,121 +86,146 @@ fun ProfileScreen(
                     }
 
                     Spacer(Modifier.height(12.dp))
-
                     Text(
-                        "User Name",
+                        uiState.name.ifBlank { "Your Name" },
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         color = ForestGreen
                     )
                     Text(
-                        "Phone number",
+                        uiState.mobileNumber.ifBlank { "Phone number not added" },
                         color = Color.DarkGray,
                         fontSize = 14.sp
                     )
-
-                    Spacer(Modifier.height(10.dp))
-
-                    Surface(
-                        color = Color.White,
-                        shape = RoundedCornerShape(20.dp)
-                    ) {
-                        Text(
-                            "Profile",
-                            color = ForestGreen,
-                            modifier = Modifier.padding(
-                                horizontal = 18.dp,
-                                vertical = 6.dp
-                            ),
-                            fontSize = 12.sp
-                        )
+                    TextButton(onClick = {
+                        name = uiState.name
+                        mobile = uiState.mobileNumber
+                        address = uiState.address
+                        showEditDialog = true
+                    }) {
+                        Text("Edit Profile", color = ForestGreen)
                     }
                 }
             }
 
-            // Personal Information
             ProfileSectionTitle("Personal Information")
-
             ProfileCard {
-                ProfileRow("Name", "User Name")
+                ProfileRow("Name", uiState.name)
                 ProfileDivider()
-                ProfileRow("Mobile Number", "Phone number")
+                ProfileRow("Mobile Number", uiState.mobileNumber)
                 ProfileDivider()
-                ProfileRow("Address", "Add your address")
+                ProfileRow("Address", uiState.address)
             }
 
-            // Household
             ProfileSectionTitle("My Household")
-
-            ProfileCard {
-                ProfileRow(
+            ProfileCard(onClick = onHouseholdClick) {
+                Text(
                     "Household Details",
-                    "View family members and household information"
+                    color = ForestGreen,
+                    fontWeight = FontWeight.SemiBold
                 )
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    "View family members and household information",
+                    color = Color.DarkGray,
+                    fontSize = 14.sp
+                )
+                Spacer(Modifier.height(8.dp))
+                Text("View details  →", color = ForestGreen)
             }
 
-            // Preferences and Support
             ProfileSectionTitle("Preferences & Support")
-
             ProfileCard {
-                val options = listOf(
+                listOf(
                     "Language Preferences",
                     "Notifications",
                     "Help & Support",
                     "Privacy & Security",
                     "About JanSahayak"
-                )
-
-                options.forEachIndexed { index, item ->
+                ).forEachIndexed { index, item ->
                     ProfileOption(item)
-                    if (index != options.lastIndex) {
-                        ProfileDivider()
-                    }
+                    if (index != 4) ProfileDivider()
                 }
             }
-
-            Spacer(Modifier.height(12.dp))
         }
+    }
+
+    if (showEditDialog) {
+        AlertDialog(
+            onDismissRequest = { showEditDialog = false },
+            title = { Text("Edit Profile") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Full Name") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = mobile,
+                        onValueChange = { mobile = it },
+                        label = { Text("Mobile Number") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = address,
+                        onValueChange = { address = it },
+                        label = { Text("Address") }
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.updateProfile(name, mobile, address)
+                    showEditDialog = false
+                }) {
+                    Text("Save", color = ForestGreen)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showEditDialog = false
+                }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 
 @Composable
 private fun ProfileSectionTitle(title: String) {
-    Text(
-        title,
-        fontSize = 19.sp,
-        fontWeight = FontWeight.Bold,
-        color = ForestGreen
-    )
+    Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+        color = ForestGreen)
 }
 
 @Composable
 private fun ProfileCard(
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable { onClick() }
+            else Modifier),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
+        colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            content = content
-        )
+        Column(Modifier.padding(16.dp), content = content)
     }
 }
 
 @Composable
 private fun ProfileRow(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(label, color = ForestGreen, fontWeight = FontWeight.SemiBold)
         Text(
-            label,
-            color = ForestGreen,
-            fontWeight = FontWeight.SemiBold
+            value.ifBlank { "Not added yet" },
+            color = Color.DarkGray,
+            fontSize = 14.sp
         )
-        Text(value, color = Color.DarkGray, fontSize = 14.sp)
     }
     Spacer(Modifier.height(10.dp))
 }
@@ -205,16 +233,10 @@ private fun ProfileRow(label: String, value: String) {
 @Composable
 private fun ProfileOption(title: String) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            title,
-            color = ForestGreen,
-            fontWeight = FontWeight.Medium
-        )
+        Text(title, color = ForestGreen, fontWeight = FontWeight.Medium)
         Spacer(Modifier.weight(1f))
         Text("›", color = ForestGreen, fontSize = 24.sp)
     }
@@ -224,7 +246,6 @@ private fun ProfileOption(title: String) {
 private fun ProfileDivider() {
     HorizontalDivider(
         color = Color(0xFFE8E8E8),
-        thickness = 1.dp,
         modifier = Modifier.padding(vertical = 10.dp)
     )
 }

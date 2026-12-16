@@ -9,7 +9,8 @@ data class MitraMessage(
 )
 
 data class MitraUiState(
-    val welcomeMessage: String = "Hello! I am Mitra. How can I help you?",
+    val welcomeMessage: String =
+        "Hello! I am Mitra. How can I help you?",
     val availableSchemes: List<Scheme> = emptyList(),
     val selectedSchemeId: String = "",
     val messages: List<MitraMessage> = emptyList(),

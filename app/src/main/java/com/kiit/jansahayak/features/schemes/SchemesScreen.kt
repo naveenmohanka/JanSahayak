@@ -1,41 +1,265 @@
+
 package com.kiit.jansahayak.features.schemes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 private val WarmIvory = Color(0xFFF7EBDD)
 private val ForestGreen = Color(0xFF174B37)
+private val SageGreen = Color(0xFFE8F0D9)
 
 @Composable
-fun SchemesScreen(onBack: () -> Unit, onSchemeClick: (String) -> Unit, viewModel: SchemesViewModel = viewModel()) {
+fun SchemesScreen(
+    onBack: () -> Unit,
+    onSchemeClick: (String) -> Unit,
+    viewModel: SchemesViewModel = viewModel()
+) {
     val schemes by viewModel.schemes.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxSize().background(WarmIvory).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Government Schemes", color = ForestGreen, fontWeight = FontWeight.Bold)
-        Text("Back", modifier = Modifier.clickable(onClick = onBack), color = ForestGreen)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(schemes) { scheme ->
-                Card(onClick = { onSchemeClick(scheme.id) }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(scheme.name, color = ForestGreen, fontWeight = FontWeight.Bold)
-                        Text(scheme.description, color = Color.DarkGray)
+
+    var selectedCategory by remember { mutableStateOf("All") }
+    var searchQuery by remember { mutableStateOf("") }
+
+    val categories = remember(schemes) {
+        listOf("All") + schemes
+            .flatMap { it.category.split(",") }
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { it.lowercase() }
+    }
+
+    val filteredSchemes = schemes.filter { scheme ->
+        val matchesSearch =
+            "${scheme.name} ${scheme.description}"
+                .contains(searchQuery.trim(), ignoreCase = true)
+
+        val matchesCategory = selectedCategory == "All" ||
+                scheme.category.split(",").any {
+                    it.trim().equals(selectedCategory, ignoreCase = true)
+                }
+
+        matchesSearch && matchesCategory
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(WarmIvory)
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 18.dp,
+                end = 18.dp,
+                top = 20.dp,
+                bottom = 32.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            item {
+                TextButton(onClick = onBack) {
+                    Text("← Back", color = ForestGreen)
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(28.dp),
+                    color = SageGreen,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        Modifier.padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            "🌿 JanSahayak",
+                            color = ForestGreen,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            "Government Schemes",
+                            fontSize = 23.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ForestGreen
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "Discover schemes and benefits made for you.",
+                            color = ForestGreen,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            }
+
+            item {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text("Search government schemes...")
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            TextButton(
+                                onClick = { searchQuery = "" }
+                            ) {
+                                Text("Clear", color = ForestGreen)
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(28.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = ForestGreen,
+                        unfocusedBorderColor = SageGreen,
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White
+                    )
+                )
+            }
+
+            item {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "Explore Categories",
+                        color = ForestGreen,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp
+                    )
+
+                    Row(
+                        modifier = Modifier.horizontalScroll(
+                            rememberScrollState()
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        categories.forEach { category ->
+                            val selected = selectedCategory == category
+
+                            Surface(
+                                shape = CircleShape,
+                                color = if (selected) ForestGreen else SageGreen,
+                                modifier = Modifier.clickable {
+                                    selectedCategory = category
+                                }
+                            ) {
+                                Text(
+                                    category,
+                                    modifier = Modifier.padding(
+                                        horizontal = 17.dp,
+                                        vertical = 10.dp
+                                    ),
+                                    color = if (selected) Color.White
+                                    else ForestGreen,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Text(
+                    "Available Schemes (${filteredSchemes.size})",
+                    color = ForestGreen,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp
+                )
+            }
+
+            if (filteredSchemes.isEmpty()) {
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = Color.White
+                    ) {
+                        Column(
+                            Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("No matching schemes found",
+                                color = ForestGreen,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Try another category or search.",
+                                color = Color.Gray,
+                                fontSize = 13.sp
+                            )
+                            TextButton(onClick = {
+                                selectedCategory = "All"
+                                searchQuery = ""
+                            }) {
+                                Text("Clear Filters", color = ForestGreen)
+                            }
+                        }
+                    }
+                }
+            } else {
+                items(filteredSchemes, key = { it.id }) { scheme ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                onSchemeClick(scheme.id)
+                            },
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color.White
+                        ),
+                        elevation = CardDefaults.cardElevation(2.dp)
+                    ) {
+                        Column(
+                            Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            Text(
+                                scheme.name,
+                                color = ForestGreen,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                scheme.category,
+                                color = ForestGreen,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                scheme.description,
+                                color = Color.DarkGray,
+                                fontSize = 14.sp
+                            )
+                            Text(
+                                "View Details →",
+                                color = ForestGreen,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.align(Alignment.End)
+                            )
+                        }
                     }
                 }
             }

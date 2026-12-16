@@ -67,11 +67,9 @@ class MitraViewModel(
             return
         }
 
-        val updatedMessages = currentState.messages +
-                MitraMessage(role = "user", content = message)
-
         _uiState.value = currentState.copy(
-            messages = updatedMessages,
+            messages = currentState.messages +
+                    MitraMessage(role = "user", content = message),
             messageInput = "",
             isLoading = true,
             error = null
@@ -109,7 +107,8 @@ class MitraViewModel(
             } catch (exception: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    error = exception.message ?: "Mitra is temporarily unavailable."
+                    error = exception.message
+                        ?: "Mitra is temporarily unavailable."
                 )
             }
         }

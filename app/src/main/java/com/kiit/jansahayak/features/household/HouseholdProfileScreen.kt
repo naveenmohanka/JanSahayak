@@ -1,21 +1,20 @@
 
 package com.kiit.jansahayak.features.household
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
-private val PrimaryGreen = Color(0xFF167D52)
-private val LightGreen = Color(0xFFE8F5EE)
-private val BackgroundColor = Color(0xFFF7F9F7)
+
+private val ForestGreen = Color(0xFF174B37)
+private val SageGreen = Color(0xFFE8F0D9)
+private val WarmIvory = Color(0xFFF7EBDD)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,83 +24,91 @@ fun HouseholdProfileScreen(
     members: Int,
     onBackClick: () -> Unit
 ) {
+    var showAddDialog by remember { mutableStateOf(false) }
+    var memberName by remember { mutableStateOf("") }
+    var memberRelation by remember { mutableStateOf("") }
+
+    val hasHousehold = name.isNotBlank() ||
+            location.isNotBlank() || members > 0
+
     Scaffold(
+        containerColor = WarmIvory,
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        "Household Profile",
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text("Household Details", fontWeight = FontWeight.Bold)
                 },
                 navigationIcon = {
                     TextButton(onClick = onBackClick) {
-                        Text(
-                            "← Back",
-                            color = PrimaryGreen
-                        )
+                        Text("← Back", color = ForestGreen)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                    containerColor = WarmIvory
                 )
             )
-        },
-        containerColor = BackgroundColor
+        }
     ) { padding ->
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = LightGreen
+                    containerColor = SageGreen
                 )
             ) {
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
+                Column(Modifier.padding(20.dp)) {
                     Text(
-                        text = name,
-                        fontSize = 23.sp,
+                        "My Household",
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = PrimaryGreen
+                        color = ForestGreen
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(Modifier.height(12.dp))
 
-                    Text(
-                        text = location,
-                        fontSize = 14.sp,
-                        color = Color.DarkGray
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = "$members Family Members",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    if (hasHousehold) {
+                        Text(
+                            name.ifBlank { "Household name not added" },
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = ForestGreen
+                        )
+                        Text(
+                            location.ifBlank { "Location not added" },
+                            color = Color.DarkGray
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text("$members Family Members")
+                    } else {
+                        Text(
+                            "No household information available yet.",
+                            color = Color.DarkGray
+                        )
+                        Text(
+                            "Your household details will appear here " +
+                                    "when they are added."
+                        )
+                    }
                 }
             }
 
             Text(
-                text = "Family Members",
+                "Family Members",
                 fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = ForestGreen
             )
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = Color.White
                 )
@@ -109,18 +116,18 @@ fun HouseholdProfileScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(20.dp),
+                        .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Family member details",
-                        fontWeight = FontWeight.SemiBold
+                        "No family members to display",
+                        fontWeight = FontWeight.SemiBold,
+                        color = ForestGreen
                     )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
+                    Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Individual member profiles will appear here.",
+                        "Family member profiles will appear here " +
+                                "when available.",
                         color = Color.Gray,
                         fontSize = 13.sp
                     )
@@ -128,31 +135,56 @@ fun HouseholdProfileScreen(
             }
 
             Button(
-                onClick = { },
+                onClick = { showAddDialog = true },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = PrimaryGreen
+                    containerColor = ForestGreen
                 )
             ) {
-                Text("Add Family Member")
+                Text("＋ Add Family Member")
             }
         }
     }
-}
 
-@Preview(
-    showBackground = true,
-    showSystemUi = true,
-    name = "Household Profile"
-)
-@Composable
-fun HouseholdProfilePreview() {
-    MaterialTheme {
-        HouseholdProfileScreen(
-            name = "Sharma Family",
-            location = "Supaul, Bihar",
-            members = 4,
-            onBackClick = {}
+    if (showAddDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text("Add Family Member") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = memberName,
+                        onValueChange = { memberName = it },
+                        label = { Text("Member Name") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = memberRelation,
+                        onValueChange = { memberRelation = it },
+                        label = { Text("Relationship") },
+                        singleLine = true
+                    )
+                    Text(
+                        "This is a UI preview. Details are not saved yet.",
+                        color = Color.Gray,
+                        fontSize = 12.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showAddDialog = false
+                    memberName = ""
+                    memberRelation = ""
+                }) {
+                    Text("Done", color = ForestGreen)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) {
+                    Text("Cancel")
+                }
+            }
         )
     }
 }
