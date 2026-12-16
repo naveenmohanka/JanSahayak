@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak.data.repository
 
 import com.google.gson.JsonParseException
@@ -19,8 +20,13 @@ import java.util.Locale
 class RemoteSchemeDiscoveryRepository(
     private val api: JanSahayakApi = RetrofitClient.janSahayakApi
 ) : SchemeDiscoveryRepository {
+
     private val _latestResult = MutableStateFlow<SchemeDiscoveryResult?>(null)
     override val latestResult = _latestResult.asStateFlow()
+
+    private val _latestRequest =
+        MutableStateFlow<DiscoverSchemesRequestDto?>(null)
+    override val latestRequest = _latestRequest.asStateFlow()
 
     override suspend fun discoverSchemes(
         request: DiscoverSchemesRequestDto
@@ -29,14 +35,20 @@ class RemoteSchemeDiscoveryRepository(
             api.discoverSchemes(request).toDiscoveryResult()
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: IOException) {
-            SchemeDiscoveryResult.NetworkError
+        } catch (error: IOException) {
+            SchemeDiscoveryResult.NetworkError(error.message)
         } catch (_: JsonParseException) {
             SchemeDiscoveryResult.UnexpectedResponse
         } catch (_: Exception) {
             SchemeDiscoveryResult.UnexpectedResponse
         }
+
         _latestResult.value = result
+
+        if (result is SchemeDiscoveryResult.Success) {
+            _latestRequest.value = request
+        }
+
         return result
     }
 }
@@ -49,9 +61,11 @@ private fun Response<DiscoverSchemesResponseDto>.toDiscoveryResult(): SchemeDisc
         ?: return SchemeDiscoveryResult.UnexpectedResponse
     val total = body.totalSchemesFound
         ?: return SchemeDiscoveryResult.UnexpectedResponse
+
     if (total < 0 || total != recommendations.size) {
         return SchemeDiscoveryResult.UnexpectedResponse
     }
+
     if (!recommendations.all(SchemeRecommendationDto::hasExpectedStructure)) {
         return SchemeDiscoveryResult.UnexpectedResponse
     }
@@ -78,24 +92,29 @@ private fun SchemeRecommendationDto.hasExpectedStructure(): Boolean {
     val benefits = benefits ?: return false
     val documents = requiredDocuments ?: return false
     val conditions = conditionResults ?: return false
+
     if (benefits.any(String::isBlank) || documents.any(String::isBlank)) return false
 
     val sourceIsValid = runCatching {
         val uri = URI(requireNotNull(officialSource))
-        uri.scheme.lowercase(Locale.ROOT) in setOf("http", "https") && !uri.host.isNullOrBlank()
+        uri.scheme.lowercase(Locale.ROOT) in setOf("http", "https") &&
+                !uri.host.isNullOrBlank()
     }.getOrDefault(false)
+
     val dateIsValid = lastVerified == null ||
             runCatching {
                 LocalDate.parse(lastVerified)
             }.isSuccess
 
-    return conditions.all { condition ->
+    return sourceIsValid && dateIsValid && conditions.all { condition ->
         !condition.field.isNullOrBlank() &&
-            !condition.description.isNullOrBlank() &&
-            condition.status.normalizedStatus() in validEligibilityStatuses
+                !condition.description.isNullOrBlank() &&
+                condition.status.normalizedStatus() in validEligibilityStatuses
     }
 }
 
-private fun String?.normalized(): String = this.orEmpty().trim().lowercase(Locale.ROOT)
+private fun String?.normalized(): String =
+    this.orEmpty().trim().lowercase(Locale.ROOT)
 
-private fun String?.normalizedStatus(): String = this.orEmpty().trim().uppercase(Locale.ROOT)
+private fun String?.normalizedStatus(): String =
+    this.orEmpty().trim().uppercase(Locale.ROOT)

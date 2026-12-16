@@ -60,8 +60,11 @@ class EligibilityViewModel(
                 is SchemeDiscoveryResult.HttpError -> update {
                     copy(isLoading = false, error = "The server returned HTTP ${result.statusCode}.")
                 }
-                SchemeDiscoveryResult.NetworkError -> update {
-                    copy(isLoading = false, error = "Could not connect. Check your connection and try again.")
+                is SchemeDiscoveryResult.NetworkError -> update {
+                    copy(
+                        isLoading = false,
+                        error = "Network error: ${result.message ?: "Unknown connection error"}"
+                    )
                 }
                 SchemeDiscoveryResult.UnexpectedResponse -> update {
                     copy(isLoading = false, error = "The server returned an unexpected response. Please try again later.")

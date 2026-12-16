@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak.data.repository
 
 import com.kiit.jansahayak.data.model.Scheme
@@ -12,12 +13,17 @@ sealed interface SchemeDiscoveryResult {
     ) : SchemeDiscoveryResult
 
     data class HttpError(val statusCode: Int) : SchemeDiscoveryResult
-    data object NetworkError : SchemeDiscoveryResult
+    data class NetworkError(val message: String?) : SchemeDiscoveryResult
     data object UnexpectedResponse : SchemeDiscoveryResult
 }
 
 interface SchemeDiscoveryRepository {
     val latestResult: StateFlow<SchemeDiscoveryResult?>
 
-    suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): SchemeDiscoveryResult
+    // Stores the request associated with the latest successful discovery.
+    val latestRequest: StateFlow<DiscoverSchemesRequestDto?>
+
+    suspend fun discoverSchemes(
+        request: DiscoverSchemesRequestDto
+    ): SchemeDiscoveryResult
 }
