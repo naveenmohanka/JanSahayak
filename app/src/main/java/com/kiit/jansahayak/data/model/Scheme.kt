@@ -19,7 +19,7 @@ data class Scheme(
     val eligibilityStatus: String = "UNKNOWN",
     val conditionResults: List<SchemeCondition> = emptyList(),
     val finalGovernmentDecision: String = "",
-    val lastVerified: String = ""
+    val lastVerified: String? = null
 )
 
 data class SchemeCondition(

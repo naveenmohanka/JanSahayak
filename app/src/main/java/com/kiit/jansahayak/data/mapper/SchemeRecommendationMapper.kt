@@ -32,6 +32,6 @@ fun SchemeRecommendationDto.toDomain(): Scheme {
         eligibilityStatus = requireNotNull(eligibilityStatus),
         conditionResults = mappedConditions,
         finalGovernmentDecision = requireNotNull(finalGovernmentDecision),
-        lastVerified = requireNotNull(lastVerified)
+        lastVerified = lastVerified
     )
 }

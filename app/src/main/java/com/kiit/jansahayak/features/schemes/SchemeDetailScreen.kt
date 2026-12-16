@@ -52,7 +52,7 @@ private fun SchemeDetails(scheme: Scheme) {
     Text("Benefits: ${scheme.benefitItems.joinToString("; ").ifBlank { scheme.benefits.ifBlank { "Not listed" } }}")
     Text("Required documents: ${scheme.requiredDocuments.joinToString(", ").ifBlank { "Not listed" }}")
     scheme.conditionResults.forEach { Text("${it.description}: ${eligibilityLabel(it.status)}") }
-    Text("Last verified: ${scheme.lastVerified.ifBlank { "Not available" }}")
+    Text("Last verified: ${scheme.lastVerified?.ifBlank { "Not available" } ?: "Not available"}")
     Text("Official source: ${scheme.officialUrl.ifBlank { "Not available" }}")
     Text(scheme.finalGovernmentDecision.ifBlank {
         "Final approval is determined by the concerned government authority, not by JanSahayak."

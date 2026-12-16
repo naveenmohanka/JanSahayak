@@ -84,8 +84,10 @@ private fun SchemeRecommendationDto.hasExpectedStructure(): Boolean {
         val uri = URI(requireNotNull(officialSource))
         uri.scheme.lowercase(Locale.ROOT) in setOf("http", "https") && !uri.host.isNullOrBlank()
     }.getOrDefault(false)
-    val dateIsValid = runCatching { LocalDate.parse(lastVerified) }.isSuccess
-    if (!sourceIsValid || !dateIsValid) return false
+    val dateIsValid = lastVerified == null ||
+            runCatching {
+                LocalDate.parse(lastVerified)
+            }.isSuccess
 
     return conditions.all { condition ->
         !condition.field.isNullOrBlank() &&

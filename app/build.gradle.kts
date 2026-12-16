@@ -4,13 +4,15 @@ plugins {
 }
 
 val debugApiTarget = providers.gradleProperty("janSahayakApiTarget")
-    .orElse("emulator")
+    .orElse("render")
     .get()
+
 val debugApiBaseUrl = when (debugApiTarget) {
     "emulator" -> "http://10.0.2.2:8000/"
     "device" -> "http://10.0.162.179:8000/"
+    "render" -> "https://jansahayak-backend-bxv9.onrender.com/"
     else -> throw GradleException(
-        "Unknown janSahayakApiTarget '$debugApiTarget'. Use 'emulator' or 'device'."
+        "Unknown janSahayakApiTarget '$debugApiTarget'. Use 'emulator', 'device' or 'render'."
     )
 }
 
