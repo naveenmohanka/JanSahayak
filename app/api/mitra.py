@@ -4,7 +4,10 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from app.schemas.mitra import MitraChatRequest, MitraChatResponse
-from app.services.mitra_service import chat_with_mitra
+from app.services.mitra_service import (
+    MitraUnavailableError,
+    chat_with_mitra,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +23,12 @@ def mitra_chat(request: MitraChatRequest):
         raise HTTPException(
             status_code=404,
             detail=str(error),
+        )
+
+    except MitraUnavailableError:
+        raise HTTPException(
+            status_code=503,
+            detail="Mitra is temporarily busy. Please try again shortly.",
         )
 
     except Exception:

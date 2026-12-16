@@ -1,13 +1,21 @@
+
 import json
+import logging
 import os
+import time
 
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 
 from app.services.scheme_recommendation import recommend_schemes
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
+
+class MitraUnavailableError(Exception):
+    """Raised when Gemini remains unavailable after retries."""
 
 SYSTEM_INSTRUCTION = """
 You are Mitra, the government scheme assistance
@@ -34,17 +42,59 @@ Rules:
 12. Do not claim that you submitted an application.
 """
 
+MAX_ATTEMPTS = 4
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
+
+
+def generate_with_retry(client, conversation):
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            return client.models.generate_content(
+                model=os.getenv("MITRA_MODEL"),
+                contents=json.dumps(conversation, ensure_ascii=False),
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_INSTRUCTION,
+                    temperature=0.2,
+                ),
+            )
+
+        except errors.APIError as error:
+            status_code = getattr(error, "code", None)
+
+            if status_code not in RETRYABLE_STATUS_CODES:
+                raise
+
+            if attempt == MAX_ATTEMPTS - 1:
+                raise MitraUnavailableError(
+                    "Gemini is unavailable after multiple retries."
+                ) from error
+
+            delay = 2 ** attempt
+
+            logger.warning(
+                "Gemini returned HTTP %s. Retrying in %s seconds "
+                "(attempt %s/%s).",
+                status_code,
+                delay,
+                attempt + 1,
+                MAX_ATTEMPTS,
+            )
+
+            time.sleep(delay)
+
+
 
 def chat_with_mitra(request):
     user_details = {
-    "state": request.state,
-    "district": request.district,
-    "panchayat": request.panchayat,
-    "issue": request.issue,
-    "income": request.income,
-    "occupation": request.occupation,
-}
-    
+        "state": request.state,
+        "district": request.district,
+        "panchayat": request.panchayat,
+        "issue": request.issue,
+        "income": request.income,
+        "occupation": request.occupation,
+    }
+
     result = recommend_schemes(user_details)
 
     selected_scheme = next(
@@ -77,14 +127,7 @@ def chat_with_mitra(request):
         "current_question": request.message,
     }
 
-    response = client.models.generate_content(
-        model=os.getenv("MITRA_MODEL"),
-        contents=json.dumps(conversation, ensure_ascii=False),
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
-            temperature=0.2,
-        ),
-    )
+    response = generate_with_retry(client, conversation)
 
     reply = (response.text or "").strip()
 
