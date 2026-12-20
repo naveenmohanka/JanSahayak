@@ -35,10 +35,14 @@ fun HouseholdProfileScreen(
     var householdLocation by remember { mutableStateOf("") }
     var memberName by remember { mutableStateOf("") }
     var memberRelation by remember { mutableStateOf("") }
+
     var showAddDialog by remember { mutableStateOf(false) }
     var householdFieldsInitialized by remember {
         mutableStateOf(false)
     }
+
+    var isSavingMember by remember { mutableStateOf(false) }
+    var memberError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(household) {
         if (!householdFieldsInitialized && household != null) {
@@ -205,6 +209,7 @@ fun HouseholdProfileScreen(
 
                     Button(
                         onClick = {
+                            memberError = null
                             showAddDialog = true
                         },
                         enabled = household != null,
@@ -231,7 +236,10 @@ fun HouseholdProfileScreen(
     if (showAddDialog) {
         AlertDialog(
             onDismissRequest = {
-                showAddDialog = false
+                if (!isSavingMember) {
+                    showAddDialog = false
+                    memberError = null
+                }
             },
             title = {
                 Text("Add Family Member")
@@ -242,40 +250,77 @@ fun HouseholdProfileScreen(
                 ) {
                     OutlinedTextField(
                         value = memberName,
-                        onValueChange = { memberName = it },
+                        onValueChange = {
+                            memberName = it
+                            memberError = null
+                        },
                         label = { Text("Member Name") },
-                        singleLine = true
+                        singleLine = true,
+                        enabled = !isSavingMember
                     )
 
                     OutlinedTextField(
                         value = memberRelation,
-                        onValueChange = { memberRelation = it },
+                        onValueChange = {
+                            memberRelation = it
+                            memberError = null
+                        },
                         label = { Text("Relationship") },
-                        singleLine = true
+                        singleLine = true,
+                        enabled = !isSavingMember
                     )
+
+                    memberError?.let { error ->
+                        Text(
+                            text = error,
+                            color = MaterialTheme.colorScheme.error,
+                            fontSize = 13.sp
+                        )
+                    }
                 }
             },
             confirmButton = {
                 TextButton(
+                    enabled = memberName.isNotBlank() &&
+                            memberRelation.isNotBlank() &&
+                            !isSavingMember,
                     onClick = {
+                        isSavingMember = true
+                        memberError = null
+
                         viewModel.addFamilyMember(
                             memberName,
                             memberRelation
-                        )
-                        memberName = ""
-                        memberRelation = ""
-                        showAddDialog = false
-                    },
-                    enabled = memberName.isNotBlank() &&
-                            memberRelation.isNotBlank()
+                        ) { result ->
+                            isSavingMember = false
+
+                            result.onSuccess {
+                                memberName = ""
+                                memberRelation = ""
+                                showAddDialog = false
+                            }.onFailure { error ->
+                                memberError = error.message
+                                    ?: "Unable to save family member."
+                            }
+                        }
+                    }
                 ) {
-                    Text("Save", color = ForestGreen)
+                    if (isSavingMember) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Save", color = ForestGreen)
+                    }
                 }
             },
             dismissButton = {
                 TextButton(
+                    enabled = !isSavingMember,
                     onClick = {
                         showAddDialog = false
+                        memberError = null
                     }
                 ) {
                     Text("Cancel")

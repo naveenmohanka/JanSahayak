@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak
 
 import android.util.Log
@@ -8,11 +9,14 @@ import com.kiit.jansahayak.data.repository.RemoteSchemeDiscoveryRepository
 import com.kiit.jansahayak.data.repository.SchemeDiscoveryResult
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PhysicalDeviceApiConnectivityTest {
+
+    @Ignore("Live backend integration test; run separately when backend is available.")
     @Test
     fun repositoryPostsDiscoveryRequestToBackend() {
         runBlocking {
@@ -27,8 +31,13 @@ class PhysicalDeviceApiConnectivityTest {
                 )
             )
 
-            assertTrue("Expected HTTP success, got $result", result is SchemeDiscoveryResult.Success)
+            assertTrue(
+                "Expected HTTP success, got $result",
+                result is SchemeDiscoveryResult.Success
+            )
+
             result as SchemeDiscoveryResult.Success
+
             Log.i(
                 LOG_TAG,
                 "HTTP ${result.statusCode}: ${Gson().toJson(result.schemes)}"
