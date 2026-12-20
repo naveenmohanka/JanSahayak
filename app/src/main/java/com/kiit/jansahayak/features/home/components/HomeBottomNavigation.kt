@@ -6,6 +6,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun HomeBottomNavigation(
@@ -24,7 +25,7 @@ fun HomeBottomNavigation(
             "H"
         ),
         Triple(
-            if (isHindi) "योजनाएं" else "Schemes",
+            if (isHindi) "योजनाएँ" else "Schemes",
             "schemes",
             "S"
         ),
@@ -41,7 +42,8 @@ fun HomeBottomNavigation(
     )
 
     NavigationBar(
-        containerColor = Color.White
+        containerColor = Color(0xFFF7EBDD),
+        tonalElevation = 0.dp
     ) {
         items.forEach { (label, route, iconText) ->
 

@@ -2,7 +2,9 @@
 package com.kiit.jansahayak.features.household
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -11,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 private val ForestGreen = Color(0xFF174B37)
 private val SageGreen = Color(0xFFE8F0D9)
@@ -22,25 +25,47 @@ fun HouseholdProfileScreen(
     name: String,
     location: String,
     members: Int,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    viewModel: HouseholdViewModel = viewModel()
 ) {
-    var showAddDialog by remember { mutableStateOf(false) }
+    val household by viewModel.household.collectAsState()
+    val familyMembers by viewModel.familyMembers.collectAsState()
+
+    var householdName by remember { mutableStateOf("") }
+    var householdLocation by remember { mutableStateOf("") }
     var memberName by remember { mutableStateOf("") }
     var memberRelation by remember { mutableStateOf("") }
+    var showAddDialog by remember { mutableStateOf(false) }
+    var householdFieldsInitialized by remember {
+        mutableStateOf(false)
+    }
 
-    val hasHousehold = name.isNotBlank() ||
-            location.isNotBlank() || members > 0
+    LaunchedEffect(household) {
+        if (!householdFieldsInitialized && household != null) {
+            householdName = household!!.name
+            householdLocation = household!!.location
+            householdFieldsInitialized = true
+        }
+    }
 
     Scaffold(
         containerColor = WarmIvory,
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Household Details", fontWeight = FontWeight.Bold)
+                    Text(
+                        "Household Details",
+                        fontWeight = FontWeight.Bold,
+                        color = ForestGreen
+                    )
                 },
                 navigationIcon = {
                     TextButton(onClick = onBackClick) {
-                        Text("← Back", color = ForestGreen)
+                        Text(
+                            "← Back",
+                            color = ForestGreen,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -53,8 +78,9 @@ fun HouseholdProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -63,7 +89,10 @@ fun HouseholdProfileScreen(
                     containerColor = SageGreen
                 )
             ) {
-                Column(Modifier.padding(20.dp)) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Text(
                         "My Household",
                         fontSize = 20.sp,
@@ -71,117 +100,184 @@ fun HouseholdProfileScreen(
                         color = ForestGreen
                     )
 
-                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = householdName,
+                        onValueChange = { householdName = it },
+                        label = { Text("Household Name") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
 
-                    if (hasHousehold) {
-                        Text(
-                            name.ifBlank { "Household name not added" },
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = ForestGreen
+                    OutlinedTextField(
+                        value = householdLocation,
+                        onValueChange = { householdLocation = it },
+                        label = { Text("Location") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    Button(
+                        onClick = {
+                            viewModel.saveHousehold(
+                                householdName,
+                                householdLocation
+                            )
+                        },
+                        enabled = householdName.isNotBlank() &&
+                                householdLocation.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ForestGreen
                         )
-                        Text(
-                            location.ifBlank { "Location not added" },
-                            color = Color.DarkGray
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text("$members Family Members")
-                    } else {
-                        Text(
-                            "No household information available yet.",
-                            color = Color.DarkGray
-                        )
-                        Text(
-                            "Your household details will appear here " +
-                                    "when they are added."
-                        )
+                    ) {
+                        Text("Save Household")
                     }
                 }
             }
 
-            Text(
-                "Family Members",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = ForestGreen
-            )
-
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = Color.White
                 )
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        "No family members to display",
-                        fontWeight = FontWeight.SemiBold,
+                        "Family Members (${familyMembers.size})",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
                         color = ForestGreen
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "Family member profiles will appear here " +
-                                "when available.",
-                        color = Color.Gray,
-                        fontSize = 13.sp
-                    )
-                }
-            }
 
-            Button(
-                onClick = { showAddDialog = true },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ForestGreen
-                )
-            ) {
-                Text("＋ Add Family Member")
+                    if (familyMembers.isEmpty()) {
+                        Text(
+                            "No family members added yet.",
+                            color = Color.Gray
+                        )
+                    } else {
+                        familyMembers.forEach { member ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = SageGreen
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    horizontalArrangement =
+                                        Arrangement.SpaceBetween,
+                                    verticalAlignment =
+                                        Alignment.CenterVertically
+                                ) {
+                                    Column(
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            member.name,
+                                            fontWeight = FontWeight.Bold,
+                                            color = ForestGreen
+                                        )
+                                        Text(member.relationship)
+                                    }
+
+                                    TextButton(
+                                        onClick = {
+                                            viewModel.deleteFamilyMember(
+                                                member.id
+                                            )
+                                        }
+                                    ) {
+                                        Text(
+                                            "Remove",
+                                            color = Color.Red
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Button(
+                        onClick = {
+                            showAddDialog = true
+                        },
+                        enabled = household != null,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ForestGreen
+                        )
+                    ) {
+                        Text("+ Add Family Member")
+                    }
+
+                    if (household == null) {
+                        Text(
+                            "Save your household details before adding family members.",
+                            color = Color.Gray,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
             }
         }
     }
 
     if (showAddDialog) {
         AlertDialog(
-            onDismissRequest = { showAddDialog = false },
-            title = { Text("Add Family Member") },
+            onDismissRequest = {
+                showAddDialog = false
+            },
+            title = {
+                Text("Add Family Member")
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     OutlinedTextField(
                         value = memberName,
                         onValueChange = { memberName = it },
                         label = { Text("Member Name") },
                         singleLine = true
                     )
+
                     OutlinedTextField(
                         value = memberRelation,
                         onValueChange = { memberRelation = it },
                         label = { Text("Relationship") },
                         singleLine = true
                     )
-                    Text(
-                        "This is a UI preview. Details are not saved yet.",
-                        color = Color.Gray,
-                        fontSize = 12.sp
-                    )
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    showAddDialog = false
-                    memberName = ""
-                    memberRelation = ""
-                }) {
-                    Text("Done", color = ForestGreen)
+                TextButton(
+                    onClick = {
+                        viewModel.addFamilyMember(
+                            memberName,
+                            memberRelation
+                        )
+                        memberName = ""
+                        memberRelation = ""
+                        showAddDialog = false
+                    },
+                    enabled = memberName.isNotBlank() &&
+                            memberRelation.isNotBlank()
+                ) {
+                    Text("Save", color = ForestGreen)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) {
+                TextButton(
+                    onClick = {
+                        showAddDialog = false
+                    }
+                ) {
                     Text("Cancel")
                 }
             }

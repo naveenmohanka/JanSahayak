@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak.features.schemes
 
 import androidx.compose.foundation.background
@@ -27,19 +28,41 @@ fun SchemeDetailScreen(
     viewModel: SchemeDetailViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(schemeId) { viewModel.load(schemeId) }
+
+    LaunchedEffect(schemeId) {
+        viewModel.load(schemeId)
+    }
 
     Column(
-        Modifier.fillMaxSize().background(Color(0xFFF7EBDD)).verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF7EBDD))
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Scheme Details", color = Color(0xFF174B37))
+
         when {
             state.isLoading -> Text("Loading scheme details...")
+
             state.scheme == null -> Text("Scheme details are not available.")
-            else -> SchemeDetails(state.scheme!!)
+
+            else -> {
+                SchemeDetails(state.scheme!!)
+
+                Button(onClick = { viewModel.toggleSaved() }) {
+                    Text(
+                        if (state.isSaved) "Remove from Saved"
+                        else "Save Scheme"
+                    )
+                }
+            }
         }
-        Button(onClick = onBack) { Text("Back") }
+
+        Button(onClick = onBack) {
+            Text("Back")
+        }
     }
 }
 
@@ -49,12 +72,30 @@ private fun SchemeDetails(scheme: Scheme) {
     Text("${scheme.governmentLevel} government - ${scheme.status}")
     Text(eligibilityLabel(scheme.eligibilityStatus))
     Text(scheme.description)
-    Text("Benefits: ${scheme.benefitItems.joinToString("; ").ifBlank { scheme.benefits.ifBlank { "Not listed" } }}")
-    Text("Required documents: ${scheme.requiredDocuments.joinToString(", ").ifBlank { "Not listed" }}")
-    scheme.conditionResults.forEach { Text("${it.description}: ${eligibilityLabel(it.status)}") }
+
+    Text(
+        "Benefits: ${
+            scheme.benefitItems.joinToString("; ")
+                .ifBlank { scheme.benefits.ifBlank { "Not listed" } }
+        }"
+    )
+
+    Text(
+        "Required documents: ${
+            scheme.requiredDocuments.joinToString(", ").ifBlank { "Not listed" }
+        }"
+    )
+
+    scheme.conditionResults.forEach {
+        Text("${it.description}: ${eligibilityLabel(it.status)}")
+    }
+
     Text("Last verified: ${scheme.lastVerified?.ifBlank { "Not available" } ?: "Not available"}")
     Text("Official source: ${scheme.officialUrl.ifBlank { "Not available" }}")
-    Text(scheme.finalGovernmentDecision.ifBlank {
-        "Final approval is determined by the concerned government authority, not by JanSahayak."
-    })
+
+    Text(
+        scheme.finalGovernmentDecision.ifBlank {
+            "Final approval is determined by the concerned government authority, not by JanSahayak."
+        }
+    )
 }

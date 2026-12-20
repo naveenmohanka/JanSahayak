@@ -1,5 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-
-    <style name="Theme.JanSahayak" parent="android:Theme.Material.Light.NoActionBar" />
+﻿<resources>
+    <style name="Theme.JanSahayak" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:navigationBarColor">#F7EBDD</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
 </resources>

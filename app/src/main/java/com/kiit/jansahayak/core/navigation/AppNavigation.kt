@@ -3,22 +3,27 @@ package com.kiit.jansahayak.core.navigation
 
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
+import com.kiit.jansahayak.core.di.AppContainer
+import com.kiit.jansahayak.data.repository.ProfilePreferences
 import com.kiit.jansahayak.features.eligibility.EligibilityScreen
 import com.kiit.jansahayak.features.eligibility.EligibilityViewModel
 import com.kiit.jansahayak.features.eligibility.EligibilityResultsScreen
 import com.kiit.jansahayak.features.eligibility.EligibilityResult
 import com.kiit.jansahayak.features.eligibility.EligibilityResultUiState
 import com.kiit.jansahayak.features.eligibility.EligibilityStatus
-
 import com.kiit.jansahayak.features.home.HomeScreen
 import com.kiit.jansahayak.features.mitra.MitraScreen
 import com.kiit.jansahayak.features.profile.ProfileScreen
@@ -34,15 +39,24 @@ import com.kiit.jansahayak.ui.components.GlobalMitraButton
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+    val scope = rememberCoroutineScope()
 
-    var selectedLanguage by remember {
-        mutableStateOf("English")
+    val profileRepository = remember {
+        AppContainer.profilePreferencesRepository
     }
+
+    val profile by profileRepository.profile.collectAsStateWithLifecycle(
+        initialValue = ProfilePreferences()
+    )
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF7EBDD))
+    ) {
         NavHost(
             navController = navController,
             startDestination = Routes.SPLASH,
@@ -57,27 +71,48 @@ fun AppNavigation() {
         ) {
             composable(Routes.SPLASH) {
                 SplashScreen {
-                    navController.navigate(Routes.LANGUAGE_SELECTION) {
-                        popUpTo(Routes.SPLASH) { inclusive = true }
+                    scope.launch {
+                        val savedProfile = profileRepository.profile.first()
+
+                        val destination =
+                            if (savedProfile.onboardingCompleted) {
+                                Routes.HOME
+                            } else {
+                                Routes.LANGUAGE_SELECTION
+                            }
+
+                        navController.navigate(destination) {
+                            popUpTo(Routes.SPLASH) {
+                                inclusive = true
+                            }
+                        }
                     }
                 }
             }
 
             composable(Routes.LANGUAGE_SELECTION) {
                 LanguageSelectionScreen { language ->
-                    selectedLanguage = language
-                    navController.navigate(Routes.PHONE_VERIFICATION)
+                    scope.launch {
+                        profileRepository.saveLanguage(language)
+                        navController.navigate(Routes.PHONE_VERIFICATION)
+                    }
                 }
             }
 
             composable(Routes.PHONE_VERIFICATION) {
                 PhoneVerificationScreen(
-                    selectedLanguage = selectedLanguage,
+                    selectedLanguage = profile.language,
                     onBack = { navController.popBackStack() },
-                    onContinue = { _ ->
-                        navController.navigate(Routes.HOME) {
-                            popUpTo(Routes.LANGUAGE_SELECTION) {
-                                inclusive = true
+                    onContinue = { phoneNumber ->
+                        scope.launch {
+                            profileRepository.completeDemoOnboarding(
+                                phoneNumber
+                            )
+
+                            navController.navigate(Routes.HOME) {
+                                popUpTo(Routes.LANGUAGE_SELECTION) {
+                                    inclusive = true
+                                }
                             }
                         }
                     }
@@ -86,7 +121,7 @@ fun AppNavigation() {
 
             composable(Routes.HOME) {
                 HomeScreen(
-                    selectedLanguage = selectedLanguage,
+                    selectedLanguage = profile.language,
                     onNavigate = navController::navigate
                 )
             }

@@ -1,17 +1,44 @@
-
 package com.kiit.jansahayak.data.repository
 
-import com.kiit.jansahayak.data.model.Household
+import com.kiit.jansahayak.data.local.dao.HouseholdDao
+import com.kiit.jansahayak.data.local.entity.FamilyMemberEntity
+import com.kiit.jansahayak.data.local.entity.HouseholdEntity
 
-class HouseholdRepository {
+class HouseholdRepository(
+    private val householdDao: HouseholdDao
+) {
 
-    private val households = mutableListOf(
-        Household("Sharma Family", 4, "Supaul, Bihar"),
-        Household("Kumar Family", 3, "Saharsa, Bihar"),
-        Household("Singh Family", 5, "Patna, Bihar")
-    )
+    val household = householdDao.observeHousehold()
 
-    fun getHouseholds(): List<Household> {
-        return households.toList()
+    val familyMembers = householdDao.observeFamilyMembers()
+
+    suspend fun saveHousehold(name: String, location: String) {
+        if (name.isBlank() || location.isBlank()) return
+
+        householdDao.saveHousehold(
+            HouseholdEntity(
+                name = name.trim(),
+                location = location.trim()
+            )
+        )
+    }
+
+    suspend fun addFamilyMember(
+        name: String,
+        relationship: String
+    ) {
+        if (name.isBlank() || relationship.isBlank()) return
+
+        householdDao.saveFamilyMember(
+            FamilyMemberEntity(
+                id = java.util.UUID.randomUUID().toString(),
+                name = name.trim(),
+                relationship = relationship.trim()
+            )
+        )
+    }
+
+    suspend fun deleteFamilyMember(memberId: String) {
+        householdDao.deleteFamilyMemberById(memberId)
     }
 }
