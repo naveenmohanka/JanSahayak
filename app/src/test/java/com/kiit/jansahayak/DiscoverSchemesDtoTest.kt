@@ -7,6 +7,8 @@ import com.kiit.jansahayak.data.mapper.toDomain
 import com.kiit.jansahayak.data.remote.api.JanSahayakApi
 import com.kiit.jansahayak.data.remote.dto.DiscoverSchemesRequestDto
 import com.kiit.jansahayak.data.remote.dto.DiscoverSchemesResponseDto
+import com.kiit.jansahayak.data.remote.dto.MitraChatRequestDto
+import com.kiit.jansahayak.data.remote.dto.MitraChatResponseDto
 import com.kiit.jansahayak.data.remote.dto.SchemeRecommendationDto
 import com.kiit.jansahayak.data.repository.RemoteSchemeDiscoveryRepository
 import com.kiit.jansahayak.data.repository.SchemeDiscoveryResult
@@ -130,6 +132,45 @@ class DiscoverSchemesDtoTest {
     }
 
     @Test
+    fun repositoryKeepsLastSuccessfulContextWhenLaterDiscoveryFails() = runBlocking {
+        var callCount = 0
+        val api = object : JanSahayakApi {
+            override suspend fun discoverSchemes(
+                request: DiscoverSchemesRequestDto
+            ): Response<DiscoverSchemesResponseDto> {
+                callCount++
+                return if (callCount == 1) {
+                    val body = gson.fromJson(
+                        responseJson(condition = true),
+                        DiscoverSchemesResponseDto::class.java
+                    )
+                    Response.success(body)
+                } else {
+                    Response.error(
+                        503,
+                        "unavailable".toResponseBody("text/plain".toMediaType())
+                    )
+                }
+            }
+
+            override suspend fun chatWithMitra(
+                request: MitraChatRequestDto
+            ): Response<MitraChatResponseDto> = error("Not used by this test")
+        }
+        val repository = RemoteSchemeDiscoveryRepository(api)
+        val successfulRequest = request()
+        val failedRequest = request().copy(state = "Bihar", issue = "health")
+
+        assertTrue(repository.discoverSchemes(successfulRequest) is SchemeDiscoveryResult.Success)
+        val successfulContext = repository.latestSuccessfulDiscovery.value
+
+        assertEquals(SchemeDiscoveryResult.HttpError(503), repository.discoverSchemes(failedRequest))
+        assertEquals(successfulContext, repository.latestSuccessfulDiscovery.value)
+        assertEquals(successfulRequest, repository.latestRequest.value)
+        assertEquals(failedRequest, repository.latestAttemptedRequest.value)
+    }
+
+    @Test
     fun repositoryPreservesHttpErrorsAndMapsNetworkFailures() = runBlocking {
         val httpError = Response.error<DiscoverSchemesResponseDto>(
             503, "unavailable".toResponseBody("text/plain".toMediaType())
@@ -140,8 +181,11 @@ class DiscoverSchemesDtoTest {
             override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
                 throw IOException("offline")
             }
+
+            override suspend fun chatWithMitra(request: MitraChatRequestDto): Response<MitraChatResponseDto> =
+                error("Not used by this test")
         })
-        assertEquals(SchemeDiscoveryResult.NetworkError, networkRepository.discoverSchemes(request()))
+        assertEquals(SchemeDiscoveryResult.NetworkError("offline"), networkRepository.discoverSchemes(request()))
     }
 
     @Test
@@ -150,6 +194,9 @@ class DiscoverSchemesDtoTest {
             override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
                 throw JsonSyntaxException("bad json")
             }
+
+            override suspend fun chatWithMitra(request: MitraChatRequestDto): Response<MitraChatResponseDto> =
+                error("Not used by this test")
         })
         assertEquals(SchemeDiscoveryResult.UnexpectedResponse, malformedRepository.discoverSchemes(request()))
 
@@ -157,6 +204,9 @@ class DiscoverSchemesDtoTest {
             override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
                 throw CancellationException("cancel")
             }
+
+            override suspend fun chatWithMitra(request: MitraChatRequestDto): Response<MitraChatResponseDto> =
+                error("Not used by this test")
         })
         try {
             cancelledRepository.discoverSchemes(request())
@@ -169,6 +219,9 @@ class DiscoverSchemesDtoTest {
     private fun repository(response: Response<DiscoverSchemesResponseDto>) =
         RemoteSchemeDiscoveryRepository(object : JanSahayakApi {
             override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto) = response
+
+            override suspend fun chatWithMitra(request: MitraChatRequestDto): Response<MitraChatResponseDto> =
+                error("Not used by this test")
         })
 
     private fun request() = DiscoverSchemesRequestDto("Jharkhand", "East Singhbhum", "Mango", "agriculture", 200000.0, "farmer")

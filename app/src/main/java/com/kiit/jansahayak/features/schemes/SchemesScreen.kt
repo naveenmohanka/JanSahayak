@@ -31,7 +31,8 @@ fun SchemesScreen(
     onSchemeClick: (String) -> Unit,
     viewModel: SchemesViewModel = viewModel()
 ) {
-    val schemes by viewModel.schemes.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val schemes = uiState.schemes
 
     var selectedCategory by remember { mutableStateOf("All") }
     var searchQuery by remember { mutableStateOf("") }
@@ -136,6 +137,41 @@ fun SchemesScreen(
                 )
             }
 
+            if (uiState.isLoading) {
+                item {
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = ForestGreen
+                    )
+                }
+            }
+
+            uiState.errorMessage?.let { errorMessage ->
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.White
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(errorMessage, color = Color.DarkGray)
+                            TextButton(
+                                onClick = viewModel::retryDiscovery,
+                                enabled = !uiState.isLoading
+                            ) {
+                                Text(
+                                    if (uiState.isLoading) "Retrying..." else "Retry",
+                                    color = ForestGreen
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             item {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -189,7 +225,7 @@ fun SchemesScreen(
                 )
             }
 
-            if (filteredSchemes.isEmpty()) {
+            if (filteredSchemes.isEmpty() && !uiState.isLoading) {
                 item {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
@@ -200,25 +236,33 @@ fun SchemesScreen(
                             Modifier.padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("No matching schemes found",
+                            Text(
+                                if (schemes.isEmpty()) "No schemes are currently available"
+                                else "No matching schemes found",
                                 color = ForestGreen,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Try another category or search.",
+                                if (schemes.isEmpty()) {
+                                    "Remote schemes may be unavailable. Retry discovery or check back later."
+                                } else {
+                                    "Try another category or search."
+                                },
                                 color = Color.Gray,
                                 fontSize = 13.sp
                             )
-                            TextButton(onClick = {
-                                selectedCategory = "All"
-                                searchQuery = ""
-                            }) {
-                                Text("Clear Filters", color = ForestGreen)
+                            if (schemes.isNotEmpty()) {
+                                TextButton(onClick = {
+                                    selectedCategory = "All"
+                                    searchQuery = ""
+                                }) {
+                                    Text("Clear Filters", color = ForestGreen)
+                                }
                             }
                         }
                     }
                 }
-            } else {
+            } else if (filteredSchemes.isNotEmpty()) {
                 items(filteredSchemes, key = { it.id }) { scheme ->
                     Card(
                         modifier = Modifier

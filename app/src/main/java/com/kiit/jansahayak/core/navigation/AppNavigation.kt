@@ -24,6 +24,7 @@ import com.kiit.jansahayak.features.eligibility.EligibilityResultsScreen
 import com.kiit.jansahayak.features.eligibility.EligibilityResult
 import com.kiit.jansahayak.features.eligibility.EligibilityResultUiState
 import com.kiit.jansahayak.features.eligibility.EligibilityStatus
+import com.kiit.jansahayak.features.dashboard.DashboardScreen
 import com.kiit.jansahayak.features.home.HomeScreen
 import com.kiit.jansahayak.features.mitra.MitraScreen
 import com.kiit.jansahayak.features.profile.ProfileScreen
@@ -123,6 +124,26 @@ fun AppNavigation() {
                 HomeScreen(
                     selectedLanguage = profile.language,
                     onNavigate = navController::navigate
+                )
+            }
+
+            composable(Routes.DASHBOARD) {
+                DashboardScreen(
+                    selectedLanguage = profile.language,
+                    onNavigate = { route ->
+                        navController.navigate(route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onManageHousehold = {
+                        navController.navigate(
+                            Routes.householdProfile(
+                                name = "",
+                                location = "",
+                                members = 0
+                            )
+                        )
+                    }
                 )
             }
 
