@@ -17,10 +17,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kiit.jansahayak.BuildConfig
 
 private val ForestGreen = Color(0xFF174B37)
 private val WarmIvory = Color(0xFFF7EBDD)
 private val SageGreen = Color(0xFFE8F0D9)
+
+private enum class ProfileAction {
+    LANGUAGE,
+    NOTIFICATIONS,
+    SUPPORT,
+    PRIVACY,
+    ABOUT
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +44,7 @@ fun ProfileScreen(
     var name by remember { mutableStateOf("") }
     var mobile by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
+    var activeAction by remember { mutableStateOf<ProfileAction?>(null) }
 
     Scaffold(
         containerColor = WarmIvory,
@@ -143,7 +153,15 @@ fun ProfileScreen(
                     "Privacy & Security",
                     "About JanSahayak"
                 ).forEachIndexed { index, item ->
-                    ProfileOption(item)
+                    ProfileOption(item) {
+                        activeAction = when (item) {
+                            "Language Preferences" -> ProfileAction.LANGUAGE
+                            "Notifications" -> ProfileAction.NOTIFICATIONS
+                            "Help & Support" -> ProfileAction.SUPPORT
+                            "Privacy & Security" -> ProfileAction.PRIVACY
+                            else -> ProfileAction.ABOUT
+                        }
+                    }
                     if (index != 4) ProfileDivider()
                 }
             }
@@ -192,6 +210,73 @@ fun ProfileScreen(
             }
         )
     }
+
+    if (activeAction == ProfileAction.LANGUAGE) {
+        AlertDialog(
+            onDismissRequest = { activeAction = null },
+            title = { Text("Language Preferences") },
+            text = {
+                Column {
+                    listOf("English", "Hindi").forEach { language ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    viewModel.updateLanguage(language)
+                                    activeAction = null
+                                }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = uiState.language == language,
+                                onClick = {
+                                    viewModel.updateLanguage(language)
+                                    activeAction = null
+                                }
+                            )
+                            Text(language, color = ForestGreen)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { activeAction = null }) {
+                    Text("Done", color = ForestGreen)
+                }
+            }
+        )
+    } else {
+        val information = when (activeAction) {
+            ProfileAction.NOTIFICATIONS -> "Notifications are not available in this build. This feature is coming soon."
+            ProfileAction.SUPPORT -> "Support contact details are not configured in this build. Help & Support is coming soon."
+            ProfileAction.PRIVACY -> "Profile, household, and saved-scheme data are stored on this device. Eligibility requests and Mitra messages are sent to the configured JanSahayak service when you use those features. A formal privacy policy and in-app data controls are not available in this build."
+            ProfileAction.ABOUT -> "JanSahayak helps people discover government schemes and understand eligibility. Version ${BuildConfig.VERSION_NAME}."
+            else -> null
+        }
+
+        information?.let { message ->
+            AlertDialog(
+                onDismissRequest = { activeAction = null },
+                title = {
+                    Text(
+                        when (activeAction) {
+                            ProfileAction.NOTIFICATIONS -> "Notifications"
+                            ProfileAction.SUPPORT -> "Help & Support"
+                            ProfileAction.PRIVACY -> "Privacy & Security"
+                            else -> "About JanSahayak"
+                        }
+                    )
+                },
+                text = { Text(message) },
+                confirmButton = {
+                    TextButton(onClick = { activeAction = null }) {
+                        Text("Close", color = ForestGreen)
+                    }
+                }
+            )
+        }
+    }
 }
 
 @Composable
@@ -231,9 +316,12 @@ private fun ProfileRow(label: String, value: String) {
 }
 
 @Composable
-private fun ProfileOption(title: String) {
+private fun ProfileOption(title: String, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(title, color = ForestGreen, fontWeight = FontWeight.Medium)

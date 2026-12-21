@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun HomeBottomNavigation(
     selectedLanguage: String,
+    selectedRoute: String = "home",
     onNavigate: (String) -> Unit
 ) {
     val isHindi = selectedLanguage.equals(
@@ -19,6 +20,7 @@ fun HomeBottomNavigation(
     )
 
     val items = listOf(
+        Triple("Dashboard", "dashboard", "D"),
         Triple(
             if (isHindi) "होम" else "Home",
             "home",
@@ -48,9 +50,9 @@ fun HomeBottomNavigation(
         items.forEach { (label, route, iconText) ->
 
             NavigationBarItem(
-                selected = route == "home",
+                selected = route == selectedRoute,
                 onClick = {
-                    if (route != "home") {
+                    if (route != selectedRoute) {
                         onNavigate(route)
                     }
                 },

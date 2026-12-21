@@ -17,11 +17,22 @@ sealed interface SchemeDiscoveryResult {
     data object UnexpectedResponse : SchemeDiscoveryResult
 }
 
+data class SuccessfulSchemeDiscovery(
+    val request: DiscoverSchemesRequestDto,
+    val schemes: List<Scheme>
+)
+
 interface SchemeDiscoveryRepository {
     val latestResult: StateFlow<SchemeDiscoveryResult?>
 
     // Stores the request associated with the latest successful discovery.
     val latestRequest: StateFlow<DiscoverSchemesRequestDto?>
+
+    // Stores the most recent request, including attempts that failed.
+    val latestAttemptedRequest: StateFlow<DiscoverSchemesRequestDto?>
+
+    // Request and schemes are published together and remain unchanged on failure.
+    val latestSuccessfulDiscovery: StateFlow<SuccessfulSchemeDiscovery?>
 
     suspend fun discoverSchemes(
         request: DiscoverSchemesRequestDto

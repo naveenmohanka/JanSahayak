@@ -28,9 +28,20 @@ class RemoteSchemeDiscoveryRepository(
         MutableStateFlow<DiscoverSchemesRequestDto?>(null)
     override val latestRequest = _latestRequest.asStateFlow()
 
+    private val _latestAttemptedRequest =
+        MutableStateFlow<DiscoverSchemesRequestDto?>(null)
+    override val latestAttemptedRequest = _latestAttemptedRequest.asStateFlow()
+
+    private val _latestSuccessfulDiscovery =
+        MutableStateFlow<SuccessfulSchemeDiscovery?>(null)
+    override val latestSuccessfulDiscovery =
+        _latestSuccessfulDiscovery.asStateFlow()
+
     override suspend fun discoverSchemes(
         request: DiscoverSchemesRequestDto
     ): SchemeDiscoveryResult {
+        _latestAttemptedRequest.value = request
+
         val result = try {
             api.discoverSchemes(request).toDiscoveryResult()
         } catch (cancelled: CancellationException) {
@@ -43,11 +54,15 @@ class RemoteSchemeDiscoveryRepository(
             SchemeDiscoveryResult.UnexpectedResponse
         }
 
-        _latestResult.value = result
-
         if (result is SchemeDiscoveryResult.Success) {
             _latestRequest.value = request
+            _latestSuccessfulDiscovery.value = SuccessfulSchemeDiscovery(
+                request = request,
+                schemes = result.schemes
+            )
         }
+
+        _latestResult.value = result
 
         return result
     }
