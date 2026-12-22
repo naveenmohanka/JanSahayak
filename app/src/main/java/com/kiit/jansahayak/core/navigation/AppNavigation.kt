@@ -206,7 +206,8 @@ fun AppNavigation() {
 
             composable(Routes.MITRA) {
                 MitraScreen(
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    selectedLanguage = profile.language
                 )
             }
 

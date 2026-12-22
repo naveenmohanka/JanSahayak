@@ -1,3 +1,4 @@
+
 package com.kiit.jansahayak.features.mitra
 
 import androidx.lifecycle.ViewModel
@@ -21,11 +22,13 @@ import java.io.IOException
 class MitraViewModel(
     private val schemeDiscoveryRepository: SchemeDiscoveryRepository =
         AppContainer.schemeDiscoveryRepository,
-    private val mitraRepository: MitraRepository = AppContainer.mitraRepository
+    private val mitraRepository: MitraRepository =
+        AppContainer.mitraRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MitraUiState())
     val uiState = _uiState.asStateFlow()
+
     private val submissionMutex = Mutex()
 
     init {
@@ -41,6 +44,7 @@ class MitraViewModel(
                     val selectedStillAvailable = discovery.schemes.any {
                         it.id == state.selectedSchemeId
                     }
+
                     state.copy(
                         availableSchemes = discovery.schemes,
                         selectedSchemeId = if (selectedStillAvailable) {
@@ -62,7 +66,48 @@ class MitraViewModel(
     }
 
     fun onMessageChange(message: String) {
-        _uiState.update { it.copy(messageInput = message) }
+        _uiState.update {
+            it.copy(messageInput = message)
+        }
+    }
+
+    // Voice state management
+
+    fun updateVoiceStatus(status: VoiceStatus) {
+        _uiState.update {
+            it.copy(
+                voiceStatus = status,
+                error = if (status == VoiceStatus.ERROR) it.error else null
+            )
+        }
+    }
+
+    fun setVoiceEnabled(enabled: Boolean) {
+        _uiState.update {
+            it.copy(
+                isVoiceEnabled = enabled,
+                voiceStatus = if (enabled) {
+                    VoiceStatus.IDLE
+                } else {
+                    VoiceStatus.IDLE
+                }
+            )
+        }
+    }
+
+    fun setVoiceError(message: String) {
+        _uiState.update {
+            it.copy(
+                voiceStatus = VoiceStatus.ERROR,
+                error = message
+            )
+        }
+    }
+
+    fun resetVoiceStatus() {
+        _uiState.update {
+            it.copy(voiceStatus = VoiceStatus.IDLE)
+        }
     }
 
     fun sendMessage() {
@@ -70,15 +115,19 @@ class MitraViewModel(
 
         val currentState = _uiState.value
         val message = currentState.messageInput.trim()
+
         if (message.isBlank() || currentState.isLoading) {
             submissionMutex.unlock()
             return
         }
 
-        val discovery = schemeDiscoveryRepository.latestSuccessfulDiscovery.value
+        val discovery =
+            schemeDiscoveryRepository.latestSuccessfulDiscovery.value
+
         val selectedScheme = discovery?.schemes?.firstOrNull {
             it.id == currentState.selectedSchemeId
         }
+
         if (discovery == null || selectedScheme == null) {
             _uiState.update {
                 it.copy(
@@ -91,10 +140,18 @@ class MitraViewModel(
 
         _uiState.update {
             it.copy(
-                messages = it.messages + MitraMessage(role = "user", content = message),
+                messages = it.messages + MitraMessage(
+                    role = "user",
+                    content = message
+                ),
                 messageInput = "",
                 isLoading = true,
-                error = null
+                error = null,
+                voiceStatus = if (it.voiceStatus == VoiceStatus.PROCESSING) {
+                    VoiceStatus.PROCESSING
+                } else {
+                    VoiceStatus.IDLE
+                }
             )
         }
 
@@ -105,6 +162,7 @@ class MitraViewModel(
                     message = message,
                     history = currentState.messages
                 )
+
                 val response = mitraRepository.sendMessage(request)
 
                 _uiState.update {
@@ -118,13 +176,33 @@ class MitraViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: IOException) {
-                showError("Couldn't connect to Mitra. Check your connection and try again.")
+                showError(
+                    "Couldn't connect to Mitra. Check your connection and try again."
+                )
             } catch (error: MitraRequestException) {
                 showError(error.userMessage)
             } catch (_: Exception) {
-                showError("Mitra couldn't complete that request. Please try again.")
+                showError(
+                    "Mitra couldn't complete that request. Please try again."
+                )
             } finally {
-                _uiState.update { it.copy(isLoading = false) }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        voiceStatus = if (
+                            it.voiceStatus == VoiceStatus.PROCESSING
+                        ) {
+                            if (it.error != null) {
+                                VoiceStatus.ERROR
+                            } else {
+                                VoiceStatus.PROCESSING
+                            }
+                        } else {
+                            it.voiceStatus
+                        }
+                    )
+                }
+
                 submissionMutex.unlock()
             }
         }
@@ -143,14 +221,32 @@ class MitraViewModel(
         occupation = request.occupation,
         schemeId = schemeId,
         message = message,
-        history = history.map { MitraChatMessageDto(role = it.role, content = it.content) }
+        history = history.map {
+            MitraChatMessageDto(
+                role = it.role,
+                content = it.content
+            )
+        }
     )
 
     private fun showError(message: String) {
-        _uiState.update { it.copy(error = message) }
+        _uiState.update {
+            it.copy(
+                error = message,
+                voiceStatus = if (
+                    it.voiceStatus == VoiceStatus.PROCESSING
+                ) {
+                    VoiceStatus.ERROR
+                } else {
+                    it.voiceStatus
+                }
+            )
+        }
     }
 
     fun clearError() {
-        _uiState.update { it.copy(error = null) }
+        _uiState.update {
+            it.copy(error = null)
+        }
     }
 }

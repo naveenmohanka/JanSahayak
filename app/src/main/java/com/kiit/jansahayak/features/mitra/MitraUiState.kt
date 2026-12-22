@@ -8,6 +8,14 @@ data class MitraMessage(
     val content: String
 )
 
+enum class VoiceStatus {
+    IDLE,
+    LISTENING,
+    PROCESSING,
+    SPEAKING,
+    ERROR
+}
+
 data class MitraUiState(
     val welcomeMessage: String =
         "Hello! I am Mitra. How can I help you?",
@@ -16,5 +24,9 @@ data class MitraUiState(
     val messages: List<MitraMessage> = emptyList(),
     val messageInput: String = "",
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+
+    // Voice assistant state
+    val voiceStatus: VoiceStatus = VoiceStatus.IDLE,
+    val isVoiceEnabled: Boolean = true
 )
