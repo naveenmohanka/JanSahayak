@@ -11,6 +11,7 @@ object Routes {
     const val ELIGIBILITY_RESULTS = "eligibility_results"
     const val MITRA = "mitra"
     const val SCHEMES = "schemes"
+    const val OFFICIAL_SCHEME_PORTAL = "official_scheme_portal"
     const val SCHEME_DETAIL = "scheme_detail/{schemeId}?origin={origin}"
 
     fun schemeDetail(schemeId: String, origin: String = "catalogue"): String {
@@ -25,6 +26,7 @@ object Routes {
         ELIGIBILITY,
         ELIGIBILITY_RESULTS,
         SCHEMES,
+        OFFICIAL_SCHEME_PORTAL,
         SCHEME_DETAIL,
         SAVED,
         PROFILE
