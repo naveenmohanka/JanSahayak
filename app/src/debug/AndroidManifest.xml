@@ -4,6 +4,7 @@
         <activity
             android:name=".features.auth.GatewayOperatorActivity"
             android:exported="true"
+            android:enabled="${phoneAuthEnabled}"
             android:label="JanSahayak Operator"
             android:taskAffinity="com.kiit.jansahayak.operator"
             android:launchMode="singleTask"

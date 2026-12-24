@@ -3,6 +3,7 @@ package com.kiit.jansahayak.core.navigation
 
 import androidx.compose.runtime.*
 import com.google.firebase.auth.FirebaseAuth
+import com.kiit.jansahayak.BuildConfig
 import com.kiit.jansahayak.features.auth.DemoOtpClient
 import com.kiit.jansahayak.features.auth.PhoneAuthScreen
 import androidx.compose.ui.platform.LocalContext
@@ -81,13 +82,13 @@ fun AppNavigation() {
                     scope.launch {
                         val savedProfile = profileRepository.profile.first()
 
-                        val destination =
-                            if (FirebaseAuth.getInstance().currentUser != null ||
-                                DemoOtpClient.hasValidSession(context)) {
-                                Routes.HOME
-                            } else {
-                                Routes.PHONE_AUTH
-                            }
+                        val destination = resolveStartRoute(
+                            authenticationRequired = BuildConfig.AUTH_REQUIRED,
+                            guestOnboardingCompleted = savedProfile.onboardingCompleted
+                        ) {
+                            FirebaseAuth.getInstance().currentUser != null ||
+                                DemoOtpClient.hasValidSession(context)
+                        }
 
                         navController.navigate(destination) {
                             popUpTo(Routes.SPLASH) {
@@ -99,11 +100,23 @@ fun AppNavigation() {
             }
 
             composable(Routes.PHONE_AUTH) {
-                PhoneAuthScreen(onVerified = {
-                    navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.PHONE_AUTH) { inclusive = true }
+                // Preserve the OTP route for later; also bypass it if a prior
+                // version's saved navigation state restores the login screen.
+                if (BuildConfig.AUTH_REQUIRED) {
+                    PhoneAuthScreen(onVerified = {
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(Routes.PHONE_AUTH) { inclusive = true }
+                        }
+                    })
+                } else {
+                    LaunchedEffect(Unit) {
+                        val savedProfile = profileRepository.profile.first()
+                        navController.navigate(guestStartRoute(savedProfile.onboardingCompleted)) {
+                            popUpTo(Routes.PHONE_AUTH) { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
-                })
+                }
             }
 
             composable(Routes.LANGUAGE_SELECTION) {
@@ -149,8 +162,9 @@ fun AppNavigation() {
 
             composable(Routes.PROFILE) {
                 ProfileScreen(
+                    guestMode = !BuildConfig.AUTH_REQUIRED,
                     onLogout = {
-                        scope.launch {
+                        if (BuildConfig.AUTH_REQUIRED) scope.launch {
                             withContext(Dispatchers.IO) {
                                 AppContainer.database.clearAllTables()
                                 profileRepository.clearLocalUserData()

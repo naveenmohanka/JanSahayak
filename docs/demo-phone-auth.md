@@ -1,5 +1,25 @@
 # Phone login (hackathon debug build)
 
+## Temporary guest development mode
+
+Normal debug builds skip phone login so app features can be developed and tested.
+First-time guests select their language and continue without a number or OTP.
+Returning guests go directly to Home; existing local data is not deleted.
+The Profile screen hides Logout in guest mode. The operator launcher is also
+disabled while guest mode is active. Both the manual SMS operator and Firebase
+code remain available for future authentication testing.
+
+To temporarily re-enable the original OTP flow in a debug build:
+```powershell
+.\gradlew :app:assembleDebug -PjanSahayakRequireAuth=true
+```
+
+Install that APK and restart the app. Release builds retain required authentication.
+The default debug build (`./gradlew :app:assembleDebug`) remains guest-only.
+The following phone-login instructions apply only when authentication is enabled.
+
+## OTP-enabled debug build
+
 The standard Android debug build using the hosted Render API starts with the phone
 number form. Send OTP requests an OTP; it does **not** confirm that SMS was sent.
 Enter the code received by SMS and verify to continue to Home. A successful

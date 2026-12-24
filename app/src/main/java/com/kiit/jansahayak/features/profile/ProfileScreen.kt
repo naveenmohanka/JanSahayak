@@ -35,7 +35,8 @@ fun ProfileScreen(
     onBack: () -> Unit,
     onLogout: () -> Unit = {},
     onHouseholdClick: () -> Unit = {},
-    viewModel: ProfileViewModel = viewModel()
+    viewModel: ProfileViewModel = viewModel(),
+    guestMode: Boolean = false
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val hindi = uiState.language.equals("Hindi", true)
@@ -116,6 +117,10 @@ fun ProfileScreen(
                         color = Color.DarkGray,
                         fontSize = 14.sp
                     )
+                    if (guestMode) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(t("Guest mode", "अतिथि मोड"), color = ForestGreen, fontSize = 14.sp)
+                    }
                     TextButton(onClick = {
                         name = uiState.name
                         mobile = uiState.mobileNumber
@@ -169,14 +174,16 @@ fun ProfileScreen(
                     if (index < options.lastIndex) ProfileDivider()
                 }
             }
-            OutlinedButton(
-                onClick = { showLogoutConfirmation = true },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(t("Logout", "लॉग आउट")) }
+            if (!guestMode) {
+                OutlinedButton(
+                    onClick = { showLogoutConfirmation = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(t("Logout", "लॉग आउट")) }
+            }
         }
     }
 
-    if (showLogoutConfirmation) {
+    if (!guestMode && showLogoutConfirmation) {
         AlertDialog(
             onDismissRequest = { showLogoutConfirmation = false },
             title = { Text(t("Logout?", "लॉग आउट करें?")) },

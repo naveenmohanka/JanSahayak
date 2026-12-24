@@ -8,6 +8,14 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+// Temporary development mode: keep OTP code compiled, but skip login in debug by default.
+val debugAuthRequired = providers.gradleProperty("janSahayakRequireAuth")
+    .orElse("false")
+    .get()
+require(debugAuthRequired in setOf("true", "false")) {
+    "janSahayakRequireAuth must be true or false."
+}
+
 val debugApiTarget = providers.gradleProperty("janSahayakApiTarget")
     .orElse("render")
     .get()
@@ -52,12 +60,16 @@ android {
             "\"$releaseApiBaseUrl\""
         )
 
+        buildConfigField("boolean", "AUTH_REQUIRED", "true")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         debug {
             buildConfigField("String", "API_BASE_URL", "\"$debugApiBaseUrl\"")
+            buildConfigField("boolean", "AUTH_REQUIRED", debugAuthRequired)
+            manifestPlaceholders["phoneAuthEnabled"] = debugAuthRequired
         }
 
         release {
