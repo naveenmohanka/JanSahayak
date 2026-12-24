@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,7 +25,7 @@ fun SmsGatewayDemo(onBack: () -> Unit) {
     var phone by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("SMS delivery demo", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(12.dp))
         Text("Send one test message using your Jio SIM. Review and tap Send in your SMS app.")
@@ -61,6 +63,6 @@ fun SmsGatewayDemo(onBack: () -> Unit) {
         if (code.isNotBlank()) {
             Text("Generated test code: $code (not valid for sign-in)")
         }
-        TextButton(onClick = onBack) { Text("Back to Firebase login") }
+        TextButton(onClick = onBack) { Text("Back to operator tools") }
     }
 }

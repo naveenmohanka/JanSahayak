@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -22,21 +23,19 @@ private val Cream = Color(0xFFF7EBDD)
 
 @Composable
 fun PhoneAuthScreen(onVerified: () -> Unit) {
-    var showDemoLogin by remember { mutableStateOf(false) }
-    var showSmsDemo by remember { mutableStateOf(false) }
-    if (showDemoLogin) {
-        DemoOtpLoginScreen(onBack = { showDemoLogin = false }, onVerified = onVerified)
-        return
+    var useFirebase by rememberSaveable { mutableStateOf(!DemoOtpClient.isAvailable) }
+    if (useFirebase || !DemoOtpClient.isAvailable) {
+        FirebasePhoneAuthScreen(
+            onVerified = onVerified,
+            onUseDemo = if (DemoOtpClient.isAvailable) ({ useFirebase = false }) else null
+        )
+    } else {
+        DemoOtpLoginScreen(onUseFirebase = { useFirebase = true }, onVerified = onVerified)
     }
-    var showGateway by remember { mutableStateOf(false) }
-    if (showGateway) {
-        SmsGatewayOperatorScreen(onBack = { showGateway = false })
-        return
-    }
-    if (showSmsDemo) {
-        SmsGatewayDemo(onBack = { showSmsDemo = false })
-        return
-    }
+}
+
+@Composable
+private fun FirebasePhoneAuthScreen(onVerified: () -> Unit, onUseDemo: (() -> Unit)?) {
     val activity = LocalActivity.current
     val auth = remember { FirebaseAuth.getInstance() }
     var number by remember { mutableStateOf("") }
@@ -153,14 +152,10 @@ fun PhoneAuthScreen(onVerified: () -> Unit) {
                 Text("Resend OTP")
             }
         }
-        TextButton(onClick = { showDemoLogin = true }) {
-            Text("Login with demo SMS OTP")
-        }
-        TextButton(onClick = { showGateway = true }) {
-            Text("Demo OTP gateway operator (advanced)")
-        }
-        TextButton(onClick = { showSmsDemo = true }) {
-            Text("Test Jio SIM SMS delivery (demo only)")
+        onUseDemo?.let { switch ->
+            TextButton(onClick = switch, enabled = !busy) {
+                Text("Use demo SMS login")
+            }
         }
         Text(
             "OTP is sent by Firebase. SMS limits and charges may apply.",

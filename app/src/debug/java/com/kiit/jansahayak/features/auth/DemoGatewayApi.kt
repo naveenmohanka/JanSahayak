@@ -12,7 +12,7 @@ data class QueuedDemoSms(val id: String, val phone: String, val text: String)
 
 /** Gateway operator API. The secret stays in memory; never store or log it. */
 internal object DemoGatewayApi {
-    private val client = OkHttpClient()
+    private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build()
     private const val base = "https://jansahayak-backend-bxv9.onrender.com/demo-auth/"
 
     suspend fun next(secret: String): QueuedDemoSms? = withContext(Dispatchers.IO) {
