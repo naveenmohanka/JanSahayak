@@ -51,7 +51,7 @@ fun SchemeDetailScreen(
                     Text(if (hindi) "सहेजी हुई जानकारी है; आधिकारिक स्रोत से नवीनतम जानकारी जाँचें।"
                         else "Saved information; check the official source for current details.")
                 }
-                SchemeDetails(scheme)
+                SchemeDetails(scheme, hindi)
                 if (!scheme.isPersonalized) {
                     Button(onClick = onCheckEligibility, modifier = Modifier.fillMaxWidth()) {
                         Text(if (hindi) "पात्रता जाँचें" else "Check my eligibility")
@@ -71,13 +71,14 @@ fun SchemeDetailScreen(
 }
 
 @Composable
-private fun SchemeDetails(scheme: Scheme) {
+private fun SchemeDetails(scheme: Scheme, hindi: Boolean) {
     Text("${scheme.governmentLevel} government — ${scheme.status}")
-    Text(if (scheme.isPersonalized) eligibilityLabel(scheme.eligibilityStatus)
-        else "Personal eligibility has not been checked.")
+    Text(if (scheme.isPersonalized) {
+        if (hindi) when(scheme.eligibilityStatus) { "MET" -> "पात्रता की शर्तें पूरी हैं"; "NOT_MET" -> "पात्रता की शर्तें पूरी नहीं हैं"; else -> "पात्रता की पुष्टि नहीं हुई" } else eligibilityLabel(scheme.eligibilityStatus)
+    } else if (hindi) "व्यक्तिगत पात्रता अभी जाँची नहीं गई है।" else "Personal eligibility has not been checked.")
     Text(scheme.description)
     Text(
         "Benefits: ${scheme.benefitItems.joinToString("; ").ifBlank { scheme.benefits.ifBlank { "Not listed" } }}"
     )
-    SchemeAssessmentSection(scheme)
+    SchemeAssessmentSection(scheme, isHindi = hindi)
 }

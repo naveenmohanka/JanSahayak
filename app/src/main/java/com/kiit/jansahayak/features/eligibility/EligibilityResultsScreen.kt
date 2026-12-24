@@ -25,8 +25,10 @@ private val SageGreen = Color(0xFFE8F0D9)
 fun EligibilityResultsScreen(
     uiState: EligibilityResultUiState,
     onBack: () -> Unit,
-    onSchemeClick: ((String) -> Unit)? = null
+    onSchemeClick: ((String) -> Unit)? = null,
+    selectedLanguage: String = "English"
 ) {
+    val hindi = selectedLanguage.equals("Hindi", true)
     Column(
         Modifier
             .fillMaxSize()
@@ -35,18 +37,18 @@ fun EligibilityResultsScreen(
             .padding(20.dp)
     ) {
         TextButton(onClick = onBack) {
-            Text("← Back", color = ForestGreen)
+            Text(if (hindi) "← वापस" else "← Back", color = ForestGreen)
         }
 
         Text(
-            "Scheme Results",
+            if (hindi) "योजनाओं के परिणाम" else "Scheme Results",
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             color = ForestGreen
         )
 
         Text(
-            "Schemes matching your submitted details",
+            if (hindi) "आपकी जानकारी से मेल खाने वाली योजनाएँ" else "Schemes matching your submitted details",
             color = Color.DarkGray,
             modifier = Modifier.padding(top = 6.dp, bottom = 20.dp)
         )
@@ -57,45 +59,45 @@ fun EligibilityResultsScreen(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     color = ForestGreen
                 )
-                Text("Finding relevant schemes...")
+                Text(if (hindi) "योजनाएँ खोजी जा रही हैं…" else "Finding relevant schemes...")
             }
 
             uiState.errorMessage != null -> {
                 StatusCard(
-                    "Something went wrong",
-                    uiState.errorMessage
+                    if (hindi) "कुछ समस्या आई" else "Something went wrong",
+                    eligibilityErrorText(uiState.errorMessage, hindi) ?: uiState.errorMessage
                 )
             }
 
             uiState.results.isEmpty() -> {
-                EmptyResultsCard()
+                EmptyResultsCard(hindi)
             }
 
             else -> {
                 Text(
-                    "Eligibility results are preliminary indicators, not final government approval.",
+                    if (hindi) "पात्रता परिणाम प्रारंभिक संकेत हैं, सरकारी मंज़ूरी नहीं।" else "Eligibility results are preliminary indicators, not final government approval.",
                     color = Color(0xFF9A5B20),
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
 
                 uiState.results.forEach { result ->
-                    ResultCard(result, onBack, onSchemeClick)
+                    ResultCard(result, onBack, onSchemeClick, hindi)
                 }
             }
         }
         if (!uiState.isLoading && uiState.errorMessage == null && uiState.excludedSchemes.isNotEmpty()) {
-            Text("Other schemes not included", style = MaterialTheme.typography.titleMedium,
+            Text(if (hindi) "शामिल न की गई अन्य योजनाएँ" else "Other schemes not included", style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 16.dp))
             uiState.excludedSchemes.forEach {
                 StatusCard(it.name, it.exclusionReason)
-                OfficialLink(it.officialSource, "Official information")
+                OfficialLink(it.officialSource, if (hindi) "आधिकारिक जानकारी" else "Official information")
             }
         }
     }
 }
 
 @Composable
-private fun EmptyResultsCard() {
+private fun EmptyResultsCard(hindi: Boolean) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -106,14 +108,14 @@ private fun EmptyResultsCard() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "No matching schemes found",
+                if (hindi) "मेल खाने वाली योजना नहीं मिली" else "No matching schemes found",
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 color = ForestGreen
             )
 
             Text(
-                "We could not find any active schemes matching the details submitted. You can go back and review your information.",
+                if (hindi) "दी गई जानकारी से मेल खाने वाली सक्रिय योजना नहीं मिली। वापस जाकर जानकारी जाँच सकते हैं।" else "We could not find any active schemes matching the details submitted. You can go back and review your information.",
                 color = Color.DarkGray,
                 modifier = Modifier.padding(top = 10.dp),
                 lineHeight = 22.sp
@@ -122,7 +124,7 @@ private fun EmptyResultsCard() {
             Spacer(Modifier.height(16.dp))
 
             Text(
-                "No eligibility decision has been made yet.",
+                if (hindi) "पात्रता का कोई निर्णय अभी नहीं हुआ है।" else "No eligibility decision has been made yet.",
                 color = Color(0xFF9A5B20),
                 fontWeight = FontWeight.Medium,
                 fontSize = 13.sp
@@ -151,7 +153,7 @@ private fun StatusCard(title: String, message: String) {
 }
 
 @Composable
-private fun ResultCard(result: EligibilityResult, onBack: () -> Unit, onSchemeClick: ((String) -> Unit)?) {
+private fun ResultCard(result: EligibilityResult, onBack: () -> Unit, onSchemeClick: ((String) -> Unit)?, hindi: Boolean) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -174,11 +176,11 @@ private fun ResultCard(result: EligibilityResult, onBack: () -> Unit, onSchemeCl
             Text(
                 when (result.status) {
                     EligibilityStatus.ELIGIBLE ->
-                        "Eligibility conditions met"
+                        if (hindi) "पात्रता की शर्तें पूरी हैं" else "Eligibility conditions met"
                     EligibilityStatus.NOT_ELIGIBLE ->
-                        "Eligibility conditions not met"
+                        if (hindi) "पात्रता की शर्तें पूरी नहीं हैं" else "Eligibility conditions not met"
                     EligibilityStatus.UNKNOWN ->
-                        "Eligibility not confirmed"
+                        if (hindi) "पात्रता की पुष्टि नहीं हुई" else "Eligibility not confirmed"
                 },
                 color = when (result.status) {
                     EligibilityStatus.ELIGIBLE -> ForestGreen
@@ -196,24 +198,24 @@ private fun ResultCard(result: EligibilityResult, onBack: () -> Unit, onSchemeCl
             )
 
             Text(
-                "Benefits",
+                if (hindi) "लाभ" else "Benefits",
                 fontWeight = FontWeight.Bold,
                 color = ForestGreen
             )
             Text(result.benefits)
 
             if (result.scheme != null) {
-                SchemeAssessmentSection(result.scheme, showApplicationDetails = false)
+                SchemeAssessmentSection(result.scheme, showApplicationDetails = false, isHindi = hindi)
                 if (result.status == EligibilityStatus.UNKNOWN) {
-                    TextButton(onClick = onBack) { Text("Update answers") }
+                    TextButton(onClick = onBack) { Text(if (hindi) "उत्तर बदलें" else "Update answers") }
                 }
                 if (onSchemeClick != null) {
-                    Button(onClick = { onSchemeClick(result.id) }) { Text("View documents and application steps") }
+                    Button(onClick = { onSchemeClick(result.id) }) { Text(if (hindi) "दस्तावेज़ और आवेदन प्रक्रिया देखें" else "View documents and application steps") }
                 }
             } else {
-                ResultList("Conditions", result.conditions)
-                ResultList("Required Documents", result.documents)
-                OfficialLink(result.officialUrl, "Official information")
+                ResultList(if (hindi) "शर्तें" else "Conditions", result.conditions)
+                ResultList(if (hindi) "आवश्यक दस्तावेज़" else "Required Documents", result.documents)
+                OfficialLink(result.officialUrl, if (hindi) "आधिकारिक जानकारी" else "Official information")
             }
         }
     }

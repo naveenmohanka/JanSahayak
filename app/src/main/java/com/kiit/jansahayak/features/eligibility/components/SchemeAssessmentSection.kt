@@ -13,7 +13,8 @@ import com.kiit.jansahayak.data.model.SchemeCondition
 import java.net.URI
 
 /** Use the rule's own meaning. MET is not positive when an exclusion matches. */
-internal fun ruleStatusLabel(status: String, type: String?): String = when (type?.lowercase()) {
+internal fun ruleStatusLabel(status: String, type: String?, isHindi: Boolean = false): String {
+    val label = when (type?.lowercase()) {
     "exclusion" -> when (status.uppercase()) {
         "MET" -> "Exclusion applies"
         "NOT_MET" -> "Exclusion does not apply"
@@ -29,6 +30,20 @@ internal fun ruleStatusLabel(status: String, type: String?): String = when (type
         "MET" -> "Rule matched"
         "NOT_MET" -> "Rule did not match"
         else -> "Rule not confirmed"
+    }
+    }
+    if (!isHindi) return label
+    return when (label) {
+        "Exclusion applies" -> "अपात्रता की शर्त लागू होती है"
+        "Exclusion does not apply" -> "अपात्रता की शर्त लागू नहीं होती"
+        "Exclusion not confirmed" -> "अपात्रता की शर्त की पुष्टि नहीं हुई"
+        "For information / manual verification" -> "जानकारी / मैन्युअल सत्यापन"
+        "Requirement met" -> "शर्त पूरी है"
+        "Requirement not met" -> "शर्त पूरी नहीं है"
+        "Requirement not confirmed" -> "शर्त की पुष्टि नहीं हुई"
+        "Rule matched" -> "नियम मेल खाता है"
+        "Rule did not match" -> "नियम मेल नहीं खाता"
+        else -> "नियम की पुष्टि नहीं हुई"
     }
 }
 
@@ -47,42 +62,43 @@ private fun Scheme.ruleType(condition: SchemeCondition): String? {
 }
 
 @Composable
-fun SchemeAssessmentSection(scheme: Scheme, showApplicationDetails: Boolean = true) {
+fun SchemeAssessmentSection(scheme: Scheme, showApplicationDetails: Boolean = true, isHindi: Boolean = false) {
+    fun t(en: String, hi: String) = if (isHindi) hi else en
     val details = scheme.assessmentDetails
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (details != null) {
-            Text("Availability", style = MaterialTheme.typography.titleSmall)
+            Text(t("Availability", "उपलब्धता"), style = MaterialTheme.typography.titleSmall)
             Text(when (details.availabilityStatus?.uppercase()) {
-                "AVAILABLE" -> "Availability confirmed for the matched context"
-                "UNAVAILABLE" -> "Unavailable for the matched context"
-                else -> "Availability not confirmed"
+                "AVAILABLE" -> t("Availability confirmed for the matched context", "दी गई जानकारी के अनुसार उपलब्धता की पुष्टि हुई है")
+                "UNAVAILABLE" -> t("Unavailable for the matched context", "दी गई जानकारी के अनुसार उपलब्ध नहीं")
+                else -> t("Availability not confirmed", "उपलब्धता की पुष्टि नहीं हुई")
             })
             details.availabilityMatchNote?.takeIf(String::isNotBlank)?.let { Text(it) }
             details.availabilityNote?.takeIf(String::isNotBlank)?.let { Text(it) }
 
             details.missingInformation?.takeIf { it.isNotEmpty() }?.let { fields ->
-                Text("Unanswered information", style = MaterialTheme.typography.titleSmall)
+                Text(t("Unanswered information", "अनुत्तरित जानकारी"), style = MaterialTheme.typography.titleSmall)
                 fields.distinct().forEach { field ->
                     val description = scheme.conditionResults.firstOrNull { it.field == field }?.description
                     Text("• " + (description ?: field.replace('_', ' ')))
                 }
-                Text("Go back and update your answers, or leave them unknown if unsure.",
+                Text(t("Go back and update your answers, or leave them unknown if unsure.", "उत्तर बदलने के लिए वापस जाएँ; यदि पता न हो तो अज्ञात रखें।"),
                     style = MaterialTheme.typography.bodySmall)
             }
             if (details.eligibilityGroupResults.isNotEmpty()) {
-                Text("Rule groups", style = MaterialTheme.typography.titleSmall)
+                Text(t("Rule groups", "नियम समूह"), style = MaterialTheme.typography.titleSmall)
                 details.eligibilityGroupResults.forEach { result ->
                     val ruleGroup = details.eligibilityRuleGroups.firstOrNull { it.groupId == result.groupId }
                     val title = ruleGroup?.description ?: result.groupId.replace('-', ' ')
-                    Text("$title: ${ruleStatusLabel(result.status, result.ruleType)}")
+                    Text("$title: ${ruleStatusLabel(result.status, result.ruleType, isHindi)}")
                 }
             }
         }
 
         if (scheme.conditionResults.isNotEmpty()) {
-            Text("Condition results", style = MaterialTheme.typography.titleSmall)
+            Text(t("Condition results", "शर्तों के परिणाम"), style = MaterialTheme.typography.titleSmall)
             scheme.conditionResults.forEach { condition ->
-                Text("• ${condition.description}: ${ruleStatusLabel(condition.status, scheme.ruleType(condition))}")
+                Text("• ${condition.description}: ${ruleStatusLabel(condition.status, scheme.ruleType(condition), isHindi)}")
                 details?.sourceReferences?.firstOrNull { it.sourceId == condition.sourceReferenceId }?.let {
                     OfficialLink(it.url, "Source: ${it.sourceName}")
                 }
@@ -92,7 +108,7 @@ fun SchemeAssessmentSection(scheme: Scheme, showApplicationDetails: Boolean = tr
             val groups = details?.eligibilityRuleGroups.orEmpty()
             val criteria = details?.eligibilityCriteria.orEmpty()
             if (groups.isNotEmpty() || criteria.isNotEmpty()) {
-                Text("Eligibility requirements — not assessed", style = MaterialTheme.typography.titleSmall)
+                Text(t("Eligibility requirements — not assessed", "पात्रता की शर्तें — अभी जाँची नहीं गईं"), style = MaterialTheme.typography.titleSmall)
                 if (groups.isNotEmpty()) groups.forEach { group ->
                     group.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                     group.conditions.forEach { Text("• ${it.description}") }
@@ -100,13 +116,13 @@ fun SchemeAssessmentSection(scheme: Scheme, showApplicationDetails: Boolean = tr
             }
         }
         if (showApplicationDetails) {
-            Text("Required documents", style = MaterialTheme.typography.titleSmall)
+            Text(t("Required documents", "आवश्यक दस्तावेज़"), style = MaterialTheme.typography.titleSmall)
             if (details != null && details.requiredDocumentDetails.isNotEmpty()) {
                 details.requiredDocumentDetails.forEach { doc ->
                     val requirement = when (doc.mandatory) {
-                        true -> "Required"
-                        false -> "Not mandatory"
-                        null -> "Requirement not specified"
+                        true -> t("Required", "आवश्यक")
+                        false -> t("Not mandatory", "अनिवार्य नहीं")
+                        null -> t("Requirement not specified", "आवश्यकता स्पष्ट नहीं")
                     }
                     Text("• ${doc.name} — $requirement")
                     doc.description?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -114,7 +130,7 @@ fun SchemeAssessmentSection(scheme: Scheme, showApplicationDetails: Boolean = tr
                 }
             } else {
                 Text(scheme.requiredDocuments.joinToString("\n") { "• $it" }
-                    .ifBlank { "Document list not available." })
+                    .ifBlank { t("Document list not available.", "दस्तावेज़ सूची उपलब्ध नहीं है।") })
             }
 
             if (details != null) {
@@ -125,9 +141,9 @@ fun SchemeAssessmentSection(scheme: Scheme, showApplicationDetails: Boolean = tr
                 details.applicableDistricts?.takeIf { it.isNotEmpty() }?.let {
                     Text("Applicable districts: ${it.joinToString()}")
                 }
-                ApplicationSteps("Online application guidance", details.onlineApplicationSteps)
-                ApplicationSteps("Offline application guidance", details.offlineApplicationSteps)
-                details.applicationUrl?.let { OfficialLink(it, "Open application website") }
+                ApplicationSteps(t("Online application guidance", "ऑनलाइन आवेदन मार्गदर्शन"), details.onlineApplicationSteps)
+                ApplicationSteps(t("Offline application guidance", "ऑफ़लाइन आवेदन मार्गदर्शन"), details.offlineApplicationSteps)
+                details.applicationUrl?.let { OfficialLink(it, t("Open application website", "आवेदन वेबसाइट खोलें")) }
                 details.officeDetails?.let { office ->
                     val address = listOfNotNull(office.officeName, office.address, office.district, office.state)
                     if (address.isNotEmpty()) Text("Office: ${address.joinToString()}")
@@ -135,10 +151,10 @@ fun SchemeAssessmentSection(scheme: Scheme, showApplicationDetails: Boolean = tr
                 details.contactDetails?.let { contact ->
                     contact.phone?.let { Text("Phone: $it") }
                     contact.email?.let { Text("Email: $it") }
-                    contact.website?.let { OfficialLink(it, "Contact website") }
+                    contact.website?.let { OfficialLink(it, t("Contact website", "संपर्क वेबसाइट")) }
                 }
                 if (details.sourceReferences.isNotEmpty()) {
-                    Text("Sources", style = MaterialTheme.typography.titleSmall)
+                    Text(t("Sources", "स्रोत"), style = MaterialTheme.typography.titleSmall)
                     details.sourceReferences.forEach { source ->
                         OfficialLink(source.url, source.sourceName)
                         Text("Verified on: ${source.verifiedOn}", style = MaterialTheme.typography.bodySmall)
@@ -146,9 +162,9 @@ fun SchemeAssessmentSection(scheme: Scheme, showApplicationDetails: Boolean = tr
                 }
             }
             Text("Last verified: ${scheme.lastVerified ?: "Not available"}")
-            OfficialLink(scheme.officialUrl, "Official scheme information")
+            OfficialLink(scheme.officialUrl, t("Official scheme information", "योजना की आधिकारिक जानकारी"))
             Text(scheme.finalGovernmentDecision.ifBlank {
-                "Final approval is determined by the concerned government authority, not by JanSahayak."
+                t("Final approval is determined by the concerned government authority, not by JanSahayak.", "अंतिम मंज़ूरी संबंधित सरकारी प्राधिकरण तय करता है, जनसहायक नहीं।")
             }, style = MaterialTheme.typography.bodySmall)
         }
     }

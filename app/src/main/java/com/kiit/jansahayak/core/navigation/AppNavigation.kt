@@ -199,7 +199,8 @@ fun AppNavigation() {
                 EligibilityResultsScreen(
                     uiState = resultState,
                     onBack = { navController.popBackStack() },
-                    onSchemeClick = { id -> navController.navigate(Routes.schemeDetail(id, "assessment")) }
+                    onSchemeClick = { id -> navController.navigate(Routes.schemeDetail(id, "assessment")) },
+                    selectedLanguage = profile.language
                 )
             }
 

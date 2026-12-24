@@ -164,7 +164,7 @@ class EligibilityViewModel(
             district = form.district.trim(),
             panchayat = form.panchayat.trim()
                 .takeIf(String::isNotEmpty),
-            issue = form.issue.trim(),
+            issue = canonicalIssueCategory(form.issue),
             income = form.income.trim().toDoubleOrNull(),
             occupation = form.occupation.trim()
                 .takeIf(String::isNotEmpty),
