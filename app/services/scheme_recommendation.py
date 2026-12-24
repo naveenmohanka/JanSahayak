@@ -135,6 +135,8 @@ def build_recommendation(scheme, user_details):
             for group in eligibility["eligibility_group_results"]
         ],
 
+        "missing_information": eligibility["missing_information"],
+
         "final_government_decision": FINAL_DECISION_MESSAGE,
 
         # Structured document information

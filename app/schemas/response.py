@@ -1,4 +1,4 @@
-﻿
+
 from datetime import date
 from typing import Optional, Literal
 
@@ -54,6 +54,7 @@ class SchemeRecommendationResponse(BaseModel):
     eligibility_group_results: list[EligibilityGroupResult] = Field(
         default_factory=list
     )
+    missing_information: list[str] = Field(default_factory=list)
     final_government_decision: str
 
     required_document_details: list[RequiredDocument] = Field(

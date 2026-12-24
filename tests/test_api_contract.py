@@ -140,3 +140,27 @@ def test_existing_request_without_farmer_profile_is_valid():
     )
 
     assert response.status_code == 200
+
+
+def test_missing_information_is_exposed_without_treating_false_as_missing():
+    response = client.post(
+        "/discover-schemes",
+        json={
+            "state": "Bihar",
+            "district": "Patna",
+            "issue": "agriculture",
+            "farmer_profile": {
+                "family_has_cultivable_land": True,
+                "family_has_income_tax_payer": False,
+            },
+        },
+    )
+    assert response.status_code == 200
+    scheme = next(
+        scheme for scheme in response.json()["recommendations"]
+        if scheme["scheme_id"] == "PM-KISAN-001"
+    )
+    assert scheme["eligibility_status"] == "UNKNOWN"
+    assert "family_has_cultivable_land" not in scheme["missing_information"]
+    assert "family_has_income_tax_payer" not in scheme["missing_information"]
+    assert "family_is_institutional_landholder" in scheme["missing_information"]
