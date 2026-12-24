@@ -55,8 +55,8 @@ fun GuestOnboardingScreen(
             fontSize = 16.sp
         )
         Text(
-            if (isHindi) "इस संस्करण में मोबाइल सत्यापन उपलब्ध नहीं है। अतिथि के रूप में जारी रखने के लिए मोबाइल नंबर या OTP की आवश्यकता नहीं है। योजना की खोज और मित्र चैट के दौरान आपके द्वारा दी गई जानकारी सेवा को भेजी जाएगी।"
-            else "Mobile verification is not available in this version. No phone number or OTP is needed to continue. Information you enter for scheme discovery and Mitra chat is sent to the service.",
+            if (isHindi) "इस संस्करण में मोबाइल सत्यापन उपलब्ध नहीं है। अतिथि के रूप में जारी रखने के लिए मोबाइल नंबर या OTP की आवश्यकता नहीं है। योजना की खोज और मित्र चैट की जानकारी जनसहायक सेवा को भेजी जाती है। मित्र जवाब बनाने के लिए Google Gemini इस्तेमाल करता है। चैट में आधार, बैंक विवरण, पासवर्ड या OTP न डालें।"
+            else "Mobile verification is not available in this version. No phone number or OTP is needed to continue. Scheme discovery and Mitra chat information is sent to the JanSahayak service. Mitra uses Google Gemini for replies. Do not share Aadhaar, bank details, passwords or OTPs in chat.",
             color = Color.DarkGray
         )
         if (saveFailed) {

@@ -70,6 +70,11 @@ class MitraViewModel(
         }
     }
 
+    // Voice recognition only prepares an editable draft; explicit send is required.
+    fun onVoiceTranscription(text: String) {
+        _uiState.update { it.withVoiceTranscript(text) }
+    }
+
     // Voice state management
 
     fun updateVoiceStatus(status: VoiceStatus) {

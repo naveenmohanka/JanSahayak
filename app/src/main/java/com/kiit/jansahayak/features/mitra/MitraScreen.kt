@@ -65,9 +65,8 @@ fun MitraScreen(
             context = context,
 
             onResult = { spokenText ->
-                viewModel.onMessageChange(spokenText)
-                viewModel.updateVoiceStatus(VoiceStatus.PROCESSING)
-                viewModel.sendMessage()
+                // Let the user review or edit the recognition result before sending.
+                viewModel.onVoiceTranscription(spokenText)
             },
 
             onError = { message ->
@@ -232,7 +231,7 @@ fun MitraScreen(
                     }
 
                     Text(
-                        "Your personal scheme assistant",
+                        if (language == "Hindi") "आपका योजना सहायक" else "Your scheme assistant",
                         color = ForestGreen,
                         fontSize = 12.sp,
                         maxLines = 1,
@@ -284,9 +283,9 @@ fun MitraScreen(
 
             Text(
                 if (language == "Hindi") {
-                    "आप क्या जानना चाहेंगे?"
+                    "Google Gemini से AI जवाब मिलते हैं। बोलकर लिखे पाठ को भेजने से पहले जाँचें। आधार, बैंक विवरण, पासवर्ड या OTP न डालें।"
                 } else {
-                    "What would you like to know?"
+                    "AI replies use Google Gemini. Review voice text before sending; do not share Aadhaar, bank details, passwords or OTPs."
                 },
                 modifier = Modifier.padding(
                     start = 20.dp,
@@ -722,6 +721,7 @@ fun MitraScreen(
                     onClick = viewModel::sendMessage,
                     enabled = state.messageInput.isNotBlank() &&
                             state.selectedSchemeId.isNotBlank() &&
+                            state.voiceStatus != VoiceStatus.LISTENING &&
                             !state.isLoading,
                     modifier = Modifier
                         .size(48.dp)

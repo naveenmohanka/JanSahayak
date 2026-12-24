@@ -30,3 +30,10 @@ data class MitraUiState(
     val voiceStatus: VoiceStatus = VoiceStatus.IDLE,
     val isVoiceEnabled: Boolean = true
 )
+
+/** A recognition result is local draft text, not a sent message. */
+internal fun MitraUiState.withVoiceTranscript(text: String): MitraUiState {
+    if (isLoading) return copy(voiceStatus = VoiceStatus.IDLE)
+    val draft = listOf(messageInput.trim(), text.trim()).filter { it.isNotBlank() }.joinToString(" ")
+    return copy(messageInput = draft, voiceStatus = VoiceStatus.IDLE)
+}
