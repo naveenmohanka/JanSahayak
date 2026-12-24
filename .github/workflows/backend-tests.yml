@@ -1,7 +1,7 @@
 name: Backend regression tests
 on:
   push:
-    branches: [integration/stage2-discovery-contract, integration/stage2-backend-release, jan-sahayak-backend]
+    branches: [integration/stage2-discovery-contract, integration/stage2-backend-release, integration/public-catalogue-api, jan-sahayak-backend]
   pull_request:
     branches: [phase-c-local-development, jan-sahayak-backend]
 permissions:

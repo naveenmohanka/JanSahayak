@@ -5,7 +5,9 @@ from app.services.scheme_discovery import (
 )
 from app.services.eligibility_service import evaluate_scheme_eligibility
 from app.engine.availability_engine import check_availability
-from app.schemas.response import SchemeDiscoveryResponse
+from app.schemas.response import SchemeDiscoveryResponse, SchemeCatalogueResponse
+from app.services.scheme_catalogue import load_schemes
+from app.schemas.scheme import SchemeStatus
 
 
 FINAL_DECISION_MESSAGE = (
@@ -236,3 +238,23 @@ def recommend_schemes(user_details):
     )
 
     return response.model_dump(mode="json")
+
+
+def get_public_catalogue():
+    """Return active public scheme metadata without assessing any individual."""
+    entries = []
+    for scheme in sorted(load_schemes(), key=lambda item: item.name.casefold()):
+        if scheme.status != SchemeStatus.ACTIVE:
+            continue
+        item = build_recommendation(scheme, {})
+        # A catalogue entry is not a result for an individual or a region.
+        item.update(
+            eligibility_status="UNKNOWN",
+            condition_results=[],
+            eligibility_group_results=[],
+            missing_information=[],
+            availability_status="UNKNOWN",
+            availability_match_note=None,
+        )
+        entries.append(item)
+    return SchemeCatalogueResponse(total_schemes=len(entries), schemes=entries)

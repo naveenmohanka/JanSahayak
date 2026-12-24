@@ -114,3 +114,9 @@ class SchemeDiscoveryResponse(BaseModel):
     excluded_schemes: list[ExcludedSchemeResponse] = Field(
         default_factory=list
     )
+
+
+class SchemeCatalogueResponse(BaseModel):
+    """Public catalogue only, not a personalized eligibility result."""
+    total_schemes: int
+    schemes: list[SchemeRecommendationResponse]
