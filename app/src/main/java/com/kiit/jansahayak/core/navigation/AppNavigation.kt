@@ -272,7 +272,8 @@ fun AppNavigation() {
                     name = entry.arguments?.getString("name").orEmpty(),
                     location = entry.arguments?.getString("location").orEmpty(),
                     members = entry.arguments?.getInt("members") ?: 0,
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    selectedLanguage = profile.language
                 )
             }
         }

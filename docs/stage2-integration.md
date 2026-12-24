@@ -18,3 +18,9 @@ Backend contract: phase-c-local-development (b13c549), plus integration/stage2-d
 4. Verify release configuration with :app:assembleRelease and the intended endpoint before distribution.
 
 The Android build could not be run in the cloud workspace: the Gradle wrapper download failed (network unreachable), and no Android SDK is installed. The new Android tests have not been executed. Full localization, real authentication, household field expansion, deployment and end-to-end testing are still separate work.
+
+## Household persistence follow-up
+
+The existing foreign-key relation cascades deletes from household to members. Room's old REPLACE insert on households could delete the parent and silently remove its children. The DAO now uses Upsert to update in place, and member edits/deletes are scoped to the primary household. Add/edit forms persist optional age, gender, occupation and annual income without treating blank answers as zero. No new Room columns were required, so database version 2 and its existing migration remain unchanged.
+
+FamilyMemberDraftTest covers explicit zero, missing values and invalid values. HouseholdPersistenceTest creates an isolated test database, edits the parent and a member, reopens it, and checks deletion, nullable fields and preserved child rows. The Android CI workflow compiles the instrumentation APK and runs unit tests; the instrumentation suite itself still requires a device/emulator.
