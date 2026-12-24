@@ -3,7 +3,9 @@ package com.kiit.jansahayak.core.navigation
 
 import androidx.compose.runtime.*
 import com.google.firebase.auth.FirebaseAuth
+import com.kiit.jansahayak.features.auth.DemoOtpClient
 import com.kiit.jansahayak.features.auth.PhoneAuthScreen
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
@@ -43,6 +45,7 @@ import com.kiit.jansahayak.ui.components.GlobalMitraButton
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     val profileRepository = remember {
@@ -79,7 +82,8 @@ fun AppNavigation() {
                         val savedProfile = profileRepository.profile.first()
 
                         val destination =
-                            if (FirebaseAuth.getInstance().currentUser != null) {
+                            if (FirebaseAuth.getInstance().currentUser != null ||
+                                DemoOtpClient.hasValidSession(context)) {
                                 Routes.HOME
                             } else {
                                 Routes.PHONE_AUTH
@@ -152,6 +156,7 @@ fun AppNavigation() {
                                 profileRepository.clearLocalUserData()
                             }
                             FirebaseAuth.getInstance().signOut()
+                            DemoOtpClient.clear(context)
                             navController.navigate(Routes.PHONE_AUTH) {
                                 popUpTo(Routes.HOME) { inclusive = true }
                                 launchSingleTop = true
