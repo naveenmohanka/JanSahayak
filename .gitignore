@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firebase Android client configuration is installed locally, not in public GitHub.
+/app/google-services.json
