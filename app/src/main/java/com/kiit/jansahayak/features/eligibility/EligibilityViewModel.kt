@@ -230,6 +230,15 @@ class EligibilityViewModel(
                     }
                 }
 
+                SchemeDiscoveryResult.FarmerContractUnavailable -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Farmer scheme checks require an updated server. Your answers are saved; try again later or turn off farmer information for a general search."
+                        )
+                    }
+                }
+
                 SchemeDiscoveryResult.UnexpectedResponse -> {
                     _uiState.update {
                         it.copy(

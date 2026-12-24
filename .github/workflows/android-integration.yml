@@ -76,4 +76,6 @@ jobs:
               if "farmer_profile" not in schemas.get(model, {}).get("properties", {}):
                   raise SystemExit(f"Hosted backend missing Stage 2 farmer_profile in {model}")
           print("Hosted discovery and Mitra schemas accept farmer_profile")
+          if "farmer_profile_v1" not in health.get("capabilities", []):
+              raise SystemExit("Hosted backend lacks farmer contract capability confirmation")
           PYTHON

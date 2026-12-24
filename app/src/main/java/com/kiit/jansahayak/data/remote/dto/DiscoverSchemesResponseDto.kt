@@ -5,7 +5,8 @@ import com.google.gson.annotations.SerializedName
 data class DiscoverSchemesResponseDto(
     @SerializedName("total_schemes_found") val totalSchemesFound: Int? = null,
     @SerializedName("recommendations") val recommendations: List<SchemeRecommendationDto>? = null,
-    @SerializedName("excluded_schemes") val excludedSchemes: List<ExcludedSchemeDto>? = null
+    @SerializedName("excluded_schemes") val excludedSchemes: List<ExcludedSchemeDto>? = null,
+    @SerializedName("farmer_profile_processed") val farmerProfileProcessed: Boolean? = null
 )
 
 data class SchemeRecommendationDto(

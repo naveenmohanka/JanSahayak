@@ -30,3 +30,7 @@ FamilyMemberDraftTest covers explicit zero, missing values and invalid values. H
 The original demo OTP accepted any six digits without sending SMS. Onboarding now explicitly enters a local guest profile without collecting a phone number or implying authentication. Previously saved profiles and optional contact numbers are retained, but numbers are labelled unverified. Real identity verification requires a configured authentication provider; no authentication backend or credentials have been fabricated.
 
 The hosted service returned healthy but its OpenAPI UserDetails model lacks farmer_profile (GitHub Actions run 51517512497); the Stage 2 backend needs a separate verified deployment before live farmer discovery can work. API 37 is published in the SDK repository as platforms;android-37.0, which CI now installs without changing targetSdk or compileSdk.
+
+## Safe compatibility with older deployments
+
+Farmer-specific requests now require the health capability farmer_profile_v1 before sending farmer data. Discovery also checks farmer_profile_processed=true before storing a successful context or showing results. Older or inconsistent deployments produce an explicit unavailable message; general discovery does not require this capability. Mitra performs the same capability check before sending farmer-specific context. Tests cover the old-server rejection and the accepted new response.

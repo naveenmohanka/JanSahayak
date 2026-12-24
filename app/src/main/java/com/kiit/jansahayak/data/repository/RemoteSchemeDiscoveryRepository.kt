@@ -43,7 +43,18 @@ class RemoteSchemeDiscoveryRepository(
         _latestAttemptedRequest.value = request
 
         val result = try {
-            api.discoverSchemes(request).toDiscoveryResult()
+            if (request.farmerProfile != null) {
+                val health = api.health()
+                if (!health.isSuccessful) {
+                    SchemeDiscoveryResult.HttpError(health.code())
+                } else if (health.body()?.supportsFarmerProfile() != true) {
+                    SchemeDiscoveryResult.FarmerContractUnavailable
+                } else {
+                    api.discoverSchemes(request).toDiscoveryResult(requireFarmerContract = true)
+                }
+            } else {
+                api.discoverSchemes(request).toDiscoveryResult()
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: IOException) {
@@ -69,10 +80,15 @@ class RemoteSchemeDiscoveryRepository(
     }
 }
 
-private fun Response<DiscoverSchemesResponseDto>.toDiscoveryResult(): SchemeDiscoveryResult {
+private fun Response<DiscoverSchemesResponseDto>.toDiscoveryResult(
+    requireFarmerContract: Boolean = false
+): SchemeDiscoveryResult {
     if (!isSuccessful) return SchemeDiscoveryResult.HttpError(code())
 
     val body = body() ?: return SchemeDiscoveryResult.UnexpectedResponse
+    if (requireFarmerContract && body.farmerProfileProcessed != true) {
+        return SchemeDiscoveryResult.FarmerContractUnavailable
+    }
     val recommendations = body.recommendations
         ?: return SchemeDiscoveryResult.UnexpectedResponse
     val total = body.totalSchemesFound

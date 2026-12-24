@@ -61,6 +61,9 @@ class SchemesViewModel(
                     is SchemeDiscoveryResult.NetworkError -> showRemoteError(
                         "Remote schemes could not be loaded. Check your connection and retry. Showing available schemes."
                     )
+                    SchemeDiscoveryResult.FarmerContractUnavailable -> showRemoteError(
+                        "Farmer scheme checks are not available on this server yet. Showing previously available schemes."
+                    )
                     SchemeDiscoveryResult.UnexpectedResponse -> showRemoteError(
                         "Remote schemes could not be loaded because the server response was invalid. Showing available schemes."
                     )

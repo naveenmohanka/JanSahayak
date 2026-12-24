@@ -5,11 +5,15 @@ import com.google.gson.JsonParser
 import com.google.gson.JsonSyntaxException
 import com.kiit.jansahayak.data.mapper.toDomain
 import com.kiit.jansahayak.data.remote.api.JanSahayakApi
+import com.kiit.jansahayak.data.remote.dto.BackendHealthDto
+import com.kiit.jansahayak.data.remote.dto.FarmerProfileDto
 import com.kiit.jansahayak.data.remote.dto.DiscoverSchemesRequestDto
 import com.kiit.jansahayak.data.remote.dto.DiscoverSchemesResponseDto
 import com.kiit.jansahayak.data.remote.dto.MitraChatRequestDto
 import com.kiit.jansahayak.data.remote.dto.MitraChatResponseDto
 import com.kiit.jansahayak.data.remote.dto.SchemeRecommendationDto
+import com.kiit.jansahayak.data.repository.MitraRepository
+import com.kiit.jansahayak.data.repository.MitraRequestException
 import com.kiit.jansahayak.data.repository.RemoteSchemeDiscoveryRepository
 import com.kiit.jansahayak.data.repository.SchemeDiscoveryResult
 import kotlinx.coroutines.CancellationException
@@ -136,6 +140,7 @@ class DiscoverSchemesDtoTest {
     fun repositoryKeepsLastSuccessfulContextWhenLaterDiscoveryFails() = runBlocking {
         var callCount = 0
         val api = object : JanSahayakApi {
+            override suspend fun health(): Response<BackendHealthDto> = error("General discovery should not call health")
             override suspend fun discoverSchemes(
                 request: DiscoverSchemesRequestDto
             ): Response<DiscoverSchemesResponseDto> {
@@ -179,6 +184,7 @@ class DiscoverSchemesDtoTest {
         assertEquals(SchemeDiscoveryResult.HttpError(503), repository(httpError).discoverSchemes(request()))
 
         val networkRepository = RemoteSchemeDiscoveryRepository(object : JanSahayakApi {
+            override suspend fun health(): Response<BackendHealthDto> = error("General discovery should not call health")
             override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
                 throw IOException("offline")
             }
@@ -192,6 +198,7 @@ class DiscoverSchemesDtoTest {
     @Test
     fun repositoryMapsMalformedJsonAndRethrowsCancellation() = runBlocking {
         val malformedRepository = RemoteSchemeDiscoveryRepository(object : JanSahayakApi {
+            override suspend fun health(): Response<BackendHealthDto> = error("General discovery should not call health")
             override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
                 throw JsonSyntaxException("bad json")
             }
@@ -202,6 +209,7 @@ class DiscoverSchemesDtoTest {
         assertEquals(SchemeDiscoveryResult.UnexpectedResponse, malformedRepository.discoverSchemes(request()))
 
         val cancelledRepository = RemoteSchemeDiscoveryRepository(object : JanSahayakApi {
+            override suspend fun health(): Response<BackendHealthDto> = error("General discovery should not call health")
             override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
                 throw CancellationException("cancel")
             }
@@ -217,8 +225,64 @@ class DiscoverSchemesDtoTest {
         }
     }
 
+    @Test
+    fun farmerRequestsRequireAnUpdatedServerAndExplicitProcessingAcknowledgement() = runBlocking {
+        var discoverCalls = 0
+        var capability = BackendHealthDto(status = "healthy")
+        var processed: Boolean? = null
+        val api = object : JanSahayakApi {
+            override suspend fun health() = Response.success(capability)
+            override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> {
+                discoverCalls++
+                return Response.success(DiscoverSchemesResponseDto(
+                    totalSchemesFound = 0, recommendations = emptyList(), farmerProfileProcessed = processed
+                ))
+            }
+            override suspend fun chatWithMitra(request: MitraChatRequestDto): Response<MitraChatResponseDto> =
+                error("Not used by this test")
+        }
+        val repository = RemoteSchemeDiscoveryRepository(api)
+        val farmerRequest = request().copy(farmerProfile = FarmerProfileDto(familyHasIncomeTaxPayer = false))
+        assertEquals(SchemeDiscoveryResult.FarmerContractUnavailable, repository.discoverSchemes(farmerRequest))
+        assertEquals(0, discoverCalls)
+        capability = BackendHealthDto("healthy", listOf("farmer_profile_v1"))
+        assertEquals(SchemeDiscoveryResult.FarmerContractUnavailable, repository.discoverSchemes(farmerRequest))
+        assertEquals(1, discoverCalls)
+        processed = true
+        assertTrue(repository.discoverSchemes(farmerRequest) is SchemeDiscoveryResult.Success)
+        assertEquals(farmerRequest, repository.latestSuccessfulDiscovery.value?.request)
+        assertEquals(2, discoverCalls)
+    }
+
+    @Test
+    fun farmerMitraDoesNotSendContextToAnOlderServer() = runBlocking {
+        var chatCalls = 0
+        val api = object : JanSahayakApi {
+            override suspend fun health() = Response.success(BackendHealthDto("healthy"))
+            override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto): Response<DiscoverSchemesResponseDto> =
+                error("Not used by this test")
+            override suspend fun chatWithMitra(request: MitraChatRequestDto): Response<MitraChatResponseDto> {
+                chatCalls++
+                error("Farmer profile should not be sent to an older server")
+            }
+        }
+        val request = MitraChatRequestDto(
+            state = "Bihar", district = "Patna", issue = "agriculture",
+            schemeId = "PM-KISAN-001", message = "Am I eligible?",
+            farmerProfile = FarmerProfileDto(familyHasIncomeTaxPayer = false)
+        )
+        try {
+            MitraRepository(api).sendMessage(request)
+            throw AssertionError("Expected a farmer contract error")
+        } catch (expected: MitraRequestException) {
+            assertTrue(expected.userMessage.contains("not available"))
+        }
+        assertEquals(0, chatCalls)
+    }
+
     private fun repository(response: Response<DiscoverSchemesResponseDto>) =
         RemoteSchemeDiscoveryRepository(object : JanSahayakApi {
+            override suspend fun health(): Response<BackendHealthDto> = error("General discovery should not call health")
             override suspend fun discoverSchemes(request: DiscoverSchemesRequestDto) = response
 
             override suspend fun chatWithMitra(request: MitraChatRequestDto): Response<MitraChatResponseDto> =

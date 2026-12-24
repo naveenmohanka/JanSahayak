@@ -16,6 +16,7 @@ sealed interface SchemeDiscoveryResult {
 
     data class HttpError(val statusCode: Int) : SchemeDiscoveryResult
     data class NetworkError(val message: String?) : SchemeDiscoveryResult
+    data object FarmerContractUnavailable : SchemeDiscoveryResult
     data object UnexpectedResponse : SchemeDiscoveryResult
 }
 

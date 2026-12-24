@@ -15,6 +15,14 @@ class MitraRepository(
     suspend fun sendMessage(
         request: MitraChatRequestDto
     ): MitraChatResponseDto {
+        if (request.farmerProfile != null) {
+            val health = api.health()
+            if (!health.isSuccessful || health.body()?.supportsFarmerProfile() != true) {
+                throw MitraRequestException(
+                    "Farmer-specific Mitra advice is not available on this server yet. Please try again after the service update."
+                )
+            }
+        }
         val response = api.chatWithMitra(request)
 
         if (response.isSuccessful) {
