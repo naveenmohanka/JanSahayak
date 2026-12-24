@@ -33,6 +33,7 @@ internal enum class ProfileAction {
 @Composable
 fun ProfileScreen(
     onBack: () -> Unit,
+    onLogout: () -> Unit = {},
     onHouseholdClick: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
@@ -52,6 +53,7 @@ fun ProfileScreen(
     var activeAction by activeActionState
     val settingsErrorState = remember { mutableStateOf(false) }
     var settingsError by settingsErrorState
+    var showLogoutConfirmation by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = WarmIvory,
@@ -167,7 +169,33 @@ fun ProfileScreen(
                     if (index < options.lastIndex) ProfileDivider()
                 }
             }
+            OutlinedButton(
+                onClick = { showLogoutConfirmation = true },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(t("Logout", "लॉग आउट")) }
         }
+    }
+
+    if (showLogoutConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showLogoutConfirmation = false },
+            title = { Text(t("Logout?", "लॉग आउट करें?")) },
+            text = { Text(t(
+                "You will need to verify your phone again. Local data is not deleted.",
+                "दोबारा फोन सत्यापन करना होगा। इस डिवाइस का डेटा नहीं मिटेगा।"
+            )) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showLogoutConfirmation = false
+                    onLogout()
+                }) { Text(t("Logout", "लॉग आउट")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutConfirmation = false }) {
+                    Text(t("Cancel", "रद्द करें"))
+                }
+            }
+        )
     }
 
     ProfileDialogs(
