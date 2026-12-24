@@ -1,0 +1,53 @@
+name: Live Stage 2 backend smoke test
+on:
+  push:
+    branches: [integration/stage2-live-smoke]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check live service using synthetic data only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import time
+          import urllib.request
+          base = "https://jansahayak-backend-bxv9.onrender.com/"
+          def call(path, body=None):
+              for attempt in range(2):
+                  try:
+                      request = urllib.request.Request(base + path, data=json.dumps(body).encode() if body is not None else None, headers={"Content-Type": "application/json"})
+                      with urllib.request.urlopen(request, timeout=70) as response:
+                          return json.load(response)
+                  except OSError:
+                      if attempt == 1:
+                          raise
+                      time.sleep(5)
+          health = call("health")
+          assert health.get("status") == "healthy", "Service is not healthy"
+          assert "farmer_profile_v1" in health.get("capabilities", []), "Stage 2 capability missing"
+          print("PASS: live health and farmer contract capability")
+          schemas = call("openapi.json")["components"]["schemas"]
+          for name in ("UserDetails", "MitraChatRequest"):
+              assert "farmer_profile" in schemas[name]["properties"], name
+          print("PASS: discovery and Mitra farmer request schemas")
+          general = {"state": "Bihar", "district": "Patna", "issue": "agriculture"}
+          legacy = call("discover-schemes", general)
+          assert legacy.get("farmer_profile_processed") is False
+          assert legacy["total_schemes_found"] == len(legacy["recommendations"])
+          print("PASS: general discovery stays backward compatible")
+          payload = dict(general, farmer_profile={"family_has_cultivable_land": True, "family_has_income_tax_payer": False})
+          result = call("discover-schemes", payload)
+          assert result.get("farmer_profile_processed") is True
+          scheme = next(item for item in result["recommendations"] if item["scheme_id"] == "PM-KISAN-001")
+          assert scheme["eligibility_status"] == "UNKNOWN"
+          missing = scheme["missing_information"]
+          assert "family_has_cultivable_land" not in missing
+          assert "family_has_income_tax_payer" not in missing
+          assert "family_is_institutional_landholder" in missing
+          print("PASS: discovery applied farmer profile, explicit false distinct from unknown")
+          PY
