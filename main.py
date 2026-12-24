@@ -4,7 +4,8 @@ from typing import Optional
 
 from fastapi import FastAPI
 
-from app.services.scheme_recommendation import recommend_schemes
+from app.services.scheme_recommendation import recommend_schemes, get_public_catalogue
+from app.schemas.response import SchemeCatalogueResponse
 from app.schemas.farmer_profile import FarmerProfile
 from app.api.mitra import router as mitra_router
 
@@ -75,3 +76,9 @@ def discover_user_schemes(user: UserDetails):
     response = recommend_schemes(user_data)
     response["farmer_profile_processed"] = user.farmer_profile is not None
     return response
+
+
+@app.get("/catalogue", response_model=SchemeCatalogueResponse)
+def public_catalogue():
+    """Browse active government schemes without submitting a personal profile."""
+    return get_public_catalogue()
