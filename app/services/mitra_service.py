@@ -61,10 +61,16 @@ RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
 
 def generate_with_retry(client, conversation):
+    model = os.getenv("MITRA_MODEL", "").strip()
+    if not model:
+        raise MitraUnavailableError(
+            "Mitra model is not configured. Please set MITRA_MODEL in the environment."
+        )
+
     for attempt in range(MAX_ATTEMPTS):
         try:
             return client.models.generate_content(
-                model=os.getenv("MITRA_MODEL"),
+                model=model,
                 contents=json.dumps(conversation, ensure_ascii=False),
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_INSTRUCTION,

@@ -11,6 +11,11 @@ from app.services.mitra_service import (
 )
 
 
+@pytest.fixture(autouse=True)
+def configured_test_model(monkeypatch):
+    monkeypatch.setenv("MITRA_MODEL", "test-model")
+
+
 def make_api_error(status_code):
     return errors.APIError(
         code=status_code,
@@ -105,3 +110,26 @@ def test_does_not_retry_non_retryable_error(monkeypatch):
 
     assert client.models.generate_content.call_count == 1
     sleep_mock.assert_not_called()
+
+def test_missing_mitra_model_fails_before_provider_call(monkeypatch):
+    client = Mock()
+    monkeypatch.delenv("MITRA_MODEL", raising=False)
+    with pytest.raises(MitraUnavailableError, match="Mitra model is not configured"):
+        generate_with_retry(client, {"message": "Hello"})
+    client.models.generate_content.assert_not_called()
+
+
+def test_blank_mitra_model_fails_before_provider_call(monkeypatch):
+    client = Mock()
+    monkeypatch.setenv("MITRA_MODEL", "  ")
+    with pytest.raises(MitraUnavailableError, match="Mitra model is not configured"):
+        generate_with_retry(client, {"message": "Hello"})
+    client.models.generate_content.assert_not_called()
+
+
+def test_model_configuration_is_stripped_and_forwarded(monkeypatch):
+    client = Mock()
+    client.models.generate_content.return_value = Mock(text="Reply")
+    monkeypatch.setenv("MITRA_MODEL", "  test-model  ")
+    generate_with_retry(client, {"message": "Hello"})
+    assert client.models.generate_content.call_args.kwargs["model"] == "test-model"
