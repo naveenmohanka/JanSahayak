@@ -25,6 +25,28 @@ jobs:
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
           packages: 'platform-tools platforms;android-37.0'
+      - name: Generate CI-only Firebase configuration (no real SMS credentials)
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = {
+              "project_info": {
+                  "project_number": "123456789012",
+                  "project_id": "jansahayak-ci-only",
+                  "storage_bucket": "jansahayak-ci-only.appspot.com"
+              },
+              "client": [{
+                  "client_info": {
+                      "mobilesdk_app_id": "1:123456789012:android:0123456789abcdef012345",
+                      "android_client_info": {"package_name": "com.kiit.jansahayak"}
+                  },
+                  "api_key": [{"current_key": "CI_ONLY_NOT_A_REAL_FIREBASE_KEY"}]
+              }],
+              "configuration_version": "1"
+          }
+          Path("app/google-services.json").write_text(json.dumps(config))
+          PYTHON
       - name: Verify Gradle wrapper
         run: bash gradlew --version
       - name: Run unit tests and build APKs
