@@ -23,10 +23,32 @@ class EligibilityCondition(BaseModel):
     operator: Optional[str] = None
     value: Optional[Any] = None
     description: str
+
     evaluation_mode: Literal[
         "automatic", "manual", "informational"
     ] = "automatic"
+
+    rule_type: Literal[
+        "inclusion", "exclusion", "informational"
+    ] = "inclusion"
+
     source_reference_id: Optional[str] = None
+
+
+class EligibilityRuleGroup(BaseModel):
+    group_id: str
+
+    rule_type: Literal[
+        "inclusion", "exclusion", "informational"
+    ] = "inclusion"
+
+    operator: Literal["all", "any"] = "all"
+
+    description: Optional[str] = None
+
+    conditions: list[EligibilityCondition] = Field(
+        default_factory=list
+    )
 
 
 class RequiredDocument(BaseModel):
@@ -54,6 +76,27 @@ class SourceReference(BaseModel):
     url: HttpUrl
     verified_on: date
 
+    applicable_states: Optional[list[str]] = None
+    applicable_districts: Optional[list[str]] = None
+    applicable_period: Optional[str] = None
+
+
+class SchemeAvailability(BaseModel):
+    state: Optional[str] = None
+    district: Optional[str] = None
+    insurance_unit: Optional[str] = None
+
+    crop: Optional[str] = None
+    season: Optional[str] = None
+    crop_year: Optional[str] = None
+
+    status: Literal[
+        "available", "unavailable", "unknown"
+    ] = "unknown"
+
+    notification_reference_id: Optional[str] = None
+    verified_on: Optional[date] = None
+
 
 class OfficeDetails(BaseModel):
     office_name: Optional[str] = None
@@ -72,28 +115,42 @@ class Scheme(BaseModel):
     scheme_id: str
     name: str
     government_level: SchemeLevel
+
     applicable_states: list[str]
     applicable_districts: Optional[list[str]] = None
+
+    # Standardized primary category; issue_categories remains
+    # unchanged for backward compatibility.
+    category: Optional[str] = None
     issue_categories: list[str]
+
     description: str
     benefits: list[str]
 
+    # Legacy flat eligibility conditions.
     eligibility_criteria: list[EligibilityCondition] = Field(
+        default_factory=list
+    )
+
+    # New grouped rules support ALL/ANY and exclusions.
+    eligibility_rule_groups: list[EligibilityRuleGroup] = Field(
         default_factory=list
     )
 
     # Preserve Android's existing List<String> contract.
     required_documents: list[str] = Field(default_factory=list)
 
-    # Store structured document information separately.
+    # Structured document information.
     required_document_details: list[RequiredDocument] = Field(
         default_factory=list
     )
 
     application_url: Optional[HttpUrl] = None
+
     online_application_steps: list[ApplicationStep] = Field(
         default_factory=list
     )
+
     offline_application_steps: list[ApplicationStep] = Field(
         default_factory=list
     )
@@ -102,9 +159,20 @@ class Scheme(BaseModel):
     office_details: Optional[OfficeDetails] = None
     contact_details: Optional[ContactDetails] = None
 
+    # Human-readable availability explanation.
     availability_note: Optional[str] = None
 
+    # Structured availability, independent of eligibility.
+    availability_records: list[SchemeAvailability] = Field(
+        default_factory=list
+    )
+
     official_source: HttpUrl
-    source_references: list[SourceReference] = Field(default_factory=list)
+
+    source_references: list[SourceReference] = Field(
+        default_factory=list
+    )
+
     last_verified: Optional[date] = None
+
     status: SchemeStatus
