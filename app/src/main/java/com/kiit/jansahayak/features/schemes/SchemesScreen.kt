@@ -30,6 +30,7 @@ private val SageGreen = Color(0xFFE8F0D9)
 fun SchemesScreen(
     onBack: () -> Unit,
     onSchemeClick: (String) -> Unit,
+    onOfficialPortal: () -> Unit,
     viewModel: SchemesViewModel = viewModel(),
     selectedLanguage: String = "English"
 ) {
@@ -107,6 +108,11 @@ fun SchemesScreen(
                             if (isHindi) "योजनाओं की जानकारी देखें; पात्रता की अलग से जाँच करें।" else "Browse active schemes. Check eligibility separately.",
                             color = ForestGreen,
                             fontSize = 13.sp
+                        )
+                        Text(
+                            if (isHindi) "इस सूची में ${schemes.size} योजनाएँ" else "${schemes.size} schemes in this app catalogue",
+                            color = ForestGreen,
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -236,6 +242,8 @@ fun SchemesScreen(
                     searchQuery = ""
                 }
             )
+            item { OfficialSchemePortalButton(isHindi, onOfficialPortal) }
         }
     }
 }
+
