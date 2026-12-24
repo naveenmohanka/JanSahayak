@@ -23,6 +23,11 @@ private val Cream = Color(0xFFF7EBDD)
 @Composable
 fun PhoneAuthScreen(onVerified: () -> Unit) {
     var showSmsDemo by remember { mutableStateOf(false) }
+    var showGateway by remember { mutableStateOf(false) }
+    if (showGateway) {
+        SmsGatewayOperatorScreen(onBack = { showGateway = false })
+        return
+    }
     if (showSmsDemo) {
         SmsGatewayDemo(onBack = { showSmsDemo = false })
         return
@@ -142,6 +147,9 @@ fun PhoneAuthScreen(onVerified: () -> Unit) {
             TextButton(onClick = { sendOtp(resend = true) }, enabled = !busy) {
                 Text("Resend OTP")
             }
+        }
+        TextButton(onClick = { showGateway = true }) {
+            Text("Demo OTP gateway operator (advanced)")
         }
         TextButton(onClick = { showSmsDemo = true }) {
             Text("Test Jio SIM SMS delivery (demo only)")
