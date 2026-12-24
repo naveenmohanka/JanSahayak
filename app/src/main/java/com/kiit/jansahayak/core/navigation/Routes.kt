@@ -3,6 +3,7 @@ package com.kiit.jansahayak.core.navigation
 
 object Routes {
     const val SPLASH = "splash"
+    const val PHONE_AUTH = "phone_auth"
     const val LANGUAGE_SELECTION = "language_selection"
     // Retain the old route identifier for restored navigation state.
     const val GUEST_ONBOARDING = "phone_verification"
