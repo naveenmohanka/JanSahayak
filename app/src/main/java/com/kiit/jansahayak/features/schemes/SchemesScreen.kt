@@ -30,6 +30,7 @@ private val SageGreen = Color(0xFFE8F0D9)
 fun SchemesScreen(
     onBack: () -> Unit,
     onSchemeClick: (String) -> Unit,
+    onOfficialPortal: () -> Unit,
     viewModel: SchemesViewModel = viewModel(),
     selectedLanguage: String = "English"
 ) {
@@ -236,7 +237,7 @@ fun SchemesScreen(
                     searchQuery = ""
                 }
             )
-            item { OfficialSchemePortalButton(isHindi) }
+            item { OfficialSchemePortalButton(isHindi, onOfficialPortal) }
         }
     }
 }
