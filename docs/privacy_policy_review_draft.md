@@ -7,7 +7,7 @@
 ## About JanSahayak
 JanSahayak helps people discover Indian government schemes and understand indicative eligibility. It is not a government authority, does not grant benefits, and does not guarantee eligibility or approval.
 
-**Data controller/operator legal name and address:** [VERIFY AND INSERT BEFORE PUBLICATION].
+**Operator:** JanSahayak is independently operated by an individual, not a registered company or organization (confirmed by the project owner). **Individual operator's legal/public name and any legally required address:** [VERIFY AND INSERT BEFORE PUBLICATION].
 
 ## Information handled by the Android app
 The current app allows entry of a name, optional unverified mobile number, address, language preference, household/family-member details, farmer-profile answers, and saved schemes. The app stores profile preferences and farmer answers using Android DataStore and household and saved-scheme records using a local Room database.
@@ -45,7 +45,7 @@ This policy will be updated when actual data practices or service providers chan
 ---
 
 ## Release blockers — remove this section only after verifying each item
-- [ ] Confirm legal operator/controller identity and contact/address requirements.
+- [ ] Confirm the individual operator's public/legal name and any applicable contact/address requirements.
 - [ ] Audit actual backend request logs, storage, retention, deletion requests and provider terms.
 - [ ] Verify Gemini and device speech data disclosures and any additional SDKs.
 - [ ] Test backup and device-transfer exclusions for DataStore and Room on supported Android versions.
