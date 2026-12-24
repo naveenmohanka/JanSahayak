@@ -1,45 +1,44 @@
 package com.kiit.jansahayak.data.local
 
 import android.database.sqlite.SQLiteConstraintException
+import android.database.sqlite.SQLiteDatabase
+import android.content.Context
 import androidx.room.Room
-import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.json.JSONObject
+import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class JanSahayakMigrationTest {
 
-    @get:Rule
-    val migrationHelper = MigrationTestHelper(
-        InstrumentationRegistry.getInstrumentation(),
-        JanSahayakDatabase::class.java
-    )
-
     @Test
     fun migrate1To2_preservesDataAndMatchesCurrentRoomSchema() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val databaseName = "jansahayak-migration-1-2-test"
+        val databaseName = "jansahayak-migration-${UUID.randomUUID()}.db"
         context.deleteDatabase(databaseName)
 
-        val version1 = migrationHelper.createDatabase(databaseName, 1)
-        version1.execSQL(
-            "INSERT INTO households (householdId, name, location) VALUES (?, ?, ?)",
-            arrayOf<Any?>("primary", "Test Family", "Supaul")
-        )
-        version1.execSQL(
-            "INSERT INTO family_members (id, householdId, name, relationship, age) VALUES (?, ?, ?, ?, ?)",
-            arrayOf<Any?>("member-1", "primary", "Asha", "Daughter", 19)
-        )
-        version1.execSQL(
-            "INSERT INTO family_members (id, householdId, name, relationship, age) VALUES (?, ?, ?, ?, ?)",
-            arrayOf<Any?>("member-2", "primary", "Ravi", "Son", 16)
-        )
-        version1.close()
+        // Reconstruct the exact exported Room v1 schema using Android SQLite.
+        // Room's MigrationTestHelper currently has an incompatible transitive
+        // kotlinx.serialization dependency on the test runner.
+        createVersion1Database(context, databaseName).use { version1 ->
+            version1.execSQL(
+                "INSERT INTO households (householdId, name, location) VALUES (?, ?, ?)",
+                arrayOf<Any?>("primary", "Test Family", "Supaul")
+            )
+            version1.execSQL(
+                "INSERT INTO family_members (id, householdId, name, relationship, age, gender, occupation, annualIncome) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                arrayOf<Any?>("member-1", "primary", "Asha", "Daughter", 19, "Female", "Student", 0.0)
+            )
+            version1.execSQL(
+                "INSERT INTO family_members (id, householdId, name, relationship, age) VALUES (?, ?, ?, ?, ?)",
+                arrayOf<Any?>("member-2", "primary", "Ravi", "Son", 16)
+            )
+        }
 
         val roomDatabase = Room.databaseBuilder(
             context,
@@ -53,6 +52,7 @@ class JanSahayakMigrationTest {
         try {
             // Opening through Room executes MIGRATION_1_2 and validates the v2 entity schema.
             val migrated = roomDatabase.openHelper.writableDatabase
+            assertEquals(2, migrated.version)
 
             migrated.query(
                 "SELECT name, location FROM households WHERE householdId = 'primary'"
@@ -63,16 +63,20 @@ class JanSahayakMigrationTest {
             }
 
             migrated.query(
-                "SELECT name, relationship, age FROM family_members ORDER BY id"
+                "SELECT name, relationship, age, gender, occupation, annualIncome FROM family_members ORDER BY id"
             ).use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals("Asha", cursor.getString(0))
                 assertEquals("Daughter", cursor.getString(1))
                 assertEquals(19, cursor.getInt(2))
+                assertEquals("Female", cursor.getString(3))
+                assertEquals("Student", cursor.getString(4))
+                assertEquals(0.0, cursor.getDouble(5), 0.0)
                 assertTrue(cursor.moveToNext())
                 assertEquals("Ravi", cursor.getString(0))
                 assertEquals("Son", cursor.getString(1))
                 assertEquals(16, cursor.getInt(2))
+                assertTrue(cursor.isNull(3) && cursor.isNull(4) && cursor.isNull(5))
                 assertTrue(!cursor.moveToNext())
             }
 
@@ -91,6 +95,38 @@ class JanSahayakMigrationTest {
         } finally {
             roomDatabase.close()
             context.deleteDatabase(databaseName)
+        }
+    }
+
+    private fun createVersion1Database(context: Context, name: String): SQLiteDatabase {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        val schemaPath = "${JanSahayakDatabase::class.java.name}/1.json"
+        val exported = assets.open(schemaPath).bufferedReader().use { JSONObject(it.readText()) }
+        val schema = exported.getJSONObject("database")
+        assertEquals(1, schema.getInt("version"))
+        val path = context.getDatabasePath(name)
+        check(path.parentFile?.let { it.isDirectory || it.mkdirs() } == true)
+        val db = SQLiteDatabase.openOrCreateDatabase(path, null)
+        try {
+            db.setForeignKeyConstraintsEnabled(true)
+            val entities = schema.getJSONArray("entities")
+            for (i in 0 until entities.length()) {
+                val entity = entities.getJSONObject(i)
+                val table = entity.getString("tableName")
+                db.execSQL(entity.getString("createSql").replace("\${TABLE_NAME}", table))
+                val indices = entity.optJSONArray("indices")
+                if (indices != null) for (j in 0 until indices.length()) {
+                    db.execSQL(indices.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", table))
+                }
+            }
+            val setup = schema.getJSONArray("setupQueries")
+            for (i in 0 until setup.length()) db.execSQL(setup.getString(i))
+            db.version = schema.getInt("version")
+            return db
+        } catch (error: Throwable) {
+            db.close()
+            context.deleteDatabase(name)
+            throw error
         }
     }
 

@@ -27,7 +27,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Exercise isolated persistence and migration tests
+      - name: Exercise persistence, migration and live Stage 2 connectivity
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 35
@@ -36,7 +36,7 @@ jobs:
           disable-animations: true
           script: >-
             bash gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest
-            -Pandroid.testInstrumentationRunnerArguments.class=com.kiit.jansahayak.FarmerProfilePersistenceTest,com.kiit.jansahayak.GuestOnboardingPersistenceTest,com.kiit.jansahayak.data.local.HouseholdPersistenceTest,com.kiit.jansahayak.data.local.JanSahayakMigrationTest
+            -Pandroid.testInstrumentationRunnerArguments.class=com.kiit.jansahayak.FarmerProfilePersistenceTest,com.kiit.jansahayak.GuestOnboardingPersistenceTest,com.kiit.jansahayak.data.local.HouseholdPersistenceTest,com.kiit.jansahayak.data.local.JanSahayakMigrationTest,com.kiit.jansahayak.Stage2LiveConnectivityTest
       - name: Upload device test reports
         if: always()
         uses: actions/upload-artifact@v4
