@@ -30,8 +30,6 @@ object Routes {
         PROFILE
     )
 
-    const val DASHBOARD = "dashboard"
-
     const val HOUSEHOLD_PROFILE =
         "household/{name}/{location}/{members}"
 

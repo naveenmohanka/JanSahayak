@@ -20,7 +20,6 @@ fun HomeBottomNavigation(
     )
 
     val items = listOf(
-        Triple("Dashboard", "dashboard", "D"),
         Triple(
             if (isHindi) "होम" else "Home",
             "home",
