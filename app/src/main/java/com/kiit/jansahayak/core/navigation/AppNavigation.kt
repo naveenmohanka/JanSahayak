@@ -199,7 +199,7 @@ fun AppNavigation() {
                 EligibilityResultsScreen(
                     uiState = resultState,
                     onBack = { navController.popBackStack() },
-                    onSchemeClick = { id -> navController.navigate("scheme_detail/${android.net.Uri.encode(id)}") }
+                    onSchemeClick = { id -> navController.navigate(Routes.schemeDetail(id, "assessment")) }
                 )
             }
 
@@ -214,8 +214,9 @@ fun AppNavigation() {
                 SchemesScreen(
                     onBack = { navController.popBackStack() },
                     onSchemeClick = { schemeId ->
-                        navController.navigate("scheme_detail/$schemeId")
-                    }
+                        navController.navigate(Routes.schemeDetail(schemeId))
+                    },
+                    selectedLanguage = profile.language
                 )
             }
 
@@ -224,19 +225,28 @@ fun AppNavigation() {
                 arguments = listOf(
                     navArgument("schemeId") {
                         type = NavType.StringType
+                    },
+                    navArgument("origin") {
+                        type = NavType.StringType
+                        defaultValue = "catalogue"
                     }
                 )
             ) { entry ->
                 SchemeDetailScreen(
                     schemeId = entry.arguments
                         ?.getString("schemeId").orEmpty(),
-                    onBack = { navController.popBackStack() }
+                    origin = entry.arguments?.getString("origin") ?: "catalogue",
+                    onBack = { navController.popBackStack() },
+                    onCheckEligibility = { navController.navigate(Routes.ELIGIBILITY) },
+                    selectedLanguage = profile.language
                 )
             }
 
             composable(Routes.SAVED) {
                 SavedSchemesScreen(
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onSchemeClick = { navController.navigate(Routes.schemeDetail(it, "saved")) },
+                    selectedLanguage = profile.language
                 )
             }
 

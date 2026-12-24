@@ -76,6 +76,13 @@ jobs:
               if "farmer_profile" not in schemas.get(model, {}).get("properties", {}):
                   raise SystemExit(f"Hosted backend missing Stage 2 farmer_profile in {model}")
           print("Hosted discovery and Mitra schemas accept farmer_profile")
+          catalogue = get("catalogue")
+          entries = catalogue["schemes"]
+          assert catalogue["total_schemes"] == len(entries)
+          assert all(item["status"] == "active" and item["eligibility_status"] == "UNKNOWN"
+                     and not item["condition_results"] for item in entries)
+          assert {"PM-KISAN-001", "PMFBY-001"} <= {item["scheme_id"] for item in entries}
+          print("Hosted public catalogue returns active unassessed scheme metadata")
           if "farmer_profile_v1" not in health.get("capabilities", []):
               raise SystemExit("Hosted backend lacks farmer contract capability confirmation")
           PYTHON

@@ -88,6 +88,17 @@ fun SchemeAssessmentSection(scheme: Scheme, showApplicationDetails: Boolean = tr
                 }
             }
         }
+        if (!scheme.isPersonalized && showApplicationDetails) {
+            val groups = details?.eligibilityRuleGroups.orEmpty()
+            val criteria = details?.eligibilityCriteria.orEmpty()
+            if (groups.isNotEmpty() || criteria.isNotEmpty()) {
+                Text("Eligibility requirements — not assessed", style = MaterialTheme.typography.titleSmall)
+                if (groups.isNotEmpty()) groups.forEach { group ->
+                    group.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                    group.conditions.forEach { Text("• ${it.description}") }
+                } else criteria.forEach { Text("• ${it.description}") }
+            }
+        }
         if (showApplicationDetails) {
             Text("Required documents", style = MaterialTheme.typography.titleSmall)
             if (details != null && details.requiredDocumentDetails.isNotEmpty()) {

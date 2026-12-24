@@ -35,6 +35,7 @@ fun SchemeRecommendationDto.toDomain(): Scheme {
         conditionResults = mappedConditions,
         finalGovernmentDecision = requireNotNull(finalGovernmentDecision),
         lastVerified = lastVerified,
-        assessmentDetails = toAssessmentDetails()
+        assessmentDetails = toAssessmentDetails(),
+        isPersonalized = true
     )
 }

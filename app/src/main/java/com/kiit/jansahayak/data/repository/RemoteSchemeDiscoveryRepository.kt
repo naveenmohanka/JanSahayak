@@ -110,7 +110,7 @@ private fun Response<DiscoverSchemesResponseDto>.toDiscoveryResult(
     )
 }
 
-private fun SchemeRecommendationDto.hasExpectedStructure(): Boolean {
+internal fun SchemeRecommendationDto.hasExpectedStructure(): Boolean {
     val validGovernmentLevels = setOf("central", "state")
     val validSchemeStatuses = setOf("active", "inactive", "under_review")
     val validEligibilityStatuses = setOf("MET", "NOT_MET", "UNKNOWN")

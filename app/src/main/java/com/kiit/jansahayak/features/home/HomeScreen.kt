@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kiit.jansahayak.core.navigation.Routes
 import com.kiit.jansahayak.features.home.components.EligibilitySection
 import com.kiit.jansahayak.features.home.components.HomeBottomNavigation
 import com.kiit.jansahayak.features.home.components.HomeHeader
@@ -72,8 +73,9 @@ fun HomeScreen(
                     uiState = uiState,
                     selectedLanguage = selectedLanguage,
                     onSchemeClick = { schemeId ->
-                        onNavigate("scheme_detail/$schemeId")
-                    }
+                        onNavigate(Routes.schemeDetail(schemeId))
+                    },
+                    onRetry = homeViewModel::retryCatalogue
                 )
 
                 EligibilitySection(

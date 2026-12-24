@@ -11,7 +11,12 @@ object Routes {
     const val ELIGIBILITY_RESULTS = "eligibility_results"
     const val MITRA = "mitra"
     const val SCHEMES = "schemes"
-    const val SCHEME_DETAIL = "scheme_detail/{schemeId}"
+    const val SCHEME_DETAIL = "scheme_detail/{schemeId}?origin={origin}"
+
+    fun schemeDetail(schemeId: String, origin: String = "catalogue"): String {
+        require(origin in setOf("catalogue", "assessment", "saved"))
+        return "scheme_detail/${android.net.Uri.encode(schemeId)}?origin=$origin"
+    }
     const val SAVED = "saved"
     const val PROFILE = "profile"
 

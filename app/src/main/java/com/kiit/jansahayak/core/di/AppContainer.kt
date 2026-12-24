@@ -5,7 +5,8 @@ import android.content.Context
 import androidx.room.Room
 import com.kiit.jansahayak.data.local.JanSahayakDatabase
 import com.kiit.jansahayak.data.remote.network.RetrofitClient
-import com.kiit.jansahayak.data.repository.FakeSchemeRepository
+import com.kiit.jansahayak.data.repository.RemoteCatalogueRepository
+import com.kiit.jansahayak.data.repository.FileCatalogueCache
 import com.kiit.jansahayak.data.repository.HouseholdRepository
 import com.kiit.jansahayak.data.repository.MitraRepository
 import com.kiit.jansahayak.data.repository.ProfilePreferencesRepository
@@ -45,7 +46,7 @@ object AppContainer {
     }
 
     val schemeRepository: SchemeRepository by lazy {
-        FakeSchemeRepository()
+        RemoteCatalogueRepository(RetrofitClient.schemeCatalogueApi, FileCatalogueCache(applicationContext))
     }
 
     val schemeDiscoveryRepository: SchemeDiscoveryRepository by lazy {

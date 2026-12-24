@@ -34,3 +34,12 @@ The hosted service returned healthy but its OpenAPI UserDetails model lacks farm
 ## Safe compatibility with older deployments
 
 Farmer-specific requests now require the health capability farmer_profile_v1 before sending farmer data. Discovery also checks farmer_profile_processed=true before storing a successful context or showing results. Older or inconsistent deployments produce an explicit unavailable message; general discovery does not require this capability. Mitra performs the same capability check before sending farmer-specific context. Tests cover the old-server rejection and the accepted new response.
+
+
+## Live deployment and public browsing
+
+Stage 2 backend release PR #7 deployed and validated against the live Render service. Android application revision 31e6afa passed unit, build, hosted contract, migration, persistence, and live discovery tests. Backend PR #8 adds public GET /catalogue; its 82-test suite passed and the new Render deployment is live.
+
+Home and browse no longer use a hardcoded sample repository. They retrieve active, unassessed public catalogue metadata from the backend. A validated public-only snapshot is stored atomically under noBackupFilesDir, reused briefly, and explicitly labeled when cached. A refresh action updates it; if no trustworthy public cache or backend response is available, display unavailable rather than sample schemes. Personal scheme discovery is a separate screen; only its explicitly marked navigation opens a current assessment. Bookmarks retain public metadata only and are always labeled saved information, not a current eligibility decision.
+
+The catalogue intentionally presents the two active records in the current verified backend catalogue, PM-KISAN and PMFBY. PM-KUSUM is under review and not shown as active. Additional government schemes require actual source and rule verification. Full multilingual scheme content and real SMS authentication remain later work.

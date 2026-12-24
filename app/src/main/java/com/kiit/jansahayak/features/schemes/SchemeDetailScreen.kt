@@ -1,20 +1,14 @@
-
 package com.kiit.jansahayak.features.schemes
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,60 +20,64 @@ import com.kiit.jansahayak.features.eligibility.components.SchemeAssessmentSecti
 fun SchemeDetailScreen(
     schemeId: String,
     onBack: () -> Unit,
+    origin: String = "catalogue",
+    onCheckEligibility: () -> Unit = {},
+    selectedLanguage: String = "English",
     viewModel: SchemeDetailViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(schemeId) {
-        viewModel.load(schemeId)
-    }
+    val hindi = selectedLanguage.equals("Hindi", true)
+    LaunchedEffect(schemeId, origin) { viewModel.load(schemeId, origin) }
 
     Column(
-        Modifier
-            .fillMaxSize()
-            .background(Color(0xFFF7EBDD))
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+        Modifier.fillMaxSize().background(Color(0xFFF7EBDD))
+            .verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Scheme Details", color = Color(0xFF174B37))
-
+        TextButton(onClick = onBack) { Text(if (hindi) "← वापस" else "← Back") }
         when {
-            state.isLoading -> Text("Loading scheme details...")
-
-            state.scheme == null -> Text("Scheme details are not available.")
-
+            state.isLoading -> CircularProgressIndicator()
+            state.scheme == null -> {
+                Text(if (hindi) "योजना की जानकारी उपलब्ध नहीं है।" else "Scheme details are not available.")
+                TextButton(onClick = { viewModel.load(schemeId, origin, force = true) }) {
+                    Text(if (hindi) "दोबारा प्रयास करें" else "Retry")
+                }
+            }
             else -> {
-                SchemeDetails(state.scheme!!)
-
-                Button(onClick = { viewModel.toggleSaved() }) {
-                    Text(
-                        if (state.isSaved) "Remove from Saved"
-                        else "Save Scheme"
-                    )
+                val scheme = requireNotNull(state.scheme)
+                Text(scheme.name, style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold, color = Color(0xFF174B37))
+                if (state.isSnapshot) {
+                    Text(if (hindi) "सहेजी हुई जानकारी है; आधिकारिक स्रोत से नवीनतम जानकारी जाँचें।"
+                        else "Saved information; check the official source for current details.")
+                }
+                SchemeDetails(scheme)
+                if (!scheme.isPersonalized) {
+                    Button(onClick = onCheckEligibility, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (hindi) "पात्रता जाँचें" else "Check my eligibility")
+                    }
+                }
+                OutlinedButton(onClick = viewModel::toggleSaved, enabled = !state.isSaving, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (state.isSaved) {
+                        if (hindi) "सहेजी सूची से हटाएँ" else "Remove from Saved"
+                    } else {
+                        if (hindi) "योजना सहेजें" else "Save Scheme"
+                    })
                 }
             }
         }
-
-        Button(onClick = onBack) {
-            Text("Back")
-        }
+        state.error?.takeIf { state.scheme != null }?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }
 
 @Composable
 private fun SchemeDetails(scheme: Scheme) {
-    Text(scheme.name, color = Color(0xFF174B37))
-    Text("${scheme.governmentLevel} government - ${scheme.status}")
-    Text(eligibilityLabel(scheme.eligibilityStatus))
+    Text("${scheme.governmentLevel} government — ${scheme.status}")
+    Text(if (scheme.isPersonalized) eligibilityLabel(scheme.eligibilityStatus)
+        else "Personal eligibility has not been checked.")
     Text(scheme.description)
-
     Text(
-        "Benefits: ${
-            scheme.benefitItems.joinToString("; ")
-                .ifBlank { scheme.benefits.ifBlank { "Not listed" } }
-        }"
+        "Benefits: ${scheme.benefitItems.joinToString("; ").ifBlank { scheme.benefits.ifBlank { "Not listed" } }}"
     )
-
     SchemeAssessmentSection(scheme)
 }
