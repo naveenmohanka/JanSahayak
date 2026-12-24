@@ -17,6 +17,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 import com.kiit.jansahayak.core.di.AppContainer
 import com.kiit.jansahayak.data.repository.ProfilePreferences
@@ -144,10 +146,16 @@ fun AppNavigation() {
             composable(Routes.PROFILE) {
                 ProfileScreen(
                     onLogout = {
-                        FirebaseAuth.getInstance().signOut()
-                        navController.navigate(Routes.PHONE_AUTH) {
-                            popUpTo(Routes.HOME) { inclusive = true }
-                            launchSingleTop = true
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                AppContainer.database.clearAllTables()
+                                profileRepository.clearLocalUserData()
+                            }
+                            FirebaseAuth.getInstance().signOut()
+                            navController.navigate(Routes.PHONE_AUTH) {
+                                popUpTo(Routes.HOME) { inclusive = true }
+                                launchSingleTop = true
+                            }
                         }
                     },
                     onBack = { navController.popBackStack() },
