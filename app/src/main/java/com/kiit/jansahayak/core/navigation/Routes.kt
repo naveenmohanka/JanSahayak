@@ -4,13 +4,19 @@ package com.kiit.jansahayak.core.navigation
 object Routes {
     const val SPLASH = "splash"
     const val LANGUAGE_SELECTION = "language_selection"
-    const val PHONE_VERIFICATION = "phone_verification"
+    // Retain the old route identifier for restored navigation state.
+    const val GUEST_ONBOARDING = "phone_verification"
     const val HOME = "home"
     const val ELIGIBILITY = "eligibility"
     const val ELIGIBILITY_RESULTS = "eligibility_results"
     const val MITRA = "mitra"
     const val SCHEMES = "schemes"
-    const val SCHEME_DETAIL = "scheme_detail/{schemeId}"
+    const val SCHEME_DETAIL = "scheme_detail/{schemeId}?origin={origin}"
+
+    fun schemeDetail(schemeId: String, origin: String = "catalogue"): String {
+        require(origin in setOf("catalogue", "assessment", "saved"))
+        return "scheme_detail/${android.net.Uri.encode(schemeId)}?origin=$origin"
+    }
     const val SAVED = "saved"
     const val PROFILE = "profile"
 
@@ -23,8 +29,6 @@ object Routes {
         SAVED,
         PROFILE
     )
-
-    const val DASHBOARD = "dashboard"
 
     const val HOUSEHOLD_PROFILE =
         "household/{name}/{location}/{members}"

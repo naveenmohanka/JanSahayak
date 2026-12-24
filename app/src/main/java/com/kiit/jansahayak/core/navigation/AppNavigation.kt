@@ -24,7 +24,6 @@ import com.kiit.jansahayak.features.eligibility.EligibilityResultsScreen
 import com.kiit.jansahayak.features.eligibility.EligibilityResult
 import com.kiit.jansahayak.features.eligibility.EligibilityResultUiState
 import com.kiit.jansahayak.features.eligibility.EligibilityStatus
-import com.kiit.jansahayak.features.dashboard.DashboardScreen
 import com.kiit.jansahayak.features.home.HomeScreen
 import com.kiit.jansahayak.features.mitra.MitraScreen
 import com.kiit.jansahayak.features.profile.ProfileScreen
@@ -34,7 +33,7 @@ import com.kiit.jansahayak.features.schemes.SchemeDetailScreen
 import com.kiit.jansahayak.features.schemes.SchemesScreen
 import com.kiit.jansahayak.features.splash.SplashScreen
 import com.kiit.jansahayak.features.onboarding.LanguageSelectionScreen
-import com.kiit.jansahayak.features.onboarding.PhoneVerificationScreen
+import com.kiit.jansahayak.features.onboarding.GuestOnboardingScreen
 import com.kiit.jansahayak.ui.components.GlobalMitraButton
 
 @Composable
@@ -95,25 +94,20 @@ fun AppNavigation() {
                 LanguageSelectionScreen { language ->
                     scope.launch {
                         profileRepository.saveLanguage(language)
-                        navController.navigate(Routes.PHONE_VERIFICATION)
+                        navController.navigate(Routes.GUEST_ONBOARDING)
                     }
                 }
             }
 
-            composable(Routes.PHONE_VERIFICATION) {
-                PhoneVerificationScreen(
+            composable(Routes.GUEST_ONBOARDING) {
+                GuestOnboardingScreen(
                     selectedLanguage = profile.language,
                     onBack = { navController.popBackStack() },
-                    onContinue = { phoneNumber ->
-                        scope.launch {
-                            profileRepository.completeDemoOnboarding(
-                                phoneNumber
-                            )
-
-                            navController.navigate(Routes.HOME) {
-                                popUpTo(Routes.LANGUAGE_SELECTION) {
-                                    inclusive = true
-                                }
+                    onContinue = {
+                        profileRepository.completeGuestOnboarding()
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(Routes.LANGUAGE_SELECTION) {
+                                inclusive = true
                             }
                         }
                     }
@@ -127,117 +121,13 @@ fun AppNavigation() {
                 )
             }
 
-            composable(Routes.DASHBOARD) {
-                DashboardScreen(
-                    selectedLanguage = profile.language,
-                    onNavigate = { route ->
-                        navController.navigate(route) {
-                            launchSingleTop = true
-                        }
-                    },
-                    onManageHousehold = {
-                        navController.navigate(
-                            Routes.householdProfile(
-                                name = "",
-                                location = "",
-                                members = 0
-                            )
-                        )
-                    }
-                )
-            }
-
-            composable(Routes.ELIGIBILITY) {
-                val eligibilityViewModel: EligibilityViewModel = viewModel()
-
-                EligibilityScreen(
-                    onBack = { navController.popBackStack() },
-                    onContinue = {
-                        navController.navigate(Routes.ELIGIBILITY_RESULTS)
-                    },
-                    viewModel = eligibilityViewModel
-                )
-            }
-
-            composable(Routes.ELIGIBILITY_RESULTS) {
-                val eligibilityEntry = remember(navController) {
-                    navController.getBackStackEntry(Routes.ELIGIBILITY)
-                }
-
-                val eligibilityViewModel: EligibilityViewModel =
-                    viewModel(eligibilityEntry)
-
-                val eligibilityState by
-                eligibilityViewModel.uiState.collectAsStateWithLifecycle()
-
-                val results = remember(eligibilityState.schemes) {
-                    eligibilityState.schemes.map { scheme ->
-                        EligibilityResult(
-                            id = scheme.id,
-                            schemeName = scheme.name,
-                            category = scheme.category,
-                            status = when (
-                                scheme.eligibilityStatus.uppercase()
-                            ) {
-                                "MET" -> EligibilityStatus.ELIGIBLE
-                                "NOT_MET" -> EligibilityStatus.NOT_ELIGIBLE
-                                else -> EligibilityStatus.UNKNOWN
-                            },
-                            benefits = scheme.benefits,
-                            conditions = scheme.eligibility,
-                            documents = scheme.requiredDocuments,
-                            officialUrl = scheme.officialUrl
-                        )
-                    }
-                }
-
-                val resultState = EligibilityResultUiState(
-                    results = results,
-                    isLoading = eligibilityState.isLoading,
-                    errorMessage = eligibilityState.error,
-                    isSampleData = false
-                )
-
-                EligibilityResultsScreen(
-                    uiState = resultState,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-
-            composable(Routes.MITRA) {
-                MitraScreen(
-                    onBack = { navController.popBackStack() },
-                    selectedLanguage = profile.language
-                )
-            }
-
-            composable(Routes.SCHEMES) {
-                SchemesScreen(
-                    onBack = { navController.popBackStack() },
-                    onSchemeClick = { schemeId ->
-                        navController.navigate("scheme_detail/$schemeId")
-                    }
-                )
-            }
-
-            composable(
-                route = Routes.SCHEME_DETAIL,
-                arguments = listOf(
-                    navArgument("schemeId") {
-                        type = NavType.StringType
-                    }
-                )
-            ) { entry ->
-                SchemeDetailScreen(
-                    schemeId = entry.arguments
-                        ?.getString("schemeId").orEmpty(),
-                    onBack = { navController.popBackStack() }
-                )
-            }
+            eligibilityAndSchemeRoutes(navController, profile.language)
 
             composable(Routes.SAVED) {
                 SavedSchemesScreen(
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onSchemeClick = { navController.navigate(Routes.schemeDetail(it, "saved")) },
+                    selectedLanguage = profile.language
                 )
             }
 
@@ -268,7 +158,8 @@ fun AppNavigation() {
                     name = entry.arguments?.getString("name").orEmpty(),
                     location = entry.arguments?.getString("location").orEmpty(),
                     members = entry.arguments?.getInt("members") ?: 0,
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    selectedLanguage = profile.language
                 )
             }
         }

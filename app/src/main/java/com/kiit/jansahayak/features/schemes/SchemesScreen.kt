@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kiit.jansahayak.data.repository.CatalogueSource
 
 private val WarmIvory = Color(0xFFF7EBDD)
 private val ForestGreen = Color(0xFF174B37)
@@ -29,10 +30,12 @@ private val SageGreen = Color(0xFFE8F0D9)
 fun SchemesScreen(
     onBack: () -> Unit,
     onSchemeClick: (String) -> Unit,
-    viewModel: SchemesViewModel = viewModel()
+    viewModel: SchemesViewModel = viewModel(),
+    selectedLanguage: String = "English"
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val schemes = uiState.schemes
+    val isHindi = selectedLanguage.equals("Hindi", true)
 
     var selectedCategory by remember { mutableStateOf("All") }
     var searchQuery by remember { mutableStateOf("") }
@@ -75,7 +78,7 @@ fun SchemesScreen(
         ) {
             item {
                 TextButton(onClick = onBack) {
-                    Text("← Back", color = ForestGreen)
+                    Text(if (isHindi) "← वापस" else "← Back", color = ForestGreen)
                 }
 
                 Surface(
@@ -94,14 +97,14 @@ fun SchemesScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Government Schemes",
+                            if (isHindi) "सरकारी योजनाएँ" else "Government Schemes",
                             fontSize = 23.sp,
                             fontWeight = FontWeight.Bold,
                             color = ForestGreen
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Discover schemes and benefits made for you.",
+                            if (isHindi) "योजनाओं की जानकारी देखें; पात्रता की अलग से जाँच करें।" else "Browse active schemes. Check eligibility separately.",
                             color = ForestGreen,
                             fontSize = 13.sp
                         )
@@ -115,14 +118,14 @@ fun SchemesScreen(
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = {
-                        Text("Search government schemes...")
+                        Text(if (isHindi) "सरकारी योजनाएँ खोजें..." else "Search government schemes...")
                     },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             TextButton(
                                 onClick = { searchQuery = "" }
                             ) {
-                                Text("Clear", color = ForestGreen)
+                                Text(if (isHindi) "हटाएँ" else "Clear", color = ForestGreen)
                             }
                         }
                     },
@@ -157,13 +160,13 @@ fun SchemesScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(errorMessage, color = Color.DarkGray)
+                            Text(if (isHindi) "योजना सूची उपलब्ध नहीं है।" else errorMessage, color = Color.DarkGray)
                             TextButton(
-                                onClick = viewModel::retryDiscovery,
+                                onClick = viewModel::retryCatalogue,
                                 enabled = !uiState.isLoading
                             ) {
                                 Text(
-                                    if (uiState.isLoading) "Retrying..." else "Retry",
+                                    if (isHindi) "दोबारा प्रयास करें" else if (uiState.isLoading) "Retrying..." else "Retry",
                                     color = ForestGreen
                                 )
                             }
@@ -172,12 +175,18 @@ fun SchemesScreen(
                 }
             }
 
+            if (uiState.source == CatalogueSource.CACHED) {
+                item {
+                    Text(if (isHindi) "सहेजी गई सूची; रिफ्रेश करें।" else "Saved catalogue — refresh for current information.")
+                    TextButton(onClick = viewModel::retryCatalogue, enabled = !uiState.isLoading) { Text(if (isHindi) "रिफ्रेश" else "Refresh") }
+                }
+            }
             item {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        "Explore Categories",
+                        if (isHindi) "श्रेणियाँ" else "Explore Categories",
                         color = ForestGreen,
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp
@@ -216,97 +225,17 @@ fun SchemesScreen(
                 }
             }
 
-            item {
-                Text(
-                    "Available Schemes (${filteredSchemes.size})",
-                    color = ForestGreen,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
-            }
-
-            if (filteredSchemes.isEmpty() && !uiState.isLoading) {
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        color = Color.White
-                    ) {
-                        Column(
-                            Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                if (schemes.isEmpty()) "No schemes are currently available"
-                                else "No matching schemes found",
-                                color = ForestGreen,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                if (schemes.isEmpty()) {
-                                    "Remote schemes may be unavailable. Retry discovery or check back later."
-                                } else {
-                                    "Try another category or search."
-                                },
-                                color = Color.Gray,
-                                fontSize = 13.sp
-                            )
-                            if (schemes.isNotEmpty()) {
-                                TextButton(onClick = {
-                                    selectedCategory = "All"
-                                    searchQuery = ""
-                                }) {
-                                    Text("Clear Filters", color = ForestGreen)
-                                }
-                            }
-                        }
-                    }
+            schemeResultItems(
+                filteredSchemes = filteredSchemes,
+                allSchemesEmpty = schemes.isEmpty(),
+                isLoading = uiState.isLoading,
+                isHindi = isHindi,
+                onSchemeClick = onSchemeClick,
+                onClearFilters = {
+                    selectedCategory = "All"
+                    searchQuery = ""
                 }
-            } else if (filteredSchemes.isNotEmpty()) {
-                items(filteredSchemes, key = { it.id }) { scheme ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onSchemeClick(scheme.id)
-                            },
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color.White
-                        ),
-                        elevation = CardDefaults.cardElevation(2.dp)
-                    ) {
-                        Column(
-                            Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(9.dp)
-                        ) {
-                            Text(
-                                scheme.name,
-                                color = ForestGreen,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                scheme.category,
-                                color = ForestGreen,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                scheme.description,
-                                color = Color.DarkGray,
-                                fontSize = 14.sp
-                            )
-                            Text(
-                                "View Details →",
-                                color = ForestGreen,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.align(Alignment.End)
-                            )
-                        }
-                    }
-                }
-            }
+            )
         }
     }
 }

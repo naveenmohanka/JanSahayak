@@ -43,7 +43,18 @@ class RemoteSchemeDiscoveryRepository(
         _latestAttemptedRequest.value = request
 
         val result = try {
-            api.discoverSchemes(request).toDiscoveryResult()
+            if (request.farmerProfile != null) {
+                val health = api.health()
+                if (!health.isSuccessful) {
+                    SchemeDiscoveryResult.HttpError(health.code())
+                } else if (health.body()?.supportsFarmerProfile() != true) {
+                    SchemeDiscoveryResult.FarmerContractUnavailable
+                } else {
+                    api.discoverSchemes(request).toDiscoveryResult(requireFarmerContract = true)
+                }
+            } else {
+                api.discoverSchemes(request).toDiscoveryResult()
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: IOException) {
@@ -58,7 +69,8 @@ class RemoteSchemeDiscoveryRepository(
             _latestRequest.value = request
             _latestSuccessfulDiscovery.value = SuccessfulSchemeDiscovery(
                 request = request,
-                schemes = result.schemes
+                schemes = result.schemes,
+                excludedSchemes = result.excludedSchemes
             )
         }
 
@@ -68,10 +80,15 @@ class RemoteSchemeDiscoveryRepository(
     }
 }
 
-private fun Response<DiscoverSchemesResponseDto>.toDiscoveryResult(): SchemeDiscoveryResult {
+private fun Response<DiscoverSchemesResponseDto>.toDiscoveryResult(
+    requireFarmerContract: Boolean = false
+): SchemeDiscoveryResult {
     if (!isSuccessful) return SchemeDiscoveryResult.HttpError(code())
 
     val body = body() ?: return SchemeDiscoveryResult.UnexpectedResponse
+    if (requireFarmerContract && body.farmerProfileProcessed != true) {
+        return SchemeDiscoveryResult.FarmerContractUnavailable
+    }
     val recommendations = body.recommendations
         ?: return SchemeDiscoveryResult.UnexpectedResponse
     val total = body.totalSchemesFound
@@ -88,11 +105,12 @@ private fun Response<DiscoverSchemesResponseDto>.toDiscoveryResult(): SchemeDisc
     return SchemeDiscoveryResult.Success(
         schemes = recommendations.map(SchemeRecommendationDto::toDomain),
         totalCount = total,
-        statusCode = code()
+        statusCode = code(),
+        excludedSchemes = body.excludedSchemes.orEmpty().map { it.toDomain() }
     )
 }
 
-private fun SchemeRecommendationDto.hasExpectedStructure(): Boolean {
+internal fun SchemeRecommendationDto.hasExpectedStructure(): Boolean {
     val validGovernmentLevels = setOf("central", "state")
     val validSchemeStatuses = setOf("active", "inactive", "under_review")
     val validEligibilityStatuses = setOf("MET", "NOT_MET", "UNKNOWN")

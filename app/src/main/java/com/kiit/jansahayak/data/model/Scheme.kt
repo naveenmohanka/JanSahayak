@@ -19,11 +19,30 @@ data class Scheme(
     val eligibilityStatus: String = "UNKNOWN",
     val conditionResults: List<SchemeCondition> = emptyList(),
     val finalGovernmentDecision: String = "",
-    val lastVerified: String? = null
+    val lastVerified: String? = null,
+    val assessmentDetails: SchemeAssessmentDetails? = null,
+    val isPersonalized: Boolean = false
 )
 
 data class SchemeCondition(
     val field: String,
     val description: String,
-    val status: String
+    val status: String,
+    val conditionId: String? = null,
+    val sourceReferenceId: String? = null
+)
+
+
+/** Saved or browsed metadata must never imply a current individual assessment. */
+fun Scheme.asPublicSnapshot(): Scheme = copy(
+    isPersonalized = false,
+    eligibilityStatus = "UNKNOWN",
+    conditionResults = emptyList(),
+    eligibility = assessmentDetails?.eligibilityCriteria.orEmpty().map { it.description }.distinct(),
+    assessmentDetails = assessmentDetails?.copy(
+        missingInformation = null,
+        eligibilityGroupResults = emptyList(),
+        availabilityStatus = "UNKNOWN",
+        availabilityMatchNote = null
+    )
 )

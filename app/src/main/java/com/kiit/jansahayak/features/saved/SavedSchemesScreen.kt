@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,9 +27,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun SavedSchemesScreen(
     onBack: () -> Unit,
+    onSchemeClick: (String) -> Unit = {},
+    selectedLanguage: String = "English",
     viewModel: SavedViewModel = viewModel()
 ) {
     val schemes by viewModel.savedSchemes.collectAsStateWithLifecycle()
+    val hindi = selectedLanguage.equals("Hindi", true)
 
     Column(
         modifier = Modifier
@@ -38,7 +42,8 @@ fun SavedSchemesScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Saved Schemes", color = Color(0xFF174B37))
+        Text(if (hindi) "सहेजी गई योजनाएँ" else "Saved Schemes", color = Color(0xFF174B37))
+        Text(if (hindi) "ये सहेजी गई जानकारियाँ हैं, पात्रता की पुष्टि नहीं।" else "Bookmarks contain scheme information, not a current eligibility decision.")
 
         if (schemes.isEmpty()) {
             Text("No saved schemes yet.")
@@ -70,12 +75,11 @@ fun SavedSchemesScreen(
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Button(
-                                onClick = {
-                                    viewModel.unsaveScheme(scheme.id)
-                                }
-                            ) {
-                                Text("Unsave")
+                            TextButton(onClick = { onSchemeClick(scheme.id) }) {
+                                Text(if (hindi) "विवरण देखें" else "View details")
+                            }
+                            Button(onClick = { viewModel.unsaveScheme(scheme.id) }) {
+                                Text(if (hindi) "हटाएँ" else "Unsave")
                             }
                         }
                     }
@@ -84,7 +88,7 @@ fun SavedSchemesScreen(
         }
 
         Button(onClick = onBack) {
-            Text("Back")
+            Text(if (hindi) "वापस" else "Back")
         }
     }
 }

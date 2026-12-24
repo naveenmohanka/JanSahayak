@@ -1,6 +1,9 @@
 
 package com.kiit.jansahayak.features.eligibility
 
+import com.kiit.jansahayak.data.model.Scheme
+import com.kiit.jansahayak.data.model.ExcludedScheme
+
 data class EligibilityResult(
     val id: String,
     val schemeName: String,
@@ -9,7 +12,8 @@ data class EligibilityResult(
     val benefits: String,
     val conditions: List<String>,
     val documents: List<String>,
-    val officialUrl: String
+    val officialUrl: String,
+    val scheme: Scheme? = null
 )
 
 enum class EligibilityStatus {
@@ -22,5 +26,6 @@ data class EligibilityResultUiState(
     val results: List<EligibilityResult> = emptyList(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val isSampleData: Boolean = false
+    val isSampleData: Boolean = false,
+    val excludedSchemes: List<ExcludedScheme> = emptyList()
 )

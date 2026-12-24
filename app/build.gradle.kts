@@ -1,4 +1,6 @@
-﻿
+
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,6 +20,17 @@ val debugApiBaseUrl = when (debugApiTarget) {
     )
 }
 
+// The existing hosted endpoint is the default; override it for a Stage 2 deployment.
+val releaseApiBaseUrl = providers.gradleProperty("janSahayakReleaseApiUrl")
+    .orElse("https://jansahayak-backend-bxv9.onrender.com/")
+    .get()
+val releaseApiUri = URI(releaseApiBaseUrl)
+require(releaseApiUri.scheme == "https" && !releaseApiUri.host.isNullOrBlank() &&
+        releaseApiUri.userInfo == null && releaseApiUri.query == null &&
+        releaseApiUri.fragment == null && releaseApiBaseUrl.endsWith("/")) {
+    "janSahayakReleaseApiUrl must be an HTTPS base URL ending in /."
+}
+
 android {
     namespace = "com.kiit.jansahayak"
 
@@ -35,7 +48,7 @@ android {
         buildConfigField(
             "String",
             "API_BASE_URL",
-            "\"https://api.jansahayak.invalid/\""
+            "\"$releaseApiBaseUrl\""
         )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -105,7 +118,6 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.room.testing)
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)

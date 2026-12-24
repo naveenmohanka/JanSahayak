@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kiit.jansahayak.features.eligibility.components.FarmerProfileEditor
 
 private val WarmIvory = Color(0xFFF7EBDD)
 private val ForestGreen = Color(0xFF174B37)
@@ -25,9 +26,11 @@ private val ForestGreen = Color(0xFF174B37)
 fun EligibilityScreen(
     onBack: () -> Unit,
     onContinue: () -> Unit,
-    viewModel: EligibilityViewModel = viewModel()
+    viewModel: EligibilityViewModel = viewModel(),
+    selectedLanguage: String = "English"
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isHindi = selectedLanguage.equals("Hindi", true) || selectedLanguage == "हिंदी" || selectedLanguage == "हिन्दी"
 
     LaunchedEffect(state.hasSearched) {
         if (state.hasSearched) {
@@ -44,75 +47,112 @@ fun EligibilityScreen(
             .padding(20.dp)
     ) {
         TextButton(onClick = onBack) {
-            Text("← Back", color = ForestGreen)
+            Text(if (isHindi) "← वापस" else "← Back", color = ForestGreen)
         }
 
         Text(
-            "Check Your Eligibility",
+            if (isHindi) "अपनी पात्रता जाँचें" else "Check Your Eligibility",
             fontSize = 25.sp,
             fontWeight = FontWeight.Bold,
             color = ForestGreen
         )
 
         Text(
-            "Enter your details to discover relevant schemes.",
+            if (isHindi) "संबंधित योजनाएँ खोजने के लिए अपनी जानकारी दर्ज करें।" else "Enter your details to discover relevant schemes.",
             modifier = Modifier.padding(top = 6.dp, bottom = 20.dp),
             color = Color.DarkGray
         )
 
-        SectionTitle("Location")
+        SectionTitle(if (isHindi) "स्थान" else "Location")
 
+        Text(if (isHindi) "अभी राज्य और जिले के नाम अंग्रेज़ी में लिखें।" else "Enter state and district names in English for location matching.",
+            style = MaterialTheme.typography.bodySmall, color = Color.DarkGray)
         EligibilityField(
-            "State *",
+            if (isHindi) "राज्य *" else "State *",
             state.state,
             viewModel::onStateChanged,
-            state.stateError
+            eligibilityErrorText(state.stateError, isHindi)
         )
 
         EligibilityField(
-            "District *",
+            if (isHindi) "जिला *" else "District *",
             state.district,
             viewModel::onDistrictChanged,
-            state.districtError
+            eligibilityErrorText(state.districtError, isHindi)
         )
 
         EligibilityField(
-            "Panchayat (Optional)",
+            if (isHindi) "पंचायत (वैकल्पिक)" else "Panchayat (Optional)",
             state.panchayat,
             viewModel::onPanchayatChanged
         )
 
-        SectionTitle("Personal & Household Details")
+        SectionTitle(if (isHindi) "व्यक्तिगत और पारिवारिक जानकारी" else "Personal & Household Details")
 
         EligibilityField(
-            "Annual Household Income (Optional)",
+            if (isHindi) "वार्षिक पारिवारिक आय (वैकल्पिक)" else "Annual Household Income (Optional)",
             state.income,
             viewModel::onIncomeChanged,
-            state.incomeError,
+            eligibilityErrorText(state.incomeError, isHindi),
             KeyboardType.Decimal
         )
 
         EligibilityField(
-            "Occupation (Optional)",
+            if (isHindi) "व्यवसाय (वैकल्पिक)" else "Occupation (Optional)",
             state.occupation,
             viewModel::onOccupationChanged
         )
 
-        SectionTitle("Scheme-related Information")
+        SectionTitle(if (isHindi) "योजना की श्रेणी" else "Scheme-related Information")
 
+        FilterChip(
+            selected = canonicalIssueCategory(state.issue) == "agriculture",
+            onClick = { viewModel.onIssueChanged("agriculture") },
+            enabled = !state.isLoading,
+            label = { Text(if (isHindi) "कृषि / किसान योजनाएँ" else "Agriculture / farmer schemes") }
+        )
+        Text(if (isHindi) "वर्तमान सूची में कृषि योजनाएँ सक्रिय हैं।"
+            else "The current catalogue includes active agriculture schemes.",
+            style = MaterialTheme.typography.bodySmall, color = Color.DarkGray)
         EligibilityField(
-            "Issue or Need *",
+            if (isHindi) "योजना की श्रेणी *" else "Issue or Need *",
             state.issue,
             viewModel::onIssueChanged,
-            state.issueError
+            eligibilityErrorText(state.issueError, isHindi)
         )
 
+        SectionTitle(if (isHindi) "किसान की जानकारी" else "Farmer information")
+        if (!state.farmerProfileLoaded && state.farmerProfileError == null) {
+            Text(if (isHindi) "जानकारी लोड हो रही है…" else "Loading saved farmer information…")
+        }
+        state.farmerProfileError?.let {
+            Text(eligibilityErrorText(it, isHindi) ?: it, color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = viewModel::loadFarmerProfile, enabled = !state.isLoading) { Text(if (isHindi) "दोबारा प्रयास करें" else "Retry") }
+        }
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Checkbox(
+                checked = state.includeFarmerProfile,
+                onCheckedChange = viewModel::onIncludeFarmerProfileChanged,
+                enabled = state.farmerProfileLoaded && !state.isLoading
+            )
+            Text(if (isHindi) "कृषि योजनाओं के लिए किसान की जानकारी शामिल करें"
+                 else "Include farmer information for this scheme search")
+        }
+        if (state.includeFarmerProfile && state.farmerProfileLoaded) {
+            FarmerProfileEditor(
+                profile = state.farmerProfile,
+                onChange = viewModel::onFarmerProfileChanged,
+                enabled = !state.isLoading,
+                isHindi = isHindi
+            )
+        }
+
         state.validationError?.let {
-            Text(it, color = MaterialTheme.colorScheme.error)
+            Text(eligibilityErrorText(it, isHindi) ?: it, color = MaterialTheme.colorScheme.error)
         }
 
         state.error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error)
+            Text(eligibilityErrorText(it, isHindi) ?: it, color = MaterialTheme.colorScheme.error)
         }
 
         Button(
@@ -132,7 +172,7 @@ fun EligibilityScreen(
                     color = Color.White
                 )
             } else {
-                Text("Discover Schemes")
+                Text(if (isHindi) "योजनाएँ खोजें" else "Discover Schemes")
             }
         }
     }

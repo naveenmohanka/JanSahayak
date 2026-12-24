@@ -17,15 +17,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kiit.jansahayak.BuildConfig
 
 private val ForestGreen = Color(0xFF174B37)
 private val WarmIvory = Color(0xFFF7EBDD)
 private val SageGreen = Color(0xFFE8F0D9)
 
-private enum class ProfileAction {
+internal enum class ProfileAction {
     LANGUAGE,
-    NOTIFICATIONS,
     SUPPORT,
     PRIVACY,
     ABOUT
@@ -39,21 +37,30 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val hindi = uiState.language.equals("Hindi", true)
+    fun t(en: String, hi: String) = if (hindi) hi else en
 
-    var showEditDialog by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
-    var mobile by remember { mutableStateOf("") }
-    var address by remember { mutableStateOf("") }
-    var activeAction by remember { mutableStateOf<ProfileAction?>(null) }
+    val showEditDialogState = remember { mutableStateOf(false) }
+    var showEditDialog by showEditDialogState
+    val nameState = remember { mutableStateOf("") }
+    var name by nameState
+    val mobileState = remember { mutableStateOf("") }
+    var mobile by mobileState
+    val addressState = remember { mutableStateOf("") }
+    var address by addressState
+    val activeActionState = remember { mutableStateOf<ProfileAction?>(null) }
+    var activeAction by activeActionState
+    val settingsErrorState = remember { mutableStateOf(false) }
+    var settingsError by settingsErrorState
 
     Scaffold(
         containerColor = WarmIvory,
         topBar = {
             TopAppBar(
-                title = { Text("My Profile", fontWeight = FontWeight.Bold) },
+                title = { Text(t("My Profile", "मेरी प्रोफ़ाइल"), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     TextButton(onClick = onBack) {
-                        Text("← Back", color = ForestGreen)
+                        Text(t("← Back", "← वापस"), color = ForestGreen)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -97,13 +104,13 @@ fun ProfileScreen(
 
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        uiState.name.ifBlank { "Your Name" },
+                        uiState.name.ifBlank { t("Your Name", "आपका नाम") },
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         color = ForestGreen
                     )
                     Text(
-                        uiState.mobileNumber.ifBlank { "Phone number not added" },
+                        uiState.mobileNumber.takeIf { it.isNotBlank() }?.let { "$it " + t("(unverified)", "(असत्यापित)") } ?: t("Phone number not added", "मोबाइल नंबर नहीं जोड़ा गया"),
                         color = Color.DarkGray,
                         fontSize = 14.sp
                     )
@@ -113,227 +120,65 @@ fun ProfileScreen(
                         address = uiState.address
                         showEditDialog = true
                     }) {
-                        Text("Edit Profile", color = ForestGreen)
+                        Text(t("Edit Profile", "प्रोफ़ाइल बदलें"), color = ForestGreen)
                     }
                 }
             }
 
-            ProfileSectionTitle("Personal Information")
+            ProfileSectionTitle(t("Personal Information", "व्यक्तिगत जानकारी"))
             ProfileCard {
-                ProfileRow("Name", uiState.name)
+                ProfileRow(t("Name", "नाम"), uiState.name, hindi)
                 ProfileDivider()
-                ProfileRow("Mobile Number", uiState.mobileNumber)
+                ProfileRow(t("Mobile Number (unverified)", "मोबाइल नंबर (असत्यापित)"), uiState.mobileNumber, hindi)
                 ProfileDivider()
-                ProfileRow("Address", uiState.address)
+                ProfileRow(t("Address", "पता"), uiState.address, hindi)
             }
 
-            ProfileSectionTitle("My Household")
+            ProfileSectionTitle(t("My Household", "मेरा परिवार"))
             ProfileCard(onClick = onHouseholdClick) {
                 Text(
-                    "Household Details",
+                    t("Household Details", "परिवार का विवरण"),
                     color = ForestGreen,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(5.dp))
                 Text(
-                    "View family members and household information",
+                    t("View family members and household information", "परिवार के सदस्यों और घर की जानकारी देखें"),
                     color = Color.DarkGray,
                     fontSize = 14.sp
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("View details  →", color = ForestGreen)
+                Text(t("View details  →", "विवरण देखें  →"), color = ForestGreen)
             }
 
-            ProfileSectionTitle("Preferences & Support")
+            ProfileSectionTitle(t("Preferences & Support", "सेटिंग्स और सहायता"))
             ProfileCard {
-                listOf(
-                    "Language Preferences",
-                    "Notifications",
-                    "Help & Support",
-                    "Privacy & Security",
-                    "About JanSahayak"
-                ).forEachIndexed { index, item ->
-                    ProfileOption(item) {
-                        activeAction = when (item) {
-                            "Language Preferences" -> ProfileAction.LANGUAGE
-                            "Notifications" -> ProfileAction.NOTIFICATIONS
-                            "Help & Support" -> ProfileAction.SUPPORT
-                            "Privacy & Security" -> ProfileAction.PRIVACY
-                            else -> ProfileAction.ABOUT
-                        }
+                val options = listOf(
+                    ProfileAction.LANGUAGE to t("Language Preferences", "भाषा चुनें"),
+                    ProfileAction.SUPPORT to t("Help & Support", "सहायता"),
+                    ProfileAction.PRIVACY to t("Privacy & Security", "गोपनीयता और सुरक्षा"),
+                    ProfileAction.ABOUT to t("About JanSahayak", "जनसहायक के बारे में")
+                )
+                options.forEachIndexed { index, (action, label) ->
+                    ProfileOption(label) {
+                        settingsError = false
+                        activeAction = action
                     }
-                    if (index != 4) ProfileDivider()
+                    if (index < options.lastIndex) ProfileDivider()
                 }
             }
         }
     }
 
-    if (showEditDialog) {
-        AlertDialog(
-            onDismissRequest = { showEditDialog = false },
-            title = { Text("Edit Profile") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text("Full Name") },
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = mobile,
-                        onValueChange = { mobile = it },
-                        label = { Text("Mobile Number") },
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = address,
-                        onValueChange = { address = it },
-                        label = { Text("Address") }
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.updateProfile(name, mobile, address)
-                    showEditDialog = false
-                }) {
-                    Text("Save", color = ForestGreen)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    showEditDialog = false
-                }) {
-                    Text("Cancel")
-                }
-            }
-        )
-    }
-
-    if (activeAction == ProfileAction.LANGUAGE) {
-        AlertDialog(
-            onDismissRequest = { activeAction = null },
-            title = { Text("Language Preferences") },
-            text = {
-                Column {
-                    listOf("English", "Hindi").forEach { language ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    viewModel.updateLanguage(language)
-                                    activeAction = null
-                                }
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = uiState.language == language,
-                                onClick = {
-                                    viewModel.updateLanguage(language)
-                                    activeAction = null
-                                }
-                            )
-                            Text(language, color = ForestGreen)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { activeAction = null }) {
-                    Text("Done", color = ForestGreen)
-                }
-            }
-        )
-    } else {
-        val information = when (activeAction) {
-            ProfileAction.NOTIFICATIONS -> "Notifications are not available in this build. This feature is coming soon."
-            ProfileAction.SUPPORT -> "Support contact details are not configured in this build. Help & Support is coming soon."
-            ProfileAction.PRIVACY -> "Profile, household, and saved-scheme data are stored on this device. Eligibility requests and Mitra messages are sent to the configured JanSahayak service when you use those features. A formal privacy policy and in-app data controls are not available in this build."
-            ProfileAction.ABOUT -> "JanSahayak helps people discover government schemes and understand eligibility. Version ${BuildConfig.VERSION_NAME}."
-            else -> null
-        }
-
-        information?.let { message ->
-            AlertDialog(
-                onDismissRequest = { activeAction = null },
-                title = {
-                    Text(
-                        when (activeAction) {
-                            ProfileAction.NOTIFICATIONS -> "Notifications"
-                            ProfileAction.SUPPORT -> "Help & Support"
-                            ProfileAction.PRIVACY -> "Privacy & Security"
-                            else -> "About JanSahayak"
-                        }
-                    )
-                },
-                text = { Text(message) },
-                confirmButton = {
-                    TextButton(onClick = { activeAction = null }) {
-                        Text("Close", color = ForestGreen)
-                    }
-                }
-            )
-        }
-    }
-}
-
-@Composable
-private fun ProfileSectionTitle(title: String) {
-    Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold,
-        color = ForestGreen)
-}
-
-@Composable
-private fun ProfileCard(
-    onClick: (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable { onClick() }
-            else Modifier),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
-        Column(Modifier.padding(16.dp), content = content)
-    }
-}
-
-@Composable
-private fun ProfileRow(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(label, color = ForestGreen, fontWeight = FontWeight.SemiBold)
-        Text(
-            value.ifBlank { "Not added yet" },
-            color = Color.DarkGray,
-            fontSize = 14.sp
-        )
-    }
-    Spacer(Modifier.height(10.dp))
-}
-
-@Composable
-private fun ProfileOption(title: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(title, color = ForestGreen, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.weight(1f))
-        Text("›", color = ForestGreen, fontSize = 24.sp)
-    }
-}
-
-@Composable
-private fun ProfileDivider() {
-    HorizontalDivider(
-        color = Color(0xFFE8E8E8),
-        modifier = Modifier.padding(vertical = 10.dp)
+    ProfileDialogs(
+        viewModel = viewModel,
+        uiState = uiState,
+        hindi = hindi,
+        showEditDialogState = showEditDialogState,
+        nameState = nameState,
+        mobileState = mobileState,
+        addressState = addressState,
+        activeActionState = activeActionState,
+        settingsErrorState = settingsErrorState
     )
 }
