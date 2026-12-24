@@ -225,97 +225,17 @@ fun SchemesScreen(
                 }
             }
 
-            item {
-                Text(
-                    if (isHindi) "योजनाएँ (${filteredSchemes.size})" else "Available Schemes (${filteredSchemes.size})",
-                    color = ForestGreen,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
-            }
-
-            if (filteredSchemes.isEmpty() && !uiState.isLoading) {
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        color = Color.White
-                    ) {
-                        Column(
-                            Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                if (schemes.isEmpty()) "No schemes are currently available"
-                                else "No matching schemes found",
-                                color = ForestGreen,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                if (schemes.isEmpty()) {
-                                    "Remote catalogue may be unavailable. Retry or check back later."
-                                } else {
-                                    "Try another category or search."
-                                },
-                                color = Color.Gray,
-                                fontSize = 13.sp
-                            )
-                            if (schemes.isNotEmpty()) {
-                                TextButton(onClick = {
-                                    selectedCategory = "All"
-                                    searchQuery = ""
-                                }) {
-                                    Text("Clear Filters", color = ForestGreen)
-                                }
-                            }
-                        }
-                    }
+            schemeResultItems(
+                filteredSchemes = filteredSchemes,
+                allSchemesEmpty = schemes.isEmpty(),
+                isLoading = uiState.isLoading,
+                isHindi = isHindi,
+                onSchemeClick = onSchemeClick,
+                onClearFilters = {
+                    selectedCategory = "All"
+                    searchQuery = ""
                 }
-            } else if (filteredSchemes.isNotEmpty()) {
-                items(filteredSchemes, key = { it.id }) { scheme ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onSchemeClick(scheme.id)
-                            },
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color.White
-                        ),
-                        elevation = CardDefaults.cardElevation(2.dp)
-                    ) {
-                        Column(
-                            Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(9.dp)
-                        ) {
-                            Text(
-                                scheme.name,
-                                color = ForestGreen,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                scheme.category,
-                                color = ForestGreen,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                scheme.description,
-                                color = Color.DarkGray,
-                                fontSize = 14.sp
-                            )
-                            Text(
-                                if (isHindi) "विवरण देखें →" else "View Details →",
-                                color = ForestGreen,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.align(Alignment.End)
-                            )
-                        }
-                    }
-                }
-            }
+            )
         }
     }
 }

@@ -236,63 +236,12 @@ fun HouseholdProfileScreen(
     }
 
     removingId?.let { id ->
-        val member = state.members.firstOrNull { it.id == id }
-        AlertDialog(
-            onDismissRequest = { if (!save.isSaving) { removingId = null; viewModel.clearFeedback() } },
-            title = { Text(label("Remove family member?", "सदस्य हटाएँ?")) },
-            text = {
-                Column {
-                    Text(label("Remove this member from the local household?", "क्या इस सदस्य को परिवार से हटाना है?"))
-                    member?.let { Text(it.name, fontWeight = FontWeight.Bold) }
-                    SaveFeedback(save, hindi)
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = !save.isSaving, onClick = { viewModel.deleteFamilyMember(id) { removingId = null } }) {
-                    Text(label("Remove", "हटाएँ"), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(enabled = !save.isSaving, onClick = { removingId = null; viewModel.clearFeedback() }) {
-                    Text(label("Cancel", "रद्द करें"))
-                }
-            }
+        HouseholdDeleteDialog(
+            memberName = state.members.firstOrNull { it.id == id }?.name,
+            save = save,
+            hindi = hindi,
+            onRemove = { viewModel.deleteFamilyMember(id) { removingId = null } },
+            onDismiss = { removingId = null; viewModel.clearFeedback() }
         )
-    }
-}
-
-@Composable
-private fun HouseholdField(label: String, value: String, enabled: Boolean,
-                           keyboardType: KeyboardType = KeyboardType.Text, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value, onValueChange = onChange, label = { Text(label) },
-        modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType)
-    )
-}
-
-@Composable
-private fun SaveFeedback(save: HouseholdSaveState, hindi: Boolean) {
-    if (save.isSaving) Text(if (hindi) "सहेजा जा रहा है…" else "Saving…")
-    save.error?.let {
-        val translated = when (it) {
-            "Please enter the household name and location." -> "परिवार का नाम और स्थान भरें।"
-            "Please enter the member name and relationship." -> "सदस्य का नाम और रिश्ता भरें।"
-            "Enter a whole-number age from 0 to 130, or leave it blank." -> "0 से 130 के बीच पूरी उम्र भरें या खाली छोड़ें।"
-            "Enter a valid non-negative annual income, or leave it blank." -> "शून्य या उससे अधिक वार्षिक आय भरें या खाली छोड़ें।"
-            "Please save your household before adding members." -> "पहले परिवार का विवरण सहेजें।"
-            "This family member is no longer available." -> "यह सदस्य अब उपलब्ध नहीं है।"
-            else -> "जानकारी सहेजी नहीं जा सकी। फिर कोशिश करें।"
-        }
-        Text(if (hindi) translated else it, color = MaterialTheme.colorScheme.error)
-    }
-    save.notice?.let {
-        val translated = when (it) {
-            "Household saved." -> "परिवार सहेजा गया।"
-            "Family member saved." -> "सदस्य सहेजा गया।"
-            "Family member removed." -> "सदस्य हटा दिया गया।"
-            else -> "जानकारी सहेजी गई।"
-        }
-        Text(if (hindi) translated else it, color = ForestGreen)
     }
 }

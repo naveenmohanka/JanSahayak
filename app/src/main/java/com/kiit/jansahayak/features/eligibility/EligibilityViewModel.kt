@@ -88,13 +88,6 @@ class EligibilityViewModel(
                 else farmerProfile.withoutNotificationAnswers())
         }
 
-    private fun FarmerProfileDto.withoutNotificationAnswers() = copy(
-        farmerGrowsNotifiedCrop = null,
-        farmIsInNotifiedArea = null,
-        farmerHasInsurableInterest = null,
-        insuranceUnit = null
-    )
-
     fun onPanchayatChanged(value: String) =
         updateForm { copy(panchayat = value) }
 
@@ -108,39 +101,16 @@ class EligibilityViewModel(
         updateForm { copy(occupation = value) }
 
     fun validateInputs(): Boolean {
-        val current = _uiState.value
-        val income = current.income.trim().toDoubleOrNull()
-
-        val stateError =
-            if (current.state.isBlank()) "State is required" else null
-
-        val districtError =
-            if (current.district.isBlank()) "District is required" else null
-
-        val issueError =
-            if (current.issue.isBlank()) "Issue is required" else null
-
-        val incomeError = when {
-            current.income.isBlank() -> null
-            income == null || !income.isFinite() ->
-                "Enter a valid income amount"
-            income < 0 -> "Income cannot be negative"
-            else -> null
-        }
-
+        val errors = validateEligibilityInputs(_uiState.value)
         _uiState.update {
             it.copy(
-                stateError = stateError,
-                districtError = districtError,
-                issueError = issueError,
-                incomeError = incomeError
+                stateError = errors.stateError,
+                districtError = errors.districtError,
+                issueError = errors.issueError,
+                incomeError = errors.incomeError
             )
         }
-
-        return stateError == null &&
-                districtError == null &&
-                issueError == null &&
-                incomeError == null
+        return errors.isValid
     }
 
     fun discoverSchemes() {
