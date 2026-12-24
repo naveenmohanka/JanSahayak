@@ -67,6 +67,10 @@ class ProfilePreferencesRepository(
         }
     }
 
+    suspend fun clearLocalUserData() {
+        dataStore.edit { it.clear() }
+    }
+
     suspend fun clearFarmerProfile() {
         dataStore.edit { preferences ->
             preferences.remove(Keys.FARMER_PROFILE)
