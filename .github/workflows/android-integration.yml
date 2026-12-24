@@ -1,7 +1,7 @@
 name: Android integration and APK
 on:
   push:
-    branches: [integration/stage2-android]
+    branches: [integration/stage2-android, integration/api-persistence]
   pull_request:
     branches: [integration/api-persistence]
 permissions:
