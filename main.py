@@ -1,4 +1,7 @@
 
+import os
+import re
+
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional
 
@@ -30,9 +33,13 @@ def home():
 
 @app.get("/health")
 def health_check():
+    # The repository is public. Return only a valid, public commit identifier;
+    # never expose other environment variables or credentials.
+    revision = os.getenv("RENDER_GIT_COMMIT", "").strip().lower()
     return {
         "status": "healthy",
-        "capabilities": ["farmer_profile_v1"]
+        "capabilities": ["farmer_profile_v1"],
+        "revision": revision if re.fullmatch(r"[0-9a-f]{40}", revision) else None
     }
 
 
