@@ -236,6 +236,8 @@ fun SchemesScreen(
                     searchQuery = ""
                 }
             )
+            item { OfficialSchemePortalButton(isHindi) }
         }
     }
 }
+
