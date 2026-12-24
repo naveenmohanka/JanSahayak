@@ -109,6 +109,11 @@ fun SchemesScreen(
                             color = ForestGreen,
                             fontSize = 13.sp
                         )
+                        Text(
+                            if (isHindi) "इस सूची में ${schemes.size} योजनाएँ" else "${schemes.size} schemes in this app catalogue",
+                            color = ForestGreen,
+                            fontSize = 12.sp
+                        )
                     }
                 }
             }
