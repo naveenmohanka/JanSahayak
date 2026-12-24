@@ -33,7 +33,7 @@ internal fun LazyListScope.schemeResultItems(
                 )
             }
 
-            if (filteredSchemes.isEmpty() && !uiState.isLoading) {
+            if (filteredSchemes.isEmpty() && !isLoading) {
                 item {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
@@ -59,7 +59,7 @@ internal fun LazyListScope.schemeResultItems(
                                 color = Color.Gray,
                                 fontSize = 13.sp
                             )
-                            if (schemes.isNotEmpty()) {
+                            if (!allSchemesEmpty) {
                                 TextButton(onClick = {
                                     onClearFilters()
                                 }) {
