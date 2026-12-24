@@ -181,8 +181,8 @@ fun ProfileScreen(
             onDismissRequest = { showLogoutConfirmation = false },
             title = { Text(t("Logout?", "लॉग आउट करें?")) },
             text = { Text(t(
-                "You will need to verify your phone again. Local data is not deleted.",
-                "दोबारा फोन सत्यापन करना होगा। इस डिवाइस का डेटा नहीं मिटेगा।"
+                "You will need to verify your phone again. Local profile, household and saved schemes will be deleted from this device.",
+                "दोबारा फोन सत्यापन करना होगा। इस डिवाइस की प्रोफ़ाइल, परिवार और सहेजी योजनाओं का डेटा मिट जाएगा।"
             )) },
             confirmButton = {
                 TextButton(onClick = {
