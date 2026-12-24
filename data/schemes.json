@@ -486,5 +486,259 @@
         ],
         "last_verified": null,
         "status": "under_review"
+    },
+    {
+        "scheme_id": "PMJDY-001",
+        "name": "Pradhan Mantri Jan-Dhan Yojana (PMJDY)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "financial_inclusion",
+        "issue_categories": [
+            "banking",
+            "financial inclusion"
+        ],
+        "description": "National financial inclusion scheme supporting access to basic bank deposit accounts and related financial services. Account opening and specific benefits are subject to current bank and scheme rules.",
+        "benefits": [
+            "Access to a basic savings bank deposit account through a bank branch or Bank Mitra for people who do not already have a bank account.",
+            "Eligible accounts may be used for Direct Benefit Transfer; linked insurance, pension and credit services have separate eligibility and terms."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://www.pmjdy.gov.in/scheme",
+        "online_application_steps": [],
+        "offline_application_steps": [
+            {
+                "step_id": "pmjdy-apply-1",
+                "step_number": 1,
+                "title": "Visit a bank or Bank Mitra",
+                "description": "Ask a bank branch or Business Correspondent (Bank Mitra) about opening a PMJDY basic savings bank deposit account.",
+                "url": "https://www.pmjdy.gov.in/scheme",
+                "source_reference_id": "pmjdy-official-scheme"
+            },
+            {
+                "step_id": "pmjdy-apply-2",
+                "step_number": 2,
+                "title": "Confirm current account requirements",
+                "description": "The bank will confirm current identity-document, KYC and account-opening requirements for your circumstances.",
+                "url": "https://www.pmjdy.gov.in/scheme",
+                "source_reference_id": "pmjdy-official-scheme"
+            }
+        ],
+        "department_name": "Department of Financial Services, Ministry of Finance",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "The official scheme page describes account opening through a bank branch or Bank Mitra. Confirm current KYC and linked-benefit conditions with the bank.",
+        "availability_records": [],
+        "official_source": "https://www.pmjdy.gov.in/scheme",
+        "source_references": [
+            {
+                "source_id": "pmjdy-official-scheme",
+                "field": "description, benefits and application",
+                "source_name": "Pradhan Mantri Jan-Dhan Yojana — Department of Financial Services",
+                "url": "https://www.pmjdy.gov.in/scheme",
+                "verified_on": "2026-12-24"
+            }
+        ],
+        "last_verified": "2026-12-24",
+        "status": "active"
+    },
+    {
+        "scheme_id": "PMUY-001",
+        "name": "Pradhan Mantri Ujjwala Yojana (PMUY 2.0)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "clean_cooking",
+        "issue_categories": [
+            "energy",
+            "health",
+            "women"
+        ],
+        "description": "A central scheme for eligible adult women from poor households to obtain a deposit-free LPG connection, subject to household and documentary requirements.",
+        "benefits": [
+            "Eligible beneficiaries can receive a deposit-free LPG connection under current PMUY provisions.",
+            "The official PMUY site describes a first refill and stove for beneficiaries; current connection terms should be confirmed with the LPG distributor."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [
+            "KYC application form",
+            "Applicant Aadhaar",
+            "Address proof if required",
+            "Ration card or other family-composition proof",
+            "Bank account details",
+            "Deprivation declaration"
+        ],
+        "required_document_details": [
+            {
+                "document_id": "pmuy-kyc",
+                "name": "KYC application form",
+                "description": "Use the current PMUY application form.",
+                "mandatory": true,
+                "applicability": "Applicants",
+                "source_reference_id": "pmuy-ujjwala2"
+            },
+            {
+                "document_id": "pmuy-aadhaar",
+                "name": "Applicant Aadhaar",
+                "description": "Identity document listed by the official application page.",
+                "mandatory": true,
+                "applicability": "Applicant",
+                "source_reference_id": "pmuy-ujjwala2"
+            },
+            {
+                "document_id": "pmuy-family-proof",
+                "name": "Ration card or other family-composition proof",
+                "description": "The current State-issued ration card or another accepted document certifying family composition; migrant applicants may use the prescribed self-declaration.",
+                "mandatory": true,
+                "applicability": "Applicants",
+                "source_reference_id": "pmuy-ujjwala2"
+            },
+            {
+                "document_id": "pmuy-bank",
+                "name": "Bank account details",
+                "description": "Passbook copy or cancelled cheque as listed by the official application page.",
+                "mandatory": true,
+                "applicability": "Applicants",
+                "source_reference_id": "pmuy-ujjwala2"
+            },
+            {
+                "document_id": "pmuy-deprivation",
+                "name": "Deprivation declaration",
+                "description": "Submit the prescribed declaration for an eligible poor household.",
+                "mandatory": true,
+                "applicability": "Applicants",
+                "source_reference_id": "pmuy-ujjwala2"
+            }
+        ],
+        "application_url": "https://pmuy.gov.in/ujjwala2.html",
+        "online_application_steps": [
+            {
+                "step_id": "pmuy-apply-1",
+                "step_number": 1,
+                "title": "Open PMUY new connection",
+                "description": "Use the official PMUY new-connection page and select an available online application route.",
+                "url": "https://pmuy.gov.in/ujjwala2.html",
+                "source_reference_id": "pmuy-ujjwala2"
+            },
+            {
+                "step_id": "pmuy-apply-2",
+                "step_number": 2,
+                "title": "Submit application and documents",
+                "description": "Complete the current KYC and deprivation declaration, provide family, address and bank details, and follow the selected Oil Marketing Company’s application process.",
+                "url": "https://pmuy.gov.in/ujjwala2.html",
+                "source_reference_id": "pmuy-ujjwala2"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmuy-offline-1",
+                "step_number": 1,
+                "title": "Contact an LPG distributor",
+                "description": "The official PMUY page allows applying through an LPG distributor of the applicant’s choice. Confirm the current document list and connection terms there.",
+                "url": "https://pmuy.gov.in/ujjwala2.html",
+                "source_reference_id": "pmuy-ujjwala2"
+            }
+        ],
+        "department_name": "Ministry of Petroleum and Natural Gas",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Applicant must be an adult woman, the household must not already have an LPG connection, and the applicant must meet the current poor-household criteria. The authority makes the final eligibility decision.",
+        "availability_records": [],
+        "official_source": "https://pmuy.gov.in/ujjwala2.html",
+        "source_references": [
+            {
+                "source_id": "pmuy-ujjwala2",
+                "field": "eligibility, required documents, benefits and application",
+                "source_name": "PMUY — New Ujjwala 2.0 Connection",
+                "url": "https://pmuy.gov.in/ujjwala2.html",
+                "verified_on": "2026-12-24"
+            },
+            {
+                "source_id": "pmuy-about",
+                "field": "benefits",
+                "source_name": "PMUY — About",
+                "url": "https://pmuy.gov.in/about.html",
+                "verified_on": "2026-12-24"
+            }
+        ],
+        "last_verified": "2026-12-24",
+        "status": "active"
+    },
+    {
+        "scheme_id": "AB-PMJAY-001",
+        "name": "Ayushman Bharat — Pradhan Mantri Jan Arogya Yojana (AB PM-JAY)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "health",
+        "issue_categories": [
+            "health",
+            "hospitalization"
+        ],
+        "description": "A publicly funded health assurance scheme for entitled beneficiaries, providing cashless secondary and tertiary care at empanelled hospitals. State implementation and beneficiary entitlement must be checked through the official service.",
+        "benefits": [
+            "Coverage up to ₹5 lakh per entitled family per year for covered treatment at empanelled hospitals, subject to scheme packages and applicable rules.",
+            "The National Health Authority describes cashless treatment and portability at empanelled hospitals across the country."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://beneficiary.nha.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "pmjay-check-1",
+                "step_number": 1,
+                "title": "Check beneficiary eligibility",
+                "description": "Use the National Health Authority beneficiary portal to check whether your household or applicable senior-citizen coverage is listed.",
+                "url": "https://beneficiary.nha.gov.in/",
+                "source_reference_id": "pmjay-beneficiary-info"
+            },
+            {
+                "step_id": "pmjay-check-2",
+                "step_number": 2,
+                "title": "Confirm treatment and hospital",
+                "description": "Confirm the applicable health-benefit package and empanelled hospital before relying on coverage.",
+                "url": "https://pmjay.gov.in/",
+                "source_reference_id": "pmjay-beneficiary-info"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmjay-offline-1",
+                "step_number": 1,
+                "title": "Ask an empanelled hospital or CSC",
+                "description": "Contact a PM-JAY help desk at an empanelled hospital or a Common Service Centre for assistance checking entitlement.",
+                "url": "https://beneficiary.nha.gov.in/",
+                "source_reference_id": "pmjay-beneficiary-info"
+            }
+        ],
+        "department_name": "National Health Authority",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "This catalogue entry does not determine entitlement. Check the official NHA beneficiary portal; State implementation, existing coverage and the applicable package affect the final decision.",
+        "availability_records": [],
+        "official_source": "https://pmjay.gov.in/",
+        "source_references": [
+            {
+                "source_id": "pmjay-beneficiary-info",
+                "field": "benefits, eligibility check and application",
+                "source_name": "National Health Authority — PM-JAY Beneficiary Information",
+                "url": "https://nha.gov.in/img/resources/Adhikar-Patra.pdf",
+                "verified_on": "2026-12-24"
+            }
+        ],
+        "last_verified": "2026-12-24",
+        "status": "active"
     }
 ]
