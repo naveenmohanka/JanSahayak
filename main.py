@@ -11,6 +11,7 @@ from app.services.scheme_recommendation import recommend_schemes, get_public_cat
 from app.schemas.response import SchemeCatalogueResponse
 from app.schemas.farmer_profile import FarmerProfile
 from app.api.mitra import router as mitra_router
+from app.api.demo_otp import router as demo_otp_router
 
 
 app = FastAPI(
@@ -21,6 +22,7 @@ app = FastAPI(
 
 # Register Mitra AI chat API.
 app.include_router(mitra_router)
+app.include_router(demo_otp_router)
 
 
 @app.get("/")
