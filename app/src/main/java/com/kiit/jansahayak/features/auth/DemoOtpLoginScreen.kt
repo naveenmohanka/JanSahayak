@@ -14,12 +14,17 @@ import kotlinx.coroutines.launch
 fun DemoOtpLoginScreen(onBack: () -> Unit, onVerified: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var showGateway by remember { mutableStateOf(false) }
     var number by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var requested by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     val validNumber = Regex("^[6-9][0-9]{9}$").matches(number)
+    if (showGateway) {
+        SmsGatewayOperatorScreen(onBack = { showGateway = false })
+        return
+    }
 
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("JanSahayak demo login", style = MaterialTheme.typography.headlineSmall)
@@ -67,6 +72,9 @@ fun DemoOtpLoginScreen(onBack: () -> Unit, onVerified: () -> Unit) {
             }
         ) { Text(if (busy) "Please wait..." else if (requested) "Verify & Continue" else "Send demo OTP") }
         if (requested) {
+            TextButton(onClick = { showGateway = true }) {
+                Text("Open gateway operator to send SMS")
+            }
             TextButton(enabled = !busy, onClick = {
                 requested = false
                 code = ""
