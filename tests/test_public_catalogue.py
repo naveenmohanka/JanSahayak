@@ -34,3 +34,21 @@ def test_public_catalogue_does_not_present_personal_eligibility_or_availability(
     pmkisan = next(scheme for scheme in response.json()["schemes"] if scheme["scheme_id"] == "PM-KISAN-001")
     assert pmkisan["required_documents"]
     assert pmkisan["eligibility_rule_groups"]
+
+
+
+def test_central_catalogue_expansion_is_source_linked_and_unassessed():
+    response = client.get("/catalogue")
+    assert response.status_code == 200
+    schemes = {item["scheme_id"]: item for item in response.json()["schemes"]}
+    expected = {"PMJDY-001", "PMUY-001", "AB-PMJAY-001"}
+    assert expected <= schemes.keys()
+    for scheme_id in expected:
+        scheme = schemes[scheme_id]
+        assert scheme["government_level"] == "central"
+        assert scheme["status"] == "active"
+        assert scheme["official_source"].startswith("https://")
+        assert scheme["source_references"]
+        assert scheme["eligibility_status"] == "UNKNOWN"
+        assert scheme["condition_results"] == []
+        assert scheme["eligibility_group_results"] == []
