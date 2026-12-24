@@ -11,19 +11,21 @@ fun SchemeRecommendationDto.toDomain(): Scheme {
         SchemeCondition(
             field = requireNotNull(condition.field),
             description = requireNotNull(condition.description),
-            status = requireNotNull(condition.status)
+            status = requireNotNull(condition.status),
+            conditionId = condition.conditionId,
+            sourceReferenceId = condition.sourceReferenceId
         )
     }
 
     return Scheme(
         id = requireNotNull(schemeId),
         name = requireNotNull(name),
-        category = mappedIssues.joinToString(", "),
+        category = category?.takeIf { it.isNotBlank() } ?: mappedIssues.joinToString(", "),
         description = requireNotNull(description),
         benefits = mappedBenefits.joinToString("\n"),
         eligibility = mappedConditions.map { it.description },
         requiredDocuments = requiredDocuments.orEmpty(),
-        state = "",
+        state = applicableStates.orEmpty().joinToString(", "),
         officialUrl = requireNotNull(officialSource),
         benefitItems = mappedBenefits,
         issueCategories = mappedIssues,
@@ -32,6 +34,7 @@ fun SchemeRecommendationDto.toDomain(): Scheme {
         eligibilityStatus = requireNotNull(eligibilityStatus),
         conditionResults = mappedConditions,
         finalGovernmentDecision = requireNotNull(finalGovernmentDecision),
-        lastVerified = lastVerified
+        lastVerified = lastVerified,
+        assessmentDetails = toAssessmentDetails()
     )
 }

@@ -34,9 +34,10 @@ class DiscoverSchemesDtoTest {
         val json = JsonParser.parseString(gson.toJson(request)).asJsonObject
 
         assertEquals(
-            setOf("state", "district", "panchayat", "issue", "income", "occupation"),
+            setOf("state", "district", "panchayat", "issue", "income", "occupation", "farmer_profile"),
             json.keySet()
         )
+        assertTrue(json.get("farmer_profile").isJsonNull)
         assertEquals("Jharkhand", json.get("state").asString)
         assertEquals(200000.0, json.get("income").asDouble, 0.0)
     }

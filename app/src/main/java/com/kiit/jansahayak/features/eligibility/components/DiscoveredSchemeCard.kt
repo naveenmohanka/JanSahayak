@@ -34,15 +34,7 @@ fun DiscoveredSchemeCard(scheme: Scheme) {
                     ?.joinToString("\n") { "- $it" }
                     ?: "Benefits are not listed in the catalogue."
             )
-            Text("Required documents", style = MaterialTheme.typography.labelLarge)
-            Text(scheme.requiredDocuments.takeIf { it.isNotEmpty() }
-                ?.joinToString(", ") ?: "No document list is available.")
-            scheme.conditionResults.forEach { condition ->
-                Text("${condition.description}: ${eligibilityLabel(condition.status)}")
-            }
-            Text("Last verified: ${scheme.lastVerified}")
-            Text("Official source: ${scheme.officialUrl}", color = Color(0xFF174B37))
-            Text(scheme.finalGovernmentDecision, style = MaterialTheme.typography.bodySmall)
+            SchemeAssessmentSection(scheme)
         }
     }
 }

@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.kiit.jansahayak.core.di.AppContainer
 import com.kiit.jansahayak.data.model.Scheme
 import com.kiit.jansahayak.data.repository.SchemeDiscoveryRepository
-import com.kiit.jansahayak.data.repository.SchemeDiscoveryResult
 import com.kiit.jansahayak.data.repository.SchemeRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,9 +35,8 @@ class SchemeDetailViewModel(
             loadedId = schemeId
 
             viewModelScope.launch {
-                val remote = (
-                        discoveryRepository.latestResult.value as? SchemeDiscoveryResult.Success
-                        )?.schemes?.firstOrNull { it.id == schemeId }
+                val remote = discoveryRepository.latestSuccessfulDiscovery.value
+                    ?.schemes?.firstOrNull { it.id == schemeId }
 
                 val scheme = remote
                     ?: repository.getSchemes().firstOrNull { it.id == schemeId }

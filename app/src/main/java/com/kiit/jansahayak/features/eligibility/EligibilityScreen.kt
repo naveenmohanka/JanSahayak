@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kiit.jansahayak.features.eligibility.components.FarmerProfileEditor
 
 private val WarmIvory = Color(0xFFF7EBDD)
 private val ForestGreen = Color(0xFF174B37)
@@ -25,9 +26,11 @@ private val ForestGreen = Color(0xFF174B37)
 fun EligibilityScreen(
     onBack: () -> Unit,
     onContinue: () -> Unit,
-    viewModel: EligibilityViewModel = viewModel()
+    viewModel: EligibilityViewModel = viewModel(),
+    selectedLanguage: String = "English"
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isHindi = selectedLanguage.equals("Hindi", true) || selectedLanguage == "हिंदी" || selectedLanguage == "हिन्दी"
 
     LaunchedEffect(state.hasSearched) {
         if (state.hasSearched) {
@@ -106,6 +109,32 @@ fun EligibilityScreen(
             viewModel::onIssueChanged,
             state.issueError
         )
+
+        SectionTitle(if (isHindi) "किसान की जानकारी" else "Farmer information")
+        if (!state.farmerProfileLoaded && state.farmerProfileError == null) {
+            Text(if (isHindi) "जानकारी लोड हो रही है…" else "Loading saved farmer information…")
+        }
+        state.farmerProfileError?.let {
+            Text(it, color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = viewModel::loadFarmerProfile, enabled = !state.isLoading) { Text("Retry") }
+        }
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Checkbox(
+                checked = state.includeFarmerProfile,
+                onCheckedChange = viewModel::onIncludeFarmerProfileChanged,
+                enabled = state.farmerProfileLoaded && !state.isLoading
+            )
+            Text(if (isHindi) "कृषि योजनाओं के लिए किसान की जानकारी शामिल करें"
+                 else "Include farmer information for this scheme search")
+        }
+        if (state.includeFarmerProfile && state.farmerProfileLoaded) {
+            FarmerProfileEditor(
+                profile = state.farmerProfile,
+                onChange = viewModel::onFarmerProfileChanged,
+                enabled = !state.isLoading,
+                isHindi = isHindi
+            )
+        }
 
         state.validationError?.let {
             Text(it, color = MaterialTheme.colorScheme.error)

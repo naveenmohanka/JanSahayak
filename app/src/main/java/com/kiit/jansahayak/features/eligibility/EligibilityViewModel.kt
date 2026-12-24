@@ -5,6 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kiit.jansahayak.core.di.AppContainer
 import com.kiit.jansahayak.data.remote.dto.DiscoverSchemesRequestDto
+import com.kiit.jansahayak.data.remote.dto.FarmerProfileDto
+import com.kiit.jansahayak.data.repository.ProfilePreferencesRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import com.kiit.jansahayak.data.repository.SchemeDiscoveryRepository
 import com.kiit.jansahayak.data.repository.SchemeDiscoveryResult
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,17 +18,82 @@ import kotlinx.coroutines.launch
 
 class EligibilityViewModel(
     private val repository: SchemeDiscoveryRepository =
-        AppContainer.schemeDiscoveryRepository
+        AppContainer.schemeDiscoveryRepository,
+    private val profileRepository: ProfilePreferencesRepository =
+        AppContainer.profilePreferencesRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EligibilityUiState())
     val uiState = _uiState.asStateFlow()
 
+    init {
+        loadFarmerProfile()
+    }
+
+    fun loadFarmerProfile() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(farmerProfileLoaded = false, farmerProfileError = null) }
+            try {
+                val saved = profileRepository.farmerProfile.first()
+                _uiState.update { current ->
+                    val state = current.state.ifBlank { saved?.state.orEmpty() }
+                    val district = current.district.ifBlank { saved?.district.orEmpty() }
+                    val profile = saved ?: FarmerProfileDto()
+                    val matchesLocation = state.equals(profile.state.orEmpty(), true) &&
+                            district.equals(profile.district.orEmpty(), true)
+                    current.copy(
+                        state = state,
+                        district = district,
+                        farmerProfile = if (matchesLocation) profile else profile.withoutNotificationAnswers(),
+                        farmerProfileLoaded = true
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _uiState.update {
+                    it.copy(farmerProfileError = "Saved farmer details could not be loaded. Retry before including farmer information.")
+                }
+            }
+        }
+    }
+
+    fun onIncludeFarmerProfileChanged(include: Boolean) =
+        updateForm { copy(includeFarmerProfile = include && farmerProfileLoaded) }
+
+    fun onFarmerProfileChanged(value: FarmerProfileDto) =
+        updateForm {
+            val notificationChanged = farmerProfile.crop != value.crop ||
+                    farmerProfile.season != value.season ||
+                    farmerProfile.cropYear != value.cropYear ||
+                    farmerProfile.insuranceUnit != value.insuranceUnit
+            copy(farmerProfile = if (notificationChanged) value.copy(
+                farmerGrowsNotifiedCrop = null,
+                farmIsInNotifiedArea = null,
+                farmerHasInsurableInterest = null
+            ) else value)
+        }
+
     fun onStateChanged(value: String) =
-        updateForm { copy(state = value, stateError = null) }
+        updateForm {
+            copy(state = value, stateError = null,
+                farmerProfile = if (state.trim().equals(value.trim(), true)) farmerProfile
+                else farmerProfile.withoutNotificationAnswers())
+        }
 
     fun onDistrictChanged(value: String) =
-        updateForm { copy(district = value, districtError = null) }
+        updateForm {
+            copy(district = value, districtError = null,
+                farmerProfile = if (district.trim().equals(value.trim(), true)) farmerProfile
+                else farmerProfile.withoutNotificationAnswers())
+        }
+
+    private fun FarmerProfileDto.withoutNotificationAnswers() = copy(
+        farmerGrowsNotifiedCrop = null,
+        farmIsInNotifiedArea = null,
+        farmerHasInsurableInterest = null,
+        insuranceUnit = null
+    )
 
     fun onPanchayatChanged(value: String) =
         updateForm { copy(panchayat = value) }
@@ -75,12 +144,14 @@ class EligibilityViewModel(
     }
 
     fun discoverSchemes() {
+        if (_uiState.value.isLoading) return
         if (!validateInputs()) {
             _uiState.update {
                 it.copy(
                     validationError = "Please correct the highlighted fields.",
                     hasSearched = false,
-                    schemes = emptyList()
+                    schemes = emptyList(),
+                    excludedSchemes = emptyList()
                 )
             }
             return
@@ -96,18 +167,35 @@ class EligibilityViewModel(
             issue = form.issue.trim(),
             income = form.income.trim().toDoubleOrNull(),
             occupation = form.occupation.trim()
-                .takeIf(String::isNotEmpty)
+                .takeIf(String::isNotEmpty),
+            farmerProfile = form.farmerProfile.takeIf { form.includeFarmerProfile && form.farmerProfileLoaded }
+                ?.copy(state = form.state.trim(), district = form.district.trim())
         )
 
+        _uiState.update {
+            it.copy(
+                isLoading = true,
+                hasSearched = false,
+                error = null,
+                validationError = null,
+                schemes = emptyList(),
+                excludedSchemes = emptyList()
+            )
+        }
+
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = true,
-                    hasSearched = false,
-                    error = null,
-                    validationError = null,
-                    schemes = emptyList()
-                )
+            try {
+                request.farmerProfile?.let { profile ->
+                    profileRepository.saveFarmerProfile(profile)
+                    _uiState.update { it.copy(farmerProfile = profile) }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _uiState.update {
+                    it.copy(isLoading = false, error = "Could not save farmer details. Please retry.")
+                }
+                return@launch
             }
 
             when (val result = repository.discoverSchemes(request)) {
@@ -116,6 +204,7 @@ class EligibilityViewModel(
                         it.copy(
                             isLoading = false,
                             hasSearched = true,
+                            excludedSchemes = result.excludedSchemes,
                             schemes = result.schemes.filter { scheme ->
                                 scheme.status.equals("active", true)
                             }
@@ -163,9 +252,11 @@ class EligibilityViewModel(
         transform: EligibilityUiState.() -> EligibilityUiState
     ) {
         _uiState.update {
+            if (it.isLoading) return@update it
             transform(it).copy(
                 hasSearched = false,
                 schemes = emptyList(),
+                excludedSchemes = emptyList(),
                 error = null,
                 validationError = null
             )

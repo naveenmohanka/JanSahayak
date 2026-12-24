@@ -4,12 +4,9 @@ package com.kiit.jansahayak.features.mitra
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kiit.jansahayak.core.di.AppContainer
-import com.kiit.jansahayak.data.remote.dto.MitraChatMessageDto
-import com.kiit.jansahayak.data.remote.dto.MitraChatRequestDto
 import com.kiit.jansahayak.data.repository.MitraRepository
 import com.kiit.jansahayak.data.repository.MitraRequestException
 import com.kiit.jansahayak.data.repository.SchemeDiscoveryRepository
-import com.kiit.jansahayak.data.repository.SuccessfulSchemeDiscovery
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +49,7 @@ class MitraViewModel(
                         } else {
                             ""
                         },
+                        messages = emptyList(),
                         error = null
                     )
                 }
@@ -61,7 +59,8 @@ class MitraViewModel(
 
     fun selectScheme(schemeId: String) {
         _uiState.update {
-            it.copy(selectedSchemeId = schemeId, error = null)
+            if (it.isLoading || it.selectedSchemeId == schemeId) return@update it
+            it.copy(selectedSchemeId = schemeId, error = null, messages = emptyList())
         }
     }
 
@@ -121,11 +120,23 @@ class MitraViewModel(
             return
         }
 
+        if (message.length > 2000) {
+            showError("Please shorten your message to 2,000 characters or fewer.")
+            submissionMutex.unlock()
+            return
+        }
+
         val discovery =
             schemeDiscoveryRepository.latestSuccessfulDiscovery.value
 
         val selectedScheme = discovery?.schemes?.firstOrNull {
             it.id == currentState.selectedSchemeId
+        }
+
+        if (discovery != null && schemeDiscoveryRepository.latestAttemptedRequest.value != discovery.request) {
+            showError("The latest scheme search did not succeed. Discover schemes again before chatting.")
+            submissionMutex.unlock()
+            return
         }
 
         if (discovery == null || selectedScheme == null) {
@@ -166,6 +177,8 @@ class MitraViewModel(
                 val response = mitraRepository.sendMessage(request)
 
                 _uiState.update {
+                    if (schemeDiscoveryRepository.latestSuccessfulDiscovery.value != discovery ||
+                        it.selectedSchemeId != selectedScheme.id) return@update it
                     it.copy(
                         messages = it.messages + MitraMessage(
                             role = "assistant",
@@ -207,27 +220,6 @@ class MitraViewModel(
             }
         }
     }
-
-    private fun SuccessfulSchemeDiscovery.toChatRequest(
-        schemeId: String,
-        message: String,
-        history: List<MitraMessage>
-    ) = MitraChatRequestDto(
-        state = request.state,
-        district = request.district,
-        panchayat = request.panchayat,
-        issue = request.issue,
-        income = request.income,
-        occupation = request.occupation,
-        schemeId = schemeId,
-        message = message,
-        history = history.map {
-            MitraChatMessageDto(
-                role = it.role,
-                content = it.content
-            )
-        }
-    )
 
     private fun showError(message: String) {
         _uiState.update {

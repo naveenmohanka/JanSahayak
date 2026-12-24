@@ -29,7 +29,9 @@ data class MitraChatRequestDto(
     val message: String,
 
     @SerializedName("history")
-    val history: List<MitraChatMessageDto> = emptyList()
+    val history: List<MitraChatMessageDto> = emptyList(),
+
+    @SerializedName("farmer_profile") val farmerProfile: FarmerProfileDto? = null
 )
 
 data class MitraChatMessageDto(

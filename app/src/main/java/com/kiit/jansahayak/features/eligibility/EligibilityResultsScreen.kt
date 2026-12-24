@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kiit.jansahayak.features.eligibility.components.SchemeAssessmentSection
+import com.kiit.jansahayak.features.eligibility.components.OfficialLink
 
 private val WarmIvory = Color(0xFFF7EBDD)
 private val ForestGreen = Color(0xFF174B37)
@@ -22,7 +24,8 @@ private val SageGreen = Color(0xFFE8F0D9)
 @Composable
 fun EligibilityResultsScreen(
     uiState: EligibilityResultUiState,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onSchemeClick: ((String) -> Unit)? = null
 ) {
     Column(
         Modifier
@@ -76,8 +79,16 @@ fun EligibilityResultsScreen(
                 )
 
                 uiState.results.forEach { result ->
-                    ResultCard(result)
+                    ResultCard(result, onBack, onSchemeClick)
                 }
+            }
+        }
+        if (!uiState.isLoading && uiState.errorMessage == null && uiState.excludedSchemes.isNotEmpty()) {
+            Text("Other schemes not included", style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 16.dp))
+            uiState.excludedSchemes.forEach {
+                StatusCard(it.name, it.exclusionReason)
+                OfficialLink(it.officialSource, "Official information")
             }
         }
     }
@@ -140,7 +151,7 @@ private fun StatusCard(title: String, message: String) {
 }
 
 @Composable
-private fun ResultCard(result: EligibilityResult) {
+private fun ResultCard(result: EligibilityResult, onBack: () -> Unit, onSchemeClick: ((String) -> Unit)?) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -169,10 +180,18 @@ private fun ResultCard(result: EligibilityResult) {
                     EligibilityStatus.UNKNOWN ->
                         "Eligibility not confirmed"
                 },
-                color = ForestGreen,
+                color = when (result.status) {
+                    EligibilityStatus.ELIGIBLE -> ForestGreen
+                    EligibilityStatus.NOT_ELIGIBLE -> Color(0xFF922C2C)
+                    EligibilityStatus.UNKNOWN -> Color(0xFF805211)
+                },
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .background(SageGreen, RoundedCornerShape(8.dp))
+                    .background(when (result.status) {
+                        EligibilityStatus.ELIGIBLE -> SageGreen
+                        EligibilityStatus.NOT_ELIGIBLE -> Color(0xFFF9E1E1)
+                        EligibilityStatus.UNKNOWN -> Color(0xFFFFE8C5)
+                    }, RoundedCornerShape(8.dp))
                     .padding(8.dp)
             )
 
@@ -183,15 +202,18 @@ private fun ResultCard(result: EligibilityResult) {
             )
             Text(result.benefits)
 
-            ResultList("Conditions", result.conditions)
-            ResultList("Required Documents", result.documents)
-
-            if (result.officialUrl.isNotBlank()) {
-                Text(
-                    "Official information: ${result.officialUrl}",
-                    color = ForestGreen,
-                    modifier = Modifier.padding(top = 12.dp)
-                )
+            if (result.scheme != null) {
+                SchemeAssessmentSection(result.scheme, showApplicationDetails = false)
+                if (result.status == EligibilityStatus.UNKNOWN) {
+                    TextButton(onClick = onBack) { Text("Update answers") }
+                }
+                if (onSchemeClick != null) {
+                    Button(onClick = { onSchemeClick(result.id) }) { Text("View documents and application steps") }
+                }
+            } else {
+                ResultList("Conditions", result.conditions)
+                ResultList("Required Documents", result.documents)
+                OfficialLink(result.officialUrl, "Official information")
             }
         }
     }

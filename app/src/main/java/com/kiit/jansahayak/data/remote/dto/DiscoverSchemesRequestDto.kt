@@ -8,5 +8,7 @@ data class DiscoverSchemesRequestDto(
     @SerializedName("panchayat") val panchayat: String? = null,
     @SerializedName("issue") val issue: String,
     @SerializedName("income") val income: Double? = null,
-    @SerializedName("occupation") val occupation: String? = null
+    @SerializedName("occupation") val occupation: String? = null,
+
+    @SerializedName("farmer_profile") val farmerProfile: FarmerProfileDto? = null
 )

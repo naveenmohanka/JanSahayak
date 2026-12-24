@@ -155,7 +155,8 @@ fun AppNavigation() {
                     onContinue = {
                         navController.navigate(Routes.ELIGIBILITY_RESULTS)
                     },
-                    viewModel = eligibilityViewModel
+                    viewModel = eligibilityViewModel,
+                    selectedLanguage = profile.language
                 )
             }
 
@@ -186,7 +187,8 @@ fun AppNavigation() {
                             benefits = scheme.benefits,
                             conditions = scheme.eligibility,
                             documents = scheme.requiredDocuments,
-                            officialUrl = scheme.officialUrl
+                            officialUrl = scheme.officialUrl,
+                            scheme = scheme
                         )
                     }
                 }
@@ -195,12 +197,14 @@ fun AppNavigation() {
                     results = results,
                     isLoading = eligibilityState.isLoading,
                     errorMessage = eligibilityState.error,
-                    isSampleData = false
+                    isSampleData = false,
+                    excludedSchemes = eligibilityState.excludedSchemes
                 )
 
                 EligibilityResultsScreen(
                     uiState = resultState,
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onSchemeClick = { id -> navController.navigate("scheme_detail/${android.net.Uri.encode(id)}") }
                 )
             }
 

@@ -1,0 +1,20 @@
+# Stage 2 integration review
+
+Base: integration/api-persistence (c1302542, includes Mitra voice integration).
+Backend contract: phase-c-local-development (b13c549), plus integration/stage2-discovery-contract which exposes the existing missing_information result.
+
+## Implementation
+- Farmer questionnaire in eligibility flow; explicit Yes / No / Not sure, saved on discovery using the app's DataStore. Optional inclusion avoids transmitting saved agricultural details on unrelated searches.
+- Location and crop changes clear notification-specific answers for reassessment.
+- Both API requests share FarmerProfileDto. Mitra uses the last successful discovery snapshot and bounded chat history.
+- Discovery DTO, domain mapper and results/detail UI preserve Stage 2 condition IDs, groups, missing answers, documents, application steps, availability, sources and excluded schemes.
+- Release config uses the existing hosted HTTPS backend by default; set -PjanSahayakReleaseApiUrl=https://your-stage2-host/ to target the verified Stage 2 deployment. Do not assume the hosted deployment has been upgraded.
+- Profile preferences and database files are excluded from Android backups and device transfers.
+
+## Verification on a machine with the Android SDK
+1. Run gradlew :app:testDebugUnitTest (Windows: gradlew.bat). Stage2ContractTest checks actual backend fixture, explicit false/null, context forwarding and rule labels.
+2. Run gradlew :app:assembleDebug and :app:connectedDebugAndroidTest with an emulator or physical device. FarmerProfilePersistenceTest uses an isolated temporary DataStore to verify saving and reopening without touching real profile data.
+3. With the verified Stage 2 backend, choose agriculture, make an incomplete profile, and verify UNKNOWN with unanswered information. Enter an explicit No on an exclusion and rediscover. Reopen the app and enable farmer information to check persistence. Ask Mitra about the same scheme and check availability separately.
+4. Verify release configuration with :app:assembleRelease and the intended endpoint before distribution.
+
+The Android build could not be run in the cloud workspace: the Gradle wrapper download failed (network unreachable), and no Android SDK is installed. The new Android tests have not been executed. Full localization, real authentication, household field expansion, deployment and end-to-end testing are still separate work.

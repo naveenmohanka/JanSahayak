@@ -7,6 +7,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
     private val gson = GsonBuilder()
@@ -19,6 +20,10 @@ object RetrofitClient {
     }
 
     private val okHttpClient = OkHttpClient.Builder()
+        // Allow time for hosted cold starts and Mitra's server-side retry budget.
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(90, TimeUnit.SECONDS)
+        .callTimeout(105, TimeUnit.SECONDS)
         .addInterceptor(loggingInterceptor)
         .build()
 

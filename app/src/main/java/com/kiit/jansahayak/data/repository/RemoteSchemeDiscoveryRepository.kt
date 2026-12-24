@@ -58,7 +58,8 @@ class RemoteSchemeDiscoveryRepository(
             _latestRequest.value = request
             _latestSuccessfulDiscovery.value = SuccessfulSchemeDiscovery(
                 request = request,
-                schemes = result.schemes
+                schemes = result.schemes,
+                excludedSchemes = result.excludedSchemes
             )
         }
 
@@ -88,7 +89,8 @@ private fun Response<DiscoverSchemesResponseDto>.toDiscoveryResult(): SchemeDisc
     return SchemeDiscoveryResult.Success(
         schemes = recommendations.map(SchemeRecommendationDto::toDomain),
         totalCount = total,
-        statusCode = code()
+        statusCode = code(),
+        excludedSchemes = body.excludedSchemes.orEmpty().map { it.toDomain() }
     )
 }
 

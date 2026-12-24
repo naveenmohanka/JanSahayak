@@ -2,6 +2,7 @@
 package com.kiit.jansahayak.data.repository
 
 import com.kiit.jansahayak.data.model.Scheme
+import com.kiit.jansahayak.data.model.ExcludedScheme
 import com.kiit.jansahayak.data.remote.dto.DiscoverSchemesRequestDto
 import kotlinx.coroutines.flow.StateFlow
 
@@ -9,7 +10,8 @@ sealed interface SchemeDiscoveryResult {
     data class Success(
         val schemes: List<Scheme>,
         val totalCount: Int,
-        val statusCode: Int
+        val statusCode: Int,
+        val excludedSchemes: List<ExcludedScheme> = emptyList()
     ) : SchemeDiscoveryResult
 
     data class HttpError(val statusCode: Int) : SchemeDiscoveryResult
@@ -19,7 +21,8 @@ sealed interface SchemeDiscoveryResult {
 
 data class SuccessfulSchemeDiscovery(
     val request: DiscoverSchemesRequestDto,
-    val schemes: List<Scheme>
+    val schemes: List<Scheme>,
+    val excludedSchemes: List<ExcludedScheme> = emptyList()
 )
 
 interface SchemeDiscoveryRepository {
