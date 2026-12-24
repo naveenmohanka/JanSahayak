@@ -2,6 +2,8 @@
 package com.kiit.jansahayak.core.navigation
 
 import androidx.compose.runtime.*
+import com.google.firebase.auth.FirebaseAuth
+import com.kiit.jansahayak.features.auth.PhoneAuthScreen
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
@@ -75,10 +77,10 @@ fun AppNavigation() {
                         val savedProfile = profileRepository.profile.first()
 
                         val destination =
-                            if (savedProfile.onboardingCompleted) {
+                            if (FirebaseAuth.getInstance().currentUser != null) {
                                 Routes.HOME
                             } else {
-                                Routes.LANGUAGE_SELECTION
+                                Routes.PHONE_AUTH
                             }
 
                         navController.navigate(destination) {
@@ -88,6 +90,14 @@ fun AppNavigation() {
                         }
                     }
                 }
+            }
+
+            composable(Routes.PHONE_AUTH) {
+                PhoneAuthScreen(onVerified = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.PHONE_AUTH) { inclusive = true }
+                    }
+                })
             }
 
             composable(Routes.LANGUAGE_SELECTION) {
@@ -133,6 +143,13 @@ fun AppNavigation() {
 
             composable(Routes.PROFILE) {
                 ProfileScreen(
+                    onLogout = {
+                        FirebaseAuth.getInstance().signOut()
+                        navController.navigate(Routes.PHONE_AUTH) {
+                            popUpTo(Routes.HOME) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
                     onBack = { navController.popBackStack() },
                     onHouseholdClick = {
                         navController.navigate(
