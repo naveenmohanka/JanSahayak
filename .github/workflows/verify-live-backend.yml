@@ -1,0 +1,37 @@
+name: Verify live backend release
+on:
+  workflow_run:
+    workflows: ["Backend regression tests"]
+    types: [completed]
+    branches: [jan-sahayak-backend]
+  workflow_dispatch:
+    inputs:
+      expected_revision:
+        description: 'Optional full SHA of backend commit expected live'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: live-backend-${{ github.event.workflow_run.head_sha || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  live-backend:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'jan-sahayak-backend' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Always check out the trusted default branch workflow code, not the triggering branch's artifacts.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact Render revision and public API
+        env:
+          EXPECTED_REVISION: ${{ github.event.workflow_run.head_sha || inputs.expected_revision }}
+          AUTOMATIC: ${{ github.event_name == 'workflow_run' }}
+          GH_TOKEN: ${{ github.token }}
+        run: python ci/verify_live_backend.py
