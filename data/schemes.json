@@ -740,5 +740,217 @@
         ],
         "last_verified": "2026-12-24",
         "status": "active"
+    },
+    {
+        "scheme_id": "PM-SYM-001",
+        "name": "Pradhan Mantri Shram Yogi Maan-dhan (PM-SYM)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "social_security",
+        "issue_categories": [
+            "employment",
+            "pension",
+            "social security"
+        ],
+        "description": "A voluntary, contributory pension scheme for qualifying unorganised workers. Joining and contribution terms depend on age and the scheme's current rules.",
+        "benefits": [
+            "A minimum assured pension of ₹3,000 per month after the subscriber reaches age 60, subject to regular contributions and scheme rules.",
+            "The Central Government matches the prescribed subscriber contribution; a spouse family pension may apply under the scheme rules."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [
+            "Aadhaar number",
+            "Savings bank or Jan-Dhan account details",
+            "Mobile phone"
+        ],
+        "required_document_details": [],
+        "application_url": "https://maandhan.in/",
+        "online_application_steps": [
+            {
+                "step_id": "pmsym-online-1",
+                "step_number": 1,
+                "title": "Open the Maandhan portal",
+                "description": "Use the official portal to review current PM-SYM enrollment and contribution requirements.",
+                "url": "https://maandhan.in/",
+                "source_reference_id": "pmsym-labour-ministry"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmsym-offline-1",
+                "step_number": 1,
+                "title": "Visit a Common Service Centre",
+                "description": "Eligible workers can seek enrollment assistance at a CSC with Aadhaar and savings bank or Jan-Dhan account details.",
+                "url": "https://locator.csccloud.in/",
+                "source_reference_id": "pmsym-labour-ministry"
+            }
+        ],
+        "department_name": "Ministry of Labour and Employment",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "The official scheme description specifies unorganised workers aged 18–40 with monthly income up to ₹15,000, not covered by NPS, ESIC or EPFO and not income-tax payers. Enrollment authority must confirm eligibility and the applicable contribution.",
+        "availability_records": [],
+        "official_source": "https://www.labour.gov.in/offerings/schemes-and-services/details/pm-sym-QTOzATMtQWa",
+        "source_references": [
+            {
+                "source_id": "pmsym-labour-ministry",
+                "field": "eligibility, benefits and enrollment",
+                "source_name": "PM Shram Yogi Maan-dhan — Ministry of Labour and Employment",
+                "url": "https://www.labour.gov.in/offerings/schemes-and-services/details/pm-sym-QTOzATMtQWa",
+                "verified_on": "2026-12-24"
+            }
+        ],
+        "last_verified": "2026-12-24",
+        "status": "active"
+    },
+    {
+        "scheme_id": "PMAY-G-001",
+        "name": "Pradhan Mantri Awaas Yojana — Gramin (PMAY-G)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "housing",
+        "issue_categories": [
+            "housing",
+            "rural development"
+        ],
+        "description": "A rural housing scheme providing assistance to eligible rural households for construction of pucca houses with basic amenities. Beneficiary selection is based on approved deprivation lists and updated government survey data.",
+        "benefits": [
+            "Financial assistance for construction of a pucca house for households selected under the applicable PMAY-G lists and rules.",
+            "The scheme's current phase targets additional eligible rural households; unit assistance and process depend on location and current government instructions."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://pmayg.dord.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "pmayg-check-1",
+                "step_number": 1,
+                "title": "Check the official PMAY-G portal",
+                "description": "Use official PMAY-G services to review beneficiary and application-status information; inclusion depends on the government survey and verification process.",
+                "url": "https://pmayg.dord.gov.in/",
+                "source_reference_id": "pmayg-mord"
+            },
+            {
+                "step_id": "pmayg-check-2",
+                "step_number": 2,
+                "title": "Confirm with the local authority",
+                "description": "Ask the Gram Panchayat or Block Rural Development Office about the current list and verification process for your household.",
+                "url": "https://pmayg.dord.gov.in/",
+                "source_reference_id": "pmayg-mord"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmayg-offline-1",
+                "step_number": 1,
+                "title": "Contact the Gram Panchayat or Block office",
+                "description": "Beneficiary identification is based on approved lists and official verification. Contact the local rural development office for current status and corrections.",
+                "url": "https://pmayg.dord.gov.in/",
+                "source_reference_id": "pmayg-mord"
+            }
+        ],
+        "department_name": "Ministry of Rural Development",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "PMAY-G beneficiary selection is list-based and subject to current rural deprivation criteria, survey data and government verification. This catalogue record cannot confirm an individual's inclusion.",
+        "availability_records": [],
+        "official_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2155680&lang=2&reg=48",
+        "source_references": [
+            {
+                "source_id": "pmayg-mord",
+                "field": "description, benefits and beneficiary identification",
+                "source_name": "PMAY-G implementation and beneficiary identification — Ministry of Rural Development / PIB",
+                "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2155680&lang=2&reg=48",
+                "verified_on": "2026-12-24"
+            }
+        ],
+        "last_verified": "2026-12-24",
+        "status": "active"
+    },
+    {
+        "scheme_id": "PMVISHWAKARMA-001",
+        "name": "PM Vishwakarma",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "skills_and_enterprise",
+        "issue_categories": [
+            "skills",
+            "employment",
+            "enterprise"
+        ],
+        "description": "A Central Sector Scheme providing end-to-end support to artisans and craftspeople working with hands and tools in one of 18 notified traditional trades.",
+        "benefits": [
+            "Eligible beneficiaries may receive recognition, skill training, toolkit support, credit support and marketing assistance under current scheme guidelines.",
+            "Specific benefits and loan sanction depend on registration, verification, training and the applicable scheme stage."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://pmvishwakarma.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "pmv-online-1",
+                "step_number": 1,
+                "title": "Open the official PM Vishwakarma portal",
+                "description": "Review the current trade list, eligibility and registration route on the official scheme portal.",
+                "url": "https://pmvishwakarma.gov.in/",
+                "source_reference_id": "pmv-guidelines"
+            },
+            {
+                "step_id": "pmv-online-2",
+                "step_number": 2,
+                "title": "Complete assisted registration and verification",
+                "description": "Registration is subject to the scheme's identity, trade and local verification process. Follow the portal or Common Service Centre instructions.",
+                "url": "https://pmvishwakarma.gov.in/",
+                "source_reference_id": "pmv-guidelines"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmv-offline-1",
+                "step_number": 1,
+                "title": "Seek registration support at a CSC",
+                "description": "Common Service Centres and local bodies provide handholding for registration and verification under the scheme.",
+                "url": "https://pmvishwakarma.gov.in/",
+                "source_reference_id": "pmv-guidelines"
+            }
+        ],
+        "department_name": "Ministry of Micro, Small and Medium Enterprises",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Applicants must be at least 18, engaged in one of the 18 notified trades on a self-employment basis, and meet family and prior-loan conditions. Final approval follows official verification.",
+        "availability_records": [],
+        "official_source": "https://pmvishwakarma.gov.in/",
+        "source_references": [
+            {
+                "source_id": "pmv-guidelines",
+                "field": "eligibility, benefits and application",
+                "source_name": "PM Vishwakarma — official scheme portal and guidelines",
+                "url": "https://pmvishwakarma.gov.in/",
+                "verified_on": "2026-12-24"
+            },
+            {
+                "source_id": "pmv-pib",
+                "field": "eligibility and benefits",
+                "source_name": "PM Vishwakarma scheme information — Press Information Bureau",
+                "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=159998&id=159998&lang=1&reg=1",
+                "verified_on": "2026-12-24"
+            }
+        ],
+        "last_verified": "2026-12-24",
+        "status": "active"
     }
 ]
