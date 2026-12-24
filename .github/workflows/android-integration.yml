@@ -24,13 +24,7 @@ jobs:
       - name: Set up project Android SDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
-          packages: 'platform-tools'
-      - name: Install SDK 37 from all SDK channels
-        shell: bash
-        run: |
-          sdkmanager --list --channel=3 > /tmp/android-sdk-packages.txt
-          grep -E 'platforms;android-|build-tools;37' /tmp/android-sdk-packages.txt || true
-          sdkmanager --channel=3 'platforms;android-37'
+          packages: 'platform-tools platforms;android-37.0'
       - name: Verify Gradle wrapper
         run: bash gradlew --version
       - name: Run unit tests and build APKs

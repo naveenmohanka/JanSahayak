@@ -17,10 +17,16 @@ Backend contract: phase-c-local-development (b13c549), plus integration/stage2-d
 3. With the verified Stage 2 backend, choose agriculture, make an incomplete profile, and verify UNKNOWN with unanswered information. Enter an explicit No on an exclusion and rediscover. Reopen the app and enable farmer information to check persistence. Ask Mitra about the same scheme and check availability separately.
 4. Verify release configuration with :app:assembleRelease and the intended endpoint before distribution.
 
-The Android build could not be run in the cloud workspace: the Gradle wrapper download failed (network unreachable), and no Android SDK is installed. The new Android tests have not been executed. Full localization, real authentication, household field expansion, deployment and end-to-end testing are still separate work.
+The Android build could not be run in the cloud workspace: the Gradle wrapper download failed (network unreachable), and no Android SDK is installed. The new Android tests have not been executed. Full localization, real authentication, deployment and end-to-end testing remain release work.
 
 ## Household persistence follow-up
 
 The existing foreign-key relation cascades deletes from household to members. Room's old REPLACE insert on households could delete the parent and silently remove its children. The DAO now uses Upsert to update in place, and member edits/deletes are scoped to the primary household. Add/edit forms persist optional age, gender, occupation and annual income without treating blank answers as zero. No new Room columns were required, so database version 2 and its existing migration remain unchanged.
 
 FamilyMemberDraftTest covers explicit zero, missing values and invalid values. HouseholdPersistenceTest creates an isolated test database, edits the parent and a member, reopens it, and checks deletion, nullable fields and preserved child rows. The Android CI workflow compiles the instrumentation APK and runs unit tests; the instrumentation suite itself still requires a device/emulator.
+
+## Honest guest onboarding and hosted readiness
+
+The original demo OTP accepted any six digits without sending SMS. Onboarding now explicitly enters a local guest profile without collecting a phone number or implying authentication. Previously saved profiles and optional contact numbers are retained, but numbers are labelled unverified. Real identity verification requires a configured authentication provider; no authentication backend or credentials have been fabricated.
+
+The hosted service returned healthy but its OpenAPI UserDetails model lacks farmer_profile (GitHub Actions run 51517512497); the Stage 2 backend needs a separate verified deployment before live farmer discovery can work. API 37 is published in the SDK repository as platforms;android-37.0, which CI now installs without changing targetSdk or compileSdk.

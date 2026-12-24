@@ -103,7 +103,7 @@ fun ProfileScreen(
                         color = ForestGreen
                     )
                     Text(
-                        uiState.mobileNumber.ifBlank { "Phone number not added" },
+                        uiState.mobileNumber.takeIf { it.isNotBlank() }?.let { "$it (unverified)" } ?: "Phone number not added",
                         color = Color.DarkGray,
                         fontSize = 14.sp
                     )
@@ -122,7 +122,7 @@ fun ProfileScreen(
             ProfileCard {
                 ProfileRow("Name", uiState.name)
                 ProfileDivider()
-                ProfileRow("Mobile Number", uiState.mobileNumber)
+                ProfileRow("Mobile Number (unverified)", uiState.mobileNumber)
                 ProfileDivider()
                 ProfileRow("Address", uiState.address)
             }
@@ -183,7 +183,7 @@ fun ProfileScreen(
                     OutlinedTextField(
                         value = mobile,
                         onValueChange = { mobile = it },
-                        label = { Text("Mobile Number") },
+                        label = { Text("Mobile Number (optional, unverified)") },
                         singleLine = true
                     )
                     OutlinedTextField(

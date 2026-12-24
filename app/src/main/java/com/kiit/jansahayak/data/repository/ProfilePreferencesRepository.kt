@@ -91,9 +91,8 @@ class ProfilePreferencesRepository(
         }
     }
 
-    suspend fun completeDemoOnboarding(phoneNumber: String) {
+    suspend fun completeGuestOnboarding() {
         dataStore.edit { preferences ->
-            preferences[Keys.MOBILE] = phoneNumber.trim()
             preferences[Keys.ONBOARDING_COMPLETED] = true
         }
     }

@@ -34,7 +34,7 @@ import com.kiit.jansahayak.features.schemes.SchemeDetailScreen
 import com.kiit.jansahayak.features.schemes.SchemesScreen
 import com.kiit.jansahayak.features.splash.SplashScreen
 import com.kiit.jansahayak.features.onboarding.LanguageSelectionScreen
-import com.kiit.jansahayak.features.onboarding.PhoneVerificationScreen
+import com.kiit.jansahayak.features.onboarding.GuestOnboardingScreen
 import com.kiit.jansahayak.ui.components.GlobalMitraButton
 
 @Composable
@@ -95,25 +95,20 @@ fun AppNavigation() {
                 LanguageSelectionScreen { language ->
                     scope.launch {
                         profileRepository.saveLanguage(language)
-                        navController.navigate(Routes.PHONE_VERIFICATION)
+                        navController.navigate(Routes.GUEST_ONBOARDING)
                     }
                 }
             }
 
-            composable(Routes.PHONE_VERIFICATION) {
-                PhoneVerificationScreen(
+            composable(Routes.GUEST_ONBOARDING) {
+                GuestOnboardingScreen(
                     selectedLanguage = profile.language,
                     onBack = { navController.popBackStack() },
-                    onContinue = { phoneNumber ->
-                        scope.launch {
-                            profileRepository.completeDemoOnboarding(
-                                phoneNumber
-                            )
-
-                            navController.navigate(Routes.HOME) {
-                                popUpTo(Routes.LANGUAGE_SELECTION) {
-                                    inclusive = true
-                                }
+                    onContinue = {
+                        profileRepository.completeGuestOnboarding()
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(Routes.LANGUAGE_SELECTION) {
+                                inclusive = true
                             }
                         }
                     }
