@@ -242,7 +242,7 @@ fun SchemesScreen(
                     searchQuery = ""
                 }
             )
-            item { OfficialSchemePortalButton(isHindi, onOfficialPortal) }
+            item { TextButton(onClick = onOfficialPortal) { Text(if (isHindi) "सभी सरकारी योजनाएँ खोजें" else "Browse all schemes on myScheme") } }
         }
     }
 }
