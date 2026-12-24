@@ -3,7 +3,8 @@ from app.services.scheme_discovery import (
     discover_schemes,
     discover_excluded_schemes,
 )
-from app.engine.eligibility_engine import check_eligibility
+from app.services.eligibility_service import evaluate_scheme_eligibility
+from app.engine.availability_engine import check_availability
 from app.schemas.response import SchemeDiscoveryResponse
 
 
@@ -17,6 +18,22 @@ def map_eligibility_status(status):
     if status == "UNMET":
         return "NOT_MET"
     return status
+
+
+def format_model_items(items):
+    """Serialize Pydantic models or dictionaries for the API."""
+
+    formatted = []
+
+    for item in items or []:
+        if isinstance(item, dict):
+            formatted.append(item)
+        elif hasattr(item, "model_dump"):
+            formatted.append(item.model_dump(mode="json"))
+        else:
+            formatted.append(item)
+
+    return formatted
 
 
 def format_document_details(documents):
@@ -71,7 +88,8 @@ def format_eligibility_criteria(criteria):
 def build_recommendation(scheme, user_details):
     """Build one complete scheme recommendation."""
 
-    eligibility = check_eligibility(scheme, user_details)
+    eligibility = evaluate_scheme_eligibility(scheme, user_details)
+    availability = check_availability(scheme, user_details)
 
     return {
         # Existing Android-compatible API fields
@@ -81,6 +99,7 @@ def build_recommendation(scheme, user_details):
         "description": scheme.description,
         "benefits": scheme.benefits,
         "issue_categories": scheme.issue_categories,
+        "category": getattr(scheme, "category", None),
 
         # Preserve List<String> compatibility
         "required_documents": scheme.required_documents,
@@ -106,14 +125,26 @@ def build_recommendation(scheme, user_details):
             for condition in eligibility["condition_results"]
         ],
 
+        "eligibility_group_results": [
+            {
+                "group_id": group["group_id"],
+                "rule_type": group["rule_type"],
+                "operator": group["operator"],
+                "status": map_eligibility_status(group["status"]),
+            }
+            for group in eligibility["eligibility_group_results"]
+        ],
+
+        "missing_information": eligibility["missing_information"],
+
         "final_government_decision": FINAL_DECISION_MESSAGE,
 
-        # New structured document information
+        # Structured document information
         "required_document_details": format_document_details(
             getattr(scheme, "required_document_details", [])
         ),
 
-        # Additional scheme information
+        # Scheme information
         "applicable_states": getattr(scheme, "applicable_states", []),
         "applicable_districts": getattr(
             scheme, "applicable_districts", None
@@ -121,6 +152,13 @@ def build_recommendation(scheme, user_details):
         "eligibility_criteria": format_eligibility_criteria(
             getattr(scheme, "eligibility_criteria", [])
         ),
+        "eligibility_rule_groups": format_model_items(
+            getattr(scheme, "eligibility_rule_groups", [])
+        ),
+        "availability_records": format_model_items(
+            getattr(scheme, "availability_records", [])
+        ),
+
         "application_url": getattr(scheme, "application_url", None),
         "online_application_steps": getattr(
             scheme, "online_application_steps", []
@@ -137,6 +175,8 @@ def build_recommendation(scheme, user_details):
 
         # Explicit availability caveat
         "availability_note": getattr(scheme, "availability_note", None),
+        "availability_status": availability["availability_status"],
+        "availability_match_note": availability["availability_match_note"],
     }
 
 
