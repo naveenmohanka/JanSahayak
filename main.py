@@ -30,7 +30,8 @@ def home():
 @app.get("/health")
 def health_check():
     return {
-        "status": "healthy"
+        "status": "healthy",
+        "capabilities": ["farmer_profile_v1"]
     }
 
 
@@ -71,4 +72,6 @@ def discover_user_schemes(user: UserDetails):
         # remains UNKNOWN rather than being treated as False.
         user_data.update(farmer_data)
 
-    return recommend_schemes(user_data)
+    response = recommend_schemes(user_data)
+    response["farmer_profile_processed"] = user.farmer_profile is not None
+    return response

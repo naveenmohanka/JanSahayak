@@ -7,6 +7,13 @@ from main import app
 client = TestClient(app)
 
 
+def test_health_advertises_farmer_contract():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "healthy"
+    assert "farmer_profile_v1" in response.json()["capabilities"]
+
+
 def test_android_api_response_contract():
     response = client.post(
         "/discover-schemes",
@@ -21,6 +28,7 @@ def test_android_api_response_contract():
 
     data = response.json()
 
+    assert data["farmer_profile_processed"] is False
     assert "total_schemes_found" in data
     assert "recommendations" in data
     assert "excluded_schemes" in data
@@ -106,6 +114,7 @@ def test_farmer_profile_request_is_accepted():
     assert response.status_code == 200
 
     data = response.json()
+    assert data["farmer_profile_processed"] is True
     assert "recommendations" in data
 
 
