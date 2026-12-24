@@ -37,6 +37,8 @@ def _require_demo():
         raise HTTPException(503, "Demo OTP disabled")
     if not os.getenv("JANSAHAYAK_DEMO_GATEWAY_SECRET"):
         raise HTTPException(503, "Demo gateway secret not configured")
+    if not os.getenv("JANSAHAYAK_DEMO_ALLOWED_PHONES"):
+        raise HTTPException(503, "Demo phone allowlist not configured")
 
 
 def _gateway_auth(value: str | None):
@@ -54,6 +56,9 @@ def _digest(phone: str, code: str) -> str:
 @router.post("/request")
 def request_otp(body: PhoneRequest):
     _require_demo()
+    allowed = {p.strip() for p in os.environ["JANSAHAYAK_DEMO_ALLOWED_PHONES"].split(",")}
+    if body.phone not in allowed:
+        raise HTTPException(403, "Number not approved for demo")
     now = time.monotonic()
     with _lock:
         times = _attempts[body.phone]
