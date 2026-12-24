@@ -22,6 +22,11 @@ private val Cream = Color(0xFFF7EBDD)
 
 @Composable
 fun PhoneAuthScreen(onVerified: () -> Unit) {
+    var showSmsDemo by remember { mutableStateOf(false) }
+    if (showSmsDemo) {
+        SmsGatewayDemo(onBack = { showSmsDemo = false })
+        return
+    }
     val activity = LocalActivity.current
     val auth = remember { FirebaseAuth.getInstance() }
     var number by remember { mutableStateOf("") }
@@ -137,6 +142,9 @@ fun PhoneAuthScreen(onVerified: () -> Unit) {
             TextButton(onClick = { sendOtp(resend = true) }, enabled = !busy) {
                 Text("Resend OTP")
             }
+        }
+        TextButton(onClick = { showSmsDemo = true }) {
+            Text("Test Jio SIM SMS delivery (demo only)")
         }
         Text(
             "OTP is sent by Firebase. SMS limits and charges may apply.",
