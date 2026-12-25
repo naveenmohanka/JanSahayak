@@ -1,0 +1,29 @@
+name: Bihar DBT discovery
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/central-scheme-catalogue-expansion', 'jan-sahayak-backend']
+    paths: ['scripts/collect_bihar_dbt.py', '.github/workflows/bihar-dbt.yml']
+  schedule:
+    - cron: '17 2 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'jan-sahayak-backend' || github.ref }}
+          persist-credentials: false
+      - name: Read public scheme index
+        run: python3 scripts/collect_bihar_dbt.py --output bihar-dbt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bihar-dbt-review
+          path: bihar-dbt.json
+          if-no-files-found: error
+          retention-days: 30
