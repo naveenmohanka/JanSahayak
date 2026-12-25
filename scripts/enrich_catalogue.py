@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
-from urllib.request import Request, urlopen
+from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 from scripts.normalize_catalogue import is_government_url, safe_url
 
@@ -39,6 +39,7 @@ class OfficialPageParser(HTMLParser):
         self.capture_text = []
         self.capture_href = None
         self.heading = ""
+        self.page_headings = []
         self.hidden_depth = 0
 
     def handle_starttag(self, tag, attrs):
@@ -48,7 +49,7 @@ class OfficialPageParser(HTMLParser):
             return
         if self.hidden_depth:
             return
-        if tag in ("h1", "h2", "h3", "h4", "p", "li"):
+        if tag in ("title", "h1", "h2", "h3", "h4", "p", "li"):
             self.capture = tag
             self.capture_text = []
             self.capture_href = None
@@ -68,8 +69,12 @@ class OfficialPageParser(HTMLParser):
             if self.capture == "a":
                 self.links.append((text, self.capture_href))
             else:
-                if self.capture.startswith("h"):
+                if self.capture == "title":
+                    self.page_headings.append(text)
+                elif self.capture.startswith("h"):
                     self.heading = text
+                    if self.capture == "h1":
+                        self.page_headings.append(text)
                 else:
                     self.blocks.append((self.heading, text))
         self.capture = None
@@ -157,10 +162,40 @@ def extract_facts(html, page_url):
     for key in ("benefits", "eligibility_evidence", "required_documents", "application_steps"):
         facts[key] = list(dict.fromkeys(facts[key]))
     evidence["page_url"] = page_url
+    evidence["page_headings"] = parser.page_headings[:10]
     evidence["extracted_at"] = datetime.now(timezone.utc).isoformat()
     evidence["fields"] = sorted(key for key, value in facts.items() if value)
     facts["enrichment_evidence"] = evidence
     return facts
+
+
+def _trusted_https(url):
+    if not safe_url(url) or not is_government_url(url):
+        return False
+    try:
+        parsed = urlsplit(url)
+        return parsed.username is None and parsed.password is None and parsed.port in (None, 443)
+    except ValueError:
+        return False
+
+
+class OfficialRedirectHandler(HTTPRedirectHandler):
+    """Reject insecure or cross-host redirects before a request is sent."""
+
+    def __init__(self, enforce_robots=False):
+        self.enforce_robots = enforce_robots
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if (not _trusted_https(newurl)
+                or urlsplit(newurl).hostname != urlsplit(req.full_url).hostname):
+            raise ValueError("Unsafe official source redirect")
+        if self.enforce_robots and not robots_allowed(newurl):
+            raise PermissionError("Redirect blocked by robots policy")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open_official(request, timeout, enforce_robots=False):
+    return build_opener(OfficialRedirectHandler(enforce_robots)).open(request, timeout=timeout)
 
 
 @lru_cache(maxsize=200)
@@ -170,7 +205,7 @@ def robots_policy(origin):
     parser.set_url(robots_url)
     request = Request(robots_url, headers={"User-Agent": USER_AGENT})
     try:
-        with urlopen(request, timeout=5) as response:
+        with _open_official(request, timeout=5) as response:
             data = response.read(64 * 1024 + 1)
         if len(data) > 64 * 1024:
             return False
@@ -206,16 +241,16 @@ def _throttle(host):
 
 def fetch_official_page(url):
     url = safe_url(url)
-    if not url or not is_government_url(url):
+    if not url or not _trusted_https(url):
         raise ValueError("Not an official HTTPS source")
     if not robots_allowed(url):
         raise PermissionError("Blocked by robots.txt or policy unavailable")
     host = (urlsplit(url).hostname or "").casefold()
     _throttle(host)
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
-    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+    with _open_official(request, timeout=TIMEOUT_SECONDS, enforce_robots=True) as response:
         final_url = response.geturl()
-        if (urlsplit(final_url).hostname or "").casefold() != host:
+        if not _trusted_https(final_url) or (urlsplit(final_url).hostname or "").casefold() != host:
             raise ValueError("Cross-host redirect blocked")
         content_type = response.headers.get_content_type()
         if content_type not in ("text/html", "application/xhtml+xml"):
