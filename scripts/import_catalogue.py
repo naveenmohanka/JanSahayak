@@ -7,6 +7,8 @@ from pathlib import Path
 import psycopg
 from psycopg.types.json import Jsonb
 
+from catalogue_tls import connect, safe_reason
+
 
 def seed(db):
     from app.services.scheme_catalogue import load_bundled_schemes
@@ -71,10 +73,7 @@ def main():
     args = parser.parse_args()
     variable = "CATALOGUE_ADMIN_URL" if args.seed else "CATALOGUE_INGEST_URL"
     try:
-        with psycopg.connect(
-            os.environ[variable], connect_timeout=10, prepare_threshold=None,
-            sslmode="verify-full", sslrootcert="system",
-        ) as db:
+        with connect(os.environ[variable], timeout=10) as db:
             if args.seed:
                 count = seed(db)
             else:
@@ -82,12 +81,7 @@ def main():
                 count = ingest(db, reports)
     except psycopg.Error as exc:
         # Do not include connection strings, usernames or raw server messages in CI.
-        reason = type(exc).__name__
-        for marker in ("certificate verify failed", "password authentication failed",
-                       "Tenant or user not found", "timeout expired", "could not translate host name"):
-            if marker.lower() in str(exc).lower():
-                reason = marker
-                break
+        reason = safe_reason(exc)
         raise SystemExit(
             f"Catalogue import failed ({reason}, SQLSTATE {exc.sqlstate or 'unavailable'})"
         ) from None
