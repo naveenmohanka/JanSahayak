@@ -1892,5 +1892,83 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "PMKVY4-001",
+        "name": "Pradhan Mantri Kaushal Vikas Yojana 4.0 (PMKVY 4.0)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "skills_and_employment",
+        "issue_categories": [
+            "skills",
+            "employment",
+            "youth",
+            "vocational training"
+        ],
+        "description": "A national skill certification programme offering short-term training, special projects and Recognition of Prior Learning through approved job roles and training providers.",
+        "benefits": [
+            "Eligible candidates can pursue industry-aligned training or assessment and certification under the available PMKVY 4.0 component and job role.",
+            "Course availability, candidate criteria and training location depend on the job role, approved training provider and current programme implementation; training does not guarantee a job."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://www.skillindiadigital.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "pmkvy-apply-1",
+                "step_number": 1,
+                "title": "Review PMKVY 4.0 eligibility",
+                "description": "Check the current scheme page and the criteria for the specific job role or Recognition of Prior Learning course.",
+                "url": "https://www.msde.gov.in/offerings/schemes-and-services/details/pradhan-mantri-kaushal-vikas-yojana-4-0-pmkvy-4-0-2021-ITO3ATMtQWa",
+                "source_reference_id": "pmkvy-msde"
+            },
+            {
+                "step_id": "pmkvy-apply-2",
+                "step_number": 2,
+                "title": "Find a course or training provider",
+                "description": "Use Skill India Digital Hub to review current courses, training providers and candidate registration steps.",
+                "url": "https://www.skillindiadigital.gov.in/",
+                "source_reference_id": "pmkvy-sidh"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmkvy-offline-1",
+                "step_number": 1,
+                "title": "Contact an approved Skill Hub or training centre",
+                "description": "Ask an approved training centre or Skill Hub about currently available PMKVY 4.0 courses, eligibility and enrolment. Confirm the centre through official channels.",
+                "url": "https://www.skillindiadigital.gov.in/",
+                "source_reference_id": "pmkvy-msde"
+            }
+        ],
+        "department_name": "Ministry of Skill Development and Entrepreneurship",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "The Ministry specifies Indian nationality, valid Aadhaar and job-role-specific criteria; Recognition of Prior Learning also requires relevant prior experience. Availability and age criteria differ by component and course.",
+        "availability_records": [],
+        "official_source": "https://www.msde.gov.in/offerings/schemes-and-services/details/pradhan-mantri-kaushal-vikas-yojana-4-0-pmkvy-4-0-2021-ITO3ATMtQWa",
+        "source_references": [
+            {
+                "source_id": "pmkvy-msde",
+                "field": "scheme components and eligibility",
+                "source_name": "PMKVY 4.0 — Ministry of Skill Development and Entrepreneurship",
+                "url": "https://www.msde.gov.in/offerings/schemes-and-services/details/pradhan-mantri-kaushal-vikas-yojana-4-0-pmkvy-4-0-2021-ITO3ATMtQWa",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmkvy-sidh",
+                "field": "candidate enrolment and training lifecycle",
+                "source_name": "Skill India Digital Hub",
+                "url": "https://www.skillindiadigital.gov.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
