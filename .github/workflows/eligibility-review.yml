@@ -24,8 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ae27134045509ec00e64362de3c58045b72276db
+          ref: f34534d133f15aa06e6441559d9c5e20b19f1ff3
           persist-credentials: false
+      - name: Ensure bounded PDF converter is available
+        run: |
+          if ! command -v pdftotext || ! command -v prlimit; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils util-linux
+          fi
+          command -v pdftotext
+          command -v prlimit
       - name: Load the last published official discovery feed
         run: |
           git fetch --depth=1 origin refs/heads/scheme-feed
