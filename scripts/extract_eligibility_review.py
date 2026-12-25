@@ -85,7 +85,8 @@ def _positive_section(heading):
     normalized = name_key(heading)
     return normalized in {
         "eligibility", "eligibility criteria", "who can apply", "who is eligible",
-        "eligibility conditions", "qualification criteria", "पात्रता", "पात्रता मापदंड",
+        "eligibility conditions", "qualification criteria", "beneficiary", "beneficiaries",
+        "who can benefit", "eligible beneficiaries", "पात्रता", "पात्रता मापदंड",
         "पात्रता मानदंड", "आवेदन की पात्रता",
     }
 
@@ -187,8 +188,8 @@ def inspect_page(url, page_targets, fetcher=fetch_official_page):
         # Limit evidence per page; never treat truncation as a complete rule.
         if len(evidence) >= 20:
             break
+        evidence.append({"section": heading, "quote": quote[:500], "truncated": len(quote) > 500})
         if len(quote) <= 500:
-            evidence.append({"section": heading, "quote": quote})
             for rule in parse_candidate_rules(quote):
                 proposal = _proposal(target, final_url, quote, heading, rule, content_hash, fetched_at)
                 proposals[proposal["proposal_id"]] = proposal
@@ -209,7 +210,8 @@ def build_review(feed, curated, day, curated_limit=8, discovery_limit=24, fetche
         "status": "REVIEW_ONLY", "day": day.isoformat(),
         "stats": {"curated_urls": len(primary), "discovery_urls": len(other),
                   "selected_urls": len(batch), "outcomes": dict(outcomes),
-                  "proposals": len(proposals), "auto_activated": 0},
+                  "proposals": len(proposals), "evidence_blocks": sum(len(page["evidence"]) for page in pages),
+                  "auto_activated": 0},
         "pages": pages,
     }
 
