@@ -15,11 +15,11 @@ concurrency: catalogue-ingestion
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: abef5df7ce230c45fc2021ca564761461026532a
+          ref: 966940123c801b4ed20d93793bbb32a725b80401
           persist-credentials: false
       - name: Ensure PDF text extraction is available
         run: |
