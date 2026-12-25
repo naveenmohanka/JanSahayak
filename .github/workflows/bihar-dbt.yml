@@ -1,9 +1,9 @@
-name: Bihar DBT discovery
+name: Government scheme discovery
 on:
   workflow_dispatch:
   push:
     branches: ['feature/central-scheme-catalogue-expansion', 'jan-sahayak-backend']
-    paths: ['scripts/collect_bihar_dbt.py', '.github/workflows/bihar-dbt.yml']
+    paths: ['scripts/collect_bihar_dbt.py', 'scripts/collect_indexes.py', '.github/workflows/bihar-dbt.yml']
   schedule:
     - cron: '17 2 * * 1'
 
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   collect:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -20,14 +20,11 @@ jobs:
           ref: ${{ github.event_name == 'schedule' && 'jan-sahayak-backend' || github.ref }}
           persist-credentials: false
       - name: Read public scheme index
-        shell: pwsh
-        run: |
-          & "$env:SystemRoot\System32\curl.exe" --fail --silent --show-error --max-time 45 --max-filesize 8388608 --output registry.html https://dbt.bihar.gov.in/wp/SchemeList.aspx
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/collect_bihar_dbt.py --html registry.html --output bihar-dbt.json
-      - uses: actions/upload-artifact@v4
+        run: python3 scripts/collect_indexes.py
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: bihar-dbt-review
-          path: bihar-dbt.json
+          name: scheme-review
+          path: scheme-review.json
           if-no-files-found: error
           retention-days: 30
