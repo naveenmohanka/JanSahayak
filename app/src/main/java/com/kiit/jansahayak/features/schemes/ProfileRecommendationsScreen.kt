@@ -21,6 +21,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+private val locationDependentFields = setOf("farmer_grows_notified_crop", "farm_is_in_notified_area", "farmer_has_insurable_interest")
 private val commonFields = setOf("age", "gender", "monthly_income", "annual_family_income", "residence_type")
 
 internal fun profileFields(contract: RecommendationFieldsDto, category: String): List<EligibilityField> =
@@ -29,9 +30,8 @@ internal fun profileFields(contract: RecommendationFieldsDto, category: String):
 
 internal fun savedFarmerAnswers(json: JsonObject, fields: List<EligibilityField>): Map<String, String> {
     // Notification-specific answers depend on crop, season and area and must be reconfirmed.
-    val contextual = setOf("farmer_grows_notified_crop", "farm_is_in_notified_area", "farmer_has_insurable_interest")
     return buildMap {
-        fields.filter { it.kind == "boolean" && it.name !in contextual }.forEach { field ->
+        fields.filter { it.kind == "boolean" && it.name !in locationDependentFields }.forEach { field ->
             val value = json.get(field.name)?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
             if (value?.isBoolean == true) put(field.name, value.asBoolean.toString())
         }
@@ -104,10 +104,16 @@ internal fun ProfileRecommendationsScreen(hindi: Boolean, api: NormalizedCatalog
                     else "Answer once to compare reviewed schemes. Missing answers stay unknown.")
                 Text(if (hindi) "उत्तर वैकल्पिक हैं और जाँच के लिए सर्वर पर भेजे जाते हैं। यह अंतिम सरकारी निर्णय नहीं है।"
                     else "Answers are optional and sent only when you check. This screen does not save them on your device. Results are not official eligibility decisions.")
-                OutlinedTextField(state, { state = it.take(100) }, enabled = !busy,
+                OutlinedTextField(state, {
+                    if (!state.trim().equals(it.trim(), true)) locationDependentFields.forEach { key -> answers.remove(key) }
+                    state = it.take(100)
+                }, enabled = !busy,
                     label = { Text(if (hindi) "राज्य" else "State") },
                     modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(district, { district = it.take(100) }, enabled = !busy,
+                OutlinedTextField(district, {
+                    if (!district.trim().equals(it.trim(), true)) locationDependentFields.forEach { key -> answers.remove(key) }
+                    district = it.take(100)
+                }, enabled = !busy,
                     label = { Text(if (hindi) "जिला" else "District") },
                     modifier = Modifier.fillMaxWidth(), singleLine = true)
                 OutlinedButton(enabled = !busy, onClick = {
@@ -118,8 +124,9 @@ internal fun ProfileRecommendationsScreen(hindi: Boolean, api: NormalizedCatalog
                             if (saved == null) {
                                 importMessage = if (hindi) "किसान जानकारी नहीं मिली।" else "No saved farmer details found."
                             } else {
-                                state = saved.state.orEmpty()
-                                district = saved.district.orEmpty()
+                                locationDependentFields.forEach { answers.remove(it) }
+                                state = saved.state.orEmpty().take(100)
+                                district = saved.district.orEmpty().take(100)
                                 answers.putAll(savedFarmerAnswers(Gson().toJsonTree(saved).asJsonObject, profileFields(schema, "")))
                                 importMessage = if (hindi) "जानकारी जोड़ी गई। जाँच से पहले समीक्षा करें।"
                                     else "Saved farmer answers copied. Review them before checking; crop notification answers require reconfirmation."
