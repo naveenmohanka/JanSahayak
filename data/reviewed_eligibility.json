@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "review_status": "source_verified_partial",
+  "packs": [
+    {
+      "scheme_id": "PMAY-U2-001",
+      "expected_name": "Pradhan Mantri Awas Yojana — Urban 2.0 (PMAY-U 2.0)",
+      "expected_level": "central",
+      "expected_states": [
+        "all"
+      ],
+      "source": {
+        "source_id": "reviewed-pmayu2-guidelines",
+        "field": "eligibility — sections 1.3, 3.1–3.3",
+        "source_name": "MoHUA PMAY-U 2.0 operational guidelines",
+        "url": "https://pmay-urban.gov.in/uploads/guidelines/Operational-Guidelines-of-PMAY-U-2.pdf",
+        "verified_on": "2026-12-25"
+      },
+      "conditions": [
+        {
+          "field": "pmayu2_family_owns_pucca_house_in_india",
+          "value": false,
+          "description": "Does the applicant or a family member (spouse or unmarried child) own a permanent all-weather house anywhere in India?",
+          "evidence": "Sections 1.3 and 3.1 set a household-level ownership restriction."
+        },
+        {
+          "field": "pmayu2_applicant_allotted_government_house_last_20_years",
+          "value": false,
+          "description": "Has the applicant been allotted a house through a central, state/UT or local government housing scheme in the last 20 years?",
+          "evidence": "Section 3.2 excludes previous government housing allotments within the specified period."
+        }
+      ],
+      "manual_review": "Urban coverage, income category, selected vertical, consent and current local authority requirements must be confirmed."
+    },
+    {
+      "scheme_id": "PMKVY4-001",
+      "expected_name": "Pradhan Mantri Kaushal Vikas Yojana 4.0 (PMKVY 4.0)",
+      "expected_level": "central",
+      "expected_states": [
+        "all"
+      ],
+      "source": {
+        "source_id": "reviewed-pmkvy4-msde",
+        "field": "eligibility — Ministry scheme page",
+        "source_name": "Ministry of Skill Development and Entrepreneurship — PMKVY 4.0",
+        "url": "https://www.msde.gov.in/offerings/schemes-and-services/details/pradhan-mantri-kaushal-vikas-yojana-4-0-pmkvy-4-0-2021-ITO3ATMtQWa",
+        "verified_on": "2026-12-25"
+      },
+      "conditions": [
+        {
+          "field": "is_indian_national",
+          "value": true,
+          "description": "Are you an Indian national?",
+          "evidence": "Ministry eligibility section specifies Indian nationality."
+        },
+        {
+          "field": "has_valid_aadhaar",
+          "value": true,
+          "description": "Do you have valid Aadhaar? Do not enter the number or upload the card.",
+          "evidence": "Ministry eligibility section specifies possession of valid Aadhaar."
+        }
+      ],
+      "manual_review": "The specific job role, training component, course availability, enrolment criteria and applicable prior experience remain to be confirmed."
+    },
+    {
+      "scheme_id": "BR-KYP-001",
+      "expected_name": "Kushal Yuva Program (KYP)",
+      "expected_level": "state",
+      "expected_states": [
+        "Bihar"
+      ],
+      "source": {
+        "source_id": "reviewed-bihar-kyp-bvm",
+        "field": "Kushal Yuva Program — scheme guidelines",
+        "source_name": "Bihar Vikas Mission — Aarthik Hal, Yuvao Ko Bal",
+        "url": "https://www.bvm.bihar.gov.in/submission/nc/nishchay-1-aarthik-hal-yuvao-ko-bal/",
+        "verified_on": "2026-12-25"
+      },
+      "conditions": [
+        {
+          "field": "has_passed_class_10",
+          "value": true,
+          "description": "Have you passed Class 10 (matriculation)?",
+          "evidence": "Bihar Vikas Mission requires matriculation."
+        }
+      ],
+      "manual_review": "Confirm the age range including applicable relaxations, recognized school requirements, other current Bihar eligibility conditions and training centre availability."
+    }
+  ]
+}
