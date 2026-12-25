@@ -3,6 +3,7 @@ package com.kiit.jansahayak.features.schemes
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -11,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.google.gson.JsonObject
-import com.kiit.jansahayak.data.remote.api.SchemeCatalogueApi
+import com.kiit.jansahayak.data.remote.api.NormalizedCatalogueApi
 import com.kiit.jansahayak.data.remote.dto.NormalizedEligibilityDto
 import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
 import kotlinx.coroutines.CancellationException
@@ -67,7 +68,7 @@ internal fun profileFromAnswers(
 
 @Composable
 internal fun NormalizedEligibilityForm(
-    item: NormalizedSchemeDto, hindi: Boolean, api: SchemeCatalogueApi, back: () -> Unit
+    item: NormalizedSchemeDto, hindi: Boolean, api: NormalizedCatalogueApi, back: () -> Unit
 ) {
     BackHandler(onBack = back)
     val fields = remember(item) { eligibilityFields(item) }
@@ -147,8 +148,8 @@ private fun EligibilityInput(
             else -> emptyList()
         }
         if (options.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                options.forEach { (value, label) ->
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                items(options) { (value, label) ->
                     FilterChip(selected = answer == value, onClick = { setAnswer(value) },
                         enabled = enabled, label = { Text(label) })
                 }
