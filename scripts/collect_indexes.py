@@ -40,6 +40,7 @@ class Index(HTMLParser):
         self.last = ""
         self.anchor = None
         self.items = {}
+        self.pages = set()
         self.heading = None
         self.anchor_text = []
         self.li = None
@@ -139,6 +140,11 @@ class Index(HTMLParser):
             self.last = " ".join(self.heading)
             self.heading = None
         if tag == "a":
+            if self.url in DISTRICTS and self.anchor:
+                page = urljoin(self.url, self.anchor)
+                if re.fullmatch(r"https://" + re.escape(urlsplit(self.url).netloc)
+                                + r"/(?:en/)?schemes/page/[1-9][0-9]?/", page):
+                    self.pages.add(page)
             label = " ".join(self.anchor_text)
             if self.url == KERALA and self.anchor:
                 self.department = "Social Justice Department, Kerala"
@@ -154,11 +160,11 @@ class Index(HTMLParser):
             self.li = None
 
 
-def fetch(url, endpoint):
+def fetch_page(url, endpoint):
     with urlopen(endpoint, timeout=22) as response:
         allowed = (CENTRAL, CENTRAL_ALT) if url == CENTRAL else (url,)
         if url in DISTRICTS:
-            allowed = (url, urljoin(url, "/en/schemes/"), urljoin(url, "/schemes/"))
+            allowed = (endpoint,) if "/page/" in endpoint else (url, urljoin(url, "/en/schemes/"), urljoin(url, "/schemes/"))
         if response.url not in allowed:
             raise ValueError("Unexpected redirect")
         data = response.read(LIMIT + 1)
@@ -166,13 +172,30 @@ def fetch(url, endpoint):
         raise ValueError("Source exceeds size limit")
     html = data.decode("utf-8-sig")
     if url == SOURCE:
-        return collect(html)
+        return collect(html), set()
     parser = Index(url)
     parser.feed(html)
     parser.close()
     if not parser.items:
         raise ValueError("No recognized scheme rows")
-    return list(parser.items.values()), None
+    return (list(parser.items.values()), None), parser.pages
+
+
+def fetch(url, endpoint):
+    (rows, skipped), pages = fetch_page(url, endpoint)
+    found = {row["source_id"]: row for row in rows}
+    visited = {endpoint}
+    while pages - visited and len(visited) < 10:
+        page = min(pages - visited)
+        visited.add(page)
+        try:
+            (extra, _), links = fetch_page(url, page)
+        except (OSError, ValueError, EOFError):
+            print(f"::warning::Incomplete directory {url}")
+            break
+        pages.update(links)
+        found.update((row["source_id"], row) for row in extra)
+    return list(found.values()), skipped
 
 
 def collect_source(url):
