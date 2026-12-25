@@ -10,7 +10,7 @@ from urllib.request import urlopen
 
 from collect_bihar_dbt import SOURCE, LIMIT, collect
 
-CENTRAL = "https://dbtbharat.gov.in/index.php/central-scheme/list"
+CENTRAL = "https://www.dbtbharat.gov.in/central-scheme/list"
 HORT = "https://horticulture.bihar.gov.in/SchemeDashboard.aspx"
 
 
@@ -79,7 +79,7 @@ class Index(HTMLParser):
 
 
 def fetch(url):
-    with urlopen(url, timeout=30) as response:
+    with urlopen(url, timeout=15) as response:
         if response.url != url:
             raise ValueError("Unexpected redirect")
         data = response.read(LIMIT + 1)
@@ -106,7 +106,7 @@ def main():
             print(url, len(rows), "candidates")
         except (OSError, ValueError) as exc:
             report.update(error=str(exc), count=0)
-            print(f"::warning::Unavailable {url} - {type(exc).__name__}")
+            print(f"::warning::Unavailable {url} - {type(exc).__name__} {str(exc)[:150]}")
         reports.append(report)
     Path("scheme-review.json").write_text(
         json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")
