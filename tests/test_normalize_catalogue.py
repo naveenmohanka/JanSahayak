@@ -129,6 +129,9 @@ class _Result:
     def fetchone(self):
         return self.row
 
+    def fetchall(self):
+        return self.row
+
 
 class _MemoryDB:
     def __init__(self):
@@ -141,6 +144,9 @@ class _MemoryDB:
     def transaction(self):
         return self
 
+    def pipeline(self):
+        return self
+
     def __enter__(self):
         return self
 
@@ -151,8 +157,8 @@ class _MemoryDB:
         if "INSERT INTO jansahayak.normalization_runs" in sql:
             self.runs += 1
             return _Result((self.runs,))
-        if "SELECT content_hash, version, record" in sql:
-            return _Result(self.records.get(params[0]))
+        if "SELECT canonical_id, content_hash, version, record" in sql:
+            return _Result([(k, *self.records[k]) for k in params[0] if k in self.records])
         if "INSERT INTO jansahayak.normalized_schemes" in sql:
             self.normalized_writes += 1
             self.records[params[0]] = (params[9], params[10], params[8])
