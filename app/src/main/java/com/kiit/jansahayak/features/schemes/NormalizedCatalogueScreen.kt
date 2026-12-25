@@ -46,7 +46,7 @@ internal fun NormalizedCatalogueButton(hindi: Boolean) {
 @Composable
 private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
     val context = LocalContext.current
-    val api = RetrofitClient.schemeCatalogueApi
+    val api = RetrofitClient.normalizedCatalogueApi
     val repo = remember(context) { NormalizedCatalogueRepository(context, api) }
     var draft by remember { mutableStateOf(NormalizedQuery()) }
     var applied by remember { mutableStateOf(draft) }
