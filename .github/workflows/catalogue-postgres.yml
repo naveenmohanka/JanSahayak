@@ -1,0 +1,57 @@
+name: Catalogue PostgreSQL integration
+on:
+  push:
+    branches: [feature/normalized-catalogue-v1]
+  pull_request:
+    branches: [jan-sahayak-backend]
+permissions:
+  contents: read
+jobs:
+  migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: scheme-feed
+          path: snapshot
+          persist-credentials: false
+          sparse-checkout: directory.json
+          sparse-checkout-cone-mode: false
+      - name: Verify migration, restricted roles, repeat sync and changed records
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createuser --superuser "$(whoami)"
+          export PGDATABASE=postgres
+          psql -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA jansahayak; CREATE ROLE catalogue_ingest; CREATE ROLE catalogue_reader; GRANT USAGE ON SCHEMA jansahayak TO catalogue_ingest, catalogue_reader;'
+          for pass in 1 2; do
+            psql -v ON_ERROR_STOP=1 -f db/migrations/001_normalized_catalogue.sql
+          done
+          python3 -m venv .check
+          .check/bin/pip install 'psycopg[binary]>=3.2,<4'
+          .check/bin/python -m scripts.normalize_catalogue --feed snapshot/directory.json --out preview.json
+          .check/bin/python - <<'PY'
+          import json, psycopg
+          from scripts.normalize_catalogue import persist_records
+          data = json.load(open("preview.json"))
+          rows = data["records"]
+          assert rows
+          def sync(batch):
+              return persist_records(batch, [], data["stats"], db)
+          with psycopg.connect(autocommit=True) as db:
+              db.execute("SET ROLE catalogue_ingest")
+              assert sync(rows)["created"] == len(rows)
+              assert sync(rows)["unchanged"] == len(rows)
+              prior = rows[0].copy()
+              changed = dict(prior, content_hash="f"*64, canonical_name="Changed fixture")
+              assert sync([changed])["updated"] == 1
+              saved = db.execute("SELECT record FROM jansahayak.scheme_versions").fetchall()
+              assert saved == [(prior,)]
+              db.execute("RESET ROLE")
+              db.execute("SET ROLE catalogue_reader")
+              assert db.execute("SELECT count(*) FROM jansahayak.normalized_schemes").fetchone()[0] == len(rows)
+              print("Verified records:", len(rows))
+          PY
