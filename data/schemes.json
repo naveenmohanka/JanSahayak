@@ -1654,5 +1654,160 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "PMAY-U2-001",
+        "name": "Pradhan Mantri Awas Yojana — Urban 2.0 (PMAY-U 2.0)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "housing",
+        "issue_categories": [
+            "housing",
+            "urban development",
+            "low income households"
+        ],
+        "description": "A housing mission for eligible urban EWS, LIG and MIG families to construct, purchase or rent an affordable house through applicable scheme verticals and State/UT implementation.",
+        "benefits": [
+            "Eligible households may access assistance under one applicable PMAY-U 2.0 vertical: Beneficiary-Led Construction, Affordable Housing in Partnership, Affordable Rental Housing or Interest Subsidy Scheme.",
+            "Assistance, process and availability differ by vertical and State/UT implementation; application does not guarantee sanction."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://pmay-urban.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "pmayu2-apply-1",
+                "step_number": 1,
+                "title": "Review the PMAY-U 2.0 guidelines",
+                "description": "Check the current verticals, income bands and ownership conditions in the official guidelines before applying.",
+                "url": "https://pmay-urban.gov.in/pmay-u-2.0-guidelines",
+                "source_reference_id": "pmayu2-guidelines"
+            },
+            {
+                "step_id": "pmayu2-apply-2",
+                "step_number": 2,
+                "title": "Apply through the official portal or local authority",
+                "description": "Use the unified portal route or contact the Urban Local Body to confirm the applicable vertical and current document requirements.",
+                "url": "https://pmay-urban.gov.in/",
+                "source_reference_id": "pmayu2-portal"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmayu2-offline-1",
+                "step_number": 1,
+                "title": "Contact your Urban Local Body",
+                "description": "Ask the ULB to confirm whether your town and household can apply under a currently implemented vertical and what verification is required.",
+                "url": "https://pmay-urban.gov.in/",
+                "source_reference_id": "pmayu2-guidelines"
+            }
+        ],
+        "department_name": "Ministry of Housing and Urban Affairs",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Guidelines describe eligible urban households in EWS/LIG/MIG categories without a pucca house anywhere in India, with exclusions including specified housing benefits in the previous 20 years. State/UT/ULB verification and vertical-specific rules determine the final outcome.",
+        "availability_records": [],
+        "official_source": "https://pmay-urban.gov.in/",
+        "source_references": [
+            {
+                "source_id": "pmayu2-guidelines",
+                "field": "scope, eligibility and scheme verticals",
+                "source_name": "PMAY-U 2.0 Operational Guidelines — Ministry of Housing and Urban Affairs",
+                "url": "https://pmay-urban.gov.in/uploads/guidelines/Operational-Guidelines-of-PMAY-U-2.pdf",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmayu2-portal",
+                "field": "official application and scheme information portal",
+                "source_name": "Pradhan Mantri Awas Yojana (Urban) — Ministry of Housing and Urban Affairs",
+                "url": "https://pmay-urban.gov.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "NSAP-001",
+        "name": "National Social Assistance Programme (NSAP)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "social_security",
+        "issue_categories": [
+            "pension",
+            "widow support",
+            "disability support",
+            "social assistance"
+        ],
+        "description": "A central social-assistance programme implemented with States and Union Territories through pension and family-support sub-schemes. State/UT eligibility, top-ups and application processes may differ.",
+        "benefits": [
+            "Eligible applicants may seek support under the relevant NSAP component, including old-age, widow or disability pension, family benefit or Annapurna provisions, subject to current rules and local implementation.",
+            "The responsible State/UT authority determines eligibility, payment amount, documentation and application status; central catalogue inclusion does not confirm a beneficiary entitlement."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://nsap.nic.in/",
+        "online_application_steps": [
+            {
+                "step_id": "nsap-apply-1",
+                "step_number": 1,
+                "title": "Identify the relevant NSAP component",
+                "description": "Review the official NSAP portal and confirm which central or State/UT assistance component applies to your circumstances.",
+                "url": "https://nsap.nic.in/",
+                "source_reference_id": "nsap-mord-guidelines"
+            },
+            {
+                "step_id": "nsap-apply-2",
+                "step_number": 2,
+                "title": "Apply through the local implementing authority",
+                "description": "Contact the Gram Panchayat, Block office, municipality or State/UT social welfare office for the current application route and required proofs.",
+                "url": "https://nsap.nic.in/",
+                "source_reference_id": "nsap-mord-guidelines"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "nsap-offline-1",
+                "step_number": 1,
+                "title": "Ask the local social welfare authority",
+                "description": "Request the current component-wise criteria, application form, required documents and grievance route from the implementing office in your area.",
+                "url": "https://nsap.nic.in/",
+                "source_reference_id": "nsap-mord-guidelines"
+            }
+        ],
+        "department_name": "Department of Rural Development, Ministry of Rural Development",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "NSAP includes multiple components and uses central as well as State/UT rules. Age, income/BPL criteria, assistance scale, ceilings and local procedures must be confirmed with current official guidance for the applicant's State/UT.",
+        "availability_records": [],
+        "official_source": "https://nsap.nic.in/",
+        "source_references": [
+            {
+                "source_id": "nsap-mord-guidelines",
+                "field": "programme components, local implementation and eligibility framework",
+                "source_name": "NSAP Social Audit Guidelines — Ministry of Rural Development",
+                "url": "https://www.rural.gov.in/static/uploads/2024/02/NSAP-Social-Audit-Guidelines_english-2023_08022024.pdf",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "nsap-portal",
+                "field": "official beneficiary and programme portal",
+                "source_name": "National Social Assistance Programme — Ministry of Rural Development",
+                "url": "https://nsap.nic.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
