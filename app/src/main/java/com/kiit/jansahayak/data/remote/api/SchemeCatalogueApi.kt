@@ -1,36 +1,10 @@
 package com.kiit.jansahayak.data.remote.api
 
 import com.kiit.jansahayak.data.remote.dto.SchemeCatalogueDto
-import com.kiit.jansahayak.data.remote.dto.NormalizedPageDto
-import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
-import com.kiit.jansahayak.data.remote.dto.NormalizedEligibilityDto
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.POST
-import retrofit2.http.Path
-import retrofit2.http.Query
 import retrofit2.http.GET
 
 interface SchemeCatalogueApi {
     @GET("catalogue")
     suspend fun getCatalogue(): Response<SchemeCatalogueDto>
-    @GET("v2/schemes")
-    suspend fun normalized(
-        @Query("limit") limit: Int,
-        @Query("offset") offset: Int,
-        @Query("q") query: String?,
-        @Query("state") state: String?,
-        @Query("district") district: String?,
-        @Query("category") category: String?,
-        @Query("classification") classification: String?
-    ): NormalizedPageDto
-
-    @GET("v2/schemes/{id}")
-    suspend fun normalizedDetail(@Path("id") id: String): NormalizedSchemeDto
-
-    @POST("v2/schemes/{id}/eligibility")
-    suspend fun normalizedEligibility(
-        @Path("id") id: String,
-        @Body profile: Map<String, @JvmSuppressWildcards Any>
-    ): NormalizedEligibilityDto
 }
