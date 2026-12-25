@@ -1340,5 +1340,159 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "PM-USP-CSSS-001",
+        "name": "PM-USP Central Sector Scheme of Scholarship for College and University Students (CSSS)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "education",
+        "issue_categories": [
+            "education",
+            "higher education",
+            "scholarship"
+        ],
+        "description": "A merit-cum-means scholarship for eligible students pursuing regular higher education after Class XII, with applications and renewals through the National Scholarship Portal.",
+        "benefits": [
+            "Provides scholarship assistance for eligible undergraduate and postgraduate students at the rates and duration specified in current Ministry of Education guidelines.",
+            "Selection is merit-based within state and stream allocations; meeting listed conditions does not guarantee selection."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://scholarships.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "csss-apply-1",
+                "step_number": 1,
+                "title": "Check current scheme and application dates",
+                "description": "Review the current academic-year announcement and PM-USP CSSS requirements on the National Scholarship Portal.",
+                "url": "https://scholarships.gov.in/",
+                "source_reference_id": "csss-ministry-faq-2025"
+            },
+            {
+                "step_id": "csss-apply-2",
+                "step_number": 2,
+                "title": "Apply or renew on NSP",
+                "description": "Complete One Time Registration if required, choose the correct fresh or renewal application, and submit it for institute verification.",
+                "url": "https://scholarships.gov.in/",
+                "source_reference_id": "csss-ministry-faq-2025"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "csss-offline-1",
+                "step_number": 1,
+                "title": "Ask your institution for application help",
+                "description": "Contact the institution's scholarship nodal officer or an authorised CSC if you need help with the online application or verification.",
+                "url": "https://scholarships.gov.in/",
+                "source_reference_id": "csss-ministry-faq-2025"
+            }
+        ],
+        "department_name": "Department of Higher Education, Ministry of Education",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Fresh applicants must meet the current Class XII board percentile, family-income, recognised regular-course and non-duplication requirements. Academic-year application windows and final selection are handled through NSP and the institution.",
+        "availability_records": [],
+        "official_source": "https://scholarships.gov.in/",
+        "source_references": [
+            {
+                "source_id": "csss-ministry-faq-2025",
+                "field": "eligibility, scheme purpose and current terms",
+                "source_name": "PM-USP CSSS FAQs 2025–26 — Ministry of Education",
+                "url": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/FAQs_PM_USP2526.pdf",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "csss-nsp-2026",
+                "field": "application portal and current academic-year announcements",
+                "source_name": "National Scholarship Portal",
+                "url": "https://scholarships.gov.in/student-announcements",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "NMMSS-001",
+        "name": "National Means-cum-Merit Scholarship Scheme (NMMSS)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "education",
+        "issue_categories": [
+            "school education",
+            "scholarship",
+            "students"
+        ],
+        "description": "A central scholarship scheme supporting selected students from economically weaker families to continue secondary education after Class VIII. States and Union Territories conduct the selection test.",
+        "benefits": [
+            "Selected students may receive ₹12,000 per year, subject to current scheme rules and renewal conditions.",
+            "Fresh selection is through the State or UT examination; renewal and payment require official verification through the National Scholarship Portal."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://scholarships.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "nmmss-apply-1",
+                "step_number": 1,
+                "title": "Check your State or UT notification",
+                "description": "Review the current examination notice, schedule and application instructions issued by your State or UT education authority.",
+                "url": "https://www.education.gov.in/en/nmms",
+                "source_reference_id": "nmmss-ministry"
+            },
+            {
+                "step_id": "nmmss-apply-2",
+                "step_number": 2,
+                "title": "Complete NSP application after selection",
+                "description": "Students selected through the State or UT process should complete the applicable fresh or renewal application on the National Scholarship Portal and follow verification instructions.",
+                "url": "https://scholarships.gov.in/",
+                "source_reference_id": "nmmss-pib-2025"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "nmmss-offline-1",
+                "step_number": 1,
+                "title": "Contact your school",
+                "description": "Ask the school or district education office about the State or UT selection test, recognised school conditions and current application steps.",
+                "url": "https://www.education.gov.in/en/nmms",
+                "source_reference_id": "nmmss-ministry"
+            }
+        ],
+        "department_name": "Department of School Education and Literacy, Ministry of Education",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "The Ministry describes parental income up to ₹3.5 lakh per year, minimum Class VII marks and study in eligible government, government-aided or local-body schools; exclusions and State or UT test rules apply. Check the current notification because dates and administration vary by State or UT.",
+        "availability_records": [],
+        "official_source": "https://www.education.gov.in/en/nmms",
+        "source_references": [
+            {
+                "source_id": "nmmss-ministry",
+                "field": "scheme overview and official scheme links",
+                "source_name": "National Means-cum-Merit Scholarship Scheme — Ministry of Education",
+                "url": "https://www.education.gov.in/en/nmms",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "nmmss-pib-2025",
+                "field": "scheme scope, amount, eligibility and NSP process",
+                "source_name": "NMMSS application information — Press Information Bureau / Ministry of Education",
+                "url": "https://dsel.education.gov.in/sites/default/files/update/PIB2167076.pdf",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
