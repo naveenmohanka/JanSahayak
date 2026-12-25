@@ -19,8 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 568e80e30cf83f065a5ffe25291e6ba5ddca9575
+          ref: abef5df7ce230c45fc2021ca564761461026532a
           persist-credentials: false
+      - name: Ensure PDF text extraction is available
+        run: |
+          if ! command -v pdftotext; then
+            sudo apt-get update && sudo apt-get install -y poppler-utils || echo "::warning::Budget sources may be unavailable"
+          fi
       - name: Read public scheme index
         run: python3 scripts/collect_indexes.py
       - name: Summarize source coverage
