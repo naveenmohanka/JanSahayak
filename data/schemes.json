@@ -1970,5 +1970,83 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "JSY-001",
+        "name": "Janani Suraksha Yojana (JSY)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "maternal_health",
+        "issue_categories": [
+            "maternal health",
+            "institutional delivery",
+            "women",
+            "newborn health"
+        ],
+        "description": "A National Health Mission safe-motherhood programme that promotes institutional delivery through conditional cash assistance and links pregnant women with antenatal, delivery and post-delivery care.",
+        "benefits": [
+            "Eligible pregnant women may receive cash assistance for institutional delivery under the applicable State category and facility rules.",
+            "Eligibility and cash assistance differ between low-performing and high-performing States and between government and accredited private health facilities; confirm current terms with the local health authority."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://www.nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841",
+        "online_application_steps": [
+            {
+                "step_id": "jsy-apply-1",
+                "step_number": 1,
+                "title": "Review JSY eligibility for your State",
+                "description": "Check the National Health Mission eligibility table and confirm whether the planned health facility is covered under current State rules.",
+                "url": "https://www.nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841",
+                "source_reference_id": "jsy-nhm"
+            },
+            {
+                "step_id": "jsy-apply-2",
+                "step_number": 2,
+                "title": "Register pregnancy and ask for JSY support",
+                "description": "Contact an ASHA worker or public health facility to register and confirm the required documents and assistance process.",
+                "url": "https://www.nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841",
+                "source_reference_id": "jsy-nhm"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "jsy-offline-1",
+                "step_number": 1,
+                "title": "Contact your ASHA or public health facility",
+                "description": "Ask the ASHA worker or facility staff to check eligibility, approved delivery facility and current payment process for your State.",
+                "url": "https://www.nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841",
+                "source_reference_id": "jsy-nhm"
+            }
+        ],
+        "department_name": "National Health Mission, Ministry of Health and Family Welfare",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Cash assistance is conditional on the applicable State category and delivery facility. The local health authority verifies beneficiary eligibility and the current benefit.",
+        "availability_records": [],
+        "official_source": "https://www.nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841",
+        "source_references": [
+            {
+                "source_id": "jsy-nhm",
+                "field": "eligibility, State categories and cash-assistance framework",
+                "source_name": "Janani Suraksha Yojana — National Health Mission",
+                "url": "https://www.nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "jsy-mohfw",
+                "field": "national scheme guidance and implementation",
+                "source_name": "Maternal Health Programme — Ministry of Health and Family Welfare",
+                "url": "https://www.nhm.gov.in/index1.php?level=2&lid=218&long=1&sublinkid=822",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
