@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.gson.JsonObject
-import com.kiit.jansahayak.data.remote.api.SchemeCatalogueApi
+import com.kiit.jansahayak.data.remote.api.NormalizedCatalogueApi
 import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
 import kotlinx.coroutines.CancellationException
 
@@ -19,7 +19,7 @@ internal fun JsonObject.stringField(name: String): String =
 
 @Composable
 internal fun NormalizedSchemeDetail(
-    snapshot: NormalizedSchemeDto, hindi: Boolean, api: SchemeCatalogueApi, back: () -> Unit
+    snapshot: NormalizedSchemeDto, hindi: Boolean, api: NormalizedCatalogueApi, back: () -> Unit
 ) {
     var scheme by remember(snapshot.id) { mutableStateOf(snapshot) }
     var stale by remember(snapshot.id) { mutableStateOf(false) }
