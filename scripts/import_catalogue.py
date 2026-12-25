@@ -70,12 +70,27 @@ def main():
     mode.add_argument("--report", type=Path)
     args = parser.parse_args()
     variable = "CATALOGUE_ADMIN_URL" if args.seed else "CATALOGUE_INGEST_URL"
-    with psycopg.connect(os.environ[variable], connect_timeout=10,
-                         prepare_threshold=None) as db:
-        if args.seed:
-            count = seed(db)
-        else:
-            count = ingest(db, json.loads(args.report.read_text(encoding="utf-8")))
+    try:
+        with psycopg.connect(
+            os.environ[variable], connect_timeout=10, prepare_threshold=None,
+            sslmode="verify-full", sslrootcert="system",
+        ) as db:
+            if args.seed:
+                count = seed(db)
+            else:
+                reports = json.loads(args.report.read_text(encoding="utf-8"))
+                count = ingest(db, reports)
+    except psycopg.Error as exc:
+        # Do not include connection strings, usernames or raw server messages in CI.
+        reason = type(exc).__name__
+        for marker in ("certificate verify failed", "password authentication failed",
+                       "Tenant or user not found", "timeout expired", "could not translate host name"):
+            if marker.lower() in str(exc).lower():
+                reason = marker
+                break
+        raise SystemExit(
+            f"Catalogue import failed ({reason}, SQLSTATE {exc.sqlstate or 'unavailable'})"
+        ) from None
     print(f"Committed batch with {count} input records")
 
 
