@@ -68,11 +68,12 @@ internal fun profileFromAnswers(
 
 @Composable
 internal fun NormalizedEligibilityForm(
-    item: NormalizedSchemeDto, hindi: Boolean, api: NormalizedCatalogueApi, back: () -> Unit
+    item: NormalizedSchemeDto, hindi: Boolean, api: NormalizedCatalogueApi,
+    initialAnswers: Map<String, String> = emptyMap(), back: () -> Unit
 ) {
     BackHandler(onBack = back)
     val fields = remember(item) { eligibilityFields(item) }
-    val answers = remember(item.id) { mutableStateMapOf<String, String>() }
+    val answers = remember(item.id) { mutableStateMapOf<String, String>().apply { putAll(initialAnswers) } }
     var result by remember(item.id) { mutableStateOf<NormalizedEligibilityDto?>(null) }
     var busy by remember(item.id) { mutableStateOf(false) }
     var error by remember(item.id) { mutableStateOf(false) }
@@ -129,7 +130,7 @@ internal fun NormalizedEligibilityForm(
 }
 
 @Composable
-private fun EligibilityInput(
+internal fun EligibilityInput(
     field: EligibilityField, answer: String, hindi: Boolean, enabled: Boolean, setAnswer: (String) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
