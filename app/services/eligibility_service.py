@@ -2,6 +2,7 @@ from typing import Any, Mapping
 
 from app.engine.eligibility_engine import check_eligibility
 from app.schemas.scheme import Scheme
+from app.services.reviewed_eligibility import PREFIX
 
 
 def normalize_farmer_context(farmer_context: Mapping[str, Any]) -> dict[str, Any]:
@@ -61,7 +62,11 @@ def evaluate_scheme_eligibility(
             and rule_type != "informational"
             and field
             and getattr(condition, "value", None) is not None
-            and normalized_context.get(field) is None
+            and (normalized_context.get(field) is None or (
+                (condition.condition_id or "").startswith(PREFIX)
+                and isinstance(condition.value, bool)
+                and not isinstance(normalized_context.get(field), bool)
+            ))
             and field not in missing_information
         ):
             missing_information.append(field)
@@ -91,6 +96,7 @@ def evaluate_scheme_eligibility(
         if reference.source_id in source_ids
     ]
 
+    partial = any(group.group_id.startswith(PREFIX) for group in scheme.eligibility_rule_groups)
     return {
         "eligibility_status": evaluation["eligibility_status"],
         "outcome": outcome,
@@ -104,6 +110,8 @@ def evaluate_scheme_eligibility(
             if outcome == "ELIGIBLE" else
             "At least one required condition is not met or an exclusion is confirmed."
             if outcome == "NOT_ELIGIBLE" else
+            "Partial screening only. The remaining conditions require official verification."
+            if partial else
             "More information is needed to evaluate all required conditions."
         ),
         "source_reference_ids": source_ids,
