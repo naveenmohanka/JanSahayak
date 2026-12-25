@@ -135,6 +135,7 @@ class _MemoryDB:
         self.records = {}
         self.runs = 0
         self.normalized_writes = 0
+        self.freshness_updates = 0
         self.deletes = 0
 
     def transaction(self):
@@ -155,6 +156,13 @@ class _MemoryDB:
         if "INSERT INTO jansahayak.normalized_schemes" in sql:
             self.normalized_writes += 1
             self.records[params[0]] = (params[9], params[10], params[8])
+        if "UPDATE jansahayak.normalized_schemes" in sql:
+            self.freshness_updates += 1
+            self.records[params[2]] = (
+                self.records[params[2]][0],
+                self.records[params[2]][1],
+                params[0],
+            )
         if "DELETE" in sql.upper():
             self.deletes += 1
         return _Result()
@@ -165,10 +173,16 @@ def test_database_import_is_idempotent_and_never_deletes_missing_records():
     records, duplicates, stats = normalize_catalogue(rows, [], {"aliases": []})
     db = _MemoryDB()
     first = persist_records(records, duplicates, stats, db)
-    second = persist_records(records, duplicates, stats, db)
+    newer_rows = [candidate("Example Scheme", "https://dept.gov.in/schemes", "same-id")]
+    newer_rows[0][1]["seen"] = "2026-12-26"
+    newer, newer_duplicates, newer_stats = normalize_catalogue(
+        newer_rows, [], {"aliases": []}
+    )
+    second = persist_records(newer, newer_duplicates, newer_stats, db)
     assert first["created"] == 1
     assert second["unchanged"] == 1
     assert db.normalized_writes == 1
+    assert db.freshness_updates == 1
     assert db.deletes == 0
     assert len(db.records) == 1
 
