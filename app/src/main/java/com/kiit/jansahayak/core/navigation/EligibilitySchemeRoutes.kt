@@ -11,6 +11,7 @@ import androidx.navigation.navArgument
 import com.kiit.jansahayak.features.eligibility.*
 import com.kiit.jansahayak.features.schemes.SchemesScreen
 import com.kiit.jansahayak.features.schemes.SchemeDetailScreen
+import com.kiit.jansahayak.features.schemes.OfficialSchemePortalScreen
 import com.kiit.jansahayak.features.mitra.MitraScreen
 
 internal fun NavGraphBuilder.eligibilityAndSchemeRoutes(
@@ -92,8 +93,13 @@ internal fun NavGraphBuilder.eligibilityAndSchemeRoutes(
                     onSchemeClick = { schemeId ->
                         navController.navigate(Routes.schemeDetail(schemeId))
                     },
+                    onOfficialPortal = { navController.navigate(Routes.OFFICIAL_SCHEME_PORTAL) },
                     selectedLanguage = selectedLanguage
                 )
+            }
+
+            composable(Routes.OFFICIAL_SCHEME_PORTAL) {
+                OfficialSchemePortalScreen(onBack = { navController.popBackStack() })
             }
 
             composable(
