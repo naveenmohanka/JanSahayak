@@ -61,7 +61,7 @@ class RegionalIndex(HTMLParser):
             self.add(c[2], c[1])
         if self.source == CHD and BENEFIT.search(c[1]) and not re.search(
                 r"certificate|correction|duplicate|grievance|refund|arrears|revision|"
-                r"government employee|retired employee|change of", c[1], re.I):
+                r"medical examination|attestation|any other related|cases to be submitted|various welfare schemes|government employee|retired employee|change of", c[1], re.I):
             self.add(c[1], c[2])
 
     def handle_data(self, data):
@@ -82,6 +82,8 @@ class RegionalIndex(HTMLParser):
             return
         if self.source == ASSAM and not re.search(r"(yojana|welfare scheme)$", s, re.I):
             return
+        if self.source == DHE:
+            s = re.sub(r"\s*\([A-Z]+\)$", "", s.rstrip(" &"))
         if not s.endswith("."):
             self.add(s, REGIONS[self.source])
 
