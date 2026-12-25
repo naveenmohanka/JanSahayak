@@ -1,0 +1,28 @@
+from urllib.error import HTTPError, URLError
+import socket
+import ssl
+
+from scripts.collect_indexes import classify_failure
+
+
+def test_classifies_timeout_and_tls_failures():
+    assert classify_failure(TimeoutError("slow")) == "timeout"
+    assert classify_failure(ssl.SSLError("certificate")) == "tls_error"
+    assert classify_failure(URLError(socket.timeout("slow"))) == "timeout"
+
+
+def test_classifies_http_rate_limit_and_unavailability():
+    limited = HTTPError("https://example.gov", 429, "slow down", {}, None)
+    missing = HTTPError("https://example.gov", 503, "offline", {}, None)
+    assert classify_failure(limited) == "rate_limited"
+    assert classify_failure(missing) == "unavailable"
+
+
+def test_classifies_changed_html_and_parse_errors():
+    assert classify_failure(ValueError("No recognized scheme rows")) == "changed_html"
+    assert classify_failure(ValueError("Invalid field value")) == "parsing_failure"
+    assert classify_failure(UnicodeDecodeError("utf-8", b"\\xff", 0, 1, "invalid")) == "parsing_failure"
+
+
+def test_classifies_redirect_as_unavailable():
+    assert classify_failure(ValueError("Unexpected redirect")) == "unavailable"
