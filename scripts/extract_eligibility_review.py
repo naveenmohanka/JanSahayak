@@ -79,7 +79,7 @@ def _name_variants(name):
 
 def _title_matches(name, titles):
     names = _name_variants(name)
-    fragments = [part for title in titles for part in re.split(r"\s+\|\s+|\s+–\s+", title)]
+    fragments = list(titles) + [part for title in titles for part in re.split(r"\s+\|\s+|\s+–\s+", title)]
     return bool(names.intersection(v for title in fragments for v in _name_variants(title)))
 
 
@@ -289,6 +289,7 @@ def inspect_pdf(url, page_targets, reader=pdf_document):
         if len(identities) != 1:
             return dict(base, status="TITLE_UNCONFIRMED", evidence=[], proposals=[])
         target = matches[0]
+        base["matched_title_lines"] = [line for line in titles if _title_matches(target["name"], [line])][:3]
         evidence, proposals = [], {}
         for number, page in enumerate(pages, start=1):
             digest = hashlib.sha256(page.encode()).hexdigest()
@@ -322,7 +323,7 @@ def select_media_batch(grouped, count, day, reserved_pdf):
     """Reserve part of the same total budget for PDF sources, with HTML fallback."""
     pdfs = {url: rows for url, rows in grouped.items() if is_pdf_url(url)}
     html = {url: rows for url, rows in grouped.items() if not is_pdf_url(url)}
-    chosen = select_batch(pdfs, min(reserved_pdf, count), day)
+    chosen = select_batch(pdfs, min(reserved_pdf, max(1, count // 2), count), day)
     chosen += select_batch(html, count - len(chosen), day)
     if len(chosen) < count:
         remaining = {url: rows for url, rows in pdfs.items() if url not in {u for u, _ in chosen}}
