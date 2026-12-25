@@ -10,7 +10,7 @@ from time import monotonic
 from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
 
-from regional_indexes import REGIONS, regional_rows
+from regional_indexes import RAJ, REGIONS, regional_rows
 from national_budget import BUDGET, read_budget
 from collect_bihar_dbt import SOURCE, LIMIT, collect
 
@@ -439,7 +439,7 @@ class Index(HTMLParser):
 
 
 def fetch_page(url, endpoint):
-    with urlopen(endpoint, timeout=22) as response:
+    with urlopen(endpoint, timeout=55 if url == RAJ else 22) as response:
         allowed = (CENTRAL, CENTRAL_ALT) if url == CENTRAL else (url,)
         if url in DISTRICTS:
             allowed = (endpoint,) if "/page/" in endpoint else (url, urljoin(url, "/en/schemes/"), urljoin(url, "/schemes/"))
@@ -487,6 +487,8 @@ def fetch(url, endpoint):
 def collect_source(url):
     report = dict(source=url, collected_at=datetime.now(timezone.utc).isoformat())
     endpoints = (CENTRAL_ALT, CENTRAL) if url == CENTRAL else (url,)
+    if url == RAJ:
+        endpoints = (url, url)
     errors = []
     for endpoint in endpoints:
         try:

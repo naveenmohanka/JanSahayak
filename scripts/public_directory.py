@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from regional_indexes import CHD, DHE
 from collect_indexes import REGIONS, BUDGET, CENTRAL, HORT, KERALA, DISTRICTS, MSME, SOURCE
 
 SOURCES = {CENTRAL: "DBT Bharat", HORT: "Bihar Horticulture", KERALA: "Kerala Social Justice",
@@ -35,7 +36,14 @@ def build(reports, previous):
     now = datetime.now(timezone.utc)
     cutoff = (now - timedelta(days=7)).date().isoformat()
     entries = {}
+    refreshed = {r["source"] for r in reports if r["count"] and r["source"] in (CHD, DHE)}
+    current_ids = {row["source_id"] for r in reports if r["source"] in refreshed
+                   for row in r.get("candidates", [])}
     for item in previous:
+        if item["source"] in refreshed:
+            # Keep first-seen dates only for titles still present after filtering.
+            if item["id"] not in current_ids:
+                continue
         if item["source"] in SOURCES and item["seen"] >= cutoff:
             entries[item["source"], item["id"]] = item
     original = set(entries)
