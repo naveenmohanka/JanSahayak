@@ -83,7 +83,7 @@ def test_redirect_blocked_before_request():
             handler.redirect_request(Request(URL), None, 302, "", {}, target)
 
 
-def test_target_selection_excludes_non_detail_and_pdf_and_rotates():
+def test_target_selection_excludes_non_detail_and_rotates_with_pdf_support():
     feed = {"items": [
         {"id": "1", "name": "A", "source": "https://dept.gov.in/schemes", "url": URL},
         {"id": "2", "name": "B", "source": "https://dept.gov.in/schemes", "url": URL},
@@ -93,9 +93,10 @@ def test_target_selection_excludes_non_detail_and_pdf_and_rotates():
         {"id": "6", "name": "F", "source": "https://dept.gov.in/schemes", "url": "https://other.gov.in/3"},
     ]}
     primary, discovery = targets(feed, [])
-    assert not primary and len(discovery) == 2 and len(discovery[URL]) == 2
+    assert not primary and len(discovery) == 3 and len(discovery[URL]) == 2
     assert select_batch(discovery, 1, date(2026, 12, 25)) != select_batch(discovery, 1, date(2026, 12, 26))
-    result = build_review(feed, [], date(2026, 12, 25), 0, 1, lambda url: (PAGE, url))
+    result = build_review(feed, [], date(2026, 12, 25), 0, 1, lambda url: (PAGE, url),
+                          lambda url: {"url": url, "pages": [""], "document_sha256": "a" * 64, "page_limit": 60})
     assert result["stats"]["selected_urls"] == 1
     assert result["stats"]["auto_activated"] == 0
     assert result["status"] == "REVIEW_ONLY"
