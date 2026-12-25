@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 50775)
-Total output lines: 3980
-
 [
     {
         "scheme_id": "PM-KISAN-001",
@@ -1923,7 +1920,67 @@ Total output lines: 3980
                 "step_id": "pmsby-offline-1",
                 "step_number": 1,
                 "title": "Contact your bank or post office",
-                "description": "Ask the participating institution for the current PMSBY form, premium and en…775 tokens truncated…                        "operator": "eq",
+                "description": "Ask the participating institution for the current PMSBY form, premium and enrollment terms.",
+                "url": "https://jansuraksha.gov.in/Forms-PMSBY.aspx",
+                "source_reference_id": "pmsby-official"
+            }
+        ],
+        "department_name": "Department of Financial Services, Ministry of Finance",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "The official scheme FAQ specifies participating individual account holders aged 18–70. Insurance claims and benefits are subject to policy terms and definitions of covered disability.",
+        "availability_records": [],
+        "official_source": "https://jansuraksha.gov.in/",
+        "source_references": [
+            {
+                "source_id": "pmsby-official",
+                "field": "eligibility, benefits and application",
+                "source_name": "Jan Suraksha — Department of Financial Services",
+                "url": "https://jansuraksha.gov.in/Files/PMSBY/English/FAQ.pdf",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmsby-rules-2022",
+                "field": "eligibility",
+                "source_name": "Department of Financial Services PMSBY Rules (effective 1 June 2022)",
+                "url": "https://jansuraksha.gov.in/Files/PMSBY/ENGLISH/Rules.pdf",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "PM-SURYA-GHAR-001",
+        "name": "PM-Surya Ghar: Muft Bijli Yojana",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "energy",
+        "issue_categories": [
+            "energy",
+            "household",
+            "renewable energy"
+        ],
+        "description": "A central rooftop-solar assistance scheme for residential electricity consumers with a grid-connected connection, subject to current scheme guidelines and DISCOM processes.",
+        "benefits": [
+            "Eligible households may receive central financial assistance for an approved rooftop solar installation through the national portal, subject to current technical and scheme requirements.",
+            "The electricity bill outcome depends on the installed system, household consumption, net-metering and local DISCOM rules; the scheme does not guarantee a zero bill for every household."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "surya-ghar-mnre-guidelines-2025-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Residential electricity consumer applying for grid-connected rooftop solar through the National Portal.",
+                "conditions": [
+                    {
+                        "condition_id": "residential-electricity-consumer",
+                        "field": "residential_electricity_consumer",
+                        "operator": "eq",
                         "value": true,
                         "description": "Applicant is a residential electricity consumer.",
                         "source_reference_id": "surya-ghar-mnre-guidelines-2025",
@@ -2143,7 +2200,308 @@ Total output lines: 3980
                 ]
             }
         ],
-e State or UT examination; renewal and payment require official verification through the National Scholarship Portal."
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://pmsvanidhi.mohua.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "svanidhi-apply-1",
+                "step_number": 1,
+                "title": "Review the official PM SVANidhi process",
+                "description": "Open the official portal to check current application types and requirements for a Certificate of Vending, identity card or Letter of Recommendation.",
+                "url": "https://pmsvanidhi.mohua.gov.in/",
+                "source_reference_id": "svanidhi-mohua-2026"
+            },
+            {
+                "step_id": "svanidhi-apply-2",
+                "step_number": 2,
+                "title": "Submit for local and lender verification",
+                "description": "Apply through the portal or an authorised support route. The Urban Local Body and participating lender verify the application before any loan sanction.",
+                "url": "https://pmsvanidhi.mohua.gov.in/",
+                "source_reference_id": "svanidhi-pib-2025"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "svanidhi-offline-1",
+                "step_number": 1,
+                "title": "Ask your ULB, CSC or participating bank",
+                "description": "A street vendor can seek application help from the Urban Local Body, authorised CSC or participating bank and confirm the required local proof.",
+                "url": "https://pmsvanidhi.mohua.gov.in/",
+                "source_reference_id": "svanidhi-pib-2025"
+            }
+        ],
+        "department_name": "Ministry of Housing and Urban Affairs",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "This is a demand-driven credit scheme. Vendor status and applicable documents are verified by the relevant ULB and participating lender; catalogue presence does not mean a loan is sanctioned.",
+        "availability_records": [],
+        "official_source": "https://pmsvanidhi.mohua.gov.in/",
+        "source_references": [
+            {
+                "source_id": "svanidhi-mohua-2026",
+                "field": "application routes and current vendor process",
+                "source_name": "PM SVANidhi — Ministry of Housing and Urban Affairs",
+                "url": "https://pmsvanidhi.mohua.gov.in/",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "svanidhi-pib-2025",
+                "field": "restructured scheme and lending period",
+                "source_name": "Restructuring and extension of PM SVANidhi — Press Information Bureau",
+                "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2161157&lang=1&reg=1",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "svanidhi-mohua-current-faq",
+                "field": "eligibility",
+                "source_name": "Ministry of Housing and Urban Affairs PM SVANidhi applicant information",
+                "url": "https://www.mohua.gov.in/static/uploads/2026/12/73a15f595f9353a9bb686ae29243b627.pdf",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "PM-USP-CSSS-001",
+        "name": "PM-USP Central Sector Scheme of Scholarship for College and University Students (CSSS)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "education",
+        "issue_categories": [
+            "education",
+            "higher education",
+            "scholarship"
+        ],
+        "description": "A merit-cum-means scholarship for eligible students pursuing regular higher education after Class XII, with applications and renewals through the National Scholarship Portal.",
+        "benefits": [
+            "Provides scholarship assistance for eligible undergraduate and postgraduate students at the rates and duration specified in current Ministry of Education guidelines.",
+            "Selection is merit-based within state and stream allocations; meeting listed conditions does not guarantee selection."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "csss-moe-faq-2024-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Student above the 80th percentile in Class XII, in regular higher education, with family income at most ₹4.5 lakh and no other scholarship.",
+                "conditions": [
+                    {
+                        "condition_id": "above-80th-percentile-class-12",
+                        "field": "above_80th_percentile_class_12",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is above the 80th percentile in the relevant Class XII board stream.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pursuing-regular-higher-education",
+                        "field": "pursuing_regular_higher_education",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is pursuing a regular (not correspondence/distance) course.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "annual-family-income",
+                        "field": "annual_family_income",
+                        "operator": "lte",
+                        "value": 450000,
+                        "description": "Annual family income is at most ₹4.5 lakh.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "receives-other-scholarship-or-fee-reimbursement",
+                        "field": "receives_other_scholarship_or_fee_reimbursement",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant does not receive another scholarship or fee reimbursement.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "is-diploma-student",
+                        "field": "is_diploma_student",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant is not a diploma student.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "took-drop-after-class-12",
+                        "field": "took_drop_after_class_12",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant did not take a drop after Class XII.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "csss-moe-faq-2024-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Student above the 80th percentile in Class XII, in regular higher education, with family income at most ₹4.5 lakh and no other scholarship.",
+                "conditions": [
+                    {
+                        "condition_id": "above-80th-percentile-class-12",
+                        "field": "above_80th_percentile_class_12",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is above the 80th percentile in the relevant Class XII board stream.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pursuing-regular-higher-education",
+                        "field": "pursuing_regular_higher_education",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is pursuing a regular (not correspondence/distance) course.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "annual-family-income",
+                        "field": "annual_family_income",
+                        "operator": "lte",
+                        "value": 450000,
+                        "description": "Annual family income is at most ₹4.5 lakh.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "receives-other-scholarship-or-fee-reimbursement",
+                        "field": "receives_other_scholarship_or_fee_reimbursement",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant does not receive another scholarship or fee reimbursement.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "is-diploma-student",
+                        "field": "is_diploma_student",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant is not a diploma student.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "took-drop-after-class-12",
+                        "field": "took_drop_after_class_12",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant did not take a drop after Class XII.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://scholarships.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "csss-apply-1",
+                "step_number": 1,
+                "title": "Check current scheme and application dates",
+                "description": "Review the current academic-year announcement and PM-USP CSSS requirements on the National Scholarship Portal.",
+                "url": "https://scholarships.gov.in/",
+                "source_reference_id": "csss-ministry-faq-2025"
+            },
+            {
+                "step_id": "csss-apply-2",
+                "step_number": 2,
+                "title": "Apply or renew on NSP",
+                "description": "Complete One Time Registration if required, choose the correct fresh or renewal application, and submit it for institute verification.",
+                "url": "https://scholarships.gov.in/",
+                "source_reference_id": "csss-ministry-faq-2025"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "csss-offline-1",
+                "step_number": 1,
+                "title": "Ask your institution for application help",
+                "description": "Contact the institution's scholarship nodal officer or an authorised CSC if you need help with the online application or verification.",
+                "url": "https://scholarships.gov.in/",
+                "source_reference_id": "csss-ministry-faq-2025"
+            }
+        ],
+        "department_name": "Department of Higher Education, Ministry of Education",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Fresh applicants must meet the current Class XII board percentile, family-income, recognised regular-course and non-duplication requirements. Academic-year application windows and final selection are handled through NSP and the institution.",
+        "availability_records": [],
+        "official_source": "https://scholarships.gov.in/",
+        "source_references": [
+            {
+                "source_id": "csss-ministry-faq-2025",
+                "field": "eligibility, scheme purpose and current terms",
+                "source_name": "PM-USP CSSS FAQs 2025–26 — Ministry of Education",
+                "url": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/FAQs_PM_USP2526.pdf",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "csss-nsp-2026",
+                "field": "application portal and current academic-year announcements",
+                "source_name": "National Scholarship Portal",
+                "url": "https://scholarships.gov.in/student-announcements",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "csss-moe-faq-2024",
+                "field": "eligibility",
+                "source_name": "Ministry of Education PM-USP CSSS FAQ 2024–25",
+                "url": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/FAQs_PM_USP_CSSS_scheme.pdf",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "NMMSS-001",
+        "name": "National Means-cum-Merit Scholarship Scheme (NMMSS)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "education",
+        "issue_categories": [
+            "school education",
+            "scholarship",
+            "students"
+        ],
+        "description": "A central scholarship scheme supporting selected students from economically weaker families to continue secondary education after Class VIII. States and Union Territories conduct the selection test.",
+        "benefits": [
+            "Selected students may receive ₹12,000 per year, subject to current scheme rules and renewal conditions.",
+            "Fresh selection is through the State or UT examination; renewal and payment require official verification through the National Scholarship Portal."
         ],
         "eligibility_criteria": [],
         "eligibility_rule_groups": [],
@@ -3920,4 +4278,4 @@ e State or UT examination; renewal and payment require official verification thr
         "last_verified": "2026-12-25",
         "status": "active"
     }
-]\n
+]
