@@ -445,6 +445,16 @@ def persist_records(records, duplicates, stats, db):
             ).fetchone()
             if old and old[0] == record["content_hash"]:
                 unchanged += 1
+                record["version"] = old[1]
+                db.execute(
+                    """UPDATE jansahayak.normalized_schemes
+                       SET record=%s::jsonb,
+                           last_seen_at=coalesce(NULLIF(%s,'')::timestamptz, last_seen_at),
+                           updated_at=now()
+                       WHERE canonical_id=%s""",
+                    (json.dumps(record, ensure_ascii=False),
+                     str(record.get("freshness_at") or ""), canonical_id),
+                )
             else:
                 version = (old[1] + 1) if old else 1
                 record["version"] = version
