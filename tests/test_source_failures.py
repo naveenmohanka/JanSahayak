@@ -1,8 +1,12 @@
+from pathlib import Path
+import sys
 from urllib.error import HTTPError, URLError
 import socket
 import ssl
 
-from scripts.collect_indexes import classify_failure
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from collect_indexes import classify_failure
 
 
 def test_classifies_timeout_and_tls_failures():
@@ -21,7 +25,7 @@ def test_classifies_http_rate_limit_and_unavailability():
 def test_classifies_changed_html_and_parse_errors():
     assert classify_failure(ValueError("No recognized scheme rows")) == "changed_html"
     assert classify_failure(ValueError("Invalid field value")) == "parsing_failure"
-    assert classify_failure(UnicodeDecodeError("utf-8", b"\\xff", 0, 1, "invalid")) == "parsing_failure"
+    assert classify_failure(UnicodeDecodeError("utf-8", bytes([255]), 0, 1, "invalid")) == "parsing_failure"
 
 
 def test_classifies_redirect_as_unavailable():
