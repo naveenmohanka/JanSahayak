@@ -17,6 +17,18 @@ HORT = "https://horticulture.bihar.gov.in/SchemeDashboard.aspx"
 
 KERALA = "https://sjd.kerala.gov.in/schemes.php"
 MUZAFFARPUR = "https://muzaffarpur.nic.in/schemes/"
+MSME = "https://my.msme.gov.in/mymsme/Scheme.aspx"
+DISTRICTS = {
+    MUZAFFARPUR: "Muzaffarpur, Bihar",
+    "https://nalanda.nic.in/schemes/": "Nalanda, Bihar",
+    "https://lucknow.nic.in/schemes/": "Lucknow, Uttar Pradesh",
+    "https://bhopal.nic.in/en/schemes/": "Bhopal, Madhya Pradesh",
+    "https://mysore.nic.in/en/schemes/": "Mysuru, Karnataka",
+    "https://pune.gov.in/schemes/": "Pune, Maharashtra",
+    "https://nashik.gov.in/schemes/": "Nashik, Maharashtra",
+    "https://nagpur.gov.in/schemes/": "Nagpur, Maharashtra",
+    "https://kolhapur.gov.in/schemes/": "Kolhapur, Maharashtra",
+}
 CENTRAL_ALT = "https://dbtbharat.gov.in/central-scheme/list"
 
 
@@ -32,6 +44,9 @@ class Index(HTMLParser):
         self.anchor_text = []
         self.li = None
         self.ignore = False
+        self.cells = []
+        self.cell = None
+        self.guideline = ""
 
     def add(self, name, link):
         name = " ".join(name.split())
@@ -40,17 +55,17 @@ class Index(HTMLParser):
         target = urljoin(self.url, link)
         if urlsplit(target).scheme != "https" or link.startswith("#"):
             target = self.url
-        if self.url in (KERALA, MUZAFFARPUR):
+        if self.url == KERALA or self.url in DISTRICTS:
             parsed = urlsplit(target)
             if parsed.netloc != urlsplit(self.url).netloc:
                 return
             if self.url == KERALA:
                 if parsed.path != "/scheme-info.php" or "scheme_id=" not in parsed.query:
                     return
-            elif not parsed.path.startswith("/scheme/"):
+            elif not parsed.path.startswith(("/scheme/", "/en/scheme/")):
                 return
         key = "|".join([self.url, self.department, name.casefold()])
-        if self.url in (KERALA, MUZAFFARPUR):
+        if self.url == KERALA or self.url in DISTRICTS:
             key = target.split("#")[0]
         uid = hashlib.sha256(key.encode()).hexdigest()[:24]
         self.items[uid] = dict(source_id=uid, name=name, department=self.department,
@@ -59,6 +74,14 @@ class Index(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
             self.ignore = True
+        if self.url == MSME:
+            if tag == "tr":
+                self.cells, self.guideline = [], ""
+            if tag == "td":
+                self.cell = []
+            if tag == "a" and self.cell is not None:
+                self.guideline = dict(attrs).get("href") or ""
+            return
         if tag == "li":
             self.li = []
             self.link = ""
@@ -74,7 +97,11 @@ class Index(HTMLParser):
         s = " ".join(data.split())
         if self.ignore or not s:
             return
-        if self.url in (KERALA, MUZAFFARPUR):
+        if self.url == MSME:
+            if self.cell is not None:
+                self.cell.append(s)
+            return
+        if self.url == KERALA or self.url in DISTRICTS:
             if self.heading is not None:
                 self.heading.append(s)
             if self.anchor is not None:
@@ -98,6 +125,16 @@ class Index(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
             self.ignore = False
+        if self.url == MSME:
+            if tag == "td" and self.cell is not None:
+                self.cells.append(" ".join(self.cell))
+                self.cell = None
+            if tag == "tr" and len(self.cells) >= 2:
+                name = self.cells[-2]
+                if name and name.lower() != "schemes" and (self.guideline or self.cells[-1].startswith("http")):
+                    self.department = "Ministry of Micro, Small and Medium Enterprises"
+                    self.add(name, self.guideline or self.cells[-1])
+            return
         if tag == "h2" and self.heading is not None:
             self.last = " ".join(self.heading)
             self.heading = None
@@ -106,8 +143,8 @@ class Index(HTMLParser):
             if self.url == KERALA and self.anchor:
                 self.department = "Social Justice Department, Kerala"
                 self.add(label, self.anchor)
-            elif self.url == MUZAFFARPUR and label.casefold() == "view details" and self.anchor:
-                self.department = "Muzaffarpur District Administration (listing source)"
+            elif self.url in DISTRICTS and label.casefold() == "view details" and self.anchor:
+                self.department = DISTRICTS[self.url] + " (district listing)"
                 self.add(self.last, self.anchor)
                 self.last = ""
             self.anchor = None
@@ -120,6 +157,8 @@ class Index(HTMLParser):
 def fetch(url, endpoint):
     with urlopen(endpoint, timeout=22) as response:
         allowed = (CENTRAL, CENTRAL_ALT) if url == CENTRAL else (url,)
+        if url in DISTRICTS:
+            allowed = (url, urljoin(url, "/en/schemes/"), urljoin(url, "/schemes/"))
         if response.url not in allowed:
             raise ValueError("Unexpected redirect")
         data = response.read(LIMIT + 1)
@@ -156,7 +195,7 @@ def collect_source(url):
 
 def main():
     with ThreadPoolExecutor(max_workers=5) as pool:
-        reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, KERALA, MUZAFFARPUR)))
+        reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, KERALA, MSME, *DISTRICTS)))
     Path("scheme-review.json").write_text(
         json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")
     if not any(r["count"] for r in reports):
