@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -14,6 +15,11 @@ CENTRAL = "https://www.dbtbharat.gov.in/central-scheme/list"
 HORT = "https://horticulture.bihar.gov.in/SchemeDashboard.aspx"
 
 
+KERALA = "https://sjd.kerala.gov.in/schemes.php"
+MUZAFFARPUR = "https://muzaffarpur.nic.in/schemes/"
+CENTRAL_ALT = "https://dbtbharat.gov.in/central-scheme/list"
+
+
 class Index(HTMLParser):
     def __init__(self, url):
         super().__init__()
@@ -22,6 +28,8 @@ class Index(HTMLParser):
         self.last = ""
         self.anchor = None
         self.items = {}
+        self.heading = None
+        self.anchor_text = []
         self.li = None
         self.ignore = False
 
@@ -32,7 +40,18 @@ class Index(HTMLParser):
         target = urljoin(self.url, link)
         if urlsplit(target).scheme != "https" or link.startswith("#"):
             target = self.url
+        if self.url in (KERALA, MUZAFFARPUR):
+            parsed = urlsplit(target)
+            if parsed.netloc != urlsplit(self.url).netloc:
+                return
+            if self.url == KERALA:
+                if parsed.path != "/scheme-info.php" or "scheme_id=" not in parsed.query:
+                    return
+            elif not parsed.path.startswith("/scheme/"):
+                return
         key = "|".join([self.url, self.department, name.casefold()])
+        if self.url in (KERALA, MUZAFFARPUR):
+            key = target.split("#")[0]
         uid = hashlib.sha256(key.encode()).hexdigest()[:24]
         self.items[uid] = dict(source_id=uid, name=name, department=self.department,
                                listed_url=target, review_status="needs_review")
@@ -43,14 +62,23 @@ class Index(HTMLParser):
         if tag == "li":
             self.li = []
             self.link = ""
+        if tag == "h2":
+            self.heading = []
         if tag == "a":
-            self.anchor = dict(attrs).get("href") or ""
+            self.anchor_text = []
+            self.anchor = (dict(attrs).get("href") or "").strip()
             if self.li is not None:
                 self.link = self.anchor
 
     def handle_data(self, data):
         s = " ".join(data.split())
         if self.ignore or not s:
+            return
+        if self.url in (KERALA, MUZAFFARPUR):
+            if self.heading is not None:
+                self.heading.append(s)
+            if self.anchor is not None:
+                self.anchor_text.append(s)
             return
         if self.url == HORT:
             self.department = "Directorate of Horticulture, Bihar"
@@ -70,7 +98,18 @@ class Index(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
             self.ignore = False
+        if tag == "h2" and self.heading is not None:
+            self.last = " ".join(self.heading)
+            self.heading = None
         if tag == "a":
+            label = " ".join(self.anchor_text)
+            if self.url == KERALA and self.anchor:
+                self.department = "Social Justice Department, Kerala"
+                self.add(label, self.anchor)
+            elif self.url == MUZAFFARPUR and label.casefold() == "view details" and self.anchor:
+                self.department = "Muzaffarpur District Administration (listing source)"
+                self.add(self.last, self.anchor)
+                self.last = ""
             self.anchor = None
         if tag == "li" and self.li is not None:
             if self.url == CENTRAL and self.department:
@@ -78,9 +117,10 @@ class Index(HTMLParser):
             self.li = None
 
 
-def fetch(url):
-    with urlopen(url, timeout=15) as response:
-        if response.url != url:
+def fetch(url, endpoint):
+    with urlopen(endpoint, timeout=22) as response:
+        allowed = (CENTRAL, CENTRAL_ALT) if url == CENTRAL else (url,)
+        if response.url not in allowed:
             raise ValueError("Unexpected redirect")
         data = response.read(LIMIT + 1)
     if len(data) > LIMIT:
@@ -96,18 +136,27 @@ def fetch(url):
     return list(parser.items.values()), None
 
 
-def main():
-    reports = []
-    for url in (CENTRAL, HORT, SOURCE):
-        report = dict(source=url, collected_at=datetime.now(timezone.utc).isoformat())
+def collect_source(url):
+    report = dict(source=url, collected_at=datetime.now(timezone.utc).isoformat())
+    endpoints = (CENTRAL_ALT, CENTRAL) if url == CENTRAL else (url,)
+    errors = []
+    for endpoint in endpoints:
         try:
-            rows, skipped = fetch(url)
-            report.update(candidates=rows, count=len(rows), skipped_rows=skipped)
-            print(url, len(rows), "candidates")
-        except (OSError, ValueError) as exc:
-            report.update(error=str(exc), count=0)
-            print(f"::warning::Unavailable {url} - {type(exc).__name__} {str(exc)[:150]}")
-        reports.append(report)
+            rows, skipped = fetch(url, endpoint)
+            report.update(candidates=rows, count=len(rows), skipped_rows=skipped,
+                          requested_url=endpoint)
+            print(endpoint, len(rows), "candidates")
+            return report
+        except (OSError, ValueError, EOFError) as exc:
+            errors.append(f"{type(exc).__name__} {str(exc)[:150]}")
+    report.update(error=" | ".join(errors), count=0)
+    print(f"::warning::Unavailable {url} - {report['error']}")
+    return report
+
+
+def main():
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, KERALA, MUZAFFARPUR)))
     Path("scheme-review.json").write_text(
         json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")
     if not any(r["count"] for r in reports):
