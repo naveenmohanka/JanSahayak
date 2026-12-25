@@ -2048,5 +2048,190 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "BR-BSCC-001",
+        "name": "Bihar Student Credit Card Yojana (BSCC)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "education",
+        "issue_categories": [
+            "education",
+            "student loan",
+            "higher education",
+            "education loan",
+            "bscc",
+            "बिहार स्टूडेंट क्रेडिट कार्ड"
+        ],
+        "description": "Education loans for Bihar students pursuing eligible higher education courses.",
+        "benefits": [
+            "Financing for approved general, professional or technical courses, subject to loan approval."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "br-bscc-register",
+                "step_number": 1,
+                "title": "Register on the Bihar youth portal",
+                "description": "Choose New Application Registration, complete verification, sign in and select BSCC. Follow the portal instructions for document verification.",
+                "url": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+                "source_reference_id": "br-bscc-faq"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Government of Bihar, Aarthik Hal Yuvaon Ko Bal",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Check the current approved institution and course list, financing terms and document requirements before applying.",
+        "availability_records": [],
+        "official_source": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+        "source_references": [
+            {
+                "source_id": "br-bscc-faq",
+                "field": "programme purpose, benefit and registration",
+                "source_name": "Government of Bihar — Aarthik Hal, Yuvaon Ko Bal FAQ",
+                "url": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "br-bscc-portal",
+                "field": "application and current notices",
+                "source_name": "Government of Bihar — 7 Nishchay youth portal",
+                "url": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-KYP-001",
+        "name": "Kushal Yuva Program (KYP)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "skill_development",
+        "issue_categories": [
+            "skills",
+            "skill development",
+            "training",
+            "employment",
+            "kyp",
+            "कुशल युवा कार्यक्रम"
+        ],
+        "description": "Skills training for young people in Bihar entering the workforce.",
+        "benefits": [
+            "Training in basic computer use and communication in Hindi and English."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "br-kyp-register",
+                "step_number": 1,
+                "title": "Register on the Bihar youth portal",
+                "description": "Choose New Application Registration, complete verification, sign in and select KYP. Follow the portal instructions for document verification.",
+                "url": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+                "source_reference_id": "br-kyp-faq"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Government of Bihar, Aarthik Hal Yuvaon Ko Bal",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Confirm age relaxations, education requirements, training centre availability and district verification instructions.",
+        "availability_records": [],
+        "official_source": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+        "source_references": [
+            {
+                "source_id": "br-kyp-faq",
+                "field": "programme purpose, benefit and registration",
+                "source_name": "Government of Bihar — Aarthik Hal, Yuvaon Ko Bal FAQ",
+                "url": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "br-kyp-portal",
+                "field": "application and current notices",
+                "source_name": "Government of Bihar — 7 Nishchay youth portal",
+                "url": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-MNSSBY-001",
+        "name": "Mukhyamantri Nishchay Swayam Sahayata Bhatta Yojana (MNSSBY)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "employment",
+        "issue_categories": [
+            "employment",
+            "unemployment",
+            "unemployment allowance",
+            "mnssby",
+            "स्वयं सहायता भत्ता"
+        ],
+        "description": "Financial support for unemployed young people in Bihar seeking work.",
+        "benefits": [
+            "Eligible job seekers may receive an allowance under the current programme rules."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "br-mnssby-register",
+                "step_number": 1,
+                "title": "Register on the Bihar youth portal",
+                "description": "Choose New Application Registration, complete verification, sign in and select MNSSBY. Follow the portal instructions for document verification.",
+                "url": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+                "source_reference_id": "br-mnssby-faq"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Government of Bihar, Aarthik Hal Yuvaon Ko Bal",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Check current education and employment conditions, restrictions on other assistance, training obligations and district verification deadlines.",
+        "availability_records": [],
+        "official_source": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+        "source_references": [
+            {
+                "source_id": "br-mnssby-faq",
+                "field": "programme purpose, benefit and registration",
+                "source_name": "Government of Bihar — Aarthik Hal, Yuvaon Ko Bal FAQ",
+                "url": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "br-mnssby-portal",
+                "field": "application and current notices",
+                "source_name": "Government of Bihar — 7 Nishchay youth portal",
+                "url": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
