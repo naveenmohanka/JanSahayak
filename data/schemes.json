@@ -1185,5 +1185,160 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "PM-SURYA-GHAR-001",
+        "name": "PM-Surya Ghar: Muft Bijli Yojana",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "energy",
+        "issue_categories": [
+            "energy",
+            "household",
+            "renewable energy"
+        ],
+        "description": "A central rooftop-solar assistance scheme for residential electricity consumers with a grid-connected connection, subject to current scheme guidelines and DISCOM processes.",
+        "benefits": [
+            "Eligible households may receive central financial assistance for an approved rooftop solar installation through the national portal, subject to current technical and scheme requirements.",
+            "The electricity bill outcome depends on the installed system, household consumption, net-metering and local DISCOM rules; the scheme does not guarantee a zero bill for every household."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://pmsuryaghar.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "surya-apply-1",
+                "step_number": 1,
+                "title": "Register on the national portal",
+                "description": "Enter the consumer and DISCOM details requested by the official PM-Surya Ghar portal and check the current application process.",
+                "url": "https://pmsuryaghar.gov.in/",
+                "source_reference_id": "surya-pib-2026"
+            },
+            {
+                "step_id": "surya-apply-2",
+                "step_number": 2,
+                "title": "Follow DISCOM and installation steps",
+                "description": "Use the portal's approved vendor and technical process, then complete inspection, commissioning and subsidy steps required by the current guidelines.",
+                "url": "https://pmsuryaghar.gov.in/",
+                "source_reference_id": "surya-mnre-guidelines"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "surya-offline-1",
+                "step_number": 1,
+                "title": "Ask your DISCOM for assistance",
+                "description": "Contact your local DISCOM to confirm grid connection details, technical requirements and any locally applicable process.",
+                "url": "https://pmsuryaghar.gov.in/",
+                "source_reference_id": "surya-pib-2026"
+            }
+        ],
+        "department_name": "Ministry of New and Renewable Energy",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "The scheme is demand-driven for residential consumers with a grid-connected electricity connection. Confirm current application windows, technical requirements and subsidy conditions on the national portal and with the DISCOM.",
+        "availability_records": [],
+        "official_source": "https://pmsuryaghar.gov.in/",
+        "source_references": [
+            {
+                "source_id": "surya-pib-2026",
+                "field": "scheme scope and application route",
+                "source_name": "PM-Surya Ghar: Muft Bijli Yojana — Press Information Bureau",
+                "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2290402&lang=1&reg=48",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "surya-mnre-guidelines",
+                "field": "current scheme guidelines and assistance",
+                "source_name": "PM-Surya Ghar scheme guidelines — Ministry of New and Renewable Energy",
+                "url": "https://mnre.gov.in/static/uploads/2025/07/5307df6a2e5fa7bdf8a5efa80a5ab29c.pdf",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "PM-SVANIDHI-001",
+        "name": "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "livelihood_and_credit",
+        "issue_categories": [
+            "employment",
+            "livelihood",
+            "small business",
+            "street vendors"
+        ],
+        "description": "A central micro-credit scheme supporting eligible street vendors through working-capital loans and related financial inclusion measures, subject to urban local body, lender and current scheme verification.",
+        "benefits": [
+            "Eligible street vendors may apply for working-capital credit and associated scheme benefits under the current restructured scheme.",
+            "Loan approval, amount, interest support and any linked benefits depend on current scheme terms, vendor verification and the participating lender."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://pmsvanidhi.mohua.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "svanidhi-apply-1",
+                "step_number": 1,
+                "title": "Review the official PM SVANidhi process",
+                "description": "Open the official portal to check current application types and requirements for a Certificate of Vending, identity card or Letter of Recommendation.",
+                "url": "https://pmsvanidhi.mohua.gov.in/",
+                "source_reference_id": "svanidhi-mohua-2026"
+            },
+            {
+                "step_id": "svanidhi-apply-2",
+                "step_number": 2,
+                "title": "Submit for local and lender verification",
+                "description": "Apply through the portal or an authorised support route. The Urban Local Body and participating lender verify the application before any loan sanction.",
+                "url": "https://pmsvanidhi.mohua.gov.in/",
+                "source_reference_id": "svanidhi-pib-2025"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "svanidhi-offline-1",
+                "step_number": 1,
+                "title": "Ask your ULB, CSC or participating bank",
+                "description": "A street vendor can seek application help from the Urban Local Body, authorised CSC or participating bank and confirm the required local proof.",
+                "url": "https://pmsvanidhi.mohua.gov.in/",
+                "source_reference_id": "svanidhi-pib-2025"
+            }
+        ],
+        "department_name": "Ministry of Housing and Urban Affairs",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "This is a demand-driven credit scheme. Vendor status and applicable documents are verified by the relevant ULB and participating lender; catalogue presence does not mean a loan is sanctioned.",
+        "availability_records": [],
+        "official_source": "https://pmsvanidhi.mohua.gov.in/",
+        "source_references": [
+            {
+                "source_id": "svanidhi-mohua-2026",
+                "field": "application routes and current vendor process",
+                "source_name": "PM SVANidhi — Ministry of Housing and Urban Affairs",
+                "url": "https://pmsvanidhi.mohua.gov.in/",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "svanidhi-pib-2025",
+                "field": "restructured scheme and lending period",
+                "source_name": "Restructuring and extension of PM SVANidhi — Press Information Bureau",
+                "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2161157&lang=1&reg=1",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
