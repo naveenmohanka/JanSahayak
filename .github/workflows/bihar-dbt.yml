@@ -137,25 +137,57 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: discovery-feed
-      - name: Explain preview mode
-        if: ${{ vars.NORMALIZED_CATALOGUE_READY != 'true' }}
-        run: echo "Preview only. After migration and role checks set NORMALIZED_CATALOGUE_READY=true." >> "$GITHUB_STEP_SUMMARY"
       - name: Enrich and normalize the accumulated public feed
         run: |
           python3 -m scripts.enrich_catalogue --report directory.json --out enriched-directory.json --limit 20
           python3 -m scripts.normalize_catalogue --feed enriched-directory.json --out normalized-preview.json
-      - name: Persist normalized catalogue when the importer connection is configured
-        if: ${{ success() && vars.NORMALIZED_CATALOGUE_READY == 'true' }}
+      - name: Check normalized schema readiness
+        id: readiness
+        if: ${{ success() && vars.NORMALIZED_CATALOGUE_READY != 'false' }}
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
         run: |
+          echo "ready=false" >> "$GITHUB_OUTPUT"
           if [ -z "$CATALOGUE_INGEST_URL" ]; then
-            echo "Normalized database import disabled. Preview and enrichment report remain available as workflow artifacts."
+            echo "Preview only: importer connection not configured." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           python3 -m venv .ingest
           .ingest/bin/python -m pip install 'psycopg[binary]>=3.2,<4'
-          .ingest/bin/python -m scripts.normalize_catalogue --feed enriched-directory.json --apply
+          .ingest/bin/python - <<'PY'
+          import os
+          import psycopg
+          from catalogue_tls import connect
+          names = ("normalized_schemes", "scheme_aliases", "scheme_sources",
+                   "scheme_versions", "normalization_runs")
+          ready = False
+          try:
+              with connect(os.environ["CATALOGUE_INGEST_URL"], timeout=10) as db:
+                  role = db.execute("SELECT current_user").fetchone()[0]
+                  tables = db.execute("""
+                      SELECT c.relname, c.relrowsecurity,
+                             has_table_privilege(c.oid, 'SELECT'),
+                             has_table_privilege(c.oid, 'INSERT'),
+                             has_table_privilege(c.oid, 'UPDATE')
+                      FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                      WHERE n.nspname='jansahayak' AND c.relname = ANY(%s)
+                  """, (list(names),)).fetchall()
+                  seq = db.execute("SELECT to_regclass('jansahayak.normalization_runs_run_id_seq')").fetchone()[0]
+                  ready = (role == "catalogue_ingest" and len(tables) == len(names)
+                           and all(all(row[1:]) for row in tables) and seq is not None
+                           and db.execute("SELECT has_sequence_privilege('jansahayak.normalization_runs_run_id_seq', 'USAGE')").fetchone()[0])
+          except (psycopg.Error, OSError, ValueError):
+              print("::warning::Normalized schema readiness could not be verified")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("ready=" + ("true" if ready else "false") + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("Normalized database readiness: " + ("ready" if ready else "preview only") + "\n")
+          PY
+      - name: Persist normalized catalogue after migration readiness check
+        if: ${{ success() && steps.readiness.outputs.ready == 'true' }}
+        env:
+          CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+        run: .ingest/bin/python -m scripts.normalize_catalogue --feed enriched-directory.json --apply
       - name: Report normalization and enrichment summary
         if: ${{ !cancelled() && hashFiles('normalized-preview.json') != '' }}
         run: |
