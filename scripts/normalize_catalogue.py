@@ -551,6 +551,7 @@ def main():
                 stats["source_failures_by_type"][kind] = stats["source_failures_by_type"].get(kind, 0) + 1
         result = {"generated_at": datetime.now(timezone.utc).isoformat(),
                   "dry_run": not args.apply, "stats": stats,
+                  "enrichment_stats": input_data.get("enrichment_stats", {}) if args.feed else {},
                   "duplicate_groups": duplicates, "records": records}
         if args.out:
             args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
