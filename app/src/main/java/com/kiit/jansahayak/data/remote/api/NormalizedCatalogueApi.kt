@@ -3,6 +3,9 @@ package com.kiit.jansahayak.data.remote.api
 import com.kiit.jansahayak.data.remote.dto.NormalizedPageDto
 import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
 import com.kiit.jansahayak.data.remote.dto.NormalizedEligibilityDto
+import com.kiit.jansahayak.data.remote.dto.RecommendationFieldsDto
+import com.kiit.jansahayak.data.remote.dto.RecommendationRequestDto
+import com.kiit.jansahayak.data.remote.dto.RecommendationResultDto
 import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -10,6 +13,12 @@ import retrofit2.http.Query
 import retrofit2.http.GET
 
 interface NormalizedCatalogueApi {
+    @GET("v2/schemes/recommendation-fields")
+    suspend fun recommendationFields(): RecommendationFieldsDto
+
+    @POST("v2/schemes/recommendations")
+    suspend fun recommendations(@Body request: RecommendationRequestDto): RecommendationResultDto
+
     @GET("v2/schemes")
     suspend fun normalized(
         @Query("limit") limit: Int,
