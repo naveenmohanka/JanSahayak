@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
 
+from national_budget import BUDGET, read_budget
 from collect_bihar_dbt import SOURCE, LIMIT, collect
 
 CENTRAL = "https://www.dbtbharat.gov.in/central-scheme/list"
@@ -182,6 +183,8 @@ def fetch_page(url, endpoint):
 
 
 def fetch(url, endpoint):
+    if url in BUDGET:
+        return read_budget(url)
     (rows, skipped), pages = fetch_page(url, endpoint)
     found = {row["source_id"]: row for row in rows}
     visited = {endpoint}
@@ -218,7 +221,7 @@ def collect_source(url):
 
 def main():
     with ThreadPoolExecutor(max_workers=5) as pool:
-        reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, KERALA, MSME, *DISTRICTS)))
+        reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, KERALA, MSME, *DISTRICTS, *BUDGET)))
     Path("scheme-review.json").write_text(
         json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")
     if not any(r["count"] for r in reports):
