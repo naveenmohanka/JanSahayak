@@ -952,5 +952,238 @@
         ],
         "last_verified": "2026-12-24",
         "status": "active"
+    },
+    {
+        "scheme_id": "APY-001",
+        "name": "Atal Pension Yojana (APY)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "pension",
+        "issue_categories": [
+            "pension",
+            "financial inclusion",
+            "social security"
+        ],
+        "description": "A voluntary, contribution-based pension scheme administered by PFRDA for eligible Indian citizens with a savings bank or post office savings account.",
+        "benefits": [
+            "A subscriber selects a guaranteed minimum pension of ₹1,000 to ₹5,000 per month, payable after age 60, according to the selected option and scheme rules.",
+            "The spouse and nominee may receive the benefits described in the current APY rules after the subscriber's death."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [
+            "Savings bank or post office savings account details",
+            "APY registration form"
+        ],
+        "required_document_details": [],
+        "application_url": "https://pfrda.org.in/en/web/pfrda/schemes/atal-pension-yojana-apy",
+        "online_application_steps": [
+            {
+                "step_id": "apy-online-1",
+                "step_number": 1,
+                "title": "Review APY options",
+                "description": "Check current age, contribution and pension options on PFRDA's official APY page before enrolling.",
+                "url": "https://pfrda.org.in/en/web/pfrda/schemes/atal-pension-yojana-apy",
+                "source_reference_id": "apy-pfrda"
+            },
+            {
+                "step_id": "apy-online-2",
+                "step_number": 2,
+                "title": "Use e-APY or your bank",
+                "description": "Follow the e-APY link available from PFRDA or contact your bank or post office to submit the APY registration form.",
+                "url": "https://pfrda.org.in/en/web/pfrda/schemes/atal-pension-yojana-apy",
+                "source_reference_id": "apy-pfrda"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "apy-offline-1",
+                "step_number": 1,
+                "title": "Apply through a bank or post office",
+                "description": "Submit the APY registration form at your bank branch or post office and confirm the contribution amount and auto-debit schedule.",
+                "url": "https://pfrda.org.in/en/web/pfrda/schemes/atal-pension-yojana-apy",
+                "source_reference_id": "apy-pfrda"
+            }
+        ],
+        "department_name": "Pension Fund Regulatory and Development Authority",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "New subscribers must be 18–40 and not be or have been income-tax payers as specified by PFRDA. Existing subscribers who joined before 1 October 2022 may continue under the official FAQ. Confirm eligibility and contribution with the bank or post office.",
+        "availability_records": [],
+        "official_source": "https://pfrda.org.in/en/web/pfrda/schemes/atal-pension-yojana-apy",
+        "source_references": [
+            {
+                "source_id": "apy-pfrda",
+                "field": "eligibility, benefits and enrollment",
+                "source_name": "Atal Pension Yojana — PFRDA",
+                "url": "https://pfrda.org.in/en/web/pfrda/schemes/atal-pension-yojana-apy",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "apy-faq",
+                "field": "income-tax eligibility",
+                "source_name": "Atal Pension Yojana FAQs — PFRDA",
+                "url": "https://pfrda.org.in/w/faqs/atal-pension-yojana",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "PMJJBY-001",
+        "name": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "life_insurance",
+        "issue_categories": [
+            "insurance",
+            "financial inclusion",
+            "social security"
+        ],
+        "description": "A renewable one-year term life insurance scheme offered through participating banks and post offices in collaboration with participating insurers.",
+        "benefits": [
+            "₹2 lakh life insurance cover is payable on the subscriber's death due to any cause, subject to policy terms and exclusions.",
+            "Enrollment requires the account holder's consent for premium auto-debit; the applicable premium and policy dates should be confirmed with the participating bank or post office."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [
+            "Participating bank or post office account details",
+            "Enrollment consent"
+        ],
+        "required_document_details": [],
+        "application_url": "https://jansuraksha.gov.in/Forms-PMJJBY.aspx",
+        "online_application_steps": [
+            {
+                "step_id": "pmjjby-apply-1",
+                "step_number": 1,
+                "title": "Open the official scheme information",
+                "description": "Review current PMJJBY coverage, enrollment window and forms on the Department of Financial Services portal.",
+                "url": "https://jansuraksha.gov.in/Forms-PMJJBY.aspx",
+                "source_reference_id": "pmjjby-official"
+            },
+            {
+                "step_id": "pmjjby-apply-2",
+                "step_number": 2,
+                "title": "Enroll through a participating institution",
+                "description": "Contact the bank or post office holding your account and provide consent for enrollment and premium auto-debit.",
+                "url": "https://jansuraksha.gov.in/Forms-PMJJBY.aspx",
+                "source_reference_id": "pmjjby-official"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmjjby-offline-1",
+                "step_number": 1,
+                "title": "Contact your bank or post office",
+                "description": "Ask the participating institution for the current PMJJBY form, premium and enrollment terms.",
+                "url": "https://jansuraksha.gov.in/Forms-PMJJBY.aspx",
+                "source_reference_id": "pmjjby-official"
+            }
+        ],
+        "department_name": "Department of Financial Services, Ministry of Finance",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "The official rules specify individual account holders aged 18–50 at entry, with consent for auto-debit. Enrollment and insurance claims remain subject to the insurer's current policy terms.",
+        "availability_records": [],
+        "official_source": "https://jansuraksha.gov.in/",
+        "source_references": [
+            {
+                "source_id": "pmjjby-official",
+                "field": "eligibility, benefits and application",
+                "source_name": "Jan Suraksha — Department of Financial Services",
+                "url": "https://jansuraksha.gov.in/Files/PMJJBY/English/FAQ.pdf",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmjjby-rules",
+                "field": "eligibility and coverage",
+                "source_name": "PMJJBY Revised Rules — Department of Financial Services",
+                "url": "https://jansuraksha.gov.in/Files/PMJJBY/English/Rules.pdf",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "PMSBY-001",
+        "name": "Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "accident_insurance",
+        "issue_categories": [
+            "insurance",
+            "financial inclusion",
+            "social security"
+        ],
+        "description": "A renewable one-year personal accident insurance scheme offered through participating banks and post offices in collaboration with participating general insurers.",
+        "benefits": [
+            "The official scheme FAQ lists ₹2 lakh for accidental death or specified total and irrecoverable disability, and ₹1 lakh for specified partial disability, subject to policy terms.",
+            "Enrollment requires the account holder's consent for premium auto-debit; confirm the current premium and cover period with the participating institution."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [
+            "Participating bank or post office account details",
+            "Enrollment consent"
+        ],
+        "required_document_details": [],
+        "application_url": "https://jansuraksha.gov.in/Forms-PMSBY.aspx",
+        "online_application_steps": [
+            {
+                "step_id": "pmsby-apply-1",
+                "step_number": 1,
+                "title": "Review current PMSBY details",
+                "description": "Check the official Department of Financial Services page for current scheme rules and forms.",
+                "url": "https://jansuraksha.gov.in/Forms-PMSBY.aspx",
+                "source_reference_id": "pmsby-official"
+            },
+            {
+                "step_id": "pmsby-apply-2",
+                "step_number": 2,
+                "title": "Enroll through a participating institution",
+                "description": "Contact the bank or post office holding your account and provide consent for enrollment and premium auto-debit.",
+                "url": "https://jansuraksha.gov.in/Forms-PMSBY.aspx",
+                "source_reference_id": "pmsby-official"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmsby-offline-1",
+                "step_number": 1,
+                "title": "Contact your bank or post office",
+                "description": "Ask the participating institution for the current PMSBY form, premium and enrollment terms.",
+                "url": "https://jansuraksha.gov.in/Forms-PMSBY.aspx",
+                "source_reference_id": "pmsby-official"
+            }
+        ],
+        "department_name": "Department of Financial Services, Ministry of Finance",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "The official scheme FAQ specifies participating individual account holders aged 18–70. Insurance claims and benefits are subject to policy terms and definitions of covered disability.",
+        "availability_records": [],
+        "official_source": "https://jansuraksha.gov.in/",
+        "source_references": [
+            {
+                "source_id": "pmsby-official",
+                "field": "eligibility, benefits and application",
+                "source_name": "Jan Suraksha — Department of Financial Services",
+                "url": "https://jansuraksha.gov.in/Files/PMSBY/English/FAQ.pdf",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
