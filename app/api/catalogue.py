@@ -1,0 +1,64 @@
+"""Backward-compatible normalized catalogue search API."""
+from typing import Any, Optional
+
+from fastapi import APIRouter, Body, HTTPException, Query
+
+from app.schemas.normalized_catalogue import (
+    Classification,
+    NormalizedSchemePage,
+    NormalizedSchemeResponse,
+)
+from app.services.normalized_catalogue import (
+    get_normalized_scheme,
+    search_normalized_schemes,
+)
+from app.services.eligibility_service import evaluate_scheme_eligibility
+from app.services.scheme_catalogue import load_bundled_schemes
+
+
+router = APIRouter(prefix="/v2/schemes", tags=["normalized catalogue"])
+
+
+@router.get("", response_model=NormalizedSchemePage)
+def list_normalized_schemes(
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=1_000_000),
+    q: Optional[str] = Query(default=None, max_length=200),
+    category: Optional[str] = Query(default=None, max_length=80),
+    state: Optional[str] = Query(default=None, max_length=100),
+    district: Optional[str] = Query(default=None, max_length=100),
+    government_level: Optional[str] = Query(default=None, pattern="^(central|state|union_territory|district|unknown)$"),
+    classification: Optional[Classification] = None,
+):
+    return search_normalized_schemes(
+        limit=limit,
+        offset=offset,
+        search=q,
+        category=category,
+        state=state,
+        district=district,
+        government_level=government_level,
+        classification=classification,
+    )
+
+
+@router.get("/{canonical_id}", response_model=NormalizedSchemeResponse)
+def normalized_scheme_detail(canonical_id: str):
+    result = get_normalized_scheme(canonical_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Scheme not found")
+    return result
+
+
+@router.post("/{canonical_id}/eligibility")
+def evaluate_catalogue_scheme(canonical_id: str, profile: dict[str, Any] = Body(...)):
+    """Evaluate only evidence-backed curated conditions; unknown stays unknown."""
+    scheme = next(
+        (item for item in load_bundled_schemes() if item.scheme_id == canonical_id),
+        None,
+    )
+    if scheme is None:
+        raise HTTPException(status_code=404, detail="Scheme not found")
+    return evaluate_scheme_eligibility(scheme, profile)
+
+
