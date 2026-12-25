@@ -116,7 +116,7 @@ fun SchemesScreen(
                     }
                 }
             }
-
+            item { NormalizedCatalogueButton(isHindi) }
             item {
                 OutlinedTextField(
                     value = searchQuery,
