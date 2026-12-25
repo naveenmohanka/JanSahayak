@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 264c7fb63af8b9c180b2dcec01c3cdc452dc4b27
+          ref: f34534d133f15aa06e6441559d9c5e20b19f1ff3
           persist-credentials: false
       - name: Ensure bounded PDF converter is available
         run: |
