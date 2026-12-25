@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 
 from app.schemas.scheme import Scheme, SchemeLevel, SchemeStatus
-from app.services.scheme_catalogue import SCHEMES_FILE, load_schemes
+from app.services.scheme_catalogue import SCHEMES_FILE, load_bundled_schemes
 
 
 def normalized(value):
@@ -59,7 +59,7 @@ def main():
     parser.add_argument("batch", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    existing = load_schemes()
+    existing = load_bundled_schemes()
     ids = {scheme.scheme_id.casefold() for scheme in existing}
     names = {normalized(scheme.name) for scheme in existing}
     batch = json.loads(args.batch.read_text(encoding="utf-8"))
