@@ -41,7 +41,7 @@ def test_central_catalogue_expansion_is_source_linked_and_unassessed():
     response = client.get("/catalogue")
     assert response.status_code == 200
     schemes = {item["scheme_id"]: item for item in response.json()["schemes"]}
-    expected = {"PMJDY-001", "PMUY-001", "AB-PMJAY-001", "PM-SYM-001", "PMAY-G-001", "PMVISHWAKARMA-001", "APY-001", "PMJJBY-001", "PMSBY-001", "PM-SURYA-GHAR-001", "PM-SVANIDHI-001", "PM-USP-CSSS-001", "NMMSS-001", "PMMY-001", "PM-KMY-001", "PMAY-U2-001", "NSAP-001", "PMMVY-001"}
+    expected = {"PMJDY-001", "PMUY-001", "AB-PMJAY-001", "PM-SYM-001", "PMAY-G-001", "PMVISHWAKARMA-001", "APY-001", "PMJJBY-001", "PMSBY-001", "PM-SURYA-GHAR-001", "PM-SVANIDHI-001", "PM-USP-CSSS-001", "NMMSS-001", "PMMY-001", "PM-KMY-001", "PMAY-U2-001", "NSAP-001", "PMMVY-001", "PMKVY4-001"}
     assert expected <= schemes.keys()
     for scheme_id in expected:
         scheme = schemes[scheme_id]
