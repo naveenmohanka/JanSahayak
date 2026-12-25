@@ -37,5 +37,8 @@ add the approved evidence-backed curated rules with regression tests. No
 proposal is an eligibility verdict, and extraction never promotes a listing.
 Exact patterns are intentionally conservative: scanned PDFs, tables, complex
 conditional logic and unsupported languages still require manual verification.
-PDF paragraphs are captured only under explicit eligibility headings on the
-same physical page. They need not establish all eligibility conditions.
+PDF rule fragments come only from explicit eligibility headings on the same
+physical page. When no such block is available, page-cited eligibility mentions
+are labelled context-only; they cannot produce proposals. This is particularly
+important for documents covering multiple sub-schemes. No evidence block
+establishes all eligibility conditions on its own.
