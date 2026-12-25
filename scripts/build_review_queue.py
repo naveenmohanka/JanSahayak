@@ -38,7 +38,7 @@ def feed_snapshot(feed):
         if not isinstance(row, dict) or not all(
             isinstance(row.get(k), str) and row[k].strip() for k in ("id", "source", "name")
         ):
-            continue
+            raise ValueError("Invalid listing in public feed")
         item = {k: normalize_text(row.get(k)) for k in ("id", "name", "source", "url", "publisher")}
         key = identity(row)
         if key in snapshot and snapshot[key] != item:
