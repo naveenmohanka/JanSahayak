@@ -28,7 +28,7 @@ CREATE POLICY importer_read_runs ON jansahayak.collection_runs
 CREATE POLICY importer_insert_runs ON jansahayak.collection_runs
     FOR INSERT TO catalogue_ingest WITH CHECK (true);
 
-CREATE TEMP TABLE js_setup_logins ON COMMIT DROP AS
+CREATE TEMP TABLE js_setup_logins ON COMMIT PRESERVE ROWS AS
 SELECT role_name, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') AS generated_password
 FROM (VALUES ('catalogue_reader'), ('catalogue_ingest')) AS roles(role_name);
 
@@ -42,5 +42,6 @@ BEGIN
 END;
 $setup$;
 
-SELECT role_name, generated_password FROM pg_temp.js_setup_logins ORDER BY role_name;
+-- Transfer the result through the current session only and clear the temporary rows.
 COMMIT;
+DELETE FROM pg_temp.js_setup_logins RETURNING role_name, generated_password;
