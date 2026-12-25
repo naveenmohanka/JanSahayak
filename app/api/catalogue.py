@@ -2,6 +2,8 @@
 from typing import Any, Optional
 
 from fastapi import APIRouter, Body, HTTPException, Query
+from pydantic import BaseModel, Field
+from app.services.profile_recommendations import recommendation_fields, recommend_schemes
 
 from app.schemas.normalized_catalogue import (
     Classification,
@@ -39,6 +41,25 @@ def list_normalized_schemes(
         district=district,
         government_level=government_level,
         classification=classification,
+    )
+
+
+class RecommendationRequest(BaseModel):
+    state: Optional[str] = Field(default=None, max_length=100)
+    district: Optional[str] = Field(default=None, max_length=100)
+    category: Optional[str] = Field(default=None, max_length=80)
+    profile: dict[str, Any] = Field(default_factory=dict, max_length=100)
+
+
+@router.get("/recommendation-fields")
+def normalized_recommendation_fields():
+    return recommendation_fields()
+
+
+@router.post("/recommendations")
+def normalized_recommendations(request: RecommendationRequest):
+    return recommend_schemes(
+        request.profile, request.state, request.district, request.category
     )
 
 
