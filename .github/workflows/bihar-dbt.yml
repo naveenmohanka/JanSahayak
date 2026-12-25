@@ -38,11 +38,16 @@ jobs:
           print("## Official directories")
           print("Source | Review candidates | Fetch")
           print("--- | ---: | ---")
-          for item in json.loads(Path("scheme-review.json").read_text(encoding="utf-8")):
+          from collections import Counter
+          reports = json.loads(Path("scheme-review.json").read_text(encoding="utf-8"))
+          failures = Counter(kind for item in reports for kind in item.get("failure_types", []))
+          for item in reports:
               host = urlsplit(item["source"]).hostname
-              status = "Unavailable" if item.get("error") else "Read"
+              categories = ", ".join(item.get("failure_types", []))
+              status = categories or ("Unavailable" if item.get("error") else "Read")
               print(host, item["count"], status, sep=" | ")
-          print("\nCounts include repeat sightings. Check the import step for database status.")
+          print("\nFailure categories:", dict(sorted(failures.items())))
+          print("Counts include repeat sightings. Check the import step for database status.")
           PY
       - if: always()
         uses: actions/upload-artifact@v4
