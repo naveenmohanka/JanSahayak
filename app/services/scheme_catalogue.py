@@ -20,11 +20,9 @@ def load_schemes():
     if dsn:
         try:
             import psycopg
+            from catalogue_tls import connect, safe_reason
 
-            with psycopg.connect(
-                dsn, connect_timeout=5, prepare_threshold=None,
-                sslmode="verify-full", sslrootcert="system",
-            ) as db:
+            with connect(dsn, timeout=5) as db:
                 rows = db.execute(
                     "SELECT record FROM jansahayak.schemes ORDER BY position, scheme_id"
                 ).fetchall()
@@ -41,7 +39,7 @@ def load_schemes():
         except psycopg.Error as exc:
             logging.warning(
                 "Catalogue read failed (%s, SQLSTATE %s). Using bundled data.",
-                type(exc).__name__, exc.sqlstate or "unavailable",
+                safe_reason(exc), exc.sqlstate or "unavailable",
             )
     return load_bundled_schemes()
 
