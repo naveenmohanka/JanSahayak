@@ -19,7 +19,8 @@ internal fun JsonObject.stringField(name: String): String =
 
 @Composable
 internal fun NormalizedSchemeDetail(
-    snapshot: NormalizedSchemeDto, hindi: Boolean, api: NormalizedCatalogueApi, back: () -> Unit
+    snapshot: NormalizedSchemeDto, hindi: Boolean, api: NormalizedCatalogueApi,
+    initialAnswers: Map<String, String> = emptyMap(), back: () -> Unit
 ) {
     var scheme by remember(snapshot.id) { mutableStateOf(snapshot) }
     var stale by remember(snapshot.id) { mutableStateOf(false) }
@@ -34,7 +35,7 @@ internal fun NormalizedSchemeDetail(
         }
     }
     if (checkEligibility) {
-        NormalizedEligibilityForm(scheme, hindi, api) { checkEligibility = false }
+        NormalizedEligibilityForm(scheme, hindi, api, initialAnswers) { checkEligibility = false }
         return
     }
     val verified = scheme.classification == "VERIFIED_SCHEME"
