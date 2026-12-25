@@ -66,9 +66,48 @@ def evaluate_scheme_eligibility(
         ):
             missing_information.append(field)
 
+    legacy_status = evaluation["eligibility_status"]
+    outcome = {
+        "MET": "ELIGIBLE",
+        "UNMET": "NOT_ELIGIBLE",
+        "UNKNOWN": "UNKNOWN",
+    }[legacy_status]
+    matched = [
+        result for result in evaluation["condition_results"]
+        if result["status"] == "MET"
+    ]
+    unmatched = [
+        result for result in evaluation["condition_results"]
+        if result["status"] == "UNMET"
+    ]
+    source_ids = list(dict.fromkeys(
+        result.get("source_reference_id")
+        for result in evaluation["condition_results"]
+        if result.get("source_reference_id")
+    ))
+    source_references = [
+        reference.model_dump(mode="json")
+        for reference in (getattr(scheme, "source_references", None) or [])
+        if reference.source_id in source_ids
+    ]
+
     return {
         "eligibility_status": evaluation["eligibility_status"],
+        "outcome": outcome,
         "condition_results": evaluation["condition_results"],
         "eligibility_group_results": evaluation["group_results"],
+        "matched_conditions": matched,
+        "unmatched_conditions": unmatched,
         "missing_information": missing_information,
+        "explanation": (
+            "All evaluated inclusion conditions are met and no exclusion is confirmed."
+            if outcome == "ELIGIBLE" else
+            "At least one required condition is not met or an exclusion is confirmed."
+            if outcome == "NOT_ELIGIBLE" else
+            "More information is needed to evaluate all required conditions."
+        ),
+        "source_reference_ids": source_ids,
+        "source_references": source_references,
     }
+
+
