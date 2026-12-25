@@ -109,3 +109,14 @@ def test_curated_targets_only_missing_rules():
              "eligibility_criteria": [{"field": "age"}]}]
     primary, _ = targets({"items": []}, data)
     assert [target["identity"] for target in primary[URL]] == ["S1"]
+
+
+def test_beneficiary_section_preserves_long_or_contextual_evidence_without_guessing():
+    html = "<h1>Example Scheme</h1><h2>Beneficiary:</h2><p>" + (
+        "This assistance is given in mass marriages with the condition that the girl must have attained the age of 18 years."
+        ) + "</p><p>" + ("Applicant must meet other conditions. " * 30) + "</p>"
+    result = inspect_page(URL, [TARGET], lambda _: (html, URL))
+    assert result["status"] == "EVIDENCE_ONLY"
+    assert result["proposals"] == []
+    assert result["evidence"][1]["truncated"] is True
+    assert len(result["evidence"][1]["quote"]) == 500
