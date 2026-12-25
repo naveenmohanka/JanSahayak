@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6499158bff021ec44712acbedfb991eb87c7d95a
+          ref: 01c89fdf4c09c7b3fe7a9a6d7b6e34c407258ed4
           persist-credentials: false
       - name: Read public scheme index
         run: python3 scripts/collect_indexes.py
