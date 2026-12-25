@@ -462,8 +462,8 @@ def persist_records(records, duplicates, stats, db):
                     db.execute(
                         """INSERT INTO jansahayak.scheme_versions
                            (canonical_id, version, content_hash, record)
-                           VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
-                        (canonical_id, old[1], old[0], old[2]),
+                           VALUES (%s,%s,%s,%s::jsonb) ON CONFLICT DO NOTHING""",
+                        (canonical_id, old[1], old[0], json.dumps(old[2], ensure_ascii=False)),
                     )
                     updated += 1
                 else:
