@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 2d788ba5d5d8ed49d0ab2f89a38e401ee4ad337c
+          ref: 496a0c97a7e164b6ea02b94fdb408732195a394d
           persist-credentials: false
       - name: Ensure PDF text extraction is available
         run: |
