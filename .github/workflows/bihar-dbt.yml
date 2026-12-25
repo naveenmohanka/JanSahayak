@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/bihar-dbt.yml']
   schedule:
-    - cron: '17 2 * * 1'
+    - cron: '17 2 * * *'
 
 permissions:
   contents: read
@@ -15,11 +15,11 @@ concurrency: catalogue-ingestion
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 01c89fdf4c09c7b3fe7a9a6d7b6e34c407258ed4
+          ref: 568e80e30cf83f065a5ffe25291e6ba5ddca9575
           persist-credentials: false
       - name: Read public scheme index
         run: python3 scripts/collect_indexes.py
@@ -46,6 +46,21 @@ jobs:
           path: scheme-review.json
           if-no-files-found: error
           retention-days: 30
+      - name: Prepare public listings
+        run: |
+          if git ls-remote --exit-code origin refs/heads/scheme-feed; then
+            git fetch --depth=1 origin refs/heads/scheme-feed
+            git show FETCH_HEAD:directory.json > previous.json
+          else
+            result=$?
+            if [ "$result" != 2 ]; then exit "$result"; fi
+          fi
+          python3 scripts/public_directory.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discovery-feed
+          path: directory.json
+          retention-days: 7
       - name: Prepare database importer
         if: ${{ !cancelled() && hashFiles('scheme-review.json') != '' }}
         run: |
@@ -74,3 +89,28 @@ jobs:
           print("Public catalogue size:", data["total_schemes"])
           print("Government levels:", Counter(s["government_level"] for s in data["schemes"]))
           PY
+
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: discovery-feed
+          path: public-feed
+      - name: Publish only the generated directory
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          parent=()
+          if git ls-remote --exit-code origin refs/heads/scheme-feed; then
+            git fetch --depth=1 origin refs/heads/scheme-feed
+            parent=(-p FETCH_HEAD)
+          fi
+          blob=$(git hash-object -w public-feed/directory.json)
+          tree=$(printf '100644 blob %s\tdirectory.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Refresh public discovery listings")
+          git push origin "$commit:refs/heads/scheme-feed"
