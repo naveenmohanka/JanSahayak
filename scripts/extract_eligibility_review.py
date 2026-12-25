@@ -291,6 +291,8 @@ def _pdf_context_evidence(pages, limit=12):
                 if not continuation.strip():
                     break
                 quote += " " + normalize_text(continuation)
+            if quote == line and _positive_section(_pdf_heading(line)):
+                continue
             priority = 0 if (re.search(r"\b(?:eligible age|age limit|income|eligibility criteria)\b", quote, re.I)
                              or "आयु" in quote or "आय सीमा" in quote) else 1
             candidates.append((priority, number, index, {
