@@ -1,0 +1,60 @@
+name: Government scheme discovery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bihar-dbt.yml']
+  schedule:
+    - cron: '17 2 * * 1'
+
+permissions:
+  contents: read
+
+concurrency: catalogue-ingestion
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4e60ce43daecd87f752039244c95edcd9abbddc7
+          persist-credentials: false
+      - name: Read public scheme index
+        run: python3 scripts/collect_indexes.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scheme-review
+          path: scheme-review.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Prepare database importer
+        if: ${{ !cancelled() && hashFiles('scheme-review.json') != '' }}
+        run: |
+          python3 -m venv .ingest
+          .ingest/bin/python -m pip install 'psycopg[binary]>=3.2,<4'
+      - name: Persist candidates when the importer connection is configured
+        if: ${{ !cancelled() && hashFiles('scheme-review.json') != '' }}
+        env:
+          CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+        run: |
+          if [ -z "$CATALOGUE_INGEST_URL" ]; then
+            echo "Database import disabled. Review the uploaded artifact."
+            exit 0
+          fi
+          .ingest/bin/python -m scripts.import_catalogue --report scheme-review.json
+      - name: Report public catalogue counts on workflow rollout
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        run: |
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          from urllib.request import urlopen
+
+          with urlopen("https://jansahayak-backend-bxv9.onrender.com/catalogue", timeout=90) as response:
+              data = json.load(response)
+          print("Public catalogue size:", data["total_schemes"])
+          print("Government levels:", Counter(s["government_level"] for s in data["schemes"]))
+          PY
