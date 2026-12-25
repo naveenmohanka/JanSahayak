@@ -9,7 +9,14 @@ UTL = "https://lakshadweep.gov.in/departments/social-welfare-and-tribal-affairs/
 GAJ = "https://gajapati.odisha.gov.in/en/departments/district-social-security-office"
 DHE = "https://dhenkanal.odisha.gov.in/en/departments/district-social-security-office"
 CHD = "https://rtsc.chd.gov.in/index.php/notified_service"
+# Independent public detail pages, not an API or an assertion of availability.
+RAJ_DETAILS = {
+    "https://www.myscheme.gov.in/schemes/adbtvs": "Ambedkar DBT Voucher Scheme",
+    "https://www.myscheme.gov.in/schemes/cwhsrgw": "Construction of Water Harvesting Structure and Recharging of Ground Water",
+    "https://www.myscheme.gov.in/schemes/tuk-chterts": "Transgender Utthan Kosh - College/Higher/Technical Educational Fees Refund for Transgender Students",
+}
 REGIONS = {
+    **dict.fromkeys(RAJ_DETAILS, "myScheme, Rajasthan"),
     ASSAM: "Labour and Welfare, Assam",
     RAJ: "Jan Aadhaar notifications, Rajasthan",
     UTL: "Social Welfare and Tribal Affairs, Lakshadweep",
@@ -90,6 +97,13 @@ class RegionalIndex(HTMLParser):
 
 def regional_rows(url, html):
     parser = RegionalIndex(url)
+    if url in RAJ_DETAILS:
+        title = RAJ_DETAILS[url]
+        visible = " ".join(re.sub(r"<[^>]*>", " ", html).split()).casefold()
+        if title.casefold() not in visible or "rajasthan" not in visible:
+            raise ValueError("Unconfirmed myScheme title or region")
+        parser.add(title, REGIONS[url])
+        return list(parser.rows.values())
     parser.feed(html)
     parser.close()
     if not parser.rows:
