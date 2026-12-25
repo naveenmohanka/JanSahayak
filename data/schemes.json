@@ -1809,5 +1809,88 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "PMMVY-001",
+        "name": "Pradhan Mantri Matru Vandana Yojana (PMMVY)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "maternal_health",
+        "issue_categories": [
+            "women",
+            "maternal health",
+            "nutrition",
+            "social assistance"
+        ],
+        "description": "A maternity-benefit scheme under Mission Shakti providing cash incentives to eligible pregnant and lactating women, subject to the current eligibility, registration and health-condition requirements.",
+        "benefits": [
+            "Eligible beneficiaries may receive ₹5,000 in instalments for the first child and ₹6,000 for a second child if the second child is a girl, subject to current scheme conditions.",
+            "Payments are made through the prescribed DBT route after registration, required health checks and child immunisation milestones are verified."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [
+            "Aadhaar details",
+            "MCP/RCHI card",
+            "Proof of one current eligibility category",
+            "Aadhaar-seeded bank or post office account details"
+        ],
+        "required_document_details": [],
+        "application_url": "https://pmmvy.wcd.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "pmmvy-apply-1",
+                "step_number": 1,
+                "title": "Review current eligibility and deadlines",
+                "description": "Check the Ministry's current eligibility categories and time limits before starting an application.",
+                "url": "https://www.wcd.gov.in/women/pradhan-mantri-matru-vandana-yojna",
+                "source_reference_id": "pmmvy-wcd"
+            },
+            {
+                "step_id": "pmmvy-apply-2",
+                "step_number": 2,
+                "title": "Apply on PMMVY portal",
+                "description": "Eligible women can apply on the PMMVY portal or request help from an Anganwadi or ASHA worker; submit the required pregnancy and eligibility information.",
+                "url": "https://pmmvy.wcd.gov.in/",
+                "source_reference_id": "pmmvy-wcd"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmmvy-offline-1",
+                "step_number": 1,
+                "title": "Visit an Anganwadi or approved health facility",
+                "description": "Ask an Anganwadi or ASHA worker to help register the application and confirm local health-check, immunisation and document requirements.",
+                "url": "https://pmmvy.wcd.gov.in/",
+                "source_reference_id": "pmmvy-wcd"
+            }
+        ],
+        "department_name": "Ministry of Women and Child Development",
+        "office_details": null,
+        "contact_details": "PMMVY multilingual helpline: 1515",
+        "availability_note": "The Ministry lists eligibility categories including SC/ST, BPL/NFSA ration-card holders, women with disabilities, PM-JAY beneficiaries, e-Shram card holders, MGNREGA workers, women farmers in PM-KISAN and families below the stated income threshold. Scheme age and application timeline apply; final eligibility is officially verified.",
+        "availability_records": [],
+        "official_source": "https://www.wcd.gov.in/women/pradhan-mantri-matru-vandana-yojna",
+        "source_references": [
+            {
+                "source_id": "pmmvy-wcd",
+                "field": "eligibility, benefit amounts, application and conditions",
+                "source_name": "Pradhan Mantri Matru Vandana Yojana — Ministry of Women and Child Development",
+                "url": "https://www.wcd.gov.in/women/pradhan-mantri-matru-vandana-yojna",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmmvy-missionshakti",
+                "field": "PMMVY under Mission Shakti and benefit framework",
+                "source_name": "Mission Shakti — Ministry of Women and Child Development",
+                "url": "https://missionshakti.wcd.gov.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
