@@ -5,6 +5,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 from app.schemas.scheme import Scheme
+from app.services.reviewed_eligibility import apply_reviewed_packs
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -28,7 +29,7 @@ def load_schemes():
                 ).fetchall()
             if not rows:
                 raise SchemeCatalogueError("Empty database catalogue")
-            schemes = validate_schemes([row[0] for row in rows])
+            schemes = apply_reviewed_packs(validate_schemes([row[0] for row in rows]))
             logging.getLogger("uvicorn.error").info(
                 "Catalogue source=postgresql records=%d active=%d",
                 len(schemes), sum(s.status.value == "active" for s in schemes),
@@ -56,7 +57,7 @@ def load_bundled_schemes():
     except OSError as exc:
         raise SchemeCatalogueError(f"Unable to read catalogue: {exc}") from exc
 
-    return validate_schemes(scheme_data)
+    return apply_reviewed_packs(validate_schemes(scheme_data))
 
 
 def validate_schemes(scheme_data):
