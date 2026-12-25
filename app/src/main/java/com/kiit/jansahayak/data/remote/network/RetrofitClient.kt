@@ -4,6 +4,7 @@ import com.kiit.jansahayak.BuildConfig
 import com.google.gson.GsonBuilder
 import com.kiit.jansahayak.data.remote.api.JanSahayakApi
 import com.kiit.jansahayak.data.remote.api.SchemeCatalogueApi
+import com.kiit.jansahayak.data.remote.api.NormalizedCatalogueApi
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -37,6 +38,7 @@ object RetrofitClient {
     }
 
     val janSahayakApi: JanSahayakApi by lazy { retrofit.create(JanSahayakApi::class.java) }
+    val normalizedCatalogueApi: NormalizedCatalogueApi by lazy { retrofit.create(NormalizedCatalogueApi::class.java) }
     val schemeCatalogueApi: SchemeCatalogueApi by lazy {
         retrofit.create(SchemeCatalogueApi::class.java)
     }
