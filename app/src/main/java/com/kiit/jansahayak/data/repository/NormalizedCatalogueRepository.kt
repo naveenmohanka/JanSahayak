@@ -3,7 +3,7 @@ package com.kiit.jansahayak.data.repository
 import android.content.Context
 import android.util.AtomicFile
 import com.google.gson.Gson
-import com.kiit.jansahayak.data.remote.api.SchemeCatalogueApi
+import com.kiit.jansahayak.data.remote.api.NormalizedCatalogueApi
 import com.kiit.jansahayak.data.remote.dto.NormalizedPageDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +21,7 @@ data class NormalizedQuery(
 
 data class NormalizedPageResult(val page: NormalizedPageDto, val cached: Boolean)
 
-class NormalizedCatalogueRepository(context: Context, private val api: SchemeCatalogueApi) {
+class NormalizedCatalogueRepository(context: Context, private val api: NormalizedCatalogueApi) {
     private val directory = File(context.applicationContext.cacheDir, "normalized-public-pages")
     private val gson = Gson()
 
