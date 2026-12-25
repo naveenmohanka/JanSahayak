@@ -47,19 +47,22 @@ def ingest(db, reports):
             (source, timestamp, len(rows), report.get("error")),
         )
         seen = set()
+        batch = []
         for row in rows:
             key = row["source_id"]
             if not key or key in seen or not row["name"].strip():
                 raise ValueError("Missing name or invalid candidate ID")
             seen.add(key)
-            db.execute(
+            batch.append((source, key, Jsonb(row), timestamp, timestamp))
+        with db.cursor() as cursor:
+            cursor.executemany(
                 """INSERT INTO jansahayak.candidates AS c
                    (source, source_id, record, first_seen, last_seen)
                    VALUES (%s,%s,%s,%s,%s)
                    ON CONFLICT (source, source_id) DO UPDATE
                    SET record = EXCLUDED.record, last_seen = EXCLUDED.last_seen
                    WHERE c.last_seen < EXCLUDED.last_seen""",
-                (source, key, Jsonb(row), timestamp, timestamp),
+                batch,
             )
         count += len(rows)
     return count
