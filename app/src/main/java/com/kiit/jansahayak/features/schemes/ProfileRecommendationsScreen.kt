@@ -72,7 +72,7 @@ internal fun ProfileRecommendationsScreen(hindi: Boolean, api: NormalizedCatalog
         }
     }
     selected?.let {
-        NormalizedSchemeDetail(it, hindi, api) { selected = null }
+        NormalizedSchemeDetail(it, hindi, api, answers.toMap()) { selected = null }
         return
     }
     result?.let {
