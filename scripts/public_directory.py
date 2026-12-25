@@ -73,7 +73,13 @@ def build(reports, previous):
     items = sorted(unique.values(), key=lambda v: v["first"], reverse=True)
     print(f"Discovery feed: {len(items)} listings, {len(seen - original)} new source IDs, "
           f"{successful}/{len(reports)} readable indexes")
-    return dict(updated=now.isoformat(), successful=successful, sources=len(reports), items=items)
+    source_failures = [
+        {"source": report.get("source"),
+         "failure_types": report.get("failure_types", []) or ["unclassified"]}
+        for report in reports if report.get("error")
+    ]
+    return dict(updated=now.isoformat(), successful=successful, sources=len(reports),
+                source_failures=source_failures, items=items)
 
 
 if __name__ == "__main__":
@@ -81,3 +87,5 @@ if __name__ == "__main__":
     old = json.loads(prior.read_text(encoding="utf-8"))["items"] if prior.exists() else []
     result = build(json.loads(Path("scheme-review.json").read_text(encoding="utf-8")), old)
     Path("directory.json").write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+
+
