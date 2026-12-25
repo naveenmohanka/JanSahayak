@@ -1,0 +1,64 @@
+name: Normalized catalogue production smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [automation/normalized-api-smoke]
+  workflow_run:
+    workflows: ["Government scheme discovery"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Verify public catalogue and safe eligibility
+        run: |
+          python3 - <<'PY'
+          import json, time
+          from urllib.request import urlopen, Request
+          from urllib.parse import quote, urlencode
+          root = "https://jansahayak-backend-bxv9.onrender.com"
+          def get(path, data=None):
+              req = Request(root + path, data=data,
+                            headers={"Accept": "application/json", "Content-Type": "application/json"})
+              with urlopen(req, timeout=90) as response:
+                  return json.load(response)
+          def page(**params):
+              return get("/v2/schemes?" + urlencode(params))
+          for attempt in range(12):
+              try:
+                  candidates = page(limit=1, classification="DISCOVERY_CANDIDATE")
+                  if candidates["total"] > 0 and candidates["items"]:
+                      break
+                  print("Waiting for populated normalized catalogue.", flush=True)
+              except (OSError, ValueError, KeyError):
+                  print("Waiting for public endpoint.", flush=True)
+              time.sleep(35)
+          else:
+              raise SystemExit("Normalized candidate catalogue unavailable")
+          all_rows = page(limit=2)
+          verified = page(limit=1, classification="VERIFIED_SCHEME")
+          assert len(all_rows["items"]) == 2 and all_rows["total"] > verified["total"] > 0
+          assert candidates["items"][0]["classification"] == "DISCOVERY_CANDIDATE"
+          item = candidates["items"][0]
+          detail = get("/v2/schemes/" + quote(item["canonical_id"], safe=""))
+          assert detail["canonical_id"] == item["canonical_id"]
+          assert detail["classification"] == "DISCOVERY_CANDIDATE"
+          nxt = page(limit=2, offset=2)
+          assert not ({v["canonical_id"] for v in all_rows["items"]} & {v["canonical_id"] for v in nxt["items"]})
+          outcome = get("/v2/schemes/APY-001/eligibility", b"{}")
+          assert outcome["outcome"] == "UNKNOWN"
+          legacy = get("/catalogue")
+          assert legacy["total_schemes"] > 0
+          print("Normalized total:", all_rows["total"])
+          print("Verified:", verified["total"])
+          print("Discovery candidates:", candidates["total"])
+          print("Legacy active:", legacy["total_schemes"])
+          print("Pagination, detail, classification and incomplete eligibility verified.")
+          PY
