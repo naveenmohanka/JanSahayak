@@ -1494,5 +1494,165 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "PMMY-001",
+        "name": "Pradhan Mantri MUDRA Yojana (PMMY)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "livelihood_and_credit",
+        "issue_categories": [
+            "small business",
+            "self-employment",
+            "credit",
+            "enterprise"
+        ],
+        "description": "A central credit scheme through participating lenders for eligible micro-enterprises seeking finance for income-generating activities, including manufacturing, trading, services and eligible agriculture-allied activities.",
+        "benefits": [
+            "Eligible borrowers may seek collateral-free institutional credit through the applicable MUDRA loan category and a participating lender.",
+            "This is a loan, not a grant. Loan amount, interest, repayment and sanction depend on the applicable category and lender assessment; Tarun Plus is for eligible borrowers who have successfully repaid a Tarun loan."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://www.financialservices.gov.in/pradhan-mantri-mudra-yojana-pmmy",
+        "online_application_steps": [
+            {
+                "step_id": "pmmya-apply-1",
+                "step_number": 1,
+                "title": "Review PMMY categories",
+                "description": "Check current loan categories and scheme terms on the Department of Financial Services website.",
+                "url": "https://www.financialservices.gov.in/pradhan-mantri-mudra-yojana-pmmy",
+                "source_reference_id": "pmmy-dfs"
+            },
+            {
+                "step_id": "pmmya-apply-2",
+                "step_number": 2,
+                "title": "Apply through a participating lender",
+                "description": "Submit a business plan and the lender's requested documents to a bank, NBFC, MFI or other participating Member Lending Institution.",
+                "url": "https://www.jansamarth.in/business-loan-pradhan-mantri-mudra-yojana-scheme",
+                "source_reference_id": "pmmy-dfs"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmmya-offline-1",
+                "step_number": 1,
+                "title": "Contact a participating bank or lender",
+                "description": "Ask the lender about the current PMMY application form, documentation and assessment process for your business.",
+                "url": "https://www.financialservices.gov.in/pradhan-mantri-mudra-yojana-pmmy",
+                "source_reference_id": "pmmy-dfs"
+            }
+        ],
+        "department_name": "Department of Financial Services, Ministry of Finance",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Eligibility and loan sanction are determined by the participating lender. Tarun Plus is limited to borrowers who have successfully repaid a previous Tarun-category loan; verify current terms before applying.",
+        "availability_records": [],
+        "official_source": "https://www.financialservices.gov.in/pradhan-mantri-mudra-yojana-pmmy",
+        "source_references": [
+            {
+                "source_id": "pmmy-dfs",
+                "field": "scheme scope, loan categories and lenders",
+                "source_name": "Pradhan Mantri MUDRA Yojana — Department of Financial Services",
+                "url": "https://www.financialservices.gov.in/pradhan-mantri-mudra-yojana-pmmy",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmmy-pib-2026",
+                "field": "loan categories and Tarun Plus terms",
+                "source_name": "PMMY information — Press Information Bureau",
+                "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2240159&lang=1&reg=3",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "PM-KMY-001",
+        "name": "Pradhan Mantri Kisan Maan-Dhan Yojana (PM-KMY)",
+        "government_level": "central",
+        "applicable_states": [
+            "all"
+        ],
+        "applicable_districts": null,
+        "category": "pension",
+        "issue_categories": [
+            "agriculture",
+            "pension",
+            "social security",
+            "small and marginal farmers"
+        ],
+        "description": "A voluntary, contributory old-age pension scheme for qualifying small and marginal landholder farmers. Enrollment, contributions and exclusions are subject to current official rules.",
+        "benefits": [
+            "Eligible subscribers receive an assured minimum pension of ₹3,000 per month after attaining age 60, subject to scheme terms.",
+            "The farmer and Central Government contribute to the pension fund under the prescribed shared-contribution model; the farmer's amount depends on entry age and current rules."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [
+            "Aadhaar details",
+            "Bank account details",
+            "Mobile number"
+        ],
+        "required_document_details": [],
+        "application_url": "https://maandhan.in/",
+        "online_application_steps": [
+            {
+                "step_id": "pmkmy-apply-1",
+                "step_number": 1,
+                "title": "Review eligibility and contribution",
+                "description": "Check the current PM-KMY requirements and contribution details through the official Maandhan or PM-KISAN information pages.",
+                "url": "https://maandhan.in/",
+                "source_reference_id": "pmkmy-pib-2026"
+            },
+            {
+                "step_id": "pmkmy-apply-2",
+                "step_number": 2,
+                "title": "Complete assisted enrollment",
+                "description": "Eligible farmers can seek enrollment at a Common Service Centre and complete the required identity, bank and contribution mandate steps.",
+                "url": "https://maandhan.in/",
+                "source_reference_id": "pmkmy-pmkisan-guidelines"
+            }
+        ],
+        "offline_application_steps": [
+            {
+                "step_id": "pmkmy-offline-1",
+                "step_number": 1,
+                "title": "Visit a Common Service Centre",
+                "description": "Take Aadhaar and bank account details and ask the CSC to verify current PM-KMY eligibility, exclusions and contribution before enrolling.",
+                "url": "https://locator.csccloud.in/",
+                "source_reference_id": "pmkmy-pmkisan-guidelines"
+            }
+        ],
+        "department_name": "Department of Agriculture and Farmers Welfare, Ministry of Agriculture and Farmers Welfare",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Scheme rules describe small and marginal landholder farmers in the notified age group, with exclusions including specified higher-income categories and participation in certain other schemes. The enrolling authority must verify land records and current criteria.",
+        "availability_records": [],
+        "official_source": "https://pmkisan.gov.in/Documents/PMKMYFAQs.pdf",
+        "source_references": [
+            {
+                "source_id": "pmkmy-pib-2026",
+                "field": "scheme scope, pension and exclusions",
+                "source_name": "PM-KMY — Press Information Bureau",
+                "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=159959&lang=1&reg=48",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmkmy-pmkisan-guidelines",
+                "field": "eligibility, enrollment and contributions",
+                "source_name": "PM-KMY Operational Guidelines — PM-KISAN",
+                "url": "https://www.pmkisan.gov.in/Documents/PM-KMY%20-%20Operational%20Guidelines.pdf",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
