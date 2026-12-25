@@ -34,7 +34,9 @@ def _conditions(scheme):
 def _kind(value):
     if isinstance(value, bool):
         return "boolean"
-    if isinstance(value, (int, float)) and isfinite(value):
+    if isinstance(value, int):
+        return "number"
+    if isinstance(value, float) and isfinite(value):
         return "number"
     if isinstance(value, str) and value.strip():
         return "text"
