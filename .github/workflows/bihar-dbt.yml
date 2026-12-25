@@ -1,0 +1,30 @@
+name: Government scheme discovery
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/central-scheme-catalogue-expansion', 'jan-sahayak-backend']
+    paths: ['scripts/collect_bihar_dbt.py', 'scripts/collect_indexes.py', '.github/workflows/bihar-dbt.yml']
+  schedule:
+    - cron: '17 2 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'jan-sahayak-backend' || github.ref }}
+          persist-credentials: false
+      - name: Read public scheme index
+        run: python3 scripts/collect_indexes.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scheme-review
+          path: scheme-review.json
+          if-no-files-found: error
+          retention-days: 30
