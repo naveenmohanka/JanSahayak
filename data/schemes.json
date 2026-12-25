@@ -2233,5 +2233,609 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "BR-MVPY-001",
+        "name": "Mukhyamantri Vriddhjan Pension Yojana (MVPY)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "pension",
+        "issue_categories": [
+            "pension",
+            "old age",
+            "senior citizen",
+            "social security",
+            "वृद्धजन पेंशन"
+        ],
+        "description": "Bihar pension programme for older residents.",
+        "benefits": [
+            "Old-age pension for beneficiaries approved by the state."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://www.sspmis.bihar.gov.in/RegisterNewBeneficiary.action",
+        "online_application_steps": [
+            {
+                "step_id": "br-mvpy-apply",
+                "step_number": 1,
+                "title": "Check pension registration",
+                "description": "Use the MVPY registration form on SSPMIS. Check beneficiary status first if you already applied.",
+                "url": "https://www.sspmis.bihar.gov.in/RegisterNewBeneficiary.action",
+                "source_reference_id": "br-mvpy-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Social Welfare Department, Bihar",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Confirm age, existing pension restrictions and local verification requirements with Social Welfare.",
+        "availability_records": [],
+        "official_source": "https://www.sspmis.bihar.gov.in/RegisterNewBeneficiary.action",
+        "source_references": [
+            {
+                "source_id": "br-mvpy-0",
+                "field": "programme, benefit and application",
+                "source_name": "Social Welfare Department, Bihar — Mukhyamantri Vriddhjan Pension Yojana (MVPY)",
+                "url": "https://www.sspmis.bihar.gov.in/RegisterNewBeneficiary.action",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-LBSSP-001",
+        "name": "Laxmi Bai Social Security Pension",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "pension",
+        "issue_categories": [
+            "pension",
+            "social security",
+            "widow",
+            "women",
+            "widow pension",
+            "विधवा पेंशन"
+        ],
+        "description": "Bihar social security assistance for widows.",
+        "benefits": [
+            "State pension payments for approved applicants."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://serviceonline.bihar.gov.in/applyService.do?backButtonUrl=&grievDefined=0&serviceId=4710004&state=10&tempId=1353&templStatus=243",
+        "online_application_steps": [
+            {
+                "step_id": "br-lbssp-apply",
+                "step_number": 1,
+                "title": "Check pension registration",
+                "description": "Select the online option under Social Security Pension Schemes and choose Laxmi Bai Social Security Pension. In-person and kiosk services are also listed.",
+                "url": "https://serviceonline.bihar.gov.in/applyService.do?backButtonUrl=&grievDefined=0&serviceId=4710004&state=10&tempId=1353&templStatus=243",
+                "source_reference_id": "br-lbssp-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Social Welfare Department, Bihar",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Confirm age, family income and widowhood documentation with the department before applying.",
+        "availability_records": [],
+        "official_source": "https://www.sspmis.bihar.gov.in/aboutUs",
+        "source_references": [
+            {
+                "source_id": "br-lbssp-0",
+                "field": "application",
+                "source_name": "Social Welfare Department, Bihar — Laxmi Bai Social Security Pension",
+                "url": "https://serviceonline.bihar.gov.in/applyService.do?backButtonUrl=&grievDefined=0&serviceId=4710004&state=10&tempId=1353&templStatus=243",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "br-lbssp-1",
+                "field": "programme and benefit",
+                "source_name": "Social Welfare Department, Bihar — Programme information",
+                "url": "https://www.sspmis.bihar.gov.in/aboutUs",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-BSDP-001",
+        "name": "Bihar State Disability Pension",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "pension",
+        "issue_categories": [
+            "pension",
+            "social security",
+            "disability",
+            "disability pension",
+            "दिव्यांग पेंशन"
+        ],
+        "description": "Bihar social security assistance for people with disabilities.",
+        "benefits": [
+            "State pension payments for approved applicants."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://serviceonline.bihar.gov.in/applyService.do?backButtonUrl=&grievDefined=0&serviceId=4710004&state=10&tempId=1353&templStatus=243",
+        "online_application_steps": [
+            {
+                "step_id": "br-bsdp-apply",
+                "step_number": 1,
+                "title": "Check pension registration",
+                "description": "Select the online option under Social Security Pension Schemes and choose Bihar State Disability Pension. In-person and kiosk services are also listed.",
+                "url": "https://serviceonline.bihar.gov.in/applyService.do?backButtonUrl=&grievDefined=0&serviceId=4710004&state=10&tempId=1353&templStatus=243",
+                "source_reference_id": "br-bsdp-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Social Welfare Department, Bihar",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Confirm residence, disability certification and other pension coverage with the department before applying.",
+        "availability_records": [],
+        "official_source": "https://www.sspmis.bihar.gov.in/aboutUs",
+        "source_references": [
+            {
+                "source_id": "br-bsdp-0",
+                "field": "application",
+                "source_name": "Social Welfare Department, Bihar — Bihar State Disability Pension",
+                "url": "https://serviceonline.bihar.gov.in/applyService.do?backButtonUrl=&grievDefined=0&serviceId=4710004&state=10&tempId=1353&templStatus=243",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "br-bsdp-1",
+                "field": "programme and benefit",
+                "source_name": "Social Welfare Department, Bihar — Programme information",
+                "url": "https://www.sspmis.bihar.gov.in/aboutUs",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-MATRIC-001",
+        "name": "Mukhyamantri Balak Balika Protsahan Yojana (Matric)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "education",
+        "issue_categories": [
+            "education",
+            "scholarship",
+            "student",
+            "matric",
+            "10th",
+            "मैट्रिक"
+        ],
+        "description": "Bihar education incentive for students who passed Class 10.",
+        "benefits": [
+            "Financial incentive after verification of examination and programme criteria."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://medhasoft.bihar.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "br-matric-apply",
+                "step_number": 1,
+                "title": "Select your exam year on MedhaSoft",
+                "description": "Find 10th Passed on MedhaSoft and use the registration link for your result year.",
+                "url": "https://medhasoft.bihar.gov.in/",
+                "source_reference_id": "br-matric-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Education Department, Bihar",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Check the eligible result list, registration dates and payment instructions for your cohort.",
+        "availability_records": [],
+        "official_source": "https://medhasoft.bihar.gov.in/",
+        "source_references": [
+            {
+                "source_id": "br-matric-0",
+                "field": "programme, benefit and application",
+                "source_name": "Education Department, Bihar — Mukhyamantri Balak Balika Protsahan Yojana (Matric)",
+                "url": "https://medhasoft.bihar.gov.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-KANYA12-001",
+        "name": "Mukhyamantri Kanya Utthan Yojana — Balika Protsahan (+2)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "education",
+        "issue_categories": [
+            "education",
+            "scholarship",
+            "student",
+            "women",
+            "girls",
+            "12th",
+            "कन्या उत्थान"
+        ],
+        "description": "Bihar education incentive for girls who passed intermediate examinations.",
+        "benefits": [
+            "Financial incentive after verification of examination and programme criteria."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://medhasoft.bihar.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "br-kanya12-apply",
+                "step_number": 1,
+                "title": "Select your exam year on MedhaSoft",
+                "description": "Find Mukhyamantri Balika Protsahan (+2) on MedhaSoft and use the registration link for your result year.",
+                "url": "https://medhasoft.bihar.gov.in/",
+                "source_reference_id": "br-kanya12-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Education Department, Bihar",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Check the eligible result list, registration dates and payment instructions for your cohort.",
+        "availability_records": [],
+        "official_source": "https://medhasoft.bihar.gov.in/",
+        "source_references": [
+            {
+                "source_id": "br-kanya12-0",
+                "field": "programme, benefit and application",
+                "source_name": "Education Department, Bihar — Mukhyamantri Kanya Utthan Yojana — Balika Protsahan (+2)",
+                "url": "https://medhasoft.bihar.gov.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-MEDHA-001",
+        "name": "Mukhyamantri Medhavriti Yojana (SC/ST +2)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "education",
+        "issue_categories": [
+            "education",
+            "scholarship",
+            "student",
+            "women",
+            "girls",
+            "12th",
+            "sc",
+            "st",
+            "मेधावृति"
+        ],
+        "description": "Bihar education incentive for SC/ST girls with a first or second division at intermediate level.",
+        "benefits": [
+            "Financial incentive after verification of examination and programme criteria."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://medhasoft.bihar.gov.in/",
+        "online_application_steps": [
+            {
+                "step_id": "br-medha-apply",
+                "step_number": 1,
+                "title": "Select your exam year on MedhaSoft",
+                "description": "Find Medhavriti for SC/ST girls on MedhaSoft and use the registration link for your result year.",
+                "url": "https://medhasoft.bihar.gov.in/",
+                "source_reference_id": "br-medha-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Education Department, Bihar",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Check the eligible result list, registration dates and payment instructions for your cohort.",
+        "availability_records": [],
+        "official_source": "https://medhasoft.bihar.gov.in/",
+        "source_references": [
+            {
+                "source_id": "br-medha-0",
+                "field": "programme, benefit and application",
+                "source_name": "Education Department, Bihar — Mukhyamantri Medhavriti Yojana (SC/ST +2)",
+                "url": "https://medhasoft.bihar.gov.in/",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-MMRY-URBAN-001",
+        "name": "Mukhyamantri Mahila Rojgar Yojana (Urban)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "employment",
+        "issue_categories": [
+            "employment",
+            "women",
+            "self employment",
+            "livelihood",
+            "महिला रोजगार"
+        ],
+        "description": "Urban application route for women seeking to start a livelihood in Bihar.",
+        "benefits": [
+            "Financial assistance for approved self-employment activities."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://mmryurban.brlps.in/mmryurban/",
+        "online_application_steps": [
+            {
+                "step_id": "br-mmry-urban-apply",
+                "step_number": 1,
+                "title": "Check the urban application route",
+                "description": "Existing urban self-help group members should contact their ALO or CRP for group submission. Other urban applicants can follow the public portal links.",
+                "url": "https://mmryurban.brlps.in/mmryurban/",
+                "source_reference_id": "br-mmry-urban-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Rural Development Department, Bihar (JEEViKA)",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Urban route only. Confirm local body coverage and intake with JEEViKA.",
+        "availability_records": [],
+        "official_source": "https://www.brlps.in/UplodFiles/Files/JEEVIKA%2072nd%20%20Quarterly%20Progress%20Report%20%28%20July-Sep%202025%29_c.pdf",
+        "source_references": [
+            {
+                "source_id": "br-mmry-urban-0",
+                "field": "application",
+                "source_name": "Rural Development Department, Bihar (JEEViKA) — Mukhyamantri Mahila Rojgar Yojana (Urban)",
+                "url": "https://mmryurban.brlps.in/mmryurban/",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "br-mmry-urban-1",
+                "field": "programme and benefit",
+                "source_name": "Rural Development Department, Bihar (JEEViKA) — Programme information",
+                "url": "https://www.brlps.in/UplodFiles/Files/JEEVIKA%2072nd%20%20Quarterly%20Progress%20Report%20%28%20July-Sep%202025%29_c.pdf",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-SPICES-001",
+        "name": "Bihar Seed Spices (2026–27)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "agriculture",
+        "issue_categories": [
+            "agriculture",
+            "horticulture",
+            "farming",
+            "subsidy",
+            "spices",
+            "seed spices",
+            "बीज मसाले"
+        ],
+        "description": "Bihar horticulture support for farmers under the 2026–27 Seed Spices programme.",
+        "benefits": [
+            "Cultivation assistance for approved plots from 0.25 to 5 acres."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppSpices.aspx",
+        "online_application_steps": [
+            {
+                "step_id": "br-spices-apply",
+                "step_number": 1,
+                "title": "Review the horticulture application",
+                "description": "Review the 2026–27 conditions and required land records on the Directorate form. Confirm intake with the district horticulture office before submission.",
+                "url": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppSpices.aspx",
+                "source_reference_id": "br-spices-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Directorate of Horticulture, Agriculture Department, Bihar",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Check local targets, accepted land records or cultivation agreement and DBT bank details.",
+        "availability_records": [],
+        "official_source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppSpices.aspx",
+        "source_references": [
+            {
+                "source_id": "br-spices-0",
+                "field": "programme, benefit and application",
+                "source_name": "Directorate of Horticulture, Agriculture Department, Bihar — Bihar Seed Spices (2026–27)",
+                "url": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppSpices.aspx",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-POTATO-001",
+        "name": "Bihar Lady Rosetta Potato Area Expansion (2026–27)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": [
+            "Aurangabad",
+            "Banka",
+            "Begusarai",
+            "Bhagalpur",
+            "Bhojpur",
+            "Buxar",
+            "Darbhanga",
+            "East Champaran",
+            "Gayaji",
+            "Gopalganj",
+            "Kaimur",
+            "Katihar",
+            "Khagaria",
+            "Lakhisarai",
+            "Madhepura",
+            "Muzaffarpur",
+            "Munger",
+            "Nalanda",
+            "Nawada",
+            "Patna",
+            "Purnia",
+            "Rohtas",
+            "Samastipur",
+            "Saran",
+            "Sheikhpura",
+            "Sitamarhi",
+            "Siwan",
+            "Supaul",
+            "Vaishali",
+            "West Champaran"
+        ],
+        "category": "agriculture",
+        "issue_categories": [
+            "agriculture",
+            "horticulture",
+            "farming",
+            "subsidy",
+            "potato",
+            "आलू"
+        ],
+        "description": "Bihar horticulture support for farmers under the 2026–27 Lady Rosetta Potato Area Expansion programme.",
+        "benefits": [
+            "Two instalments of subsidy for approved Lady Rosetta potato cultivation for processing."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppPotato.aspx",
+        "online_application_steps": [
+            {
+                "step_id": "br-potato-apply",
+                "step_number": 1,
+                "title": "Review the horticulture application",
+                "description": "Review the 2026–27 conditions and required land records on the Directorate form. Confirm intake with the district horticulture office before submission.",
+                "url": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppPotato.aspx",
+                "source_reference_id": "br-potato-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Directorate of Horticulture, Agriculture Department, Bihar",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "Confirm the district, eligible area and instalment conditions. The notice names 30 districts.",
+        "availability_records": [],
+        "official_source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppPotato.aspx",
+        "source_references": [
+            {
+                "source_id": "br-potato-0",
+                "field": "programme, benefit and application",
+                "source_name": "Directorate of Horticulture, Agriculture Department, Bihar — Bihar Lady Rosetta Potato Area Expansion (2026–27)",
+                "url": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppPotato.aspx",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
+    },
+    {
+        "scheme_id": "BR-COCONUT-001",
+        "name": "Bihar Coconut Sapling Distribution (2026–27)",
+        "government_level": "state",
+        "applicable_states": [
+            "Bihar"
+        ],
+        "applicable_districts": null,
+        "category": "agriculture",
+        "issue_categories": [
+            "agriculture",
+            "horticulture",
+            "farming",
+            "subsidy",
+            "coconut",
+            "नारियल"
+        ],
+        "description": "Bihar horticulture support for farmers under the 2026–27 Coconut Sapling Distribution programme.",
+        "benefits": [
+            "Subsidised coconut plants with 75% assistance on the notified unit cost."
+        ],
+        "eligibility_criteria": [],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": "https://horticulture.bihar.gov.in/HortMIS/InputBasedStateScheme/OnlineAppCoconutSchemeState.aspx",
+        "online_application_steps": [
+            {
+                "step_id": "br-coconut-apply",
+                "step_number": 1,
+                "title": "Review the horticulture application",
+                "description": "Review the 2026–27 conditions and required land records on the Directorate form. Confirm intake with the district horticulture office before submission.",
+                "url": "https://horticulture.bihar.gov.in/HortMIS/InputBasedStateScheme/OnlineAppCoconutSchemeState.aspx",
+                "source_reference_id": "br-coconut-0"
+            }
+        ],
+        "offline_application_steps": [],
+        "department_name": "Directorate of Horticulture, Agriculture Department, Bihar",
+        "office_details": null,
+        "contact_details": null,
+        "availability_note": "All 38 districts are listed. Supply depends on district targets, land documents and the farmer contribution.",
+        "availability_records": [],
+        "official_source": "https://horticulture.bihar.gov.in/HortMIS/InputBasedStateScheme/OnlineAppCoconutSchemeState.aspx",
+        "source_references": [
+            {
+                "source_id": "br-coconut-0",
+                "field": "programme, benefit and application",
+                "source_name": "Directorate of Horticulture, Agriculture Department, Bihar — Bihar Coconut Sapling Distribution (2026–27)",
+                "url": "https://horticulture.bihar.gov.in/HortMIS/InputBasedStateScheme/OnlineAppCoconutSchemeState.aspx",
+                "verified_on": "2026-12-25"
+            }
+        ],
+        "last_verified": "2026-12-25",
+        "status": "active"
     }
 ]
