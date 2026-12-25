@@ -6,10 +6,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from collect_indexes import BUDGET, CENTRAL, HORT, KERALA, DISTRICTS, MSME, SOURCE
+from collect_indexes import REGIONS, BUDGET, CENTRAL, HORT, KERALA, DISTRICTS, MSME, SOURCE
 
 SOURCES = {CENTRAL: "DBT Bharat", HORT: "Bihar Horticulture", KERALA: "Kerala Social Justice",
-           MSME: "Ministry of MSME", SOURCE: "Bihar DBT", **DISTRICTS,
+           MSME: "Ministry of MSME", SOURCE: "Bihar DBT", **DISTRICTS, **REGIONS,
            **{url: f"Union Budget 2026-27 · {label} · Application status unverified"
               for url, label in BUDGET.items()}}
 
