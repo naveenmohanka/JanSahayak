@@ -39,3 +39,13 @@ def test_evaluation_does_not_return_false_positive_for_incomplete_profile():
     assert response.status_code == 200
     assert response.json()["outcome"] == "UNKNOWN"
 
+
+def test_normalized_migration_is_additive_and_has_no_destructive_statements():
+    migration = Path(__file__).resolve().parents[1] / "db/migrations/001_normalized_catalogue.sql"
+    sql = migration.read_text(encoding="utf-8").upper()
+    assert "CREATE TABLE IF NOT EXISTS JANSahayak.NORMALIZED_SCHEMES".upper() in sql
+    assert "SCHEME_VERSIONS" in sql
+    assert "ENABLE ROW LEVEL SECURITY" in sql
+    assert "DROP TABLE" not in sql
+    assert "DELETE FROM" not in sql
+
