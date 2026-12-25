@@ -1,0 +1,63 @@
+name: Daily eligibility evidence review
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/eligibility-review.yml']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/eligibility-review.yml']
+  schedule:
+    - cron: '2 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eligibility-evidence-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ae27134045509ec00e64362de3c58045b72276db
+          persist-credentials: false
+      - name: Load the last published official discovery feed
+        run: |
+          git fetch --depth=1 origin refs/heads/scheme-feed
+          git show FETCH_HEAD:directory.json > directory.json
+      - name: Extract bounded eligibility evidence
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            python3 -m scripts.extract_eligibility_review --feed directory.json --out eligibility-review.json --curated-limit 3 --discovery-limit 5
+          else
+            python3 -m scripts.extract_eligibility_review --feed directory.json --out eligibility-review.json
+          fi
+      - name: Summarize review queue
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          feed = json.loads(Path("directory.json").read_text(encoding="utf-8"))
+          report = json.loads(Path("eligibility-review.json").read_text(encoding="utf-8"))
+          print("## Official eligibility evidence — review only")
+          print("- Public feed snapshot:", feed.get("updated", "unknown"))
+          print("- Review day:", report["day"])
+          for name, value in report["stats"].items():
+              print(f"- {name}: {value}")
+          assert report["status"] == "REVIEW_ONLY"
+          assert report["stats"]["auto_activated"] == 0
+          print("No catalogue or eligibility rules have been modified.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eligibility-evidence-review
+          path: eligibility-review.json
+          if-no-files-found: error
+          retention-days: 30
