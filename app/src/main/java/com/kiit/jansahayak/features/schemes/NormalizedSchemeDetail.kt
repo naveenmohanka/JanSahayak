@@ -21,12 +21,12 @@ internal fun JsonObject.stringField(name: String): String =
 internal fun NormalizedSchemeDetail(
     snapshot: NormalizedSchemeDto, hindi: Boolean, api: SchemeCatalogueApi, back: () -> Unit
 ) {
-    var item by remember(snapshot.id) { mutableStateOf(snapshot) }
+    var scheme by remember(snapshot.id) { mutableStateOf(snapshot) }
     var stale by remember(snapshot.id) { mutableStateOf(false) }
     var checkEligibility by remember(snapshot.id) { mutableStateOf(false) }
     LaunchedEffect(snapshot.id) {
         try {
-            item = api.normalizedDetail(snapshot.id)
+            scheme = api.normalizedDetail(snapshot.id)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -34,16 +34,16 @@ internal fun NormalizedSchemeDetail(
         }
     }
     if (checkEligibility) {
-        NormalizedEligibilityForm(item, hindi, api) { checkEligibility = false }
+        NormalizedEligibilityForm(scheme, hindi, api) { checkEligibility = false }
         return
     }
-    val verified = item.classification == "VERIFIED_SCHEME"
+    val verified = scheme.classification == "VERIFIED_SCHEME"
     Column(Modifier.safeDrawingPadding().imePadding().padding(16.dp)) {
         TextButton(onClick = back) { Text(if (hindi) "← वापस" else "← Back") }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
-                Text(item.name, style = MaterialTheme.typography.headlineSmall)
-                Text(classificationLabel(item.classification, hindi),
+                Text(scheme.name, style = MaterialTheme.typography.headlineSmall)
+                Text(classificationLabel(scheme.classification, hindi),
                     color = MaterialTheme.colorScheme.primary)
                 if (stale) Text(if (hindi) "सहेजी गई जानकारी" else "Saved listing · detail refresh unavailable")
                 if (!verified) Text(
@@ -51,39 +51,39 @@ internal fun NormalizedSchemeDetail(
                     else "Eligibility and application status are unverified. Check the official source.",
                     style = MaterialTheme.typography.bodyMedium)
             }
-            item.description?.takeIf { it.isNotBlank() }?.let { description ->
+            scheme.description?.takeIf { it.isNotBlank() }?.let { description ->
                 item { Text(description) }
             }
             item {
-                val scope = if (item.scopeKnown) item.states.joinToString().ifBlank { "—" }
+                val scope = if (scheme.scopeKnown) scheme.states.joinToString().ifBlank { "—" }
                     else if (hindi) "अज्ञात" else "Unknown"
                 Text((if (hindi) "लागू क्षेत्र: " else "Applicable regions: ") + scope)
-                if (item.districts.isNotEmpty()) Text(item.districts.joinToString())
-                item.verifiedAt?.let { Text((if (hindi) "सत्यापन: " else "Verified: ") + it) }
-                item.freshness?.let { Text((if (hindi) "अंतिम अपडेट: " else "Last seen: ") + it.take(10)) }
+                if (scheme.districts.isNotEmpty()) Text(scheme.districts.joinToString())
+                scheme.verifiedAt?.let { Text((if (hindi) "सत्यापन: " else "Verified: ") + it) }
+                scheme.freshness?.let { Text((if (hindi) "अंतिम अपडेट: " else "Last seen: ") + it.take(10)) }
             }
-            if (item.benefits.isNotEmpty()) item {
+            if (scheme.benefits.isNotEmpty()) item {
                 Text(if (hindi) "लाभ" else "Benefits", style = MaterialTheme.typography.titleMedium)
-                item.benefits.forEach { Text("• " + it) }
+                scheme.benefits.forEach { Text("• " + it) }
             }
-            if (item.documents.isNotEmpty()) item {
+            if (scheme.documents.isNotEmpty()) item {
                 Text(if (hindi) "आवश्यक दस्तावेज़" else "Required documents",
                     style = MaterialTheme.typography.titleMedium)
-                item.documents.forEach { Text("• " + it) }
+                scheme.documents.forEach { Text("• " + it) }
             }
-            if (verified && eligibilityFields(item).isNotEmpty()) item {
+            if (verified && eligibilityFields(scheme).isNotEmpty()) item {
                 Button(onClick = { checkEligibility = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (hindi) "मेरी पात्रता जाँचें" else "Check my eligibility")
                 }
             }
             item {
-                item.deadline?.let {
+                scheme.deadline?.let {
                     Text((if (hindi) "आवेदन की अंतिम तिथि: " else "Application deadline: ") + it)
                 }
-                if (verified) OfficialCatalogueLink(item.applicationUrl, if (hindi) "आवेदन करें" else "Application portal", hindi)
-                OfficialCatalogueLink(item.informationUrl, if (hindi) "आधिकारिक जानकारी" else "Official information", hindi)
+                if (verified) OfficialCatalogueLink(scheme.applicationUrl, if (hindi) "आवेदन करें" else "Application portal", hindi)
+                OfficialCatalogueLink(scheme.informationUrl, if (hindi) "आधिकारिक जानकारी" else "Official information", hindi)
                 Text(if (hindi) "स्रोत" else "Sources", style = MaterialTheme.typography.titleMedium)
-                item.sources.distinctBy { it.stringField("url") }.forEach { source ->
+                scheme.sources.distinctBy { it.stringField("url") }.forEach { source ->
                     val url = source.stringField("url")
                     OfficialCatalogueLink(url, source.stringField("source_name").ifBlank { url }, hindi)
                 }
