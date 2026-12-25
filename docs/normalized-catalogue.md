@@ -24,10 +24,11 @@ python -m scripts.normalize_catalogue --report scheme-review.json --out normaliz
 
 The preview writes no database data. It identifies same-name candidates for review and only merges names listed in `data/scheme_aliases.json`. Publishing location is provenance only; candidates have unknown eligibility geography until an official scheme source establishes it.
 
-After reviewing the preview and applying the migration, set `CATALOGUE_INGEST_URL` only in a trusted backend environment and run:
+After reviewing the preview and applying the migration, set `CATALOGUE_INGEST_URL` only in a trusted backend environment. Enrich a bounded set of official pages and apply the accumulated feed:
 
 ```powershell
-python -m scripts.normalize_catalogue --report scheme-review.json --apply
+python -m scripts.enrich_catalogue --report directory.json --out enriched-directory.json --limit 20
+python -m scripts.normalize_catalogue --feed enriched-directory.json --apply
 ```
 
 The command upserts changed records, advances their version, stores the old JSON in `scheme_versions`, refreshes source sightings, and never deletes records missing from a run. It does not promote discovery candidates to `VERIFIED_SCHEME`.
