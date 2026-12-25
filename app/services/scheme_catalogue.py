@@ -21,17 +21,28 @@ def load_schemes():
         try:
             import psycopg
 
-            with psycopg.connect(dsn, connect_timeout=4, prepare_threshold=None) as db:
+            with psycopg.connect(
+                dsn, connect_timeout=5, prepare_threshold=None,
+                sslmode="verify-full", sslrootcert="system",
+            ) as db:
                 rows = db.execute(
                     "SELECT record FROM jansahayak.schemes ORDER BY position, scheme_id"
                 ).fetchall()
             if not rows:
                 raise SchemeCatalogueError("Empty database catalogue")
-            return validate_schemes([row[0] for row in rows])
+            schemes = validate_schemes([row[0] for row in rows])
+            logging.getLogger("uvicorn.error").info(
+                "Catalogue source=postgresql records=%d active=%d",
+                len(schemes), sum(s.status.value == "active" for s in schemes),
+            )
+            return schemes
         except (ImportError, SchemeCatalogueError, ValueError, OSError):
             logging.warning("Database catalogue unavailable or invalid. Using bundled data.")
-        except psycopg.Error:
-            logging.warning("Database read failed. Using bundled data.")
+        except psycopg.Error as exc:
+            logging.warning(
+                "Catalogue read failed (%s, SQLSTATE %s). Using bundled data.",
+                type(exc).__name__, exc.sqlstate or "unavailable",
+            )
     return load_bundled_schemes()
 
 
