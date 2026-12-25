@@ -5,6 +5,7 @@ from typing import Optional
 
 from app.schemas.normalized_catalogue import NormalizedSchemeResponse
 from app.services.scheme_catalogue import load_bundled_schemes
+from app.services.reviewed_eligibility import hydrate_normalized_records
 
 
 def _curated_record(scheme):
@@ -112,7 +113,9 @@ def _database_page(limit, offset, search, category, state, district, government_
                     LIMIT %s OFFSET %s""",
                 [*params, limit, offset],
             ).fetchall()
-        return total, [NormalizedSchemeResponse.model_validate(row[0]) for row in rows]
+        return total, hydrate_normalized_records(
+            [NormalizedSchemeResponse.model_validate(row[0]) for row in rows], load_bundled_schemes()
+        )
     except (ImportError, OSError, ValueError) as exc:
         logging.getLogger("uvicorn.error").warning(
             "Normalized catalogue database unavailable (%s); using curated fallback.",
@@ -172,7 +175,9 @@ def get_normalized_scheme(canonical_id):
                     (canonical_id,),
                 ).fetchone()
             if row:
-                return NormalizedSchemeResponse.model_validate(row[0])
+                return hydrate_normalized_records(
+                    [NormalizedSchemeResponse.model_validate(row[0])], load_bundled_schemes()
+                )[0]
             return None
         except (ImportError, OSError, ValueError) as exc:
             logging.getLogger("uvicorn.error").warning(
