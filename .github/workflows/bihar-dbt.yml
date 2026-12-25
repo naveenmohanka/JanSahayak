@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 75dd6cafbf3695a99a9248a6951814a2a1bce422
+          ref: b9f9701f736ab5fdef388b4afe6dd2422d74740c
           persist-credentials: false
       - name: Ensure PDF text extraction is available
         run: |
@@ -86,6 +86,44 @@ jobs:
             exit 0
           fi
           .ingest/bin/python -m scripts.import_catalogue --report scheme-review.json
+      - name: Enrich and normalize the accumulated public feed
+        run: |
+          python3 -m scripts.enrich_catalogue --report directory.json --out enriched-directory.json --limit 20
+          python3 -m scripts.normalize_catalogue --feed enriched-directory.json --out normalized-preview.json
+      - name: Persist normalized catalogue when the importer connection is configured
+        if: ${{ !cancelled() && hashFiles('normalized-preview.json') != '' }}
+        env:
+          CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+        run: |
+          if [ -z "$CATALOGUE_INGEST_URL" ]; then
+            echo "Normalized database import disabled. Preview and enrichment report remain available as workflow artifacts."
+            exit 0
+          fi
+          .ingest/bin/python -m scripts.normalize_catalogue --feed enriched-directory.json --apply
+      - name: Report normalization and enrichment summary
+        if: ${{ !cancelled() && hashFiles('normalized-preview.json') != '' }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          result = json.loads(Path("normalized-preview.json").read_text(encoding="utf-8"))
+          stats = result["stats"]
+          print("## Scheme normalization")
+          for key in ("input_sightings", "normalized_records", "curated_records", "candidate_records", "alias_groups_matched", "alias_sightings_matched", "possible_duplicate_groups", "same_name_sightings_in_groups", "sources_requiring_review", "source_failure_count"):
+              print(f"- {key}: {stats.get(key, 0)}")
+          print("- classification counts:", stats.get("classification_counts", {}))
+          print("- source failures by type:", stats.get("source_failures_by_type", {}))
+          print("- enrichment:", result.get("enrichment_stats", {}))
+          print("Duplicate groups are review-only; no candidates are promoted automatically.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && hashFiles('normalized-preview.json') != '' }}
+        with:
+          name: normalized-catalogue-preview
+          path: |
+            normalized-preview.json
+            enriched-directory.json
+          retention-days: 7
       - name: Report public catalogue counts on workflow rollout
         if: ${{ !cancelled() && github.event_name == 'push' }}
         run: |
