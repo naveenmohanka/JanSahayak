@@ -268,6 +268,49 @@ def _pdf_blocks(page):
         yield heading, " ".join(parts)
 
 
+
+def _pdf_context_evidence(pages, limit=12):
+    """Surface nearby mentions on identified PDFs without proposing a condition.
+
+    A document can cover many sub-schemes; context mentions are specifically
+    not eligibility conditions for the target scheme. Prefer explicit numeric
+    or criteria wording, retain physical page references and exact snippets.
+    """
+    candidates = []
+    for number, page in enumerate(pages, start=1):
+        lines = page.splitlines()
+        digest = hashlib.sha256(page.encode()).hexdigest()
+        for index, raw in enumerate(lines):
+            line = normalize_text(raw)
+            if not (re.search(r"\b(?:eligibility|eligible|ineligible)\b", line, re.I)
+                    or "पात्रता" in line or "पात्र लाभार्थी" in line):
+                continue
+            # Include consecutive surrounding lines, not another page.
+            quote = line
+            for continuation in lines[index + 1:index + 3]:
+                if not continuation.strip():
+                    break
+                quote += " " + normalize_text(continuation)
+            priority = 0 if (re.search(r"\b(?:eligible age|age limit|income|eligibility criteria)\b", quote, re.I)
+                             or "आयु" in quote or "आय सीमा" in quote) else 1
+            candidates.append((priority, number, index, {
+                "section": "Eligibility mention (context only)", "page_number": number,
+                "quote": quote[:500], "truncated": len(quote) > 500,
+                "page_sha256": digest, "language": language_hint(quote),
+                "review_tags": review_tags(quote), "context_only": True,
+            }))
+    result, seen = [], set()
+    for _, _, _, item in sorted(candidates, key=lambda value: value[:3]):
+        key = item["page_number"], item["quote"]
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(item)
+        if len(result) >= limit:
+            break
+    return result
+
+
 def inspect_pdf(url, page_targets, reader=pdf_document):
     try:
         document = reader(url)
@@ -311,6 +354,10 @@ def inspect_pdf(url, page_targets, reader=pdf_document):
                         proposals[proposal["proposal_id"]] = proposal
             if len(evidence) >= 30:
                 break
+        if not evidence:
+            context = _pdf_context_evidence(pages)
+            if context:
+                return dict(base, status="CONTEXT_EVIDENCE_ONLY", evidence=context, proposals=[])
         status = "PROPOSALS" if proposals else "EVIDENCE_ONLY" if evidence else "NO_ELIGIBILITY_SECTION"
         return dict(base, status=status, evidence=evidence, proposals=list(proposals.values()))
     except Exception as exc:
@@ -349,6 +396,7 @@ def build_review(feed, curated, day, curated_limit=8, discovery_limit=24,
                   "selected_urls": len(batch), "pdf_urls": sum(is_pdf_url(url) for url, _ in batch),
                   "pdf_pages_scanned": sum(page.get("pages_scanned", 0) for page in pages),
                   "evidence_languages": dict(Counter(e["language"] for page in pages for e in page["evidence"])),
+                  "context_only_blocks": sum(bool(e.get("context_only")) for page in pages for e in page["evidence"]),
                   "outcomes": dict(outcomes),
                   "proposals": len(proposals), "evidence_blocks": sum(len(page["evidence"]) for page in pages),
                   "auto_activated": 0},
