@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 
 ASSAM = "https://labour.assam.gov.in/schemes-list-page"
 RAJ = "https://janaadhaar.rajasthan.gov.in/content/raj/janaadhaar/en/performance-dashboard/State_Schemes_Notified_Under_Aadhaar_Act.html"
+RAJ_INTEGRATED = "https://janaadhaar.rajasthan.gov.in/content/raj/janaadhaar/en/performance-dashboard/jan-aadhaar-services1.html"
 UTL = "https://lakshadweep.gov.in/departments/social-welfare-and-tribal-affairs/"
 GAJ = "https://gajapati.odisha.gov.in/en/departments/district-social-security-office"
 DHE = "https://dhenkanal.odisha.gov.in/en/departments/district-social-security-office"
@@ -19,6 +20,7 @@ REGIONS = {
     **dict.fromkeys(RAJ_DETAILS, "myScheme, Rajasthan"),
     ASSAM: "Labour and Welfare, Assam",
     RAJ: "Jan Aadhaar notifications, Rajasthan",
+    RAJ_INTEGRATED: "Jan Aadhaar integrated schemes, Rajasthan",
     UTL: "Social Welfare and Tribal Affairs, Lakshadweep",
     GAJ: "Gajapati, Odisha",
     DHE: "Dhenkanal, Odisha",
@@ -62,7 +64,13 @@ class RegionalIndex(HTMLParser):
             self.cells.append(" ".join(self.cell).strip())
             self.cell = None
         c = self.cells
-        if tag != "tr" or len(c) < 5 or not c[0].rstrip(".").isdigit():
+        if tag != "tr":
+            return
+        if self.source == RAJ_INTEGRATED:
+            if len(c) >= 3 and c[0].rstrip(".").isdigit():
+                self.add(c[2], c[1])
+            return
+        if len(c) < 5 or not c[0].rstrip(".").isdigit():
             return
         if self.source == RAJ and re.search(r"\b20\d\d\b", c[3]):
             self.add(c[2], c[1])
@@ -77,7 +85,7 @@ class RegionalIndex(HTMLParser):
         s = " ".join(data.split())
         if self.cell is not None and s:
             self.cell.append(s)
-        if self.source in (RAJ, CHD) or not BENEFIT.search(s) or len(s) > 110:
+        if self.source in (RAJ, RAJ_INTEGRATED, CHD) or not BENEFIT.search(s) or len(s) > 110:
             return
         s = re.sub(r"^\d+(?:\.\d+)*[.)]?\s+", "", s)
         if self.source == GAJ and not s.isupper():
