@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   collect:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,11 @@ jobs:
           ref: ${{ github.event_name == 'schedule' && 'jan-sahayak-backend' || github.ref }}
           persist-credentials: false
       - name: Read public scheme index
-        run: python3 scripts/collect_bihar_dbt.py --output bihar-dbt.json
+        shell: pwsh
+        run: |
+          & "$env:SystemRoot\System32\curl.exe" --fail --silent --show-error --max-time 45 --max-filesize 8388608 --output registry.html https://dbt.bihar.gov.in/wp/SchemeList.aspx
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/collect_bihar_dbt.py --html registry.html --output bihar-dbt.json
       - uses: actions/upload-artifact@v4
         with:
           name: bihar-dbt-review
