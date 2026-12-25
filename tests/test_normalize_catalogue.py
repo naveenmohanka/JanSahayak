@@ -1,7 +1,9 @@
 from scripts.normalize_catalogue import (
+    _candidate_rows,
     name_key,
     normalize_catalogue,
     normalize_text,
+    persist_records,
     stable_content_hash,
 )
 
@@ -118,5 +120,65 @@ def test_freshness_does_not_create_a_content_version():
         }],
     }
     assert stable_content_hash(base) == stable_content_hash(newer)
+
+
+class _Result:
+    def __init__(self, row=None):
+        self.row = row
+
+    def fetchone(self):
+        return self.row
+
+
+class _MemoryDB:
+    def __init__(self):
+        self.records = {}
+        self.runs = 0
+        self.normalized_writes = 0
+        self.deletes = 0
+
+    def transaction(self):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def execute(self, sql, params=()):
+        if "INSERT INTO jansahayak.normalization_runs" in sql:
+            self.runs += 1
+            return _Result((self.runs,))
+        if "SELECT content_hash, version, record" in sql:
+            return _Result(self.records.get(params[0]))
+        if "INSERT INTO jansahayak.normalized_schemes" in sql:
+            self.normalized_writes += 1
+            self.records[params[0]] = (params[9], params[10], params[8])
+        if "DELETE" in sql.upper():
+            self.deletes += 1
+        return _Result()
+
+
+def test_database_import_is_idempotent_and_never_deletes_missing_records():
+    rows = [candidate("Example Scheme", "https://dept.gov.in/schemes", "same-id")]
+    records, duplicates, stats = normalize_catalogue(rows, [], {"aliases": []})
+    db = _MemoryDB()
+    first = persist_records(records, duplicates, stats, db)
+    second = persist_records(records, duplicates, stats, db)
+    assert first["created"] == 1
+    assert second["unchanged"] == 1
+    assert db.normalized_writes == 1
+    assert db.deletes == 0
+    assert len(db.records) == 1
+
+
+def test_feed_failure_summaries_are_preserved_for_recovery_reporting():
+    rows, failures = _candidate_rows(feed={
+        "items": [{"id": "1", "source": "https://dept.gov.in", "name": "A"}],
+        "source_failures": [{"source": "https://broken.gov.in", "failure_types": ["timeout"]}],
+    })
+    assert len(rows) == 1
+    assert failures == [{"source": "https://broken.gov.in", "failure_types": ["timeout"]}]
 
 
