@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
+from time import monotonic
 from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
 
@@ -29,6 +30,67 @@ DISTRICTS = {
     "https://nashik.gov.in/schemes/": "Nashik, Maharashtra",
     "https://nagpur.gov.in/schemes/": "Nagpur, Maharashtra",
     "https://kolhapur.gov.in/schemes/": "Kolhapur, Maharashtra",
+    "https://banka.nic.in/schemes/": "Banka, Bihar",
+    "https://saran.nic.in/schemes/": "Saran, Bihar",
+    "https://katihar.nic.in/schemes/": "Katihar, Bihar",
+    "https://supaul.nic.in/schemes/": "Supaul, Bihar",
+    "https://vaishali.nic.in/schemes/": "Vaishali, Bihar",
+    "https://madhubani.nic.in/schemes/": "Madhubani, Bihar",
+    "https://darbhanga.nic.in/schemes/": "Darbhanga, Bihar",
+    "https://sitamarhi.nic.in/schemes/": "Sitamarhi, Bihar",
+    "https://kishanganj.nic.in/schemes/": "Kishanganj, Bihar",
+    "https://jehanabad.nic.in/en/schemes/": "Jehanabad, Bihar",
+    "https://seraikela.nic.in/schemes/": "Seraikela Kharsawan, Jharkhand",
+    "https://hazaribag.nic.in/schemes/": "Hazaribag, Jharkhand",
+    "https://sahibganj.nic.in/schemes/": "Sahibganj, Jharkhand",
+    "https://ramgarh.nic.in/schemes/": "Ramgarh, Jharkhand",
+    "https://giridih.nic.in/schemes/": "Giridih, Jharkhand",
+    "https://deoghar.nic.in/schemes/": "Deoghar, Jharkhand",
+    "https://dhanbad.nic.in/schemes/": "Dhanbad, Jharkhand",
+    "https://simdega.nic.in/en/schemes/": "Simdega, Jharkhand",
+    "https://garhwa.nic.in/schemes/": "Garhwa, Jharkhand",
+    "https://tawang.nic.in/schemes/": "Tawang, Arunachal Pradesh",
+    "https://bagpat.nic.in/schemes/": "Baghpat, Uttar Pradesh",
+    "https://gorakhpur.nic.in/schemes/": "Gorakhpur, Uttar Pradesh",
+    "https://ferozepur.nic.in/schemes/": "Ferozepur, Punjab",
+    "https://pathankot.nic.in/schemes/": "Pathankot, Punjab",
+    "https://anand.nic.in/schemes/": "Anand, Gujarat",
+    "https://bharuch.nic.in/schemes/": "Bharuch, Gujarat",
+    "https://botad.nic.in/schemes/": "Botad, Gujarat",
+    "https://baramulla.nic.in/schemes/": "Baramulla, Jammu and Kashmir",
+    "https://doda.nic.in/schemes/": "Doda, Jammu and Kashmir",
+    "https://sindhudurg.nic.in/en/schemes/": "Sindhudurg, Maharashtra",
+    "https://pandhurna.nic.in/en/schemes/": "Pandhurna, Madhya Pradesh",
+    "https://niuland.nic.in/schemes/": "Niuland, Nagaland",
+    "https://coimbatore.nic.in/schemes/": "Coimbatore, Tamil Nadu",
+    "https://tiruchirappalli.nic.in/schemes/": "Tiruchirappalli, Tamil Nadu",
+    "https://krishnagiri.nic.in/schemes/": "Krishnagiri, Tamil Nadu",
+    "https://chengalpattu.nic.in/schemes/": "Chengalpattu, Tamil Nadu",
+    "https://vellore.nic.in/schemes/": "Vellore, Tamil Nadu",
+    "https://kancheepuram.nic.in/schemes/": "Kancheepuram, Tamil Nadu",
+    "https://ariyalur.nic.in/schemes/": "Ariyalur, Tamil Nadu",
+    "https://cuddalore.nic.in/schemes/": "Cuddalore, Tamil Nadu",
+    "https://karur.nic.in/schemes/": "Karur, Tamil Nadu",
+    "https://tiruvallur.nic.in/schemes/": "Tiruvallur, Tamil Nadu",
+    "https://chitradurga.nic.in/en/schemes/": "Chitradurga, Karnataka",
+    "https://dk.nic.in/en/schemes/": "Dakshina Kannada, Karnataka",
+    "https://chikkaballapur.nic.in/en/schemes/": "Chikkaballapur, Karnataka",
+    "https://bengaluruurban.nic.in/en/schemes/": "Bengaluru Urban, Karnataka",
+    "https://yadgir.nic.in/en/schemes/": "Yadgir, Karnataka",
+    "https://davanagere.nic.in/en/schemes/": "Davanagere, Karnataka",
+    "https://gadag.nic.in/en/schemes/": "Gadag, Karnataka",
+    "https://shimoga.nic.in/en/schemes/": "Shivamogga, Karnataka",
+    "https://vijayanagara.nic.in/en/schemes/": "Vijayanagara, Karnataka",
+    "https://trivandrum.nic.in/en/schemes/": "Thiruvananthapuram, Kerala",
+    "https://kollam.nic.in/en/schemes/": "Kollam, Kerala",
+    "https://kottayam.nic.in/en/schemes/": "Kottayam, Kerala",
+    "https://kozhikode.nic.in/en/schemes/": "Kozhikode, Kerala",
+    "https://idukki.nic.in/en/schemes/": "Idukki, Kerala",
+    "https://alappuzha.nic.in/en/schemes/": "Alappuzha, Kerala",
+    "https://jashpur.nic.in/en/schemes/": "Jashpur, Chhattisgarh",
+    "https://pauri.nic.in/schemes/": "Pauri Garhwal, Uttarakhand",
+    "https://uttarkashi.nic.in/schemes/": "Uttarkashi, Uttarakhand",
+    "https://tehri.nic.in/schemes/": "Tehri Garhwal, Uttarakhand",
 }
 CENTRAL_ALT = "https://dbtbharat.gov.in/central-scheme/list"
 
@@ -185,10 +247,14 @@ def fetch_page(url, endpoint):
 def fetch(url, endpoint):
     if url in BUDGET:
         return read_budget(url)
+    deadline = monotonic() + 35
     (rows, skipped), pages = fetch_page(url, endpoint)
     found = {row["source_id"]: row for row in rows}
     visited = {endpoint}
-    while pages - visited and len(visited) < 10:
+    while pages - visited:
+        if len(visited) >= 10 or monotonic() >= deadline:
+            print(f"::warning::Partial pagination for {url}")
+            break
         page = min(pages - visited)
         visited.add(page)
         try:
