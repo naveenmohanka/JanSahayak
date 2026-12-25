@@ -61,6 +61,30 @@ def targets(feed, curated):
     return dict(primary), dict(other)
 
 
+def reviewed_targets(curated, reviewed_packs=()):
+    """Monitor previously cited rules without replacing or re-approving them."""
+    grouped = defaultdict(list)
+    packs = {p.get("scheme_id"): p for p in reviewed_packs}
+    for scheme in curated:
+        if scheme.get("status") != "active":
+            continue
+        conditions = list(scheme.get("eligibility_criteria") or [])
+        for group in scheme.get("eligibility_rule_groups") or []:
+            conditions.extend(group.get("conditions") or [])
+        source_ids = {c.get("source_reference_id") for c in conditions if c.get("source_reference_id")}
+        urls = {s.get("url") for s in scheme.get("source_references", []) if s.get("source_id") in source_ids}
+        pack = packs.get(scheme.get("scheme_id"))
+        if (pack and pack.get("expected_name") == scheme.get("name")
+                and pack.get("expected_level") == scheme.get("government_level")
+                and set(pack.get("expected_states", [])) == set(scheme.get("applicable_states", []))):
+            urls.add(pack.get("source", {}).get("url"))
+        for url in sorted(u for u in urls if _target_url(u)):
+            target = _target(scheme["name"], scheme["scheme_id"], "curated", url, url)
+            target["watch_existing_rules"] = True
+            grouped[url].append(target)
+    return dict(grouped)
+
+
 def select_batch(grouped, count, day):
     """Deterministic rotating pages, not the same first N URLs every day."""
     urls = sorted(grouped)
@@ -381,11 +405,20 @@ def select_media_batch(grouped, count, day, reserved_pdf):
 
 
 def build_review(feed, curated, day, curated_limit=8, discovery_limit=24,
-                 fetcher=fetch_official_page, pdf_reader=pdf_document):
+                 fetcher=fetch_official_page, pdf_reader=pdf_document, watch_limit=0, reviewed_packs=()):
     if not 0 <= curated_limit <= 12 or not 0 <= discovery_limit <= 48:
         raise ValueError("Review fetch budget exceeded")
+    if not 0 <= watch_limit <= curated_limit:
+        raise ValueError("Reviewed watch must stay within the curated fetch budget")
     primary, other = targets(feed, curated)
-    batch = select_media_batch(primary, curated_limit, day, 4) + select_media_batch(other, discovery_limit, day, 4)
+    watch = reviewed_targets(curated, reviewed_packs) if watch_limit else {}
+    # If a cited URL also appears in the missing-rule pool, inspect it as a watch
+    # target. Avoid duplicate network work and leave ambiguous identities manual.
+    for url in watch:
+        primary.pop(url, None)
+        other.pop(url, None)
+    watched = select_media_batch(watch, watch_limit, day, 2)
+    batch = watched + select_media_batch(primary, curated_limit - len(watched), day, 4) + select_media_batch(other, discovery_limit, day, 4)
     def inspect(pair):
         return inspect_pdf(*pair, reader=pdf_reader) if is_pdf_url(pair[0]) else inspect_page(*pair, fetcher=fetcher)
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
@@ -395,7 +428,8 @@ def build_review(feed, curated, day, curated_limit=8, discovery_limit=24,
     return {
         "status": "REVIEW_ONLY", "day": day.isoformat(),
         "stats": {"curated_urls": len(primary), "discovery_urls": len(other),
-                  "selected_urls": len(batch), "pdf_urls": sum(is_pdf_url(url) for url, _ in batch),
+                  "selected_urls": len(batch), "reviewed_watch_urls": len(watch),
+                  "reviewed_watch_selected": len(watched), "pdf_urls": sum(is_pdf_url(url) for url, _ in batch),
                   "pdf_pages_scanned": sum(page.get("pages_scanned", 0) for page in pages),
                   "evidence_languages": dict(Counter(e["language"] for page in pages for e in page["evidence"])),
                   "context_only_blocks": sum(bool(e.get("context_only")) for page in pages for e in page["evidence"]),
@@ -414,10 +448,18 @@ def main():
     parser.add_argument("--day", type=date.fromisoformat, default=datetime.now(timezone.utc).date())
     parser.add_argument("--curated-limit", type=int, default=8)
     parser.add_argument("--discovery-limit", type=int, default=24)
+    parser.add_argument("--watch-limit", type=int, default=2)
+    parser.add_argument("--reviewed-packs", type=Path, default=DEFAULT_CURATED.parent / "reviewed_eligibility.json")
     args = parser.parse_args()
     feed = json.loads(args.feed.read_text(encoding="utf-8"))
     curated = json.loads(args.curated.read_text(encoding="utf-8"))
-    review = build_review(feed, curated, args.day, args.curated_limit, args.discovery_limit)
+    packs = []
+    if args.reviewed_packs.is_file():
+        manifest = json.loads(args.reviewed_packs.read_text(encoding="utf-8"))
+        if manifest.get("schema_version") == 1 and manifest.get("review_status") == "source_verified_partial":
+            packs = manifest.get("packs", [])
+    review = build_review(feed, curated, args.day, args.curated_limit, args.discovery_limit,
+                          watch_limit=min(args.watch_limit, args.curated_limit), reviewed_packs=packs)
     args.out.write_text(json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(review["stats"], ensure_ascii=False))
 
