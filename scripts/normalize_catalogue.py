@@ -430,6 +430,12 @@ def normalize_catalogue(candidate_rows, curated, alias_data):
 def persist_records(records, duplicates, stats, db):
     """Upsert normalized rows and retain a version before each changed update."""
     with db.transaction():
+        # Serialize catalogue writers and read existing versions in one round trip.
+        db.execute("SELECT pg_advisory_xact_lock(hashtext('jansahayak.normalized_schemes'))")
+        existing = {row[0]: row[1:] for row in db.execute(
+            "SELECT canonical_id, content_hash, version, record FROM jansahayak.normalized_schemes "
+            "WHERE canonical_id = ANY(%s)", ([r["canonical_id"] for r in records],),
+        ).fetchall()}
         run = db.execute(
             """INSERT INTO jansahayak.normalization_runs
                (dry_run, input_count, duplicate_groups)
@@ -437,92 +443,92 @@ def persist_records(records, duplicates, stats, db):
             (stats["input_sightings"], stats["possible_duplicate_groups"]),
         ).fetchone()[0]
         created = updated = unchanged = 0
-        for record in records:
-            canonical_id = record["canonical_id"]
-            old = db.execute(
-                "SELECT content_hash, version, record FROM jansahayak.normalized_schemes WHERE canonical_id=%s",
-                (canonical_id,),
-            ).fetchone()
-            if old and old[0] == record["content_hash"]:
-                unchanged += 1
-                record["version"] = old[1]
-                db.execute(
-                    """UPDATE jansahayak.normalized_schemes
-                       SET record=%s::jsonb,
-                           last_seen_at=coalesce(NULLIF(%s,'')::timestamptz, last_seen_at),
-                           updated_at=now()
-                       WHERE canonical_id=%s""",
-                    (json.dumps(record, ensure_ascii=False),
-                     str(record.get("freshness_at") or ""), canonical_id),
-                )
-            else:
-                version = (old[1] + 1) if old else 1
-                record["version"] = version
-                if old:
-                    db.execute(
-                        """INSERT INTO jansahayak.scheme_versions
-                           (canonical_id, version, content_hash, record)
-                           VALUES (%s,%s,%s,%s::jsonb) ON CONFLICT DO NOTHING""",
-                        (canonical_id, old[1], old[0], json.dumps(old[2], ensure_ascii=False)),
-                    )
-                    updated += 1
-                else:
-                    created += 1
-                db.execute(
-                    """INSERT INTO jansahayak.normalized_schemes
-                       (canonical_id, canonical_name, normalized_name, classification,
-                        government_level, category, applicable_states, applicable_districts,
-                        record, content_hash, version, last_seen_at, updated_at)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,
-                               NULLIF(%s,'')::timestamptz, now())
-                       ON CONFLICT (canonical_id) DO UPDATE SET
-                         canonical_name=EXCLUDED.canonical_name,
-                         normalized_name=EXCLUDED.normalized_name,
-                         classification=EXCLUDED.classification,
-                         government_level=EXCLUDED.government_level,
-                         category=EXCLUDED.category,
-                         applicable_states=EXCLUDED.applicable_states,
-                         applicable_districts=EXCLUDED.applicable_districts,
-                         record=EXCLUDED.record, content_hash=EXCLUDED.content_hash,
-                         version=EXCLUDED.version,
-                         last_seen_at=coalesce(EXCLUDED.last_seen_at, jansahayak.normalized_schemes.last_seen_at),
-                         updated_at=now()""",
-                    (canonical_id, record["canonical_name"], record["normalized_name"],
-                     record["classification"], record["government_level"], record["category"],
-                     json.dumps([value.casefold() for value in record["applicable_states"]]),
-                     json.dumps([value.casefold() for value in record["applicable_districts"]]),
-                     json.dumps(record, ensure_ascii=False), record["content_hash"], version,
-                     str(record.get("freshness_at") or "")),
-                )
-            for ref in record["source_references"]:
-                ref_id = _stable_id("SRC-", canonical_id, ref["url"])
-                db.execute(
-                    """INSERT INTO jansahayak.scheme_sources
-                       (source_ref_id, canonical_id, source_url, source_name, source_type,
-                        evidence, first_seen_at, last_seen_at)
-                       VALUES (%s,%s,%s,%s,%s,%s::jsonb,
-                               coalesce(NULLIF(%s,'')::timestamptz,now()),
-                               coalesce(NULLIF(%s,'')::timestamptz,now()))
-                       ON CONFLICT (canonical_id, source_url) DO UPDATE SET
-                         source_name=EXCLUDED.source_name, source_type=EXCLUDED.source_type,
-                         evidence=EXCLUDED.evidence, last_seen_at=greatest(
-                           jansahayak.scheme_sources.last_seen_at, EXCLUDED.last_seen_at)""",
-                    (ref_id, canonical_id, ref["url"], ref["source_name"], ref["source_type"],
-                     json.dumps(ref["evidence"], ensure_ascii=False),
-                     str(ref.get("first_seen_at") or ""), str(ref.get("last_seen_at") or "")),
-                )
-            for alias in [record["canonical_name"], *record["alternate_names"]]:
-                key = name_key(alias)
-                if key:
-                    db.execute(
-                        """INSERT INTO jansahayak.scheme_aliases
-                           (normalized_alias, alias, canonical_id, alias_type, evidence)
-                           VALUES (%s,%s,%s,%s,%s::jsonb)
-                           ON CONFLICT (normalized_alias) DO NOTHING""",
-                        (key, alias, canonical_id,
-                         "official" if alias == record["canonical_name"] else "observed",
-                         json.dumps({"canonical_id": canonical_id}, ensure_ascii=False)),
-                    )
+        # Queue writes without a network round trip for every statement.
+        for start in range(0, len(records), 100):
+            with db.pipeline():
+                for record in records[start:start + 100]:
+                    canonical_id = record["canonical_id"]
+                    old = existing.get(canonical_id)
+                    if old and old[0] == record["content_hash"]:
+                        unchanged += 1
+                        record["version"] = old[1]
+                        db.execute(
+                            """UPDATE jansahayak.normalized_schemes
+                               SET record=%s::jsonb,
+                                   last_seen_at=coalesce(NULLIF(%s,'')::timestamptz, last_seen_at),
+                                   updated_at=now()
+                               WHERE canonical_id=%s""",
+                            (json.dumps(record, ensure_ascii=False),
+                             str(record.get("freshness_at") or ""), canonical_id),
+                        )
+                    else:
+                        version = (old[1] + 1) if old else 1
+                        record["version"] = version
+                        if old:
+                            db.execute(
+                                """INSERT INTO jansahayak.scheme_versions
+                                   (canonical_id, version, content_hash, record)
+                                   VALUES (%s,%s,%s,%s::jsonb) ON CONFLICT DO NOTHING""",
+                                (canonical_id, old[1], old[0], json.dumps(old[2], ensure_ascii=False)),
+                            )
+                            updated += 1
+                        else:
+                            created += 1
+                        db.execute(
+                            """INSERT INTO jansahayak.normalized_schemes
+                               (canonical_id, canonical_name, normalized_name, classification,
+                                government_level, category, applicable_states, applicable_districts,
+                                record, content_hash, version, last_seen_at, updated_at)
+                               VALUES (%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,%s,
+                                       NULLIF(%s,'')::timestamptz, now())
+                               ON CONFLICT (canonical_id) DO UPDATE SET
+                                 canonical_name=EXCLUDED.canonical_name,
+                                 normalized_name=EXCLUDED.normalized_name,
+                                 classification=EXCLUDED.classification,
+                                 government_level=EXCLUDED.government_level,
+                                 category=EXCLUDED.category,
+                                 applicable_states=EXCLUDED.applicable_states,
+                                 applicable_districts=EXCLUDED.applicable_districts,
+                                 record=EXCLUDED.record, content_hash=EXCLUDED.content_hash,
+                                 version=EXCLUDED.version,
+                                 last_seen_at=coalesce(EXCLUDED.last_seen_at, jansahayak.normalized_schemes.last_seen_at),
+                                 updated_at=now()""",
+                            (canonical_id, record["canonical_name"], record["normalized_name"],
+                             record["classification"], record["government_level"], record["category"],
+                             json.dumps([value.casefold() for value in record["applicable_states"]]),
+                             json.dumps([value.casefold() for value in record["applicable_districts"]]),
+                             json.dumps(record, ensure_ascii=False), record["content_hash"], version,
+                             str(record.get("freshness_at") or "")),
+                        )
+                    for ref in record["source_references"]:
+                        ref_id = _stable_id("SRC-", canonical_id, ref["url"])
+                        db.execute(
+                            """INSERT INTO jansahayak.scheme_sources
+                               (source_ref_id, canonical_id, source_url, source_name, source_type,
+                                evidence, first_seen_at, last_seen_at)
+                               VALUES (%s,%s,%s,%s,%s,%s::jsonb,
+                                       coalesce(NULLIF(%s,'')::timestamptz,now()),
+                                       coalesce(NULLIF(%s,'')::timestamptz,now()))
+                               ON CONFLICT (canonical_id, source_url) DO UPDATE SET
+                                 source_name=EXCLUDED.source_name, source_type=EXCLUDED.source_type,
+                                 evidence=EXCLUDED.evidence, last_seen_at=greatest(
+                                   jansahayak.scheme_sources.last_seen_at, EXCLUDED.last_seen_at)""",
+                            (ref_id, canonical_id, ref["url"], ref["source_name"], ref["source_type"],
+                             json.dumps(ref["evidence"], ensure_ascii=False),
+                             str(ref.get("first_seen_at") or ""), str(ref.get("last_seen_at") or "")),
+                        )
+                    for alias in [record["canonical_name"], *record["alternate_names"]]:
+                        key = name_key(alias)
+                        if key:
+                            db.execute(
+                                """INSERT INTO jansahayak.scheme_aliases
+                                   (normalized_alias, alias, canonical_id, alias_type, evidence)
+                                   VALUES (%s,%s,%s,%s,%s::jsonb)
+                                   ON CONFLICT (normalized_alias) DO NOTHING""",
+                                (key, alias, canonical_id,
+                                 "official" if alias == record["canonical_name"] else "observed",
+                                 json.dumps({"canonical_id": canonical_id}, ensure_ascii=False)),
+                            )
         db.execute(
             """UPDATE jansahayak.normalization_runs
                SET finished_at=now(), created_count=%s, updated_count=%s, unchanged_count=%s,
