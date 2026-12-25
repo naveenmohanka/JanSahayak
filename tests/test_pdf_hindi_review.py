@@ -39,7 +39,9 @@ def test_pdf_does_not_guess_identity_or_cross_page_sections():
     result = inspect_pdf(PDF, [TARGET], lambda _: document(["Other Scheme\nEligibility\nApplicant must be at least 18 years old."]))
     assert result["status"] == "TITLE_UNCONFIRMED" and result["proposals"] == []
     result = inspect_pdf(PDF, [TARGET], lambda _: document(["Example Scheme\nEligibility\n", "Applicant must be at least 18 years old."]))
-    assert result["status"] == "NO_ELIGIBILITY_SECTION"
+    assert result["status"] == "CONTEXT_EVIDENCE_ONLY"
+    assert result["proposals"] == []
+    assert all(item["context_only"] for item in result["evidence"])
     result = inspect_pdf(PDF, [TARGET], lambda _: document(["", ""]))
     assert result["status"] == "PDF_TEXT_UNAVAILABLE"
 
@@ -130,3 +132,14 @@ def test_real_poppler_extraction():
     pages = pdf_to_pages(tiny_pdf())
     assert len(pages) == 1
     assert "Example Scheme" in pages[0]
+
+
+def test_multi_scheme_pdf_context_retains_subscheme_mention_but_never_proposes():
+    result = inspect_pdf(PDF, [TARGET], lambda _: document([
+        "Example Scheme\n", "1.1 Sub-schemes, Eligibility Criteria and Scale of Assistance\n"
+        "Sub-scheme A: The eligible age for\npension is 60 years.\n"
+    ]))
+    assert result["status"] == "CONTEXT_EVIDENCE_ONLY"
+    assert result["proposals"] == []
+    assert any(e["page_number"] == 2 and e["context_only"] and "60 years" in e["quote"]
+               for e in result["evidence"])
