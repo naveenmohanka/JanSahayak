@@ -63,7 +63,7 @@ def evaluate_scheme_eligibility(
             and field
             and getattr(condition, "value", None) is not None
             and (normalized_context.get(field) is None or (
-                (condition.condition_id or "").startswith(PREFIX)
+                (getattr(condition, "condition_id", None) or "").startswith(PREFIX)
                 and isinstance(condition.value, bool)
                 and not isinstance(normalized_context.get(field), bool)
             ))
@@ -96,7 +96,10 @@ def evaluate_scheme_eligibility(
         if reference.source_id in source_ids
     ]
 
-    partial = any(group.group_id.startswith(PREFIX) for group in scheme.eligibility_rule_groups)
+    partial = any(
+        (getattr(group, "group_id", "") or "").startswith(PREFIX)
+        for group in (getattr(scheme, "eligibility_rule_groups", None) or [])
+    )
     return {
         "eligibility_status": evaluation["eligibility_status"],
         "outcome": outcome,
