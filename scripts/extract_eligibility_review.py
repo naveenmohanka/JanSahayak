@@ -1,6 +1,6 @@
-"""Read bounded official HTML sources and prepare eligibility review proposals.
+"""Read bounded official HTML and PDF sources and prepare eligibility review proposals.
 
-This command only writes a private review artifact. It neither updates the
+This command only writes a review artifact. It neither updates the
 catalogue nor produces rules consumable by the eligibility engine.
 """
 import argparse
@@ -16,11 +16,13 @@ from urllib.parse import urlsplit
 from scripts.enrich_catalogue import (
     MAX_WORKERS, OfficialPageParser, _trusted_https, fetch_official_page,
 )
-from scripts.normalize_catalogue import DEFAULT_CURATED, name_key, normalize_text
+from scripts.normalize_catalogue import DEFAULT_CURATED, normalize_text
+from scripts.eligibility_language import unicode_key, language_hint, review_tags, parse_hindi_rules
+from scripts.official_pdf_review import is_pdf_url, pdf_document
 
 
-EXCLUDED_EXTENSIONS = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip")
-RULE_VERSION = 1
+EXCLUDED_EXTENSIONS = (".doc", ".docx", ".xls", ".xlsx", ".zip")
+RULE_VERSION = 2
 
 
 def _target_url(url):
@@ -72,22 +74,23 @@ def select_batch(grouped, count, day):
 def _name_variants(name):
     # Parenthesized acronym is optional only if it is the final acronym.
     stripped = re.sub(r"\s*\([A-Z0-9][A-Z0-9 .-]{1,20}\)\s*$", "", name)
-    return {name_key(name), name_key(stripped)} - {""}
+    return {unicode_key(name), unicode_key(stripped)} - {""}
 
 
 def _title_matches(name, titles):
     names = _name_variants(name)
-    fragments = [part for title in titles for part in re.split(r"\s+\|\s+|\s+–\s+", title)]
+    fragments = list(titles) + [part for title in titles for part in re.split(r"\s+\|\s+|\s+–\s+", title)]
     return bool(names.intersection(v for title in fragments for v in _name_variants(title)))
 
 
 def _positive_section(heading):
-    normalized = name_key(heading)
+    normalized = unicode_key(heading)
     return normalized in {
         "eligibility", "eligibility criteria", "who can apply", "who is eligible",
         "eligibility conditions", "qualification criteria", "beneficiary", "beneficiaries",
         "who can benefit", "eligible beneficiaries", "पात्रता", "पात्रता मापदंड",
-        "पात्रता मानदंड", "आवेदन की पात्रता",
+        "पात्रता मानदंड", "आवेदन की पात्रता", "लाभार्थी", "पात्र लाभार्थी",
+        "कौन आवेदन कर सकता है", "लाभार्थियों की पात्रता",
     }
 
 
@@ -104,6 +107,9 @@ def parse_candidate_rules(text):
     value = normalize_text(text).rstrip(".।")
     if not value or len(value) > 240:
         return []
+    hindi_rules = parse_hindi_rules(value)
+    if hindi_rules:
+        return hindi_rules
     age_range = re.fullmatch(
         r"(?:age(?: limit)?\s*:\s*|(?:the )?applicant must be (?:aged |between ))"
         r"(\d{1,3})\s*(?:to|and|[-–])\s*(\d{1,3})\s*years(?: old)?",
@@ -154,6 +160,8 @@ def _proposal(target, url, quote, heading, rule, content_hash, fetched_at):
         "fetched_at": fetched_at,
         "proposed_condition": rule,
         "parser_version": RULE_VERSION,
+        "language": language_hint(quote),
+        "review_tags": review_tags(quote),
         "review_requirements": ["scheme identity", "current official rule", "AND/OR and exceptions",
                                 "units and applicant definition", "geographic applicability"],
     }
@@ -188,7 +196,8 @@ def inspect_page(url, page_targets, fetcher=fetch_official_page):
         # Limit evidence per page; never treat truncation as a complete rule.
         if len(evidence) >= 20:
             break
-        evidence.append({"section": heading, "quote": quote[:500], "truncated": len(quote) > 500})
+        evidence.append({"section": heading, "quote": quote[:500], "truncated": len(quote) > 500,
+                         "language": language_hint(quote), "review_tags": review_tags(quote)})
         if len(quote) <= 500:
             for rule in parse_candidate_rules(quote):
                 proposal = _proposal(target, final_url, quote, heading, rule, content_hash, fetched_at)
@@ -197,19 +206,200 @@ def inspect_page(url, page_targets, fetcher=fetch_official_page):
     return dict(base, status=status, evidence=evidence, proposals=list(proposals.values()))
 
 
-def build_review(feed, curated, day, curated_limit=8, discovery_limit=24, fetcher=fetch_official_page):
+
+def _pdf_title_lines(pages):
+    """Exact title candidates only, from the first two pages' initial lines."""
+    titles = []
+    for page in pages[:2]:
+        lines = [normalize_text(line) for line in page.splitlines() if line.strip()][:18]
+        for index in range(len(lines)):
+            for width in (1, 2, 3):
+                fragment = " ".join(lines[index:index + width])
+                if len(fragment) > 220:
+                    continue
+                titles.append(fragment)
+                stripped = re.sub(
+                    r"^(?:operational guidelines for|guidelines for|scheme guidelines for)\s+",
+                    "", fragment, flags=re.I,
+                )
+                if stripped != fragment:
+                    titles.append(stripped)
+    return list(dict.fromkeys(titles))
+
+
+def _pdf_heading(line):
+    return re.sub(r"^\d+(?:\.\d+)*[.)]?\s+", "", normalize_text(line))
+
+
+def _pdf_blocks(page):
+    """Read explicitly headed eligibility paragraphs; never flow across pages.
+
+    Only the first block per explicit heading is captured. An inline label
+    is also accepted. Layout ambiguities are deliberately left to review.
+    """
+    heading, parts = None, []
+    for line in page.splitlines():
+        cleaned = _pdf_heading(line)
+        inline = cleaned.split(":", 1)
+        explicit = _positive_section(cleaned) or (len(inline) == 2 and _positive_section(inline[0]))
+        if explicit:
+            if heading and parts:
+                yield heading, " ".join(parts)
+            heading = inline[0] if len(inline) == 2 else cleaned
+            parts = [normalize_text(inline[1])] if len(inline) == 2 and inline[1].strip() else []
+            continue
+        if heading:
+            if not cleaned:
+                if parts:
+                    yield heading, " ".join(parts)
+                    heading, parts = None, []
+                continue
+            if re.match(r"^\s*\d+(?:\.\d+)+[.)]?\s+", line) or unicode_key(cleaned) in {
+                "benefits", "application process", "documents required", "exclusions",
+                "implementation", "लाभ", "आवेदन प्रक्रिया", "आवश्यक दस्तावेज", "अपात्रता",
+            }:
+                if parts:
+                    yield heading, " ".join(parts)
+                heading, parts = None, []
+                continue
+            # Do not strip numbered list content from the source quote.
+            parts.append(normalize_text(line))
+    if heading and parts:
+        yield heading, " ".join(parts)
+
+
+
+def _pdf_context_evidence(pages, limit=12):
+    """Surface nearby mentions on identified PDFs without proposing a condition.
+
+    A document can cover many sub-schemes; context mentions are specifically
+    not eligibility conditions for the target scheme. Prefer explicit numeric
+    or criteria wording, retain physical page references and exact snippets.
+    """
+    candidates = []
+    for number, page in enumerate(pages, start=1):
+        lines = page.splitlines()
+        digest = hashlib.sha256(page.encode()).hexdigest()
+        for index, raw in enumerate(lines):
+            line = normalize_text(raw)
+            if not (re.search(r"\b(?:eligibility|eligible|ineligible)\b", line, re.I)
+                    or "पात्रता" in line or "पात्र लाभार्थी" in line):
+                continue
+            # Include consecutive surrounding lines, not another page.
+            quote = line
+            for continuation in lines[index + 1:index + 3]:
+                if not continuation.strip():
+                    break
+                quote += " " + normalize_text(continuation)
+            if quote == line and _positive_section(_pdf_heading(line)):
+                continue
+            priority = 0 if (re.search(r"\b(?:eligible age|age limit|income|eligibility criteria)\b", quote, re.I)
+                             or "आयु" in quote or "आय सीमा" in quote) else 1
+            candidates.append((priority, number, index, {
+                "section": "Eligibility mention (context only)", "page_number": number,
+                "quote": quote[:500], "truncated": len(quote) > 500,
+                "page_sha256": digest, "language": language_hint(quote),
+                "review_tags": review_tags(quote), "context_only": True,
+            }))
+    result, seen = [], set()
+    for _, _, _, item in sorted(candidates, key=lambda value: value[:3]):
+        key = item["page_number"], item["quote"]
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(item)
+        if len(result) >= limit:
+            break
+    return result
+
+
+def inspect_pdf(url, page_targets, reader=pdf_document):
+    try:
+        document = reader(url)
+        final = document["url"]
+        if not _target_url(final) or urlsplit(final).hostname != urlsplit(url).hostname:
+            raise ValueError("Invalid PDF identity")
+        pages = document["pages"]
+        scanned = not any(page.strip() for page in pages)
+        if scanned:
+            return {"url": final, "status": "PDF_TEXT_UNAVAILABLE", "media_type": "pdf",
+                    "targets": page_targets, "proposals": [], "evidence": []}
+        titles = _pdf_title_lines(pages)
+        matches = [target for target in page_targets if _title_matches(target["name"], titles)]
+        identities = {target["identity"] for target in matches}
+        fetched = datetime.now(timezone.utc).isoformat()
+        base = {"url": final, "targets": page_targets, "media_type": "pdf",
+                "document_sha256": document["document_sha256"], "fetched_at": fetched,
+                "pages_scanned": len(pages), "page_limit": document["page_limit"]}
+        if len(identities) != 1:
+            return dict(base, status="TITLE_UNCONFIRMED", evidence=[], proposals=[])
+        target = matches[0]
+        base["matched_title_lines"] = [line for line in titles if _title_matches(target["name"], [line])][:3]
+        evidence, proposals = [], {}
+        for number, page in enumerate(pages, start=1):
+            digest = hashlib.sha256(page.encode()).hexdigest()
+            for heading, quote in _pdf_blocks(page):
+                if len(evidence) >= 30:
+                    break
+                evidence.append({"section": heading, "page_number": number,
+                                 "quote": quote[:500], "truncated": len(quote) > 500,
+                                 "page_sha256": digest, "language": language_hint(quote),
+                                 "review_tags": review_tags(quote)})
+                if len(quote) <= 500:
+                    for rule in parse_candidate_rules(quote):
+                        proposal = _proposal(target, final, quote, heading, rule, digest, fetched)
+                        # Same rule text on two pages must retain distinct evidence locations.
+                        proposal["proposal_id"] = hashlib.sha256(
+                            f'{proposal["proposal_id"]}:{number}'.encode()).hexdigest()[:24]
+                        proposal.update(page_number=number, media_type="pdf",
+                                        document_sha256=document["document_sha256"])
+                        proposals[proposal["proposal_id"]] = proposal
+            if len(evidence) >= 30:
+                break
+        if not evidence:
+            context = _pdf_context_evidence(pages)
+            if context:
+                return dict(base, status="CONTEXT_EVIDENCE_ONLY", evidence=context, proposals=[])
+        status = "PROPOSALS" if proposals else "EVIDENCE_ONLY" if evidence else "NO_ELIGIBILITY_SECTION"
+        return dict(base, status=status, evidence=evidence, proposals=list(proposals.values()))
+    except Exception as exc:
+        return {"url": url, "media_type": "pdf", "status": "FETCH_FAILED",
+                "failure_type": type(exc).__name__, "targets": page_targets,
+                "proposals": [], "evidence": []}
+
+
+def select_media_batch(grouped, count, day, reserved_pdf):
+    """Reserve part of the same total budget for PDF sources, with HTML fallback."""
+    pdfs = {url: rows for url, rows in grouped.items() if is_pdf_url(url)}
+    html = {url: rows for url, rows in grouped.items() if not is_pdf_url(url)}
+    chosen = select_batch(pdfs, min(reserved_pdf, max(1, count // 2), count), day)
+    chosen += select_batch(html, count - len(chosen), day)
+    if len(chosen) < count:
+        remaining = {url: rows for url, rows in pdfs.items() if url not in {u for u, _ in chosen}}
+        chosen += select_batch(remaining, count - len(chosen), day)
+    return chosen
+
+
+def build_review(feed, curated, day, curated_limit=8, discovery_limit=24,
+                 fetcher=fetch_official_page, pdf_reader=pdf_document):
     if not 0 <= curated_limit <= 12 or not 0 <= discovery_limit <= 48:
         raise ValueError("Review fetch budget exceeded")
     primary, other = targets(feed, curated)
-    batch = select_batch(primary, curated_limit, day) + select_batch(other, discovery_limit, day)
+    batch = select_media_batch(primary, curated_limit, day, 4) + select_media_batch(other, discovery_limit, day, 4)
+    def inspect(pair):
+        return inspect_pdf(*pair, reader=pdf_reader) if is_pdf_url(pair[0]) else inspect_page(*pair, fetcher=fetcher)
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        pages = list(pool.map(lambda pair: inspect_page(*pair, fetcher=fetcher), batch))
+        pages = list(pool.map(inspect, batch))
     outcomes = Counter(page["status"] for page in pages)
     proposals = [proposal for page in pages for proposal in page["proposals"]]
     return {
         "status": "REVIEW_ONLY", "day": day.isoformat(),
         "stats": {"curated_urls": len(primary), "discovery_urls": len(other),
-                  "selected_urls": len(batch), "outcomes": dict(outcomes),
+                  "selected_urls": len(batch), "pdf_urls": sum(is_pdf_url(url) for url, _ in batch),
+                  "pdf_pages_scanned": sum(page.get("pages_scanned", 0) for page in pages),
+                  "evidence_languages": dict(Counter(e["language"] for page in pages for e in page["evidence"])),
+                  "context_only_blocks": sum(bool(e.get("context_only")) for page in pages for e in page["evidence"]),
+                  "outcomes": dict(outcomes),
                   "proposals": len(proposals), "evidence_blocks": sum(len(page["evidence"]) for page in pages),
                   "auto_activated": 0},
         "pages": pages,
