@@ -121,3 +121,22 @@ def test_beneficiary_section_preserves_long_or_contextual_evidence_without_guess
     assert result["proposals"] == []
     assert result["evidence"][1]["truncated"] is True
     assert len(result["evidence"][1]["quote"]) == 500
+
+def test_watch_existing_rules_respects_budget_and_does_not_activate():
+    watch_url = "https://dept.gov.in/reviewed"
+    curated = [
+        {"scheme_id": "S1", "name": "Example Scheme", "status": "active", "official_source": URL},
+        {"scheme_id": "S2", "name": "Example Scheme", "status": "active",
+         "official_source": watch_url, "eligibility_criteria": [
+             {"field": "age", "source_reference_id": "verified-source"}
+         ], "source_references": [{"source_id": "verified-source", "url": watch_url}]},
+    ]
+    result = build_review({"items": []}, curated, date(2026, 12, 25), 2, 0,
+                          lambda url: (PAGE, url), watch_limit=1)
+    assert result["stats"]["selected_urls"] == 2
+    assert result["stats"]["reviewed_watch_selected"] == 1
+    watched = next(p for p in result["pages"] if p["url"] == watch_url)
+    assert watched["targets"][0]["watch_existing_rules"] is True
+    assert watched["proposals"] and result["stats"]["auto_activated"] == 0
+    with pytest.raises(ValueError):
+        build_review({"items": []}, curated, date(2026, 12, 25), 1, 0, watch_limit=2)
