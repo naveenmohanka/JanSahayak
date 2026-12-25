@@ -129,7 +129,7 @@ internal fun NormalizedEligibilityForm(
 }
 
 @Composable
-private fun EligibilityInput(
+internal fun EligibilityInput(
     field: EligibilityField, answer: String, hindi: Boolean, enabled: Boolean, setAnswer: (String) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
