@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5544db3328ac870d546cc45e17aa170177633ea2
+          ref: 8bb1e222483cc4b12bb451fee0b94ab7e1d38d67
           persist-credentials: false
       - name: Read public scheme index
         run: python3 scripts/collect_indexes.py
@@ -25,3 +25,18 @@ jobs:
           path: scheme-review.json
           if-no-files-found: error
           retention-days: 30
+      - name: Prepare database importer
+        if: always() && hashFiles('scheme-review.json') != ''
+        run: |
+          python3 -m venv .ingest
+          .ingest/bin/python -m pip install 'psycopg[binary]>=3.2,<4'
+      - name: Persist candidates when the importer connection is configured
+        if: always() && hashFiles('scheme-review.json') != ''
+        env:
+          CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+        run: |
+          if [ -z "$CATALOGUE_INGEST_URL" ]; then
+            echo "Database import disabled. Review the uploaded artifact."
+            exit 0
+          fi
+          .ingest/bin/python -m scripts.import_catalogue --report scheme-review.json
