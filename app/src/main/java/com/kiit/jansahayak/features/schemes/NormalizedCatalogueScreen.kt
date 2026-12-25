@@ -56,6 +56,7 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<NormalizedSchemeDto?>(null) }
     var filtersOpen by remember { mutableStateOf(false) }
+    var recommend by remember { mutableStateOf(false) }
 
     fun search() {
         applied = draft
@@ -75,6 +76,10 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
             failed = true
         }
     }
+    if (recommend) {
+        ProfileRecommendationsScreen(hindi, api) { recommend = false }
+        return
+    }
     BackHandler(selected != null) { selected = null }
     val detail = selected
     if (detail != null) {
@@ -86,6 +91,9 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(if (hindi) "योजना सूची" else "Scheme catalogue", style = MaterialTheme.typography.titleLarge)
             TextButton(onClick = close) { Text(if (hindi) "बंद करें" else "Close") }
+        }
+        Button(onClick = { recommend = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (hindi) "मेरे लिए योजनाएँ" else "Schemes for me")
         }
         OutlinedTextField(draft.query, { draft = draft.copy(query = it) },
             label = { Text(if (hindi) "योजना खोजें" else "Keyword") },
