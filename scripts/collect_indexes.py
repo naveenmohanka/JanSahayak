@@ -2,12 +2,15 @@
 import hashlib
 import json
 import re
+import socket
+import ssl
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from time import monotonic
 from urllib.parse import urljoin, urlsplit
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 from regional_indexes import RAJ, REGIONS, regional_rows
@@ -484,12 +487,39 @@ def fetch(url, endpoint):
     return list(found.values()), skipped
 
 
+def classify_failure(exc):
+    """Map source fetch failures to stable, reviewable categories."""
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return "timeout"
+    if isinstance(exc, ssl.SSLError):
+        return "tls_error"
+    if isinstance(exc, HTTPError):
+        return "rate_limited" if exc.code == 429 else "unavailable"
+    if isinstance(exc, URLError):
+        return classify_failure(exc.reason)
+    if isinstance(exc, UnicodeDecodeError):
+        return "parsing_failure"
+    if isinstance(exc, ValueError):
+        message = str(exc).casefold()
+        if "no recognized" in message or "no dbt records" in message or "no benefit titles" in message:
+            return "changed_html"
+        if "unexpected redirect" in message:
+            return "unavailable"
+        return "parsing_failure"
+    if isinstance(exc, EOFError):
+        return "unavailable"
+    if isinstance(exc, OSError):
+        return "unavailable"
+    return "unknown"
+
+
 def collect_source(url):
     report = dict(source=url, collected_at=datetime.now(timezone.utc).isoformat())
     endpoints = (CENTRAL_ALT, CENTRAL) if url == CENTRAL else (url,)
     if url == RAJ:
         endpoints = (url, url)
     errors = []
+    caught = []
     for endpoint in endpoints:
         try:
             rows, skipped = fetch(url, endpoint)
@@ -498,8 +528,9 @@ def collect_source(url):
             print(endpoint, len(rows), "candidates")
             return report
         except (OSError, ValueError, EOFError) as exc:
-            errors.append(f"{type(exc).__name__} {str(exc)[:150]}")
-    report.update(error=" | ".join(errors), count=0)
+            caught.append(exc)
+            errors.append(f"{classify_failure(exc)}: {type(exc).__name__} {str(exc)[:150]}")
+    report.update(error=" | ".join(errors), failure_types=sorted({classify_failure(exc) for exc in caught}), count=0)
     print(f"::warning::Unavailable {url} - {report['error']}")
     return report
 
