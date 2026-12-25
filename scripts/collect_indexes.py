@@ -10,6 +10,7 @@ from time import monotonic
 from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
 
+from regional_indexes import REGIONS, regional_rows
 from national_budget import BUDGET, read_budget
 from collect_bihar_dbt import SOURCE, LIMIT, collect
 
@@ -450,6 +451,8 @@ def fetch_page(url, endpoint):
     html = data.decode("utf-8-sig")
     if url == SOURCE:
         return collect(html), set()
+    if url in REGIONS:
+        return (regional_rows(url, html), None), set()
     parser = Index(url)
     parser.feed(html)
     parser.close()
@@ -501,7 +504,7 @@ def collect_source(url):
 
 def main():
     with ThreadPoolExecutor(max_workers=5) as pool:
-        reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, KERALA, MSME, *DISTRICTS, *BUDGET)))
+        reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, KERALA, MSME, *DISTRICTS, *REGIONS, *BUDGET)))
     Path("scheme-review.json").write_text(
         json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")
     if not any(r["count"] for r in reports):
