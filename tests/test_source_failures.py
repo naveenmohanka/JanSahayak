@@ -7,6 +7,7 @@ import ssl
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collect_indexes import classify_failure
+from regional_indexes import RAJ_INTEGRATED, regional_rows
 
 
 def test_classifies_timeout_and_tls_failures():
@@ -30,3 +31,15 @@ def test_classifies_changed_html_and_parse_errors():
 
 def test_classifies_redirect_as_unavailable():
     assert classify_failure(ValueError("Unexpected redirect")) == "unavailable"
+
+def test_parses_official_rajasthan_jan_aadhaar_scheme_table():
+    html = """
+    <table>
+      <tr><td>S.No</td><td>Department Name</td><td>Scheme Name</td></tr>
+      <tr><td>1</td><td>AGRICULTURE DEPARTMENT</td><td>Establishment Of Vermi Compost Unit</td></tr>
+    </table>
+    """
+    rows = regional_rows(RAJ_INTEGRATED, html)
+    assert len(rows) == 1
+    assert rows[0]["name"] == "Establishment Of Vermi Compost Unit"
+    assert rows[0]["department"] == "AGRICULTURE DEPARTMENT"
