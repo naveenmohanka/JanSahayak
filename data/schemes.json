@@ -506,7 +506,64 @@
             "Eligible accounts may be used for Direct Benefit Transfer; linked insurance, pension and credit services have separate eligibility and terms."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "pmjdy-dfs-account-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Households without a bank account may open a basic account; applicants must meet the bank's identity and account-opening requirements.",
+                "conditions": [
+                    {
+                        "condition_id": "has-existing-basic-bank-account",
+                        "field": "has_existing_basic_bank_account",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant does not already have a basic bank account for the account-opening purpose.",
+                        "source_reference_id": "pmjdy-dfs-account-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "can-complete-bank-kyc",
+                        "field": "can_complete_bank_kyc",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant can complete the applicable bank KYC process.",
+                        "source_reference_id": "pmjdy-dfs-account-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "pmjdy-dfs-account-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Households without a bank account may open a basic account; applicants must meet the bank's identity and account-opening requirements.",
+                "conditions": [
+                    {
+                        "condition_id": "has-existing-basic-bank-account",
+                        "field": "has_existing_basic_bank_account",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant does not already have a basic bank account for the account-opening purpose.",
+                        "source_reference_id": "pmjdy-dfs-account-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "can-complete-bank-kyc",
+                        "field": "can_complete_bank_kyc",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant can complete the applicable bank KYC process.",
+                        "source_reference_id": "pmjdy-dfs-account-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [],
         "required_document_details": [],
         "application_url": "https://www.pmjdy.gov.in/scheme",
@@ -542,6 +599,13 @@
                 "source_name": "Pradhan Mantri Jan-Dhan Yojana — Department of Financial Services",
                 "url": "https://www.pmjdy.gov.in/scheme",
                 "verified_on": "2026-12-24"
+            },
+            {
+                "source_id": "pmjdy-dfs-account-eligibility",
+                "field": "eligibility",
+                "source_name": "Department of Financial Services PMJDY scheme overview",
+                "url": "https://financialservices.gov.in/beta/en/pmjdy",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-24",
@@ -567,7 +631,104 @@
             "The official PMUY site describes a first refill and stove for beneficiaries; current connection terms should be confirmed with the LPG distributor."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "pmuy-official-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Adult woman in a poor household without another household LPG connection.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "pmuy-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "gender",
+                        "field": "gender",
+                        "operator": "eq",
+                        "value": "female",
+                        "description": "Applicant is a woman.",
+                        "source_reference_id": "pmuy-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "household-has-lpg-connection",
+                        "field": "household_has_lpg_connection",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "No other household member has an LPG connection.",
+                        "source_reference_id": "pmuy-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pmuy-deprivation-eligible",
+                        "field": "pmuy_deprivation_eligible",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant meets a prescribed poor-household category or deprivation declaration.",
+                        "source_reference_id": "pmuy-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "pmuy-official-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Adult woman in a poor household without another household LPG connection.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "pmuy-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "gender",
+                        "field": "gender",
+                        "operator": "eq",
+                        "value": "female",
+                        "description": "Applicant is a woman.",
+                        "source_reference_id": "pmuy-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "household-has-lpg-connection",
+                        "field": "household_has_lpg_connection",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "No other household member has an LPG connection.",
+                        "source_reference_id": "pmuy-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pmuy-deprivation-eligible",
+                        "field": "pmuy_deprivation_eligible",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant meets a prescribed poor-household category or deprivation declaration.",
+                        "source_reference_id": "pmuy-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [
             "KYC application form",
             "Applicant Aadhaar",
@@ -667,6 +828,13 @@
                 "source_name": "PMUY — About",
                 "url": "https://pmuy.gov.in/about.html",
                 "verified_on": "2026-12-24"
+            },
+            {
+                "source_id": "pmuy-official-eligibility",
+                "field": "eligibility",
+                "source_name": "PMUY Ujjwala 2.0 eligibility",
+                "url": "https://pmuy.gov.in/ujjwala2.html",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-24",
@@ -761,7 +929,124 @@
             "The Central Government matches the prescribed subscriber contribution; a spouse family pension may apply under the scheme rules."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "pm-sym-official-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Unorganised worker aged 18–40 with monthly income up to ₹15,000 and no specified social-security coverage.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Entry age is at least 18 years.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 40,
+                        "description": "Entry age is at most 40 years.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "monthly-income",
+                        "field": "monthly_income",
+                        "operator": "lte",
+                        "value": 15000,
+                        "description": "Monthly income is ₹15,000 or less.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "unorganised-worker",
+                        "field": "unorganised_worker",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is an unorganised worker.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "covered-by-nps-epfo-esic",
+                        "field": "covered_by_nps_epfo_esic",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant is not covered by NPS, EPFO or ESIC.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "pm-sym-official-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Unorganised worker aged 18–40 with monthly income up to ₹15,000 and no specified social-security coverage.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Entry age is at least 18 years.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 40,
+                        "description": "Entry age is at most 40 years.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "monthly-income",
+                        "field": "monthly_income",
+                        "operator": "lte",
+                        "value": 15000,
+                        "description": "Monthly income is ₹15,000 or less.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "unorganised-worker",
+                        "field": "unorganised_worker",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is an unorganised worker.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "covered-by-nps-epfo-esic",
+                        "field": "covered_by_nps_epfo_esic",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant is not covered by NPS, EPFO or ESIC.",
+                        "source_reference_id": "pm-sym-official-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [
             "Aadhaar number",
             "Savings bank or Jan-Dhan account details",
@@ -802,6 +1087,13 @@
                 "source_name": "PM Shram Yogi Maan-dhan — Ministry of Labour and Employment",
                 "url": "https://www.labour.gov.in/offerings/schemes-and-services/details/pm-sym-QTOzATMtQWa",
                 "verified_on": "2026-12-24"
+            },
+            {
+                "source_id": "pm-sym-official-eligibility",
+                "field": "eligibility",
+                "source_name": "Ministry of Labour and Employment PM-SYM eligibility",
+                "url": "https://www.labour.gov.in/offerings/schemes-and-services/details/pm-sym-QTOzATMtQWa",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-24",
@@ -826,7 +1118,56 @@
             "The scheme's current phase targets additional eligible rural households; unit assistance and process depend on location and current government instructions."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "pmayg-rural-guidelines-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Rural houseless household or household in a qualifying kutcha dwelling, included in the official SECC/Awaas+ selection list and verified through Gram Sabha process.",
+                "conditions": [
+                    {
+                        "condition_id": "residence-type",
+                        "field": "residence_type",
+                        "operator": "eq",
+                        "value": "rural",
+                        "description": "Household is in a rural area.",
+                        "source_reference_id": "pmayg-rural-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pmayg-housing-deprivation-qualifies",
+                        "field": "pmayg_housing_deprivation_qualifies",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Household is houseless or has a qualifying zero, one or two-room kutcha dwelling under the scheme criteria.",
+                        "source_reference_id": "pmayg-rural-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pmayg-in-secc-or-awasplus-list",
+                        "field": "pmayg_in_secc_or_awasplus_list",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Household appears on an eligible SECC/Permanent Wait List or finalized Awaas+ list.",
+                        "source_reference_id": "pmayg-rural-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pmayg-gram-sabha-verified",
+                        "field": "pmayg_gram_sabha_verified",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Household has passed the required local verification.",
+                        "source_reference_id": "pmayg-rural-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [],
         "required_document_details": [],
         "application_url": "https://pmayg.dord.gov.in/",
@@ -871,6 +1212,13 @@
                 "source_name": "PMAY-G implementation and beneficiary identification — Ministry of Rural Development / PIB",
                 "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2155680&lang=2&reg=48",
                 "verified_on": "2026-12-24"
+            },
+            {
+                "source_id": "pmayg-rural-guidelines",
+                "field": "eligibility",
+                "source_name": "Ministry of Rural Development PMAY-G eligibility and selection guidelines",
+                "url": "https://rural.gov.in/sites/default/files/PMAY-G_Suo_moto_disclosure_27012022_0.pdf",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-24",
@@ -896,7 +1244,144 @@
             "Specific benefits and loan sanction depend on registration, verification, training and the applicable scheme stage."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "pmvishwakarma-guidelines-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Adult self-employed artisan in a notified trade, subject to family, government-service and recent-loan exclusions.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pm-vishwakarma-notified-trade",
+                        "field": "pm_vishwakarma_notified_trade",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant currently works in one of the 18 notified trades.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "self-employed-unorganised-artisan",
+                        "field": "self_employed_unorganised_artisan",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant works on a self-employed basis in the unorganised sector.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "government-employee-or-family",
+                        "field": "government_employee_or_family",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant and family are not disqualified government employees/family members.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "family-member-already-registered-pm-vishwakarma",
+                        "field": "family_member_already_registered_pm_vishwakarma",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "No other member of the defined family is registered.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "recent-similar-self-employment-scheme-loan",
+                        "field": "recent_similar_self_employment_scheme_loan",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "No disqualifying similar government self-employment loan was taken in the last five years, except fully repaid MUDRA/SVANidhi loans.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "pmvishwakarma-guidelines-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Adult self-employed artisan in a notified trade, subject to family, government-service and recent-loan exclusions.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pm-vishwakarma-notified-trade",
+                        "field": "pm_vishwakarma_notified_trade",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant currently works in one of the 18 notified trades.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "self-employed-unorganised-artisan",
+                        "field": "self_employed_unorganised_artisan",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant works on a self-employed basis in the unorganised sector.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "government-employee-or-family",
+                        "field": "government_employee_or_family",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant and family are not disqualified government employees/family members.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "family-member-already-registered-pm-vishwakarma",
+                        "field": "family_member_already_registered_pm_vishwakarma",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "No other member of the defined family is registered.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "recent-similar-self-employment-scheme-loan",
+                        "field": "recent_similar_self_employment_scheme_loan",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "No disqualifying similar government self-employment loan was taken in the last five years, except fully repaid MUDRA/SVANidhi loans.",
+                        "source_reference_id": "pmvishwakarma-guidelines",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [],
         "required_document_details": [],
         "application_url": "https://pmvishwakarma.gov.in/",
@@ -948,6 +1433,13 @@
                 "source_name": "PM Vishwakarma scheme information — Press Information Bureau",
                 "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=159998&id=159998&lang=1&reg=1",
                 "verified_on": "2026-12-24"
+            },
+            {
+                "source_id": "pmvishwakarma-guidelines",
+                "field": "eligibility",
+                "source_name": "PM Vishwakarma Scheme Guidelines, eligibility section",
+                "url": "https://www.dcmsme.gov.in/PMV-Ebook/PMV.pdf",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-24",
@@ -973,7 +1465,104 @@
             "The spouse and nominee may receive the benefits described in the current APY rules after the subscriber's death."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "apy-pfrda-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "New subscriber is an Indian citizen aged 18–40, has a savings account and is not or has not been an income-tax payer.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "apy-pfrda-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 40,
+                        "description": "Applicant is at most 40 years old.",
+                        "source_reference_id": "apy-pfrda-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "has-bank-or-post-office-savings-account",
+                        "field": "has_bank_or_post_office_savings_account",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant has a bank or post-office savings account.",
+                        "source_reference_id": "apy-pfrda-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "is-or-was-income-tax-payer",
+                        "field": "is_or_was_income_tax_payer",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant is not and has not been an income-tax payer as of application.",
+                        "source_reference_id": "apy-pfrda-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "apy-pfrda-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "New subscriber is an Indian citizen aged 18–40, has a savings account and is not or has not been an income-tax payer.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "apy-pfrda-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 40,
+                        "description": "Applicant is at most 40 years old.",
+                        "source_reference_id": "apy-pfrda-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "has-bank-or-post-office-savings-account",
+                        "field": "has_bank_or_post_office_savings_account",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant has a bank or post-office savings account.",
+                        "source_reference_id": "apy-pfrda-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "is-or-was-income-tax-payer",
+                        "field": "is_or_was_income_tax_payer",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant is not and has not been an income-tax payer as of application.",
+                        "source_reference_id": "apy-pfrda-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [
             "Savings bank or post office savings account details",
             "APY registration form"
@@ -1028,6 +1617,13 @@
                 "source_name": "Atal Pension Yojana FAQs — PFRDA",
                 "url": "https://pfrda.org.in/w/faqs/atal-pension-yojana",
                 "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "apy-pfrda-eligibility",
+                "field": "eligibility",
+                "source_name": "PFRDA APY eligibility FAQ",
+                "url": "https://pfrda.org.in/en/web/pfrda/schemes/atal-pension-yojana-apy",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-25",
@@ -1053,7 +1649,84 @@
             "Enrollment requires the account holder's consent for premium auto-debit; the applicable premium and policy dates should be confirmed with the participating bank or post office."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "pmjjby-rules-2022-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Individual account holder of a participating bank or post office, aged 18–50.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "pmjjby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 50,
+                        "description": "Applicant is at most 50 years old for joining.",
+                        "source_reference_id": "pmjjby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "has-participating-bank-or-post-office-account",
+                        "field": "has_participating_bank_or_post_office_account",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an individual account at a participating bank or post office.",
+                        "source_reference_id": "pmjjby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "pmjjby-rules-2022-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Individual account holder of a participating bank or post office, aged 18–50.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "pmjjby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 50,
+                        "description": "Applicant is at most 50 years old for joining.",
+                        "source_reference_id": "pmjjby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "has-participating-bank-or-post-office-account",
+                        "field": "has_participating_bank_or_post_office_account",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an individual account at a participating bank or post office.",
+                        "source_reference_id": "pmjjby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [
             "Participating bank or post office account details",
             "Enrollment consent"
@@ -1108,6 +1781,13 @@
                 "source_name": "PMJJBY Revised Rules — Department of Financial Services",
                 "url": "https://jansuraksha.gov.in/Files/PMJJBY/English/Rules.pdf",
                 "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmjjby-rules-2022",
+                "field": "eligibility",
+                "source_name": "Department of Financial Services PMJJBY Rules (effective 1 June 2022)",
+                "url": "https://jansuraksha.gov.in/Files/PMJJBY/ENGLISH/Rules.pdf",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-25",
@@ -1133,7 +1813,84 @@
             "Enrollment requires the account holder's consent for premium auto-debit; confirm the current premium and cover period with the participating institution."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "pmsby-rules-2022-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Individual account holder of a participating bank or post office, aged 18–70.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "pmsby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 70,
+                        "description": "Applicant is at most 70 years old.",
+                        "source_reference_id": "pmsby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "has-participating-bank-or-post-office-account",
+                        "field": "has_participating_bank_or_post_office_account",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an individual account at a participating bank or post office.",
+                        "source_reference_id": "pmsby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "pmsby-rules-2022-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Individual account holder of a participating bank or post office, aged 18–70.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Applicant is at least 18 years old.",
+                        "source_reference_id": "pmsby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 70,
+                        "description": "Applicant is at most 70 years old.",
+                        "source_reference_id": "pmsby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "has-participating-bank-or-post-office-account",
+                        "field": "has_participating_bank_or_post_office_account",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an individual account at a participating bank or post office.",
+                        "source_reference_id": "pmsby-rules-2022",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [
             "Participating bank or post office account details",
             "Enrollment consent"
@@ -1181,6 +1938,13 @@
                 "source_name": "Jan Suraksha — Department of Financial Services",
                 "url": "https://jansuraksha.gov.in/Files/PMSBY/English/FAQ.pdf",
                 "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmsby-rules-2022",
+                "field": "eligibility",
+                "source_name": "Department of Financial Services PMSBY Rules (effective 1 June 2022)",
+                "url": "https://jansuraksha.gov.in/Files/PMSBY/ENGLISH/Rules.pdf",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-25",
@@ -1206,7 +1970,94 @@
             "The electricity bill outcome depends on the installed system, household consumption, net-metering and local DISCOM rules; the scheme does not guarantee a zero bill for every household."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "surya-ghar-mnre-guidelines-2025-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Residential electricity consumer applying for grid-connected rooftop solar through the National Portal.",
+                "conditions": [
+                    {
+                        "condition_id": "residential-electricity-consumer",
+                        "field": "residential_electricity_consumer",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a residential electricity consumer.",
+                        "source_reference_id": "surya-ghar-mnre-guidelines-2025",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "has-valid-distribution-consumer-id",
+                        "field": "has_valid_distribution_consumer_id",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant has a valid consumer account number or equivalent ID for the distribution utility.",
+                        "source_reference_id": "surya-ghar-mnre-guidelines-2025",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "rooftop-solar-grid-connected",
+                        "field": "rooftop_solar_grid_connected",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Proposed rooftop system is grid-connected and follows applicable DISCOM approvals.",
+                        "source_reference_id": "surya-ghar-mnre-guidelines-2025",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "has-rooftop-installation-permission",
+                        "field": "has_rooftop_installation_permission",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant has permission to use the roof for installation.",
+                        "source_reference_id": "surya-ghar-mnre-guidelines-2025",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "surya-ghar-mnre-guidelines-2025-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Residential electricity consumer applying for grid-connected rooftop solar through the National Portal.",
+                "conditions": [
+                    {
+                        "condition_id": "residential-electricity-consumer",
+                        "field": "residential_electricity_consumer",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a residential electricity consumer.",
+                        "source_reference_id": "surya-ghar-mnre-guidelines-2025",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "has-valid-distribution-consumer-id",
+                        "field": "has_valid_distribution_consumer_id",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant has a valid consumer account number or equivalent ID for the distribution utility.",
+                        "source_reference_id": "surya-ghar-mnre-guidelines-2025",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "rooftop-solar-grid-connected",
+                        "field": "rooftop_solar_grid_connected",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Proposed rooftop system is grid-connected and follows applicable DISCOM approvals.",
+                        "source_reference_id": "surya-ghar-mnre-guidelines-2025",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [],
         "required_document_details": [],
         "application_url": "https://pmsuryaghar.gov.in/",
@@ -1258,6 +2109,13 @@
                 "source_name": "PM-Surya Ghar scheme guidelines — Ministry of New and Renewable Energy",
                 "url": "https://mnre.gov.in/static/uploads/2025/07/5307df6a2e5fa7bdf8a5efa80a5ab29c.pdf",
                 "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "surya-ghar-mnre-guidelines-2025",
+                "field": "eligibility",
+                "source_name": "MNRE PM-Surya Ghar CFA Guidelines, eligible consumer section",
+                "url": "https://mnre.gov.in/static/uploads/2025/07/5307df6a2e5fa7bdf8a5efa80a5ab29c.pdf",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-25",
@@ -1284,7 +2142,64 @@
             "Loan approval, amount, interest support and any linked benefits depend on current scheme terms, vendor verification and the participating lender."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "svanidhi-mohua-current-faq-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Street vendor engaged in vending activity in an Urban Local Body, Census Town or peri-urban area, subject to local and lender verification.",
+                "conditions": [
+                    {
+                        "condition_id": "is-street-vendor",
+                        "field": "is_street_vendor",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is engaged in street vending activity.",
+                        "source_reference_id": "svanidhi-mohua-current-faq",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "vending-location-supported-by-ulb-or-census-town",
+                        "field": "vending_location_supported_by_ulb_or_census_town",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Vending activity is in a covered ULB, Census Town or peri-urban area.",
+                        "source_reference_id": "svanidhi-mohua-current-faq",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "svanidhi-mohua-current-faq-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Street vendor engaged in vending activity in an Urban Local Body, Census Town or peri-urban area, subject to local and lender verification.",
+                "conditions": [
+                    {
+                        "condition_id": "is-street-vendor",
+                        "field": "is_street_vendor",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is engaged in street vending activity.",
+                        "source_reference_id": "svanidhi-mohua-current-faq",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "vending-location-supported-by-ulb-or-census-town",
+                        "field": "vending_location_supported_by_ulb_or_census_town",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Vending activity is in a covered ULB, Census Town or peri-urban area.",
+                        "source_reference_id": "svanidhi-mohua-current-faq",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [],
         "required_document_details": [],
         "application_url": "https://pmsvanidhi.mohua.gov.in/",
@@ -1336,6 +2251,13 @@
                 "source_name": "Restructuring and extension of PM SVANidhi — Press Information Bureau",
                 "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2161157&lang=1&reg=1",
                 "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "svanidhi-mohua-current-faq",
+                "field": "eligibility",
+                "source_name": "Ministry of Housing and Urban Affairs PM SVANidhi applicant information",
+                "url": "https://www.mohua.gov.in/static/uploads/2026/12/73a15f595f9353a9bb686ae29243b627.pdf",
+                "verified_on": "2026-12-25"
             }
         ],
         "last_verified": "2026-12-25",
@@ -1361,7 +2283,144 @@
             "Selection is merit-based within state and stream allocations; meeting listed conditions does not guarantee selection."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "csss-moe-faq-2024-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Student above the 80th percentile in Class XII, in regular higher education, with family income at most ₹4.5 lakh and no other scholarship.",
+                "conditions": [
+                    {
+                        "condition_id": "above-80th-percentile-class-12",
+                        "field": "above_80th_percentile_class_12",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is above the 80th percentile in the relevant Class XII board stream.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pursuing-regular-higher-education",
+                        "field": "pursuing_regular_higher_education",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is pursuing a regular (not correspondence/distance) course.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "annual-family-income",
+                        "field": "annual_family_income",
+                        "operator": "lte",
+                        "value": 450000,
+                        "description": "Annual family income is at most ₹4.5 lakh.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "receives-other-scholarship-or-fee-reimbursement",
+                        "field": "receives_other_scholarship_or_fee_reimbursement",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant does not receive another scholarship or fee reimbursement.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "is-diploma-student",
+                        "field": "is_diploma_student",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant is not a diploma student.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "took-drop-after-class-12",
+                        "field": "took_drop_after_class_12",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant did not take a drop after Class XII.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "csss-moe-faq-2024-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Student above the 80th percentile in Class XII, in regular higher education, with family income at most ₹4.5 lakh and no other scholarship.",
+                "conditions": [
+                    {
+                        "condition_id": "above-80th-percentile-class-12",
+                        "field": "above_80th_percentile_class_12",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is above the 80th percentile in the relevant Class XII board stream.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pursuing-regular-higher-education",
+                        "field": "pursuing_regular_higher_education",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is pursuing a regular (not correspondence/distance) course.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "annual-family-income",
+                        "field": "annual_family_income",
+                        "operator": "lte",
+                        "value": 450000,
+                        "description": "Annual family income is at most ₹4.5 lakh.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "receives-other-scholarship-or-fee-reimbursement",
+                        "field": "receives_other_scholarship_or_fee_reimbursement",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant does not receive another scholarship or fee reimbursement.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "is-diploma-student",
+                        "field": "is_diploma_student",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant is not a diploma student.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "took-drop-after-class-12",
+                        "field": "took_drop_after_class_12",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant did not take a drop after Class XII.",
+                        "source_reference_id": "csss-moe-faq-2024",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [],
         "required_document_details": [],
         "application_url": "https://scholarships.gov.in/",
@@ -1412,6 +2471,13 @@
                 "field": "application portal and current academic-year announcements",
                 "source_name": "National Scholarship Portal",
                 "url": "https://scholarships.gov.in/student-announcements",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "csss-moe-faq-2024",
+                "field": "eligibility",
+                "source_name": "Ministry of Education PM-USP CSSS FAQ 2024–25",
+                "url": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/FAQs_PM_USP_CSSS_scheme.pdf",
                 "verified_on": "2026-12-25"
             }
         ],
@@ -1594,7 +2660,114 @@
             "The farmer and Central Government contribute to the pension fund under the prescribed shared-contribution model; the farmer's amount depends on entry age and current rules."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "pmkmy-maandhan-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Small or marginal farmer aged 18–40 with cultivable landholding up to two hectares, subject to notified exclusions.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Entry age is at least 18 years.",
+                        "source_reference_id": "pmkmy-maandhan-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 40,
+                        "description": "Entry age is at most 40 years.",
+                        "source_reference_id": "pmkmy-maandhan-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "is-small-or-marginal-farmer",
+                        "field": "is_small_or_marginal_farmer",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a small or marginal farmer.",
+                        "source_reference_id": "pmkmy-maandhan-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "cultivable-land-hectares",
+                        "field": "cultivable_land_hectares",
+                        "operator": "lte",
+                        "value": 2,
+                        "description": "Applicant's cultivable landholding is up to two hectares.",
+                        "source_reference_id": "pmkmy-maandhan-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pmkmy-excluded-under-official-criteria",
+                        "field": "pmkmy_excluded_under_official_criteria",
+                        "operator": "eq",
+                        "value": false,
+                        "description": "Applicant does not fall in any official exclusion category, including specified public posts/employment, other pension schemes and income-tax payment.",
+                        "source_reference_id": "pmkmy-maandhan-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "pmkmy-maandhan-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Small or marginal farmer aged 18–40 with cultivable landholding up to two hectares, subject to notified exclusions.",
+                "conditions": [
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "gte",
+                        "value": 18,
+                        "description": "Entry age is at least 18 years.",
+                        "source_reference_id": "pmkmy-maandhan-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age",
+                        "field": "age",
+                        "operator": "lte",
+                        "value": 40,
+                        "description": "Entry age is at most 40 years.",
+                        "source_reference_id": "pmkmy-maandhan-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "is-small-or-marginal-farmer",
+                        "field": "is_small_or_marginal_farmer",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a small or marginal farmer.",
+                        "source_reference_id": "pmkmy-maandhan-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "cultivable-land-hectares",
+                        "field": "cultivable_land_hectares",
+                        "operator": "lte",
+                        "value": 2,
+                        "description": "Applicant's cultivable landholding is up to two hectares.",
+                        "source_reference_id": "pmkmy-maandhan-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            }
+        ],
         "required_documents": [
             "Aadhaar details",
             "Bank account details",
@@ -1649,6 +2822,13 @@
                 "field": "eligibility, enrollment and contributions",
                 "source_name": "PM-KMY Operational Guidelines — PM-KISAN",
                 "url": "https://www.pmkisan.gov.in/Documents/PM-KMY%20-%20Operational%20Guidelines.pdf",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmkmy-maandhan-eligibility",
+                "field": "eligibility",
+                "source_name": "PM-KMY official scheme eligibility",
+                "url": "https://pmkisan.gov.in/Documents/PMKMYFAQs.pdf",
                 "verified_on": "2026-12-25"
             }
         ],
@@ -1831,7 +3011,260 @@
             "Payments are made through the prescribed DBT route after registration, required health checks and child immunisation milestones are verified."
         ],
         "eligibility_criteria": [],
-        "eligibility_rule_groups": [],
+        "eligibility_rule_groups": [
+            {
+                "group_id": "pmmvy-wcd-current-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Pregnant or lactating woman in the specified age range who meets at least one listed disadvantaged-category criterion.",
+                "conditions": [
+                    {
+                        "condition_id": "age-at-childbirth-months",
+                        "field": "age_at_childbirth_months",
+                        "operator": "gte",
+                        "value": 223,
+                        "description": "Beneficiary is at least 18 years and 7 months at childbirth.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age-at-childbirth-months",
+                        "field": "age_at_childbirth_months",
+                        "operator": "lt",
+                        "value": 660,
+                        "description": "Beneficiary is younger than 55 years at childbirth.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pregnant-or-lactating",
+                        "field": "pregnant_or_lactating",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is pregnant or lactating.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "pmmvy-wcd-listed-category",
+                "rule_type": "inclusion",
+                "operator": "any",
+                "description": "At least one current PMMVY disadvantaged-category criterion applies.",
+                "conditions": [
+                    {
+                        "condition_id": "social-category-sc-or-st",
+                        "field": "social_category_sc_or_st",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant belongs to SC or ST.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "disability-percent-at-least-40",
+                        "field": "disability_percent_at_least_40",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant has a disability of at least 40 percent.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "holds-bpl-ration-card",
+                        "field": "holds_bpl_ration_card",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds a BPL ration card.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "is-pmjay-beneficiary",
+                        "field": "is_pmjay_beneficiary",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a PM-JAY beneficiary.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "holds-eshram-card",
+                        "field": "holds_eshram_card",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an e-Shram card.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "is-pm-kisan-beneficiary",
+                        "field": "is_pm_kisan_beneficiary",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a woman farmer and PM-KISAN beneficiary.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "holds-mgnrega-job-card",
+                        "field": "holds_mgnrega_job_card",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an MGNREGA job card.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "annual-family-income",
+                        "field": "annual_family_income",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant's net family income is below ₹8 lakh.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "is-pregnant-or-lactating-aww-awh-asha",
+                        "field": "is_pregnant_or_lactating_aww_awh_asha",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a pregnant/lactating AWW, AWH or ASHA.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "holds-nfsa-ration-card",
+                        "field": "holds_nfsa_ration_card",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an NFSA ration card.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    }
+                ]
+            },
+            {
+                "group_id": "pmmvy-wcd-current-eligibility-starter-rule",
+                "rule_type": "inclusion",
+                "operator": "all",
+                "description": "Pregnant or lactating woman in the specified age range who meets at least one listed disadvantaged-category criterion.",
+                "conditions": [
+                    {
+                        "condition_id": "age-at-childbirth-years",
+                        "field": "age_at_childbirth_years",
+                        "operator": "gte",
+                        "value": 18.58,
+                        "description": "Beneficiary is at least 18 years and 7 months at childbirth.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "age-at-childbirth-years",
+                        "field": "age_at_childbirth_years",
+                        "operator": "lte",
+                        "value": 55,
+                        "description": "Beneficiary is no older than 55 years at childbirth.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    },
+                    {
+                        "condition_id": "pregnant-or-lactating",
+                        "field": "pregnant_or_lactating",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is pregnant or lactating.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility",
+                        "evaluation_mode": "automatic",
+                        "rule_type": "inclusion"
+                    }
+                ]
+            },
+            {
+                "group_id": "pmmvy-wcd-listed-category",
+                "rule_type": "inclusion",
+                "operator": "any",
+                "description": "At least one current PMMVY disadvantaged-category criterion applies.",
+                "conditions": [
+                    {
+                        "condition_id": "social-category-sc-or-st",
+                        "field": "social_category_sc_or_st",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant belongs to SC or ST.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "disability-percent-at-least-40",
+                        "field": "disability_percent_at_least_40",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant has a disability of at least 40 percent.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "holds-bpl-ration-card",
+                        "field": "holds_bpl_ration_card",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds a BPL ration card.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "is-pmjay-beneficiary",
+                        "field": "is_pmjay_beneficiary",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a PM-JAY beneficiary.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "holds-eshram-card",
+                        "field": "holds_eshram_card",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an e-Shram card.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "is-pm-kisan-beneficiary",
+                        "field": "is_pm_kisan_beneficiary",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a woman farmer and PM-KISAN beneficiary.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "holds-mgnrega-job-card",
+                        "field": "holds_mgnrega_job_card",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an MGNREGA job card.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "annual-family-income-under-8-lakh",
+                        "field": "annual_family_income",
+                        "operator": "lt",
+                        "value": 800000,
+                        "description": "Applicant's net family income is below ₹8 lakh.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "is-pregnant-or-lactating-aww-awh-asha",
+                        "field": "is_pregnant_or_lactating_aww_awh_asha",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant is a pregnant/lactating AWW, AWH or ASHA.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    },
+                    {
+                        "condition_id": "holds-nfsa-ration-card",
+                        "field": "holds_nfsa_ration_card",
+                        "operator": "eq",
+                        "value": true,
+                        "description": "Applicant holds an NFSA ration card.",
+                        "source_reference_id": "pmmvy-wcd-current-eligibility"
+                    }
+                ]
+            }
+        ],
         "required_documents": [
             "Aadhaar details",
             "MCP/RCHI card",
@@ -1887,6 +3320,13 @@
                 "field": "PMMVY under Mission Shakti and benefit framework",
                 "source_name": "Mission Shakti — Ministry of Women and Child Development",
                 "url": "https://missionshakti.wcd.gov.in/",
+                "verified_on": "2026-12-25"
+            },
+            {
+                "source_id": "pmmvy-wcd-current-eligibility",
+                "field": "eligibility",
+                "source_name": "Ministry of Women and Child Development PMMVY eligibility and FAQ",
+                "url": "https://wcd.gov.in/offerings/pradhan-mantri-matru-vandana-yojana",
                 "verified_on": "2026-12-25"
             }
         ],

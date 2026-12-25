@@ -12,6 +12,7 @@ from app.schemas.response import SchemeCatalogueResponse
 from app.schemas.farmer_profile import FarmerProfile
 from app.api.mitra import router as mitra_router
 from app.api.demo_otp import router as demo_otp_router
+from app.api.catalogue import router as catalogue_router
 
 
 app = FastAPI(
@@ -23,6 +24,7 @@ app = FastAPI(
 # Register Mitra AI chat API.
 app.include_router(mitra_router)
 app.include_router(demo_otp_router)
+app.include_router(catalogue_router)
 
 
 @app.get("/")
@@ -91,3 +93,5 @@ def discover_user_schemes(user: UserDetails):
 def public_catalogue():
     """Browse active government schemes without submitting a personal profile."""
     return get_public_catalogue()
+
+
