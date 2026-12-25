@@ -19,10 +19,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8d27a3e94c11fa03f638f065a66cb092cc82f295
+          ref: 6499158bff021ec44712acbedfb991eb87c7d95a
           persist-credentials: false
       - name: Read public scheme index
         run: python3 scripts/collect_indexes.py
+      - name: Summarize source coverage
+        if: ${{ !cancelled() && hashFiles('scheme-review.json') != '' }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          print("## Official directories")
+          print("Source | Review candidates | Fetch")
+          print("--- | ---: | ---")
+          for item in json.loads(Path("scheme-review.json").read_text(encoding="utf-8")):
+              host = urlsplit(item["source"]).hostname
+              status = "Unavailable" if item.get("error") else "Read"
+              print(host, item["count"], status, sep=" | ")
+          print("\nCounts include repeat sightings. Check the import step for database status.")
+          PY
       - if: always()
         uses: actions/upload-artifact@v4
         with:
