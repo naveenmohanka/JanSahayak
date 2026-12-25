@@ -1,5 +1,6 @@
-
 import json
+import logging
+import os
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -15,6 +16,26 @@ class SchemeCatalogueError(ValueError):
 
 
 def load_schemes():
+    dsn = os.getenv("CATALOGUE_DATABASE_URL")
+    if dsn:
+        try:
+            import psycopg
+
+            with psycopg.connect(dsn, connect_timeout=4, prepare_threshold=None) as db:
+                rows = db.execute(
+                    "SELECT record FROM jansahayak.schemes ORDER BY position, scheme_id"
+                ).fetchall()
+            if not rows:
+                raise SchemeCatalogueError("Empty database catalogue")
+            return validate_schemes([row[0] for row in rows])
+        except (ImportError, SchemeCatalogueError, ValueError, OSError):
+            logging.warning("Database catalogue unavailable or invalid. Using bundled data.")
+        except psycopg.Error:
+            logging.warning("Database read failed. Using bundled data.")
+    return load_bundled_schemes()
+
+
+def load_bundled_schemes():
     try:
         with open(SCHEMES_FILE, "r", encoding="utf-8") as file:
             scheme_data = json.load(file)
@@ -26,6 +47,10 @@ def load_schemes():
     except OSError as exc:
         raise SchemeCatalogueError(f"Unable to read catalogue: {exc}") from exc
 
+    return validate_schemes(scheme_data)
+
+
+def validate_schemes(scheme_data):
     if not isinstance(scheme_data, list):
         raise SchemeCatalogueError("Scheme catalogue must contain a JSON list.")
 
