@@ -1,6 +1,7 @@
 package com.kiit.jansahayak.features.home.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -12,7 +13,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.kiit.jansahayak.features.mitra.components.MitraSymbol
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.kiit.jansahayak.R
 import com.kiit.jansahayak.ui.components.CivicIcon
 import com.kiit.jansahayak.ui.theme.*
 
@@ -52,15 +55,12 @@ fun HomeHeader(selectedLanguage: String, onProfileClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(shape = CircleShape, color = Color.White, shadowElevation = 3.dp) {
-                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.matchParentSize().padding(4.dp)) {
-                        drawArc(HomeSaffron, startAngle = 204f, sweepAngle = 128f, useCenter = false,
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
-                        drawArc(CivicGreen, startAngle = 24f, sweepAngle = 128f, useCenter = false,
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
-                    }
-                    MitraSymbol(Modifier.size(31.dp), petalColor = CivicGreen)
-                }
+                Image(
+                    painter = painterResource(R.drawable.jansahayak_compact_logo),
+                    contentDescription = null,
+                    modifier = Modifier.size(48.dp).padding(2.dp),
+                    contentScale = ContentScale.Fit
+                )
             }
             Column(Modifier.weight(1f)) {
                 Text("JanSahayak", style = MaterialTheme.typography.headlineMedium, color = CivicDeep)
