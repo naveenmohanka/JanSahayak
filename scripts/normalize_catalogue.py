@@ -430,7 +430,9 @@ def normalize_catalogue(candidate_rows, curated, alias_data):
 
 def retain_candidate_evidence(record, previous):
     """A skipped or failed detail fetch is not evidence that earlier facts disappeared."""
-    if record.get("origin") != "discovery" or previous.get("origin") != "discovery":
+    if isinstance(previous, str):
+        previous = json.loads(previous)
+    if not isinstance(previous, dict) or record.get("origin") != "discovery" or previous.get("origin") != "discovery":
         return
     for field in ("description", "benefits", "required_documents", "application_steps",
                   "application_deadline", "eligibility_evidence", "official_application_url"):
