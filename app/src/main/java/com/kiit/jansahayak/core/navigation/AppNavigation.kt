@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import com.kiit.jansahayak.ui.theme.CivicPaper
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
@@ -55,7 +55,7 @@ fun AppNavigation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF7EBDD))
+            .background(CivicPaper)
     ) {
         NavHost(
             navController = navController,
@@ -168,6 +168,7 @@ fun AppNavigation() {
             currentRoute != Routes.MITRA
         ) {
             GlobalMitraButton(
+                selectedLanguage = profile.language,
                 onClick = {
                     navController.navigate(Routes.MITRA) {
                         launchSingleTop = true
