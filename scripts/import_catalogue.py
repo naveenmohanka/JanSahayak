@@ -38,8 +38,12 @@ def ingest(db, reports):
         rows = report.get("candidates", [])
         if not isinstance(rows, list) or len(rows) != report["count"]:
             raise ValueError("Report count mismatch")
-        if bool(rows) == bool(report.get("error")):
-            raise ValueError("Expected either candidates or a source error")
+        explicit_empty = report.get("source_status") == "explicit_empty_index"
+        if explicit_empty:
+            if rows or report.get("error") or "candidates" not in report:
+                raise ValueError("Invalid explicit empty-index report")
+        elif bool(rows) == bool(report.get("error")):
+            raise ValueError("Expected candidates, an explicit empty index, or a source error")
         db.execute(
             """INSERT INTO jansahayak.collection_runs
                (source, collected_at, item_count, error) VALUES (%s,%s,%s,%s)

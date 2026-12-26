@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from regional_indexes import CHD, DHE
+from district_portals import same_publisher
 from collect_indexes import REGIONS, BUDGET, CENTRAL, HORT, KERALA, DISTRICTS, MSME, SOURCE
 
 SOURCES = {CENTRAL: "DBT Bharat", HORT: "Bihar Horticulture", KERALA: "Kerala Social Justice",
@@ -23,7 +24,7 @@ def public_url(source, raw):
     # Only link directly to paths on the source portal. Avoid external URLs.
     try:
         parts = urlsplit(raw)
-        if (parts.scheme == "https" and parts.netloc == urlsplit(source).netloc
+        if (same_publisher(source, raw)
                 and not re.search(r"[\s\\]", raw) and len(raw) <= 1024
                 and (not parts.query or re.fullmatch(r"scheme_id=[\w%=-]+", parts.query))):
             return raw
@@ -72,13 +73,21 @@ def build(reports, previous):
         unique.setdefault((key(item["name"]), item["source"]), item)
     items = sorted(unique.values(), key=lambda v: v["first"], reverse=True)
     print(f"Discovery feed: {len(items)} listings, {len(seen - original)} new source IDs, "
-          f"{successful}/{len(reports)} readable indexes")
+          f"{successful}/{len(reports)} indexes with listings")
     source_failures = [
         {"source": report.get("source"),
          "failure_types": report.get("failure_types", []) or ["unclassified"]}
         for report in reports if report.get("error")
     ]
+    explicit_empty_sources = sorted({
+        report["source"] for report in reports
+        if report.get("source_status") == "explicit_empty_index" and not report.get("error")
+    })
+    print(f"Readable indexes including confirmed empty: {successful + len(explicit_empty_sources)}/{len(reports)}; "
+          f"confirmed empty: {len(explicit_empty_sources)}")
     return dict(updated=now.isoformat(), successful=successful, sources=len(reports),
+                readable_indexes=successful + len(explicit_empty_sources),
+                explicit_empty_sources=explicit_empty_sources,
                 source_failures=source_failures, items=items)
 
 
