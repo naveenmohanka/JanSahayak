@@ -10,7 +10,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from scripts.autonomous_agent import analyze, verify_access
+from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
 from scripts.normalize_catalogue import persist_records, stable_content_hash, source_reference, name_key
 
 ENGINE = "autonomous-v1"
@@ -72,8 +72,10 @@ def process(candidate, today):
     try:
         facts, reason, document = analyze(candidate, today)
         return candidate, facts, reason, document
+    except AgentUnavailable:
+        return candidate, None, "provider_unavailable", None
     except Exception:
-        # Temporary source/provider/format errors never establish closure or invalidity.
+        # Temporary source/format errors never establish closure or invalidity.
         return candidate, None, "source_or_provider_unavailable", None
 
 
@@ -106,7 +108,7 @@ def apply_result(candidate, facts, reason, document, reviewed, today, now):
                 existing = [item for item in record.get("source_references", []) if item["url"] != ref["url"]]
                 record["source_references"] = existing + [ref]
             reviewed.append(record)
-    elif reason != "source_or_provider_unavailable":
+    elif reason not in ("source_or_provider_unavailable", "provider_unavailable"):
         record["classification"] = "NEEDS_REVIEW"
     # Keep last successful evidence on transport errors, without refreshing its dates.
     if candidate.get("analysis", {}).get("last_success") and not record["analysis"].get("last_success"):
@@ -127,7 +129,7 @@ def run(db, limit, time_budget):
     records = []
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for index in range(0, len(queue), WORKERS):
-            if time.monotonic() - start >= time_budget:
+            if time.monotonic() - start >= time_budget or counts["provider_unavailable"] >= 3:
                 break
             for candidate, facts, reason, doc in pool.map(lambda row: process(row, today),
                                                             queue[index:index + WORKERS]):
