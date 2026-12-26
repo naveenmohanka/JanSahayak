@@ -138,7 +138,7 @@ def _stable_id(prefix, *parts):
 def stable_content_hash(record):
     """Hash substantive facts, excluding freshness-only timestamps."""
     stable = {key: value for key, value in record.items()
-              if key not in ("version", "freshness_at", "origin", "content_hash")}
+              if key not in ("version", "freshness_at", "origin", "content_hash", "analysis")}
     window = stable.get("application_window")
     if isinstance(window, dict) and window.get("mode") == "rolling":
         stable["application_window"] = {key: value for key, value in window.items() if key not in ("verified_on", "checked_on", "blocked_on")}
@@ -466,11 +466,38 @@ def retain_reviewed_window(record, previous):
             pass
 
 
+def retain_autonomous_result(record, previous):
+    """Daily discovery refresh cannot overwrite accepted autonomous analysis."""
+    if isinstance(previous, str):
+        previous = json.loads(previous)
+    if not isinstance(previous, dict) or record.get("analysis"):
+        return
+    analysis = previous.get("analysis") or {}
+    if analysis.get("engine") != "autonomous-v1" or record.get("origin") != "discovery":
+        return
+    fields = ("analysis", "classification", "government_level", "applicable_states",
+              "applicable_districts", "geographic_scope_known", "category", "description",
+              "benefits", "eligibility_evidence", "required_documents", "application_steps",
+              "official_information_url", "official_application_url", "application_deadline",
+              "application_window", "last_verified_at", "identity_evidence", "geographic_evidence")
+    for field in fields:
+        if field in previous:
+            record[field] = previous[field]
+    refs = {ref["url"]: ref for ref in record.get("source_references", [])}
+    for ref in previous.get("source_references", []):
+        if ref.get("evidence", {}).get("validation") == "autonomous-v1":
+            refs[ref["url"]] = ref
+        else:
+            refs.setdefault(ref["url"], ref)
+    record["source_references"] = list(refs.values())
+    record["content_hash"] = stable_content_hash(record)
+
+
 def retain_candidate_evidence(record, previous):
     """A skipped or failed detail fetch is not evidence that earlier facts disappeared."""
     if isinstance(previous, str):
         previous = json.loads(previous)
-    if not isinstance(previous, dict) or record.get("origin") != "discovery" or previous.get("origin") != "discovery":
+    if record.get("analysis") or not isinstance(previous, dict) or record.get("origin") != "discovery" or previous.get("origin") != "discovery":
         return
     for field in ("description", "benefits", "required_documents", "application_steps",
                   "application_deadline", "eligibility_evidence", "official_application_url"):
@@ -509,6 +536,7 @@ def persist_records(records, duplicates, stats, db):
                     canonical_id = record["canonical_id"]
                     old = existing.get(canonical_id)
                     if old:
+                        retain_autonomous_result(record, old[2])
                         retain_candidate_evidence(record, old[2])
                         retain_reviewed_window(record, old[2])
                     if old and old[0] == record["content_hash"]:
