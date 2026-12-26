@@ -133,15 +133,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 60d730966bacfa87758616935e541c3b75135b0d
+          ref: bb1d035d300cbdf2c6b9f6e412fa2103888fee8a
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: discovery-feed
+      - name: Check reviewed official application sources
+        run: python3 -m scripts.refresh_application_windows --out application-refresh.json
       - name: Enrich and normalize the accumulated public feed
         run: |
           python3 -m scripts.enrich_catalogue --report directory.json --out enriched-directory.json --limit 20 --daily-rotation
-          python3 -m scripts.normalize_catalogue --feed enriched-directory.json --out normalized-preview.json
+          python3 -m scripts.normalize_catalogue --feed enriched-directory.json --verified-windows application-refresh.json --out normalized-preview.json
           python3 -m scripts.lifecycle_review --preview normalized-preview.json --out lifecycle-review.json
       - name: Check normalized schema readiness
         id: readiness
@@ -189,7 +191,7 @@ jobs:
         if: ${{ success() && steps.readiness.outputs.ready == 'true' }}
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
-        run: .ingest/bin/python -m scripts.normalize_catalogue --feed enriched-directory.json --apply
+        run: .ingest/bin/python -m scripts.normalize_catalogue --feed enriched-directory.json --verified-windows application-refresh.json --apply
       - name: Report normalization and enrichment summary
         if: ${{ !cancelled() && hashFiles('normalized-preview.json') != '' }}
         run: |
@@ -208,6 +210,9 @@ jobs:
           review = json.loads(Path("lifecycle-review.json").read_text(encoding="utf-8"))
           assert review["status"] == "REVIEW_ONLY" and review["auto_activated"] == 0
           print("- application status review queue:", review["stats"])
+          from collections import Counter
+          checks = json.loads(Path("application-refresh.json").read_text(encoding="utf-8"))["checks"]
+          print("- official application source checks:", dict(Counter(checks.values())))
           PY
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && hashFiles('normalized-preview.json') != '' }}
@@ -217,4 +222,5 @@ jobs:
             normalized-preview.json
             enriched-directory.json
             lifecycle-review.json
+            application-refresh.json
           retention-days: 7
