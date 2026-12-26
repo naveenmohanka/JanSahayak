@@ -1,6 +1,7 @@
 package com.kiit.jansahayak.data.remote.dto
 
 import com.google.gson.JsonObject
+import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 
 data class NormalizedPageDto(
@@ -31,7 +32,9 @@ data class NormalizedSchemeDto(
     @SerializedName("source_references") val sources: List<JsonObject>,
     @SerializedName("last_verified_at") val verifiedAt: String?,
     @SerializedName("freshness_at") val freshness: String?,
-    @SerializedName("application_lifecycle") val applicationLifecycle: ApplicationLifecycleDto? = null
+    @SerializedName("application_lifecycle") val applicationLifecycle: ApplicationLifecycleDto? = null,
+    @SerializedName("verification_method") val verificationMethod: String? = null,
+    @SerializedName("application_steps") val applicationSteps: List<JsonElement>? = null
 )
 
 data class NormalizedEligibilityDto(
