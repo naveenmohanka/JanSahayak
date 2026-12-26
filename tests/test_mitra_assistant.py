@@ -42,6 +42,10 @@ def test_intake_returns_proposed_inputs_not_model_recommendations(monkeypatch):
     assert body["draft"]["state"] == "Bihar"
     assert body["next_field"] == "district"
     assert "recommendations" not in body
+    config = generate.call_args.kwargs["config"]
+    assert config.response_mime_type == "application/json"
+    assert config.response_schema is None
+    assert "patch" in config.system_instruction
 
 
 def test_unexpected_model_fields_rejected(monkeypatch):
