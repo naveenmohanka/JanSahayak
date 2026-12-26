@@ -46,12 +46,19 @@ def retrieve_evidence(scheme, question):
     if any(item["section"] == "availability" for item in evidence):
         window = scheme.get("application_lifecycle") or {}
         add(window.get("source_url"), "Application window evidence", window.get("verified_on"))
+    # Include only references explicitly attached to retrieved facts.
+    def reference_ids(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "source_reference_id" and isinstance(item, str):
+                    yield item
+                else:
+                    yield from reference_ids(item)
+        elif isinstance(value, list):
+            for item in value:
+                yield from reference_ids(item)
+    ids = set(reference_ids(evidence))
+    for ref in scheme.get("source_references", []):
+        if ref.get("source_id") in ids and len(sources) < 5:
+            add(ref.get("url"), ref.get("source_name") or "Official reference", ref.get("verified_on"))
     return evidence, sources
-
-def append_sources(reply, sources, question):
-    if not sources:
-        return reply
-    hindi = any("\u0900" <= character <= "\u097f" for character in question)
-    heading = "आधिकारिक स्रोत:" if hindi else "Official sources:"
-    lines = [f'{item["url"]}' + (f' ({item["verified_on"]})' if item["verified_on"] else "") for item in sources]
-    return reply + "\n\n" + heading + "\n" + "\n".join(lines)

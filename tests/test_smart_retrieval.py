@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from app.schemas.normalized_catalogue import NormalizedSchemeResponse
 from app.schemas.application_lifecycle import ApplicationLifecycle
 from app.services import smart_search
-from app.services.mitra_evidence import retrieve_evidence, append_sources
+from app.services.mitra_evidence import retrieve_evidence
 from main import app
 
 def record(key, name, category, status="UNVERIFIED", classification="VERIFIED_SCHEME"):
@@ -61,7 +61,6 @@ def test_rag_retrieves_documents_and_real_source():
     evidence, sources = retrieve_evidence(scheme, "Which documents do I need?")
     assert evidence[0]["section"] == "documents"
     assert sources[0]["url"] == scheme["official_source"]
-    assert "https://example.gov.in/scheme" in append_sources("Check official criteria.", sources, "documents")
     assert retrieve_evidence({"official_source": "javascript:alert(1)"}, "help")[1] == []
 
 def test_smart_api_works_without_ai(monkeypatch):

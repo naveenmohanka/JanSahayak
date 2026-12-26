@@ -9,7 +9,7 @@ from google import genai
 from google.genai import errors, types
 
 from app.services.scheme_recommendation import recommend_schemes
-from app.services.mitra_evidence import retrieve_evidence, append_sources
+from app.services.mitra_evidence import retrieve_evidence
 
 load_dotenv()
 
@@ -170,7 +170,7 @@ def chat_with_mitra(request):
         raise RuntimeError("Mitra returned an empty response.")
 
     return {
-        "reply": append_sources(reply, sources, request.message),
+        "reply": reply,
         "sources": sources,
         "scheme_id": selected_scheme["scheme_id"],
         "scheme_name": selected_scheme["name"],
