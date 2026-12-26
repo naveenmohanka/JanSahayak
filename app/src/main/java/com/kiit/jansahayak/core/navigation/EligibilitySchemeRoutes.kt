@@ -100,7 +100,7 @@ internal fun NavGraphBuilder.eligibilityAndSchemeRoutes(
             }
 
             composable(Routes.OFFICIAL_SCHEME_PORTAL) {
-                OfficialSchemePortalScreen(onBack = { navController.popBackStack() })
+                OfficialSchemePortalScreen(onBack = { navController.popBackStack() }, selectedLanguage = selectedLanguage)
             }
 
             composable(
