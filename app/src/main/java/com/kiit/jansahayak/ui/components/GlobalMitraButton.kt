@@ -24,9 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kiit.jansahayak.features.mitra.components.MitraSymbol
+import com.kiit.jansahayak.ui.theme.CivicGreen
+import com.kiit.jansahayak.ui.theme.CivicMint
 
-private val ForestGreen = Color(0xFF125A46)
-private val SageGreen = Color(0xFFE8F0D9)
 
 @Composable
 fun GlobalMitraButton(
@@ -53,7 +53,7 @@ fun GlobalMitraButton(
             .heightIn(min = 56.dp)
             .graphicsLayer { translationY = -lift.value.dp.toPx() },
         shape = RoundedCornerShape(50),
-        color = ForestGreen,
+        color = CivicGreen,
         contentColor = Color.White,
         shadowElevation = 10.dp
     ) {
@@ -67,7 +67,7 @@ fun GlobalMitraButton(
         ) {
             MitraSymbol(
                 modifier = Modifier.size(32.dp),
-                petalColor = SageGreen
+                petalColor = CivicMint
             )
 
             Text(

@@ -1,6 +1,9 @@
 package com.kiit.jansahayak.features.home.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -22,8 +25,8 @@ fun HomeBottomNavigation(
         "profile" to if (hindi) "प्रोफ़ाइल" else "Profile"
     )
     Column {
-    HorizontalDivider(color = CivicLine)
-    NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
+    NavigationBar(modifier = Modifier.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)),
+        containerColor = CivicPaper, tonalElevation = 0.dp) {
         items.forEach { (route, label) ->
             val selected = route == selectedRoute
             NavigationBarItem(
@@ -32,7 +35,7 @@ fun HomeBottomNavigation(
                 icon = { CivicIcon(route, if (selected) CivicGreen else CivicMuted) },
                 label = { Text(label, style = MaterialTheme.typography.labelMedium) },
                 colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = CivicMint,
+                    indicatorColor = HomeNavMint,
                     selectedTextColor = CivicGreen,
                     unselectedTextColor = CivicMuted
                 )

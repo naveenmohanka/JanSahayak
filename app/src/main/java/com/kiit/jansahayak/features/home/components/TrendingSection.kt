@@ -1,6 +1,9 @@
 package com.kiit.jansahayak.features.home.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -26,6 +29,11 @@ fun TrendingSection(
     val hindi = selectedLanguage.equals("Hindi", true)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(6.dp).height(24.dp).clip(CircleShape)
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(HomeSaffron, HomeSaffron, CivicGreen, CivicGreen)
+                )))
+            Spacer(Modifier.width(8.dp))
             Text(if (hindi) "सरकारी योजनाएँ" else "Explore schemes",
                 style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = onBrowseAll) {
@@ -38,7 +46,12 @@ fun TrendingSection(
             Text(if (hindi) "सहेजी गई सूची • नवीनतम जानकारी के लिए रिफ्रेश करें।"
                 else "Saved catalogue • Refresh for current information.",
                 color = CivicMuted, style = MaterialTheme.typography.bodySmall)
-            if (!uiState.isLoading) TextButton(onClick = onRetry) {
+            if (!uiState.isLoading) FilledTonalButton(
+                onClick = onRetry,
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = HomeNavMint, contentColor = CivicDeep)
+            ) {
+                CivicIcon("refresh", CivicGreen, Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(if (hindi) "रिफ्रेश करें" else "Refresh")
             }
         }
@@ -55,20 +68,15 @@ fun TrendingSection(
             )
             else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(uiState.schemes, key = { it.id }) { scheme ->
-                    OutlinedCard(
+                    ElevatedCard(
                         onClick = { onSchemeClick(scheme.id) },
                         modifier = Modifier.width(252.dp),
                         shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(1.dp, CivicLine),
-                        colors = CardDefaults.outlinedCardColors(containerColor = Color.White)
+                        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+                        colors = CardDefaults.elevatedCardColors(containerColor = Color.White)
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Surface(shape = RoundedCornerShape(10.dp), color = CivicMint) {
-                                Text(scheme.category.ifBlank { if (hindi) "योजना" else "Scheme" },
-                                    Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    color = CivicDeep, style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
+                            HomeCategoryChip(scheme.category, hindi)
                             Text(scheme.name, style = MaterialTheme.typography.titleMedium,
                                 color = CivicInk, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(scheme.description, style = MaterialTheme.typography.bodyMedium,
@@ -83,6 +91,31 @@ fun TrendingSection(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeCategoryChip(category: String, hindi: Boolean) {
+    val type = category.lowercase()
+    val (icon, background, tint) = when {
+        "health" in type || "medical" in type -> Triple("health", Color(0xFFFFE2E1), Color(0xFFB62A38))
+        "education" in type || "scholarship" in type -> Triple("book", Color(0xFFE2EBFF), Color(0xFF294B96))
+        "housing" in type -> Triple("home", Color(0xFFFFEBCD), Color(0xFF86500B))
+        "agricultur" in type || "farm" in type -> Triple("leaf", HomeNavMint, CivicGreen)
+        "pension" in type -> Triple("profile", HomeNavMint, CivicGreen)
+        else -> Triple("schemes", CivicMint, CivicGreen)
+    }
+    Surface(shape = CircleShape, color = background) {
+        Row(
+            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            CivicIcon(icon, tint, Modifier.size(17.dp))
+            Text(category.ifBlank { if (hindi) "योजना" else "Scheme" },
+                color = CivicInk, style = MaterialTheme.typography.labelMedium,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -1,6 +1,7 @@
 
 package com.kiit.jansahayak.features.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +12,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.kiit.jansahayak.ui.theme.CivicPaper
+import androidx.compose.ui.graphics.Brush
+import com.kiit.jansahayak.ui.theme.*
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,7 +34,7 @@ fun HomeScreen(
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
-        containerColor = CivicPaper,
+        containerColor = HomeCream,
         bottomBar = {
             HomeBottomNavigation(
                 selectedLanguage = selectedLanguage,
@@ -44,10 +46,16 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Brush.verticalGradient(
+                    0f to HomeCream,
+                    0.25f to CivicMint,
+                    0.60f to CivicPaper,
+                    1f to HomeGarden
+                ))
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 76.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
             HomeHeader(
@@ -58,8 +66,8 @@ fun HomeScreen(
             )
 
             Column(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
 
                 SearchSection(

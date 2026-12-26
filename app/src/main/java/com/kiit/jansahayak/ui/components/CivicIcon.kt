@@ -42,6 +42,32 @@ fun CivicIcon(name: String, color: Color, modifier: Modifier = Modifier) {
                     drawCircle(color, 3.7f, Offset(12f, 7f), style = stroke)
                     path { moveTo(4f, 21f); cubicTo(4f, 11f, 20f, 11f, 20f, 21f); close() }
                 }
+                "health" -> {
+                    drawCircle(color, 9f, Offset(12f,12f), style = stroke)
+                    line(12f,7f,12f,17f); line(7f,12f,17f,12f)
+                }
+                "book" -> {
+                    path {
+                        moveTo(12f,5f); cubicTo(9f,2f,5f,3f,3f,4f)
+                        lineTo(3f,19f); cubicTo(5f,18f,9f,17f,12f,20f)
+                        cubicTo(15f,17f,19f,18f,21f,19f)
+                        lineTo(21f,4f); cubicTo(19f,3f,15f,2f,12f,5f)
+                        close()
+                    }
+                    line(12f,5f,12f,20f)
+                }
+                "leaf" -> {
+                    path {
+                        moveTo(5f,19f); cubicTo(2f,8f,10f,3f,21f,3f)
+                        cubicTo(21f,15f,13f,21f,5f,19f); close()
+                    }
+                    line(3f,21f,15f,9f)
+                }
+                "refresh" -> {
+                    drawArc(color, startAngle = -40f, sweepAngle = 290f, useCenter = false,
+                        topLeft = Offset(4f,4f), size = Size(16f,16f), style = stroke)
+                    line(20f,4f,20f,10f); line(20f,10f,14f,10f)
+                }
                 "search" -> {
                     drawCircle(color, 6.5f, Offset(10f, 10f), style = stroke)
                     line(15f, 15f, 21f, 21f)
