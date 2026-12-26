@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 496a0c97a7e164b6ea02b94fdb408732195a394d
+          ref: 9a31686f7031cc53dd8fc263170f67356e472e8a
           persist-credentials: false
       - name: Ensure PDF text extraction is available
         run: |
@@ -44,9 +44,10 @@ jobs:
           for item in reports:
               host = urlsplit(item["source"]).hostname
               categories = ", ".join(item.get("failure_types", []))
-              status = categories or ("Unavailable" if item.get("error") else "Read")
+              status = categories or ("Unavailable" if item.get("error") else "Read; no listings" if item.get("source_status") == "explicit_empty_index" else "Read")
               print(host, item["count"], status, sep=" | ")
           print("\nFailure categories:", dict(sorted(failures.items())))
+          print("Explicitly empty district indexes:", sum(item.get("source_status") == "explicit_empty_index" for item in reports))
           print("Counts include repeat sightings. Check the import step for database status.")
           PY
       - if: always()
