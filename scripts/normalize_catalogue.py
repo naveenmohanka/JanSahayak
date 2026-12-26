@@ -141,7 +141,9 @@ def stable_content_hash(record):
               if key not in ("version", "freshness_at", "origin", "content_hash")}
     window = stable.get("application_window")
     if isinstance(window, dict) and window.get("mode") == "rolling":
-        stable["application_window"] = {key: value for key, value in window.items() if key != "verified_on"}
+        stable["application_window"] = {key: value for key, value in window.items() if key not in ("verified_on", "checked_on", "blocked_on")}
+        if window.get("blocked_on"):
+            stable["application_window"]["blocked"] = True
     references = []
     for reference in stable.get("source_references", []):
         cleaned = dict(reference)
@@ -449,9 +451,16 @@ def retain_reviewed_window(record, previous):
         try:
             old_date = date.fromisoformat(prior["verified_on"])
             seed_date = date.fromisoformat(current["verified_on"])
+            old_check = date.fromisoformat(prior.get("checked_on") or prior["verified_on"])
+            new_check = date.fromisoformat(current.get("checked_on") or current["verified_on"])
             today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
-            if seed_date < old_date <= today:
-                record["application_window"] = {**current, "verified_on": prior["verified_on"]}
+            if seed_date <= old_date <= old_check <= today:
+                if old_check > new_check or (old_check == new_check and not current.get("checked_on")):
+                    record["application_window"] = {**current, **{
+                        key: prior[key] for key in ("verified_on", "checked_on", "blocked_on") if key in prior
+                    }}
+                elif current.get("blocked_on") and old_date > seed_date:
+                    record["application_window"] = {**current, "verified_on": prior["verified_on"]}
                 record["content_hash"] = stable_content_hash(record)
         except (ValueError, KeyError, TypeError):
             pass
@@ -615,17 +624,22 @@ def main():
             from zoneinfo import ZoneInfo
             today = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
             refresh = {}
+            checks = {}
             if args.verified_windows:
                 report = json.loads(args.verified_windows.read_text(encoding="utf-8"))
                 if report.get("as_of") == today:
                     refresh = report.get("windows", {})
+                    checks = report.get("checks", {})
             for scheme in curated:
                 scheme_id = scheme["scheme_id"]
                 window = manifest["windows"].get(scheme_id)
                 checked = refresh.get(scheme_id)
                 if (window and checked and window.get("mode") == "rolling"
                         and checked == {**window, "verified_on": today}):
-                    window = checked
+                    window = {**checked, "checked_on": today}
+                elif (window and window.get("mode") == "rolling"
+                        and checks.get(scheme_id) in ("possible_closure_review", "evidence_changed_review")):
+                    window = {**window, "checked_on": today, "blocked_on": today}
                 if window:
                     scheme["application_window"] = dict(window)
         alias_data = json.loads(args.aliases.read_text(encoding="utf-8"))
