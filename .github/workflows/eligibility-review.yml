@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: eligibility-evidence-review
@@ -24,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f34534d133f15aa06e6441559d9c5e20b19f1ff3
+          ref: 52ff3e57286bfb5abdeac54776868fda95ebbd07
           persist-credentials: false
       - name: Ensure bounded PDF converter is available
         run: |
@@ -43,10 +44,38 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
-            python3 -m scripts.extract_eligibility_review --feed directory.json --out eligibility-review.json --curated-limit 3 --discovery-limit 5
+            python3 -m scripts.extract_eligibility_review --feed directory.json --out eligibility-review.json --curated-limit 3 --discovery-limit 5 --watch-limit 1
           else
             python3 -m scripts.extract_eligibility_review --feed directory.json --out eligibility-review.json
           fi
+      - name: Restore last successful main review baseline
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p previous-review
+          # Only successful main runs are trusted as history; never PR snapshots.
+          ids=$(gh run list --workflow eligibility-review.yml --branch main --status success --limit 10 --json databaseId --jq '.[].databaseId')
+          for id in $ids; do
+            artifact=$(gh api "repos/$GH_REPO/actions/runs/$id/artifacts" --jq '.artifacts[] | select(.name == "scheme-review-state" and .expired == false) | .id' | head -n 1)
+            if [ -n "$artifact" ]; then
+              gh run download "$id" --name scheme-review-state --dir previous-review
+              test -s previous-review/review-state.json
+              echo "Restored baseline from run $id"
+              break
+            fi
+          done
+          if [ ! -f previous-review/review-state.json ]; then
+            echo "No previous unexpired review-state artifact; creating first baseline."
+          fi
+      - name: Build incremental review queue
+        run: |
+          prior=()
+          if [ -f previous-review/review-state.json ]; then
+            prior=(--previous previous-review/review-state.json)
+          fi
+          python3 -m scripts.build_review_queue --feed directory.json --review eligibility-review.json --out review-queue.json --state-out review-state.json "${prior[@]}"
       - name: Summarize review queue
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
@@ -61,11 +90,29 @@ jobs:
               print(f"- {name}: {value}")
           assert report["status"] == "REVIEW_ONLY"
           assert report["stats"]["auto_activated"] == 0
+          queue = json.loads(Path("review-queue.json").read_text(encoding="utf-8"))
+          assert queue["status"] == "REVIEW_ONLY"
+          assert queue["stats"]["auto_activated"] == 0
+          print("## Prioritized incremental review queue")
+          for name, value in queue["stats"].items():
+              print(f"- {name}: {value}")
           print("No catalogue or eligibility rules have been modified.")
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: eligibility-evidence-review
           path: eligibility-review.json
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prioritized-scheme-review
+          path: review-queue.json
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scheme-review-state
+          path: review-state.json
           if-no-files-found: error
           retention-days: 30
