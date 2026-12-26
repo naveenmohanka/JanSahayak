@@ -13,6 +13,7 @@ from app.schemas.farmer_profile import FarmerProfile
 from app.api.mitra import router as mitra_router
 from app.api.demo_otp import router as demo_otp_router
 from app.api.catalogue import router as catalogue_router
+from app.api.scheme_agent import router as scheme_agent_router
 
 
 app = FastAPI(
@@ -25,6 +26,7 @@ app = FastAPI(
 app.include_router(mitra_router)
 app.include_router(demo_otp_router)
 app.include_router(catalogue_router)
+app.include_router(scheme_agent_router)
 
 
 @app.get("/")
@@ -42,7 +44,7 @@ def health_check():
     revision = os.getenv("RENDER_GIT_COMMIT", "").strip().lower()
     return {
         "status": "healthy",
-        "capabilities": ["farmer_profile_v1", "mitra_intake_v1", "application_lifecycle_v1"],
+        "capabilities": ["farmer_profile_v1", "mitra_intake_v1", "application_lifecycle_v1", "autonomous_scheme_agent_v1"],
         "revision": revision if re.fullmatch(r"[0-9a-f]{40}", revision) else None
     }
 
