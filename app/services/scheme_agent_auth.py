@@ -6,7 +6,7 @@ import jwt
 ISSUER = "https://token.actions.githubusercontent.com"
 AUDIENCE = "jansahayak-catalogue-agent"
 REPO_ID = "1488584433"
-WORKFLOW = "naveenmohanka/JanSahayak/.github/workflows/bihar-dbt.yml@refs/heads/main"
+WORKFLOW = "naveenmohanka/JanSahayak/.github/workflows/autonomous-catalogue.yml@refs/heads/main"
 
 
 @lru_cache(maxsize=1)
