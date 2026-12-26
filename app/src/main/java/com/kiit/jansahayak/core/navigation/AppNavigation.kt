@@ -62,7 +62,8 @@ fun AppNavigation() {
                 currentRoute == Routes.SCHEME_DETAIL || currentRoute == Routes.OFFICIAL_SCHEME_PORTAL ||
                 currentRoute == Routes.ELIGIBILITY ||
                 currentRoute == Routes.ELIGIBILITY_RESULTS || currentRoute == Routes.SAVED ||
-                currentRoute == Routes.PROFILE || currentRoute == Routes.HOUSEHOLD_PROFILE)
+                currentRoute == Routes.PROFILE || currentRoute == Routes.HOUSEHOLD_PROFILE ||
+                currentRoute == Routes.LANGUAGE_SELECTION || currentRoute == Routes.GUEST_ONBOARDING)
                 HomeCream else CivicPaper)
             // Immersive bars can disappear, but physical display cutouts still need safe space.
             .windowInsetsPadding(WindowInsets.displayCutout)
