@@ -48,13 +48,25 @@ def tokens(value):
     return set("".join(c if unicodedata.category(c)[0] in "LMN" else " "
                        for c in value).split()) - STOP
 
-def bridge(query):
+def detected_concepts(query):
     words = tokens(query)
-    extra = set()
-    for group in CONCEPTS:
-        if any(tokens(term) <= words for term in group):
-            extra.update(token for term in group for token in tokens(term))
-    return extra
+    return [group for group in CONCEPTS if any(tokens(term) <= words for term in group)]
+
+def bridge(query):
+    return {token for group in detected_concepts(query) for term in group for token in tokens(term)}
+
+# A loan or insurance is a mechanism, not an independent welfare need if the
+# original question gives a specific domain (e.g. student loan or farm insurance).
+MECHANISMS = {"loan", "insurance"}
+GENERIC = set("financial finance assistance grant aid money payment cash amount program programme funding fees".split())
+
+def domain_matches(record, groups):
+    if not groups:
+        return True
+    specific = [group for group in groups if group[0] not in MECHANISMS] or groups
+    text = tokens(" ".join([record.canonical_name, *record.alternate_names, record.category or "",
+                            record.description or "", *record.benefits, *record.eligibility_evidence]))
+    return any(tokens(term) <= text for group in specific for term in group)
 
 def expand_intent(query):
     """Return bounded AI search terms, not facts. Never store the raw query in cache."""
@@ -114,9 +126,13 @@ def score(record, query, original, expanded):
                             *record.required_documents, record.ministry or ""]))
     # Exact names and original terms outweigh AI suggestions.
     exact = 30 if query.casefold().strip() in record.canonical_name.casefold() else 0
-    return (exact + 8 * len(original & title) + 5 * len(original & category)
-            + 2 * len(original & body) + 4 * len(expanded & title)
-            + 3 * len(expanded & category) + len(expanded & body))
+    # Broad financial-assistance words should never dominate a specific topic.
+    specific_original = original - GENERIC
+    specific_expanded = expanded - GENERIC
+    return (exact + 8 * len(specific_original & title) + 5 * len(specific_original & category)
+            + 2 * len(specific_original & body) + 4 * len(specific_expanded & title)
+            + 3 * len(specific_expanded & category) + len(specific_expanded & body)
+            + len((original | expanded) & GENERIC & (title | category | body)))
 
 def smart_search(query, limit, offset, state=None, district=None, category=None,
                  government_level=None, visibility="current"):
@@ -132,7 +148,9 @@ def smart_search(query, limit, offset, state=None, district=None, category=None,
     original = tokens(query)
     ai, used_ai = expand_intent(query) if records and original else (set(), False)
     expanded = (bridge(query) | ai) - original
-    ranked = [(score(r, query, original, expanded), r) for r in records] if original else []
+    groups = detected_concepts(query)
+    ranked = [(score(r, query, original, expanded), r) for r in records
+              if domain_matches(r, groups)] if original else []
     ranked = [(value, r) for value, r in ranked if value > 0]
     ranked.sort(key=lambda pair: (-pair[0], pair[1].canonical_name.casefold(), pair[1].canonical_id))
     return {"total": len(ranked), "limit": limit, "offset": offset,
