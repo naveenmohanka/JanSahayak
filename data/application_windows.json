@@ -5,7 +5,102 @@
       "mode": "rolling",
       "verified_on": "2026-12-26",
       "source_url": "https://pmjdy.gov.in/scheme",
-      "evidence_note": "Official scheme page describes opening a basic account at a bank branch or Bank Mitra outlet for people without an existing account; no fixed application deadline is stated. Availability remains subject to the bank and scheme requirements."
+      "evidence_note": "Official scheme page describes opening a basic account at a bank branch or Bank Mitra outlet for people without an existing account; no fixed application deadline is stated. Availability remains subject to the bank and scheme requirements.",
+      "refresh_markers": [
+        "account can be opened",
+        "Bank Mitra"
+      ]
+    },
+    "PM-KISAN-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://pmkisan.gov.in/",
+      "evidence_note": "Official portal offers new farmer registration; account authentication and eligibility are required.",
+      "refresh_markers": [
+        "New Farmer Registration",
+        "PM Kisan Samman Nidhi"
+      ]
+    },
+    "PMUY-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://pmuy.gov.in/ujjwala2.html",
+      "evidence_note": "Official connection page offers eligible women an application through a distributor or online; availability is subject to scheme and distributor requirements.",
+      "refresh_markers": [
+        "apply for New PMUY Connection",
+        "Applicants may apply to any distributor"
+      ]
+    },
+    "APY-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://www.pfrda.org.in/schemes/atal-pension-yojana-apy",
+      "evidence_note": "PFRDA describes joining via a bank or post office or eAPY; individual eligibility and contributions apply.",
+      "refresh_markers": [
+        "APY account can be opened",
+        "APY Registration Form"
+      ]
+    },
+    "PMAY-U2-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://www.pmaymis.gov.in/PMAYMIS2_2024/PmayDefault.aspx",
+      "evidence_note": "Current mission portal has a direct application pathway for PMAY-U 2.0; projects and individual eligibility vary.",
+      "refresh_markers": [
+        "Apply for PMAY-U 2.0",
+        "Am I Eligible"
+      ]
+    },
+    "BR-MVPY-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://www.sspmis.bihar.gov.in/RegisterNewBeneficiary.action",
+      "evidence_note": "Bihar pension portal exposes the MVPY new beneficiary registration form; eligibility and verification are required.",
+      "refresh_markers": [
+        "MVPY",
+        "Registration Form",
+        "Beneficiary Name"
+      ]
+    },
+    "BR-BSCC-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+      "evidence_note": "Bihar mission FAQ describes online registration and selecting the student credit card programme; individual criteria apply.",
+      "refresh_markers": [
+        "New Application Registration",
+        "बिहार स्टूडेंट क्रेडिट कार्ड"
+      ]
+    },
+    "BR-KYP-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+      "evidence_note": "Bihar mission FAQ describes online registration and selection of skill training; training seat availability may vary.",
+      "refresh_markers": [
+        "New Application Registration",
+        "कुशल युवा कार्यक्रम"
+      ]
+    },
+    "BR-MNSSBY-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+      "evidence_note": "Bihar mission FAQ describes online registration for the self-help allowance with eligibility checks.",
+      "refresh_markers": [
+        "New Application Registration",
+        "मुख्यमंत्री निश्चय स्वयं सहायता भत्ता योजना"
+      ]
+    },
+    "PMMVY-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://www.wcd.gov.in/offerings/pradhan-mantri-matru-vandana-yojana",
+      "evidence_note": "Ministry FAQ states eligible beneficiaries can apply on a rolling basis within the individual childbirth-related time limit; local administration and eligibility apply.",
+      "refresh_markers": [
+        "eligible beneficiary can apply",
+        "270 days of childbirth"
+      ]
     }
   }
 }
