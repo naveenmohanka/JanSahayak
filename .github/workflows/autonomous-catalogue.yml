@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: catalogue-ingestion
+  group: autonomous-catalogue-engine
   cancel-in-progress: false
 
 jobs:
@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 32a04a6d6e6fb78e5bd20e00965aaa70d11674f4
+          ref: ef0aa45f44e98a6bc05da409c4d41a7e226de1cc
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -42,7 +42,7 @@ jobs:
       - name: Research and validate candidate batch
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
-          BATCH_LIMIT: ${{ inputs.limit || '100' }}
+          BATCH_LIMIT: ${{ inputs.limit || (github.event_name == 'push' && '10' || '100') }}
         run: |
           if [ -z "$CATALOGUE_INGEST_URL" ]; then
             echo "::error::Existing catalogue importer connection is missing"
