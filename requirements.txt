@@ -19,3 +19,5 @@ httpx==0.29.0
 
 # PostgreSQL catalogue
 psycopg[binary]>=3.2,<4
+
+PyJWT[crypto]>=2.8,<3

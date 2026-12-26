@@ -137,8 +137,17 @@ def _database_page(limit, offset, search, category, state, district, government_
                 checked = database_reviewed_windows(db, windows)
                 confirmed = [key for key, window in checked.items()
                              if lifecycle(window, today).status in {"OPEN", "ONGOING", "CLOSING_SOON"}]
-                predicates.append("canonical_id = ANY(%s)")
-                params.append(confirmed)
+                predicates.append("(canonical_id = ANY(%s) OR ("
+                    "record->'analysis'->>'engine' = 'autonomous-v1' AND "
+                    "record->'application_window'->>'verified_on' BETWEEN %s AND %s AND "
+                    "coalesce(record->'application_window'->>'blocked_on','') < record->'application_window'->>'verified_on' AND "
+                    "(record->'application_window'->>'mode' = 'rolling' OR "
+                    "(record->'application_window'->>'mode' = 'dated' AND "
+                    "record->'application_window'->>'opens_on' <= %s AND "
+                    "record->'application_window'->>'closes_on' >= %s))))")
+                from app.engine.application_lifecycle import FRESHNESS_DAYS
+                params.extend([confirmed, (today - timedelta(days=FRESHNESS_DAYS)).isoformat(),
+                               today.isoformat(), today.isoformat(), today.isoformat()])
             where = " AND ".join(predicates)
             total = db.execute(
                 f"SELECT count(*) FROM jansahayak.normalized_schemes WHERE {where}",

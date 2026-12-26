@@ -10,6 +10,7 @@ from app.schemas.application_lifecycle import ApplicationWindow
 class SchemeLevel(str, Enum):
     CENTRAL = "central"
     STATE = "state"
+    DISTRICT = "district"
 
 
 class SchemeStatus(str, Enum):

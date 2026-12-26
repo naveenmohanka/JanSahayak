@@ -1,0 +1,129 @@
+"""Deterministic evidence gates: the model cannot publish, set eligibility or invent dates."""
+import re
+from datetime import date, datetime
+from scripts.normalize_catalogue import name_key, is_government_url
+from scripts.enrich_catalogue import _trusted_https
+
+FIELDS = {"description", "benefits", "eligibility", "documents", "application_steps"}
+CATEGORIES = {"agriculture", "education", "health", "social_security", "housing",
+              "energy", "employment", "financial_inclusion", "other"}
+STATES = {"andhra pradesh", "arunachal pradesh", "assam", "bihar", "chhattisgarh",
+          "goa", "gujarat", "haryana", "himachal pradesh", "jharkhand", "karnataka",
+          "kerala", "madhya pradesh", "maharashtra", "manipur", "meghalaya", "mizoram",
+          "nagaland", "odisha", "punjab", "rajasthan", "sikkim", "tamil nadu", "telangana",
+          "tripura", "uttar pradesh", "uttarakhand", "west bengal", "delhi",
+          "jammu and kashmir", "ladakh", "chandigarh", "puducherry", "lakshadweep",
+          "andaman and nicobar islands", "dadra and nagar haveli and daman and diu"}
+
+
+def normalized(value):
+    return " ".join(str(value).split()).casefold()
+
+
+def quote(value, document, limit=500):
+    if not isinstance(value, str) or not 8 <= len(value) <= limit:
+        return None
+    return value.strip() if normalized(value) in normalized(document["text"]) else None
+
+
+def quoted_facts(raw, document):
+    result = {}
+    for field in FIELDS:
+        values = raw.get(field, [])
+        if not isinstance(values, list):
+            continue
+        result[field] = list(dict.fromkeys(
+            valid for item in values[:8] if (valid := quote(item, document))
+        ))
+    return result
+
+
+def date_in_quote(value, evidence):
+    if not value or not evidence:
+        return None
+    try:
+        day = date.fromisoformat(value)
+    except (ValueError, TypeError):
+        return None
+    for raw in re.findall(r"\b(?:20\d{2}-\d{1,2}-\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]20\d{2}|\d{1,2}\s+[A-Za-z]+\s+20\d{2})\b", evidence):
+        for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d %B %Y", "%d %b %Y"):
+            try:
+                if datetime.strptime(raw, fmt).date() == day:
+                    return day.isoformat()
+            except ValueError:
+                pass
+    return None
+
+
+def application_window(raw, document, today):
+    if not isinstance(raw, dict):
+        return None
+    close = quote(raw.get("closing_evidence"), document)
+    opened = quote(raw.get("opening_evidence"), document)
+    rolling = quote(raw.get("rolling_evidence"), document)
+    closes = date_in_quote(raw.get("closes_on"), close)
+    opens = date_in_quote(raw.get("opens_on"), opened)
+    if closes and re.search(r"last date|deadline|closing date|applications? clos|apply by|अंतिम तिथि|अन्तिम तिथि", close, re.I):
+        if not opened or not re.search(r"open|start|commenc|from|प्रारंभ|शुरू", opened, re.I):
+            opens = None
+        if opens and opens > closes:
+            return None
+        return {"mode": "dated", "opens_on": opens, "closes_on": closes,
+                "verified_on": today.isoformat(), "source_url": document["url"]}
+    if rolling and re.search(r"throughout the year|round the year|at any time|any point of time|rolling application|year.round|किसी भी समय|पूरे वर्ष", rolling, re.I):
+        return {"mode": "rolling", "verified_on": today.isoformat(), "source_url": document["url"]}
+    return None
+
+
+def validate(candidate, document, raw, today):
+    """Return only exact supported facts; incomplete candidates remain research records."""
+    if not isinstance(raw, dict) or raw.get("kind") != "scheme":
+        return None, "not_confirmed_scheme"
+    name = name_key(candidate["canonical_name"])
+    identity = quote(raw.get("identity"), document)
+    # A listing with a passing mention is insufficient; require identity in the page heading or beginning.
+    if (not name or not identity or name not in name_key(identity)
+            or name not in name_key(document["heading"] + " " + document["text"][:1200])):
+        return None, "identity_not_grounded"
+    raw_facts = raw.get("facts")
+    facts = quoted_facts(raw_facts if isinstance(raw_facts, dict) else {}, document)
+    if not all(facts.get(field) for field in ("description", "benefits", "eligibility", "application_steps")):
+        return None, "insufficient_core_evidence"
+    scope = raw.get("geography")
+    if not isinstance(scope, dict):
+        return None, "scope_unknown"
+    evidence = quote(scope.get("evidence"), document)
+    states = scope.get("states")
+    districts = scope.get("districts", [])
+    level = scope.get("level")
+    if (not evidence or level not in ("central", "state", "district")
+            or not isinstance(states, list) or not 1 <= len(states) <= 36
+            or not isinstance(districts, list) or len(districts) > 30
+            or not all(isinstance(v, str) and len(v) <= 100 for v in states + districts)):
+        return None, "scope_unknown"
+    scope_text = normalized(evidence)
+    states = list(dict.fromkeys(v.casefold() for v in states))
+    if states == ["all"]:
+        if level != "central" or not re.search(r"all india|across india|nationwide|all states|entire country|देश भर|सभी राज्य", scope_text):
+            return None, "scope_unknown"
+    elif not all(v in STATES and re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", scope_text) for v in states):
+        return None, "scope_unknown"
+    if not all(v.casefold() in scope_text for v in districts) or (level == "district" and not districts):
+        return None, "scope_unknown"
+    link = raw.get("application_url")
+    allowed = {item["url"] for item in document["links"]} | {document["url"]}
+    if not isinstance(link, str) or link not in allowed or not _trusted_https(link):
+        link = None
+    category = raw.get("category")
+    category = category if category in CATEGORIES else "other"
+    window = application_window(raw.get("window"), document, today)
+    return {"description": " ".join(facts["description"])[:2000],
+            "benefits": facts["benefits"], "eligibility_evidence": facts["eligibility"],
+            "required_documents": facts.get("documents", []),
+            "application_steps": facts["application_steps"],
+            "government_level": level, "applicable_states": states,
+            "applicable_districts": districts, "geographic_scope_known": True,
+            "category": category, "official_information_url": document["url"],
+            "official_application_url": link, "application_window": window,
+            "application_deadline": window.get("closes_on") if window else None,
+            "identity_evidence": identity, "geographic_evidence": evidence}, "validated"
