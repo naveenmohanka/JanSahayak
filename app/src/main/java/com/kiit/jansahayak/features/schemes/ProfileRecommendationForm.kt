@@ -10,6 +10,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.kiit.jansahayak.ui.components.CivicIcon
 import com.kiit.jansahayak.ui.theme.*
@@ -93,17 +97,22 @@ internal fun ProfileRecommendationForm(
 
 @Composable
 private fun RecommendationLocationCard(state: RecommendationFormState, hindi: Boolean, actions: RecommendationFormActions) {
+    val focus = LocalFocusManager.current
     DetailSection(if (hindi) "आपका स्थान" else "Your location", "home") {
         val optional = if (hindi) "वैकल्पिक" else "Optional"
         OutlinedTextField(state.state, actions.onState, enabled = !state.busy, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("recommendation_state"),
             label = { Text(if (hindi) "राज्य" else "State") }, placeholder = { Text(optional) },
-            shape = RoundedCornerShape(16.dp))
+            shape = RoundedCornerShape(16.dp),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus(force = true) }))
         OutlinedTextField(state.district, actions.onDistrict, enabled = !state.busy, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("recommendation_district"),
             label = { Text(if (hindi) "जिला" else "District") }, placeholder = { Text(optional) },
-            shape = RoundedCornerShape(16.dp))
-        FilledTonalButton(onClick = actions.onImport, enabled = !state.busy, modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus(force = true) }))
+        FilledTonalButton(onClick = { focus.clearFocus(force = true); actions.onImport() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.filledTonalButtonColors(containerColor = HomeNavMint, contentColor = CivicDeep)) {
             CivicIcon("leaf", CivicGreen, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))

@@ -44,6 +44,8 @@ class CivicRecommendationsUiTest {
         val list = compose.onNodeWithTag("recommendation_form")
         list.performScrollToNode(hasTestTag("recommendation_state"))
         compose.onNodeWithTag("recommendation_state").performTextInput("Bihar")
+        compose.onNodeWithTag("recommendation_state").performImeAction()
+        compose.waitForIdle()
         list.performScrollToNode(hasText("Use saved farmer details"))
         compose.onNodeWithText("Use saved farmer details").performClick()
         list.performScrollToNode(hasTestTag("recommendation_category_pension"))
