@@ -71,3 +71,12 @@ def test_smart_api_works_without_ai(monkeypatch):
     assert result.json()["search_mode"] == "local_relevance"
     assert result.json()["total"] > 0
     assert all(row["classification"] == "VERIFIED_SCHEME" for row in result.json()["items"])
+
+def test_specific_topic_blocks_unrelated_generic_financial_matches(monkeypatch):
+    rows = [record("college", "College Scholarship", "education"),
+            record("bank", "Financial Assistance Bank Loan", "financial_inclusion"),
+            record("farm", "Farmer Financial Assistance", "agriculture")]
+    monkeypatch.setattr(smart_search, "search_normalized_schemes", lambda **kw: {"total": 3, "items": rows})
+    monkeypatch.setattr(smart_search, "expand_intent", lambda q: ({"education", "loan", "financial", "assistance"}, True))
+    result = smart_search.smart_search("financial support for my college fees", 30, 0)
+    assert [r.canonical_id for r in result["items"]] == ["college"]
