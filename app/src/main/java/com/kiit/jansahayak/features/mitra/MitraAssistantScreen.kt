@@ -36,18 +36,18 @@ internal fun MitraAssistantScreen(
     Column(Modifier.fillMaxSize().background(CivicPaper)
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).imePadding()) {
-        MitraHeader(language, { language = it }, onBack)
+        MitraHeader(language, { if (language != it) { voice.disable(); language = it } }, onBack)
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = { onSchemeChat(null) }, enabled = !state.busy) {
                 Text(if (hi) "योजना के बारे में पूछें" else "Ask about a scheme", color = CivicGreen)
             }
-            TextButton(onClick = vm::reset, enabled = !state.busy) {
+            TextButton(onClick = { voice.disable(); vm.reset() }, enabled = !state.busy) {
                 Text(if (hi) "नई चैट" else "New chat", color = CivicGreen)
             }
         }
         LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth().testTag("mitra_assistant_chat"),
             contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { MitraPrivacyNotice(hi) }
+            item { MitraPrivacyNotice(hi, handsFreeAvailable = true) }
             if (state.messages.isEmpty()) item {
                 Surface(color = CivicDeep, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -66,7 +66,7 @@ internal fun MitraAssistantScreen(
             }
             items(state.messages) { MitraMessageBubble(it, hi) }
             if (state.draft.nextField() == "review") item {
-                AssistantReview(state.draft, hi, state.busy, vm::edit, { vm.confirm(hi) })
+                AssistantReview(state.draft, hi, state.busy || voice.listening, vm::edit, { vm.confirm(hi) })
             } else if (state.messages.isNotEmpty()) item {
                 TextButton(onClick = onDiscover, enabled = !state.busy) {
                     Text(if (hi) "फॉर्म से खोजें" else "Use the discovery form", color = CivicGreen)

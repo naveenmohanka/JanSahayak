@@ -67,7 +67,7 @@ private fun MitraLanguageChip(label: String, selected: Boolean, onClick: () -> U
 }
 
 @Composable
-internal fun MitraPrivacyNotice(hindi: Boolean) {
+internal fun MitraPrivacyNotice(hindi: Boolean, handsFreeAvailable: Boolean = false) {
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("mitra_privacy"),
         shape = RoundedCornerShape(16.dp), color = HomeCream
@@ -75,7 +75,9 @@ internal fun MitraPrivacyNotice(hindi: Boolean) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CivicIcon("shield", CivicGreen, Modifier.size(20.dp))
             Text(
-                if (hindi) "Google Gemini से AI जवाब मिलते हैं। बोलकर लिखे पाठ को भेजने से पहले जाँचें। आधार, बैंक विवरण, पासवर्ड या OTP न डालें।"
+                if (handsFreeAvailable && hindi) "AI जवाब Google Gemini से मिलते हैं। सामान्य वॉइस में भेजने से पहले पाठ जाँचें; हैंड्स-फ्री में पहचाने गए शब्द स्वतः भेजे जाते हैं। आधार, बैंक विवरण, पासवर्ड या OTP न डालें।"
+                else if (handsFreeAvailable) "AI replies use Google Gemini. Review normal voice drafts before sending; hands-free sends recognized speech automatically. Do not share Aadhaar, bank details, passwords or OTPs."
+                else if (hindi) "Google Gemini से AI जवाब मिलते हैं। बोलकर लिखे पाठ को भेजने से पहले जाँचें। आधार, बैंक विवरण, पासवर्ड या OTP न डालें।"
                 else "AI replies use Google Gemini. Review voice text before sending; do not share Aadhaar, bank details, passwords or OTPs.",
                 modifier = Modifier.weight(1f), color = CivicDeep, style = MaterialTheme.typography.bodySmall
             )

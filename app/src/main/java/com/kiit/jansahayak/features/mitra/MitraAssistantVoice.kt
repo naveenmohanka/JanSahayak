@@ -4,47 +4,80 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.kiit.jansahayak.ui.components.CivicIcon
-import com.kiit.jansahayak.ui.theme.*
 
-internal data class AssistantVoiceUi(val enabled: Boolean, val listening: Boolean, val speaking: Boolean,
-    val error: String?, val toggle: () -> Unit, val disable: () -> Unit)
+internal enum class AssistantVoiceMode { OFF, MANUAL, HANDS_FREE, PAUSED }
+
+internal data class AssistantVoiceUi(
+    val mode: AssistantVoiceMode,
+    val listening: Boolean,
+    val speaking: Boolean,
+    val error: String?,
+    val toggle: () -> Unit,
+    val startHandsFree: () -> Unit,
+    val disable: () -> Unit
+) {
+    val enabled get() = mode != AssistantVoiceMode.OFF
+    val handsFree get() = mode == AssistantVoiceMode.HANDS_FREE
+}
+
+/** Voice is always opt-in; an automatic next turn is allowed only before review. */
+internal fun canContinueHandsFree(mode: AssistantVoiceMode, draft: AssistantDraft,
+    busy: Boolean, input: String, foreground: Boolean): Boolean =
+    mode == AssistantVoiceMode.HANDS_FREE && draft.nextField() != "review" &&
+        !busy && input.isBlank() && foreground
 
 @Composable
 internal fun rememberAssistantVoice(vm: MitraAssistantViewModel, state: AssistantState, hi: Boolean): AssistantVoiceUi {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var enabled by remember { mutableStateOf(false) }
+    val latestHi by rememberUpdatedState(hi)
+    var mode by remember { mutableStateOf(AssistantVoiceMode.OFF) }
     var listening by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var resumeAfterSpeech by remember { mutableStateOf(false) }
+    var nextTurn by remember { mutableStateOf(false) }
+    var permissionMode by remember { mutableStateOf<AssistantVoiceMode?>(null) }
     val language = if (hi) "hi-IN" else "en-IN"
     val controller = remember(context, vm) {
         MitraVoiceController(context, onResult = { text ->
             listening = false
-            if (enabled) vm.addVoice(text)
-        }, onError = { error = it; listening = false; speaking = false },
-            onListeningChanged = { listening = it },
-            onSpeakingChanged = { speaking = it })
+            val current = vm.state.value
+            if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                mode = AssistantVoiceMode.OFF
+            } else if (canContinueHandsFree(mode, current.draft, current.busy, current.input, true)) {
+                vm.addVoice(text)
+                vm.send(latestHi)
+            } else if (mode != AssistantVoiceMode.OFF) {
+                vm.addVoice(text)
+                if (mode == AssistantVoiceMode.HANDS_FREE) mode = AssistantVoiceMode.PAUSED
+            }
+        }, onError = {
+            error = it
+            listening = false
+            speaking = false
+            resumeAfterSpeech = false
+            nextTurn = false
+            if (mode == AssistantVoiceMode.HANDS_FREE) mode = AssistantVoiceMode.PAUSED
+        }, onListeningChanged = { listening = it }, onSpeakingChanged = { active ->
+            speaking = active
+            if (!active && resumeAfterSpeech) {
+                resumeAfterSpeech = false
+                nextTurn = true
+            }
+        })
     }
-    fun stop() {
-        enabled = false
+    fun stop(target: AssistantVoiceMode = AssistantVoiceMode.OFF) {
+        mode = target
+        resumeAfterSpeech = false
+        nextTurn = false
+        permissionMode = null
         controller.cancelListening()
         controller.stopSpeaking()
         listening = false
@@ -52,7 +85,8 @@ internal fun rememberAssistantVoice(vm: MitraAssistantViewModel, state: Assistan
     }
     DisposableEffect(controller, lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) stop()
+            if (event == Lifecycle.Event.ON_STOP ||
+                (event == Lifecycle.Event.ON_PAUSE && permissionMode == null)) stop()
         }
         lifecycle.addObserver(observer)
         onDispose {
@@ -61,69 +95,72 @@ internal fun rememberAssistantVoice(vm: MitraAssistantViewModel, state: Assistan
             controller.destroy()
         }
     }
-    fun listen() {
-        enabled = true
+    fun listen(target: AssistantVoiceMode) {
+        mode = target
         error = null
+        nextTurn = false
+        resumeAfterSpeech = false
         listening = true
         controller.startListening(language)
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) listen()
-        else if (!granted) error = if (hi) "माइक्रोफ़ोन की अनुमति चाहिए।" else "Microphone permission is required."
+        val target = permissionMode
+        permissionMode = null
+        if (granted && target != null && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            val current = vm.state.value
+            if (!current.busy && (target != AssistantVoiceMode.HANDS_FREE ||
+                    canContinueHandsFree(target, current.draft, current.busy, current.input, true))) listen(target)
+        } else if (granted && target != null) {
+            error = if (hi) "अनुमति मिल गई। शुरू करने के लिए फिर माइक्रोफ़ोन दबाएँ।" else "Permission granted. Tap the microphone again to start."
+        } else if (!granted) {
+            error = if (hi) "माइक्रोफ़ोन की अनुमति चाहिए।" else "Microphone permission is required."
+        }
+    }
+    fun start(target: AssistantVoiceMode) {
+        if (state.busy || listening || speaking || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        if (target == AssistantVoiceMode.HANDS_FREE &&
+            !canContinueHandsFree(target, state.draft, state.busy, state.input, true)) {
+            error = if (hi) "पहले लिखे हुए संदेश या पुष्टि को पूरा करें।" else "Finish your draft or review before starting hands-free."
+            return
+        }
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            listen(target)
+        } else {
+            permissionMode = target
+            permission.launch(Manifest.permission.RECORD_AUDIO)
+        }
     }
     fun toggle() {
-        if (listening || speaking) { stop(); return }
-        if (state.busy) return
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) listen()
-        else permission.launch(Manifest.permission.RECORD_AUDIO)
+        if (listening || speaking || mode == AssistantVoiceMode.HANDS_FREE) stop(AssistantVoiceMode.PAUSED)
+        else start(AssistantVoiceMode.MANUAL)
     }
-    // Speak only fresh answers in an explicitly enabled voice session.
     var seen by remember { mutableIntStateOf(state.messages.size) }
     LaunchedEffect(state.messages.size) {
-        if (state.messages.size > seen && enabled && state.messages.lastOrNull()?.role == "assistant") {
+        if (state.messages.size < seen) stop()
+        if (state.messages.size > seen && mode != AssistantVoiceMode.OFF &&
+            state.messages.lastOrNull()?.role == "assistant" &&
+            lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            val review = state.draft.nextField() == "review"
+            resumeAfterSpeech = mode == AssistantVoiceMode.HANDS_FREE && !review
+            if (review && mode == AssistantVoiceMode.HANDS_FREE) mode = AssistantVoiceMode.PAUSED
             speaking = true
             controller.speak(state.messages.last().content, language)
         }
-        if (state.messages.isEmpty()) stop()
         seen = state.messages.size
     }
-    return AssistantVoiceUi(enabled, listening, speaking, error, ::toggle, ::stop)
-}
-
-@Composable
-internal fun AssistantComposer(state: AssistantState, hi: Boolean, voice: AssistantVoiceUi,
-    change: (String) -> Unit, send: () -> Unit) {
-    Surface(color = Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (voice.enabled) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(when {
-                        voice.listening -> if (hi) "सुन रहा हूँ…" else "Listening…"
-                        voice.speaking -> if (hi) "मित्र बोल रहा है…" else "Mitra is speaking…"
-                        else -> if (hi) "वॉइस मोड चालू" else "Voice mode on"
-                    }, Modifier.weight(1f), color = CivicGreen)
-                    TextButton(onClick = voice.disable) { Text(if (hi) "बंद करें" else "End voice mode") }
-                }
-            }
-            voice.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalIconButton(onClick = voice.toggle, enabled = !state.busy || voice.listening || voice.speaking,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = CivicMint),
-                    modifier = Modifier.size(48.dp).semantics { contentDescription = if (hi) "बोलें" else "Voice input" }) {
-                    CivicIcon(if (voice.listening || voice.speaking) "stop" else "mic", CivicGreen)
-                }
-                OutlinedTextField(state.input, change, enabled = !state.busy, maxLines = 3,
-                    modifier = Modifier.weight(1f).testTag("mitra_assistant_input"),
-                    placeholder = { Text(if (hi) "मित्र से पूछें…" else "Ask Mitra…") },
-                    shape = RoundedCornerShape(22.dp))
-                FilledIconButton(onClick = send,
-                    enabled = state.input.isNotBlank() && !state.busy && !voice.listening && !voice.speaking,
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = CivicGreen),
-                    modifier = Modifier.size(48.dp).semantics { contentDescription = if (hi) "भेजें" else "Send message" }) {
-                    CivicIcon("send", Color.White)
-                }
-            }
+    LaunchedEffect(nextTurn, state.busy, state.draft, state.input) {
+        if (!nextTurn || state.busy) return@LaunchedEffect
+        if (canContinueHandsFree(mode, state.draft, state.busy, state.input,
+                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            listen(AssistantVoiceMode.HANDS_FREE)
+        } else {
+            nextTurn = false
+            if (mode == AssistantVoiceMode.HANDS_FREE) mode = AssistantVoiceMode.PAUSED
         }
     }
+    // Switching language ends a running session; restart explicitly with the new language.
+    LaunchedEffect(language) { stop() }
+    return AssistantVoiceUi(mode, listening, speaking, error, ::toggle,
+        { start(AssistantVoiceMode.HANDS_FREE) }, { stop() })
 }
