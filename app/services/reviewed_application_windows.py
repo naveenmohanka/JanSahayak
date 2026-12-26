@@ -29,7 +29,10 @@ def prefer_reviewed_window(seed, checked, today=None):
         return seed
     if (checked.mode == seed.mode and checked.source_url == seed.source_url
             and checked.opens_on == seed.opens_on and checked.closes_on == seed.closes_on
-            and seed.verified_on < checked.verified_on <= (today or india_today())):
+            and seed.verified_on <= checked.verified_on <= (today or india_today())
+            and (checked.checked_on or checked.verified_on) <= (today or india_today())
+            and ((checked.checked_on or checked.verified_on) > seed.verified_on
+                 or checked.checked_on == seed.verified_on)):
         return checked
     return seed
 
