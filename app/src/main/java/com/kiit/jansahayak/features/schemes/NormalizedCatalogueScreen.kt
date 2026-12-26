@@ -120,6 +120,9 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
                             Text(if (hindi) "हटाएँ" else "Clear")
                         }
                     }
+                    FilterChip(selected = draft.confirmedOnly, onClick = {
+                        draft = draft.copy(confirmedOnly = !draft.confirmedOnly); search()
+                    }, label = { Text(if (hindi) "केवल खुले आवेदन" else "Confirmed open only") })
                     if (filtersOpen) {
                         NormalizedFilters(draft, { draft = it }, hindi) { search() }
                     }
@@ -150,6 +153,7 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
                     }
                     if (page.items.isEmpty()) item {
                         SchemeNotice(if (hindi) "कोई परिणाम नहीं। फ़िल्टर बदलें।"
+                            else if (applied.confirmedOnly) "No confirmed open applications for these filters. Try all verified schemes."
                             else "No results. Try a different filter.",
                             if (hindi) "फ़िल्टर हटाएँ" else "Clear filters") { draft = NormalizedQuery(); search() }
                     }

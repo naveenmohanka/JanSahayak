@@ -52,7 +52,10 @@ internal fun NormalizedSchemeDetail(
             item {
                 DetailHero(scheme.name, scheme.category, classificationLabel(scheme.classification, hindi), hindi)
             }
-            item { ApplicationLifecycleBadge(application, hindi, detail = true) }
+            item {
+                ApplicationLifecycleBadge(application, hindi, detail = true)
+                OfficialCatalogueLink(application?.sourceUrl, if (hindi) "आवेदन अवधि का आधिकारिक स्रोत" else "Application-window source", hindi)
+            }
             if (stale) item {
                 DetailNotice(if (hindi) "सहेजी गई जानकारी • नई जानकारी उपलब्ध नहीं है।"
                     else "Saved listing · detail refresh unavailable")

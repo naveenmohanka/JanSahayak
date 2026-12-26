@@ -16,7 +16,8 @@ data class NormalizedQuery(
     val state: String = "",
     val district: String = "",
     val category: String = "",
-    val classification: String = "VERIFIED_SCHEME"
+    val classification: String = "VERIFIED_SCHEME",
+    val confirmedOnly: Boolean = false
 )
 
 data class NormalizedPageResult(val page: NormalizedPageDto, val cached: Boolean)
@@ -37,7 +38,7 @@ class NormalizedCatalogueRepository(context: Context, private val api: Normalize
                     query.state.trim().take(100).ifBlank { null },
                     query.district.trim().take(100).ifBlank { null },
                     query.category.trim().take(80).ifBlank { null },
-                    "VERIFIED_SCHEME", "current"
+                    "VERIFIED_SCHEME", if (query.confirmedOnly) "open" else "current"
                 )
                 try {
                     directory.mkdirs()

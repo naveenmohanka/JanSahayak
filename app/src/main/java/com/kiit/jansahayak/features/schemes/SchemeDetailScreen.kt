@@ -71,7 +71,11 @@ internal fun SchemeDetailContent(
                             if (hindi) "$level • सूची की स्थिति: $status"
                             else "$level government • Catalogue status: ${scheme.status}", hindi)
                     }
-                    item { ApplicationLifecycleBadge(scheme.applicationLifecycle, hindi, detail = true) }
+                    item {
+                        ApplicationLifecycleBadge(scheme.applicationLifecycle, hindi, detail = true)
+                        OfficialCatalogueLink(scheme.applicationLifecycle?.sourceUrl,
+                            if (hindi) "आवेदन अवधि का आधिकारिक स्रोत" else "Application-window source", hindi)
+                    }
                     if (state.isSnapshot) item {
                         DetailNotice(if (hindi) "सहेजी हुई जानकारी है; आधिकारिक स्रोत से नवीनतम जानकारी जाँचें।"
                             else "Saved information; check the official source for current details.")
