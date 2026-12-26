@@ -31,7 +31,7 @@ def list_normalized_schemes(
     district: Optional[str] = Query(default=None, max_length=100),
     government_level: Optional[str] = Query(default=None, pattern="^(central|state|union_territory|district|unknown)$"),
     classification: Optional[Classification] = None,
-    visibility: Literal["current", "research"] = "research",
+    visibility: Literal["current", "open", "research"] = "research",
 ):
     return search_normalized_schemes(
         limit=limit,
