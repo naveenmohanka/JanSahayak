@@ -22,6 +22,20 @@ class CivicMitraUiTest {
         description = "", benefits = "", eligibility = emptyList(), requiredDocuments = emptyList())
     private val health = pension.copy(id = "health", name = "Health example")
 
+    @Test fun emptyStateOffersRealDiscoveryAction() {
+        var discoveries = 0
+        compose.setContent {
+            JanSahayakTheme {
+                MitraContent(MitraUiState(), "English", {}, {}, {}, {}, {}, {}, {},
+                    onDiscoverSchemes = { discoveries++ })
+            }
+        }
+        compose.onNodeWithTag("mitra_input").assertDoesNotExist()
+        compose.onNodeWithTag("mitra_chat").performScrollToNode(hasTestTag("mitra_discover"))
+        compose.onNodeWithTag("mitra_discover").performClick()
+        compose.runOnIdle { assertEquals(1, discoveries) }
+    }
+
     @Test fun schemeSearchSelectsActualSchemeId() {
         var schemeId by mutableStateOf("")
         compose.setContent {

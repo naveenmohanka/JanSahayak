@@ -14,7 +14,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun MitraScreen(
     onBack: () -> Unit,
     selectedLanguage: String = "English",
-    viewModel: MitraViewModel = viewModel()
+    viewModel: MitraViewModel = viewModel(),
+    onDiscoverSchemes: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -138,6 +139,7 @@ fun MitraScreen(
         onBack = onBack, onSelect = viewModel::selectScheme,
         onMessageChange = viewModel::onMessageChange, onSend = viewModel::sendMessage,
         onToggleListening = { toggleListening() },
+        onDiscoverSchemes = onDiscoverSchemes,
         onQuestion = { question ->
             viewModel.onMessageChange(question)
             viewModel.sendMessage()

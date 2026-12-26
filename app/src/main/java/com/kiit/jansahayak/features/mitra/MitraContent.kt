@@ -14,7 +14,8 @@ import com.kiit.jansahayak.ui.theme.*
 internal fun MitraContent(
     state: MitraUiState, language: String, onLanguageChange: (String) -> Unit,
     onBack: () -> Unit, onSelect: (String) -> Unit, onMessageChange: (String) -> Unit,
-    onSend: () -> Unit, onToggleListening: () -> Unit, onQuestion: (String) -> Unit
+    onSend: () -> Unit, onToggleListening: () -> Unit, onQuestion: (String) -> Unit,
+    onDiscoverSchemes: () -> Unit = {}
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(state.messages.size, state.isLoading) {
@@ -26,16 +27,24 @@ internal fun MitraContent(
         }
     }
     Column(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(HomeCream, HomeGarden, CivicPaper)))
-            .safeDrawingPadding().imePadding(),
+        Modifier.fillMaxSize().background(CivicDeep)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(Modifier.widthIn(max = 520.dp).fillMaxSize()) {
+        Column(Modifier.widthIn(max = 520.dp).fillMaxSize()
+            .background(Brush.verticalGradient(listOf(HomeCream, HomeGarden, CivicPaper)))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+            .imePadding()) {
             MitraHeader(language, onLanguageChange, onBack)
-            MitraSchemeSelector(state, language, onSelect)
+            if (state.availableSchemes.isNotEmpty()) {
+                MitraSchemeSelector(state, language, onSelect)
+            }
             MitraVoiceStatus(state, language)
-            MitraChatArea(state, language, listState, onToggleListening, onQuestion, Modifier.weight(1f))
-            MitraInput(state, language, onMessageChange, onSend, onToggleListening)
+            MitraChatArea(state, language, listState, onToggleListening, onQuestion,
+                Modifier.weight(1f), onDiscoverSchemes)
+            if (state.availableSchemes.isNotEmpty() || state.messages.isNotEmpty()) {
+                MitraInput(state, language, onMessageChange, onSend, onToggleListening)
+            }
         }
     }
 }

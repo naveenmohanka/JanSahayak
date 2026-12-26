@@ -21,17 +21,20 @@ import com.kiit.jansahayak.ui.theme.*
 @Composable
 internal fun MitraChatArea(
     state: MitraUiState, language: String, listState: LazyListState,
-    onToggleListening: () -> Unit, onQuestion: (String) -> Unit, modifier: Modifier = Modifier
+    onToggleListening: () -> Unit, onQuestion: (String) -> Unit, modifier: Modifier = Modifier,
+    onDiscoverSchemes: () -> Unit
 ) {
     val hindi = language == "Hindi"
+    val needsDiscovery = state.availableSchemes.isEmpty() && state.messages.isEmpty()
     LazyColumn(
         state = listState, modifier = modifier.fillMaxWidth().testTag("mitra_chat"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = if (needsDiscovery) Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
+            else Arrangement.spacedBy(14.dp)
     ) {
         item { MitraPrivacyNotice(hindi) }
         if (state.messages.isEmpty()) {
-            item { MitraWelcome(state, hindi, onToggleListening) }
+            item { MitraWelcome(state, hindi, onToggleListening, onDiscoverSchemes) }
             if (state.availableSchemes.isNotEmpty()) {
                 item { MitraSuggestions(state, language, onQuestion) }
             }
@@ -49,7 +52,10 @@ internal fun MitraChatArea(
 }
 
 @Composable
-private fun MitraWelcome(state: MitraUiState, hindi: Boolean, onToggleListening: () -> Unit) {
+private fun MitraWelcome(
+    state: MitraUiState, hindi: Boolean, onToggleListening: () -> Unit,
+    onDiscoverSchemes: () -> Unit
+) {
     val active = state.voiceStatus == VoiceStatus.LISTENING || state.voiceStatus == VoiceStatus.SPEAKING
     Surface(shape = RoundedCornerShape(24.dp), color = CivicDeep, modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -67,14 +73,27 @@ private fun MitraWelcome(state: MitraUiState, hindi: Boolean, onToggleListening:
                 else "Understand scheme benefits, eligibility and how to apply.",
                 style = MaterialTheme.typography.bodyMedium, color = CivicMint)
             if (state.availableSchemes.isEmpty()) {
-                Text(if (hindi) "बातचीत शुरू करने के लिए पहले योजनाएँ खोजें।"
-                    else "Discover schemes first to start a conversation with Mitra.",
-                    color = Color.White, style = MaterialTheme.typography.bodySmall)
+                Text(if (hindi) "अपना स्थान और ज़रूरत बताकर योजनाएँ खोजें। फिर मित्र की मदद से किसी योजना को समझें।"
+                    else "Check your eligibility to find schemes for your location and needs. Then return to Mitra to ask about a scheme.",
+                    color = Color.White, style = MaterialTheme.typography.bodyMedium)
             } else if (state.selectedSchemeId.isBlank()) {
                 Text(if (hindi) "ऊपर से एक योजना चुनें।" else "Choose a scheme above to begin.",
                     color = CivicGold, style = MaterialTheme.typography.bodySmall)
             }
-            Button(
+            if (state.availableSchemes.isEmpty()) {
+                Button(
+                    onClick = onDiscoverSchemes,
+                    modifier = Modifier.fillMaxWidth().testTag("mitra_discover"),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = CivicGold, contentColor = CivicDeep)
+                ) {
+                    CivicIcon("search", CivicDeep, Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (hindi) "योजनाएँ खोजें" else "Find schemes")
+                    Spacer(Modifier.weight(1f))
+                    CivicIcon("arrow", CivicDeep, Modifier.size(20.dp))
+                }
+            } else Button(
                 onClick = onToggleListening,
                 enabled = !state.isLoading && state.selectedSchemeId.isNotBlank() &&
                     state.voiceStatus != VoiceStatus.PROCESSING,
