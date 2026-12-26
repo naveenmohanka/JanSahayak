@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
+import com.kiit.jansahayak.ui.theme.JanSahayakTheme
 import com.kiit.jansahayak.core.navigation.AppNavigation
 
 class MainActivity : ComponentActivity() {
@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.navigationBarColor = android.graphics.Color.rgb(247, 235, 221)
+        window.navigationBarColor = android.graphics.Color.rgb(245, 247, 243)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            MaterialTheme {
+            JanSahayakTheme {
                 AppNavigation()
             }
         }
