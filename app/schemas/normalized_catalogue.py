@@ -21,6 +21,7 @@ class NormalizedSchemeResponse(BaseModel):
     canonical_name: str
     alternate_names: list[str] = Field(default_factory=list)
     classification: Classification
+    verification_method: Optional[Literal["AI_SOURCE_CHECKED"]] = None
     government_level: str
     applicable_states: list[str] = Field(default_factory=list)
     applicable_districts: list[str] = Field(default_factory=list)

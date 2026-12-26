@@ -479,7 +479,8 @@ def retain_autonomous_result(record, previous):
               "applicable_districts", "geographic_scope_known", "category", "description",
               "benefits", "eligibility_evidence", "required_documents", "application_steps",
               "official_information_url", "official_application_url", "application_deadline",
-              "application_window", "last_verified_at", "identity_evidence", "geographic_evidence")
+              "application_window", "last_verified_at", "identity_evidence", "geographic_evidence",
+              "verification_method")
     for field in fields:
         if field in previous:
             record[field] = previous[field]
