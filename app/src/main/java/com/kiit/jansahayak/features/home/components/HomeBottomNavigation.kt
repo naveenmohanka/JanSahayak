@@ -1,12 +1,12 @@
-
 package com.kiit.jansahayak.features.home.components
 
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.kiit.jansahayak.ui.components.CivicIcon
+import com.kiit.jansahayak.ui.theme.*
 
 @Composable
 fun HomeBottomNavigation(
@@ -14,54 +14,30 @@ fun HomeBottomNavigation(
     selectedRoute: String = "home",
     onNavigate: (String) -> Unit
 ) {
-    val isHindi = selectedLanguage.equals(
-        "Hindi",
-        ignoreCase = true
-    )
-
+    val hindi = selectedLanguage.equals("Hindi", true)
     val items = listOf(
-        Triple(
-            if (isHindi) "होम" else "Home",
-            "home",
-            "H"
-        ),
-        Triple(
-            if (isHindi) "योजनाएँ" else "Schemes",
-            "schemes",
-            "S"
-        ),
-        Triple(
-            if (isHindi) "सहेजे गए" else "Saved",
-            "saved",
-            "♡"
-        ),
-        Triple(
-            if (isHindi) "प्रोफाइल" else "Profile",
-            "profile",
-            "P"
-        )
+        "home" to if (hindi) "होम" else "Home",
+        "schemes" to if (hindi) "योजनाएँ" else "Schemes",
+        "saved" to if (hindi) "सहेजे गए" else "Saved",
+        "profile" to if (hindi) "प्रोफ़ाइल" else "Profile"
     )
-
-    NavigationBar(
-        containerColor = Color(0xFFF7EBDD),
-        tonalElevation = 0.dp
-    ) {
-        items.forEach { (label, route, iconText) ->
-
+    Column {
+    HorizontalDivider(color = CivicLine)
+    NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
+        items.forEach { (route, label) ->
+            val selected = route == selectedRoute
             NavigationBarItem(
-                selected = route == selectedRoute,
-                onClick = {
-                    if (route != selectedRoute) {
-                        onNavigate(route)
-                    }
-                },
-                icon = {
-                    Text(text = iconText)
-                },
-                label = {
-                    Text(text = label)
-                }
+                selected = selected,
+                onClick = { if (!selected) onNavigate(route) },
+                icon = { CivicIcon(route, if (selected) CivicGreen else CivicMuted) },
+                label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                colors = NavigationBarItemDefaults.colors(
+                    indicatorColor = CivicMint,
+                    selectedTextColor = CivicGreen,
+                    unselectedTextColor = CivicMuted
+                )
             )
         }
     }
+}
 }
