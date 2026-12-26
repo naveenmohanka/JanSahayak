@@ -202,6 +202,10 @@ def build_queue(feed, review, curated, aliases, previous=None):
         if isinstance(failure, dict) and failure.get("source"):
             tasks.append(event("INDEX_RECHECK", 3, failure["source"], day,
                                url=failure["source"], failure_types=failure.get("failure_types", [])))
+    for url in feed.get("explicit_empty_sources", []):
+        if isinstance(url, str) and url:
+            tasks.append(event("INDEX_EMPTY", 3, url, day, url=url,
+                               note="Official district index reports no listings; seek alternate department sources."))
     for item in events:
         history.setdefault(item["task_id"], item)
     # Priority and recent-first history; report overflow instead of silently claiming completeness.
