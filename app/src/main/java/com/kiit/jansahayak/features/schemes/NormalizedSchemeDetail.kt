@@ -60,6 +60,10 @@ internal fun NormalizedSchemeDetail(
                 DetailNotice(if (hindi) "सहेजी गई जानकारी • नई जानकारी उपलब्ध नहीं है।"
                     else "Saved listing · detail refresh unavailable")
             }
+            if (scheme.verificationMethod == "AI_SOURCE_CHECKED") item {
+                DetailNotice(if (hindi) "AI ने आधिकारिक स्रोत से जानकारी जाँची है। व्यक्तिगत पात्रता की पुष्टि विभाग करेगा।"
+                    else "AI source-checked information. The authority must confirm individual eligibility.")
+            }
             if (!verified) item {
                 DetailNotice(if (hindi) "पात्रता और आवेदन की स्थिति सत्यापित नहीं है।"
                     else "Eligibility and application status are unverified. Check the official source.")
@@ -91,10 +95,31 @@ internal fun NormalizedSchemeDetail(
                     DetailBullets(scheme.benefits, if (hindi) "लाभ सूची उपलब्ध नहीं है।" else "Benefits not listed.")
                 }
             }
+            if (scheme.evidence.isNotEmpty()) item {
+                DetailSection(if (hindi) "पात्रता की जानकारी" else "Eligibility information", "profile") {
+                    DetailBullets(scheme.evidence, "")
+                }
+            }
+            val steps = scheme.applicationSteps.orEmpty().mapNotNull { entry ->
+                when {
+                    entry.isJsonPrimitive && entry.asJsonPrimitive.isString -> entry.asString
+                    entry.isJsonObject -> listOf(entry.asJsonObject.stringField("title"),
+                        entry.asJsonObject.stringField("description")).filter { it.isNotBlank() }.distinct().joinToString(" — ")
+                    else -> null
+                }
+            }.filter { it.isNotBlank() }
+            if (steps.isNotEmpty()) item {
+                DetailSection(if (hindi) "आवेदन कैसे करें" else "How to apply", "schemes") {
+                    DetailBullets(steps, "")
+                }
+            }
             if (scheme.documents.isNotEmpty()) item {
                 DetailSection(if (hindi) "आवश्यक दस्तावेज़" else "Required documents", "schemes") {
                     DetailBullets(scheme.documents, if (hindi) "दस्तावेज़ सूची उपलब्ध नहीं है।" else "Documents not listed.")
                 }
+            }
+            if (scheme.documents.isEmpty() && scheme.verificationMethod == "AI_SOURCE_CHECKED") item {
+                DetailNotice(if (hindi) "स्रोत में दस्तावेज़ों की सूची नहीं मिली।" else "Required documents were not listed in the checked source.")
             }
             item {
                 DetailSection(if (hindi) "आधिकारिक जानकारी और आवेदन" else "Official information & application", "arrow") {
