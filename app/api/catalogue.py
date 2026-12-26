@@ -14,6 +14,7 @@ from app.services.normalized_catalogue import (
     get_normalized_scheme,
     search_normalized_schemes,
 )
+from app.services.smart_search import smart_search
 from app.services.eligibility_service import evaluate_scheme_eligibility
 from app.services.scheme_catalogue import load_bundled_schemes
 
@@ -32,7 +33,10 @@ def list_normalized_schemes(
     government_level: Optional[str] = Query(default=None, pattern="^(central|state|union_territory|district|unknown)$"),
     classification: Optional[Classification] = None,
     visibility: Literal["current", "open", "research"] = "research",
+    mode: Literal["keyword", "smart"] = "keyword",
 ):
+    if mode == "smart" and q and q.strip() and visibility in {"current", "open"} and classification in {None, "VERIFIED_SCHEME"}:
+        return smart_search(q.strip(), limit, offset, state, district, category, government_level, visibility)
     return search_normalized_schemes(
         limit=limit,
         offset=offset,

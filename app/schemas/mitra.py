@@ -31,8 +31,15 @@ class MitraChatRequest(BaseModel):
     )
 
 
+class MitraSource(BaseModel):
+    url: str
+    label: str
+    verified_on: str | None = None
+
+
 class MitraChatResponse(BaseModel):
     reply: str
     scheme_id: str
     scheme_name: str
     language: str
+    sources: list[MitraSource] = Field(default_factory=list)
