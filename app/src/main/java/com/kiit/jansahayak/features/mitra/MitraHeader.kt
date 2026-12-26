@@ -1,14 +1,20 @@
 package com.kiit.jansahayak.features.mitra
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.kiit.jansahayak.features.mitra.components.MitraSymbol
 import com.kiit.jansahayak.ui.components.CivicIcon
 import com.kiit.jansahayak.ui.theme.*
 
@@ -16,30 +22,63 @@ import com.kiit.jansahayak.ui.theme.*
 internal fun MitraHeader(language: String, onLanguageChange: (String) -> Unit, onBack: () -> Unit) {
     val hindi = language == "Hindi"
     val back = if (hindi) "वापस" else "Back"
-    Surface(color = Color.White) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = back }) {
-                    CivicIcon("back", CivicDeep)
-                }
-                Column(Modifier.weight(1f)) {
-                    Text("Mitra", style = MaterialTheme.typography.titleLarge, color = CivicDeep)
-                    Text(if (hindi) "आपका योजना सहायक" else "Scheme assistant",
-                        style = MaterialTheme.typography.bodySmall, color = CivicMuted)
-                }
-                FilterChip(selected = !hindi, onClick = { onLanguageChange("English") },
-                    label = { Text("EN") })
-                Spacer(Modifier.width(4.dp))
-                FilterChip(selected = hindi, onClick = { onLanguageChange("Hindi") },
-                    label = { Text("हिन्दी") })
+    Column(Modifier.fillMaxWidth().background(HomeCream)) {
+        Row(
+            Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(CivicDeep, CivicGreen)))
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = back }) {
+                CivicIcon("back", Color.White)
             }
+            Surface(shape = CircleShape, color = CivicGold) {
+                Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
+                    MitraSymbol(Modifier.size(27.dp), CivicDeep)
+                }
+            }
+            Spacer(Modifier.width(9.dp))
+            Column(Modifier.weight(1f)) {
+                Text(if (hindi) "मित्र" else "Ask Mitra", color = Color.White,
+                    style = MaterialTheme.typography.titleLarge)
+                Text(if (hindi) "योजना सहायक" else "Scheme assistant",
+                    color = CivicMint, style = MaterialTheme.typography.bodySmall)
+            }
+            Surface(shape = RoundedCornerShape(24.dp), color = Color.White.copy(alpha = .14f)) {
+                Row(Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    MitraLanguageChip("EN", !hindi) { onLanguageChange("English") }
+                    MitraLanguageChip("हिन्दी", hindi) { onLanguageChange("Hindi") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MitraLanguageChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected, onClick = onClick, label = { Text(label) },
+        shape = RoundedCornerShape(20.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            labelColor = Color.White, selectedContainerColor = CivicGold,
+            selectedLabelColor = CivicDeep
+        ),
+        border = null
+    )
+}
+
+@Composable
+internal fun MitraPrivacyNotice(hindi: Boolean) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("mitra_privacy"),
+        shape = RoundedCornerShape(16.dp), color = HomeCream
+    ) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CivicIcon("shield", CivicGreen, Modifier.size(20.dp))
             Text(
                 if (hindi) "Google Gemini से AI जवाब मिलते हैं। बोलकर लिखे पाठ को भेजने से पहले जाँचें। आधार, बैंक विवरण, पासवर्ड या OTP न डालें।"
                 else "AI replies use Google Gemini. Review voice text before sending; do not share Aadhaar, bank details, passwords or OTPs.",
-                color = CivicMuted, style = MaterialTheme.typography.bodySmall
+                modifier = Modifier.weight(1f), color = CivicDeep, style = MaterialTheme.typography.bodySmall
             )
         }
     }
-    HorizontalDivider(color = CivicLine)
 }

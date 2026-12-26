@@ -1,41 +1,14 @@
-
 package com.kiit.jansahayak.features.mitra
 
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.kiit.jansahayak.ui.theme.CivicPaper
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-
-private val WarmIvory = Color(0xFFF7EBDD)
-private val ForestGreen = Color(0xFF174B2F)
-private val SageGreen = Color(0xFFE8F0D9)
-private val SoftGreen = Color(0xFFB9D3BD)
 
 @Composable
 fun MitraScreen(
@@ -47,7 +20,7 @@ fun MitraScreen(
 
     var language by remember(selectedLanguage) {
         mutableStateOf(
-            if (selectedLanguage.equals("Hindi", true)) {
+            if (selectedLanguage.equals("Hindi", true) || selectedLanguage in setOf("हिंदी", "हिन्दी")) {
                 "Hindi"
             } else {
                 "English"
@@ -55,7 +28,6 @@ fun MitraScreen(
         )
     }
 
-    val listState = rememberLazyListState()
     val context = LocalContext.current
     val languageTag = if (language == "Hindi") "hi-IN" else "en-IN"
 
@@ -161,41 +133,14 @@ fun MitraScreen(
         }
     }
 
-    LaunchedEffect(state.messages.size, state.isLoading) {
-        val lastIndex = state.messages.size - 1
-
-        if (lastIndex >= 0) {
-            listState.animateScrollToItem(lastIndex)
+    MitraContent(
+        state = state, language = language, onLanguageChange = { language = it },
+        onBack = onBack, onSelect = viewModel::selectScheme,
+        onMessageChange = viewModel::onMessageChange, onSend = viewModel::sendMessage,
+        onToggleListening = { toggleListening() },
+        onQuestion = { question ->
+            viewModel.onMessageChange(question)
+            viewModel.sendMessage()
         }
-    }
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(CivicPaper)
-            .safeDrawingPadding()
-            .imePadding(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .widthIn(max = 520.dp)
-                .background(CivicPaper)
-        ) {
-
-            MitraHeader(language = language, onLanguageChange = { language = it }, onBack = onBack)
-            MitraSchemeSelector(state = state, language = language, viewModel = viewModel)
-            MitraVoiceStatus(state = state, language = language)
-            MitraChatArea(
-                state = state, language = language, listState = listState,
-                onToggleListening = { toggleListening() }, modifier = Modifier.weight(1f)
-            )
-            MitraSuggestions(state = state, language = language, viewModel = viewModel)
-            MitraInput(state = state, language = language, viewModel = viewModel,
-                onToggleListening = { toggleListening() })
-        }
-    }
+    )
 }
-
-
