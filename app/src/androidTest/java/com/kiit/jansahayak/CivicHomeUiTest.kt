@@ -1,6 +1,10 @@
 package com.kiit.jansahayak
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -51,7 +55,9 @@ class CivicHomeUiTest {
         var clicks = 0
         compose.setContent {
             JanSahayakTheme {
-                GlobalMitraButton(onClick = { clicks++ }, selectedLanguage = "English")
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    GlobalMitraButton(onClick = { clicks++ }, selectedLanguage = "English")
+                }
             }
         }
         compose.onNodeWithText("Ask Mitra")
