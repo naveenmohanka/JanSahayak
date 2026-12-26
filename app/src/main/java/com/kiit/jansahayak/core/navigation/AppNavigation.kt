@@ -58,7 +58,7 @@ fun AppNavigation() {
             .fillMaxSize()
             .background(if (currentRoute == null || currentRoute == Routes.HOME || currentRoute == Routes.SCHEMES ||
                 currentRoute == Routes.SCHEME_DETAIL || currentRoute == Routes.ELIGIBILITY ||
-                currentRoute == Routes.ELIGIBILITY_RESULTS)
+                currentRoute == Routes.ELIGIBILITY_RESULTS || currentRoute == Routes.SAVED)
                 HomeCream else CivicPaper)
             // Immersive bars can disappear, but physical display cutouts still need safe space.
             .windowInsetsPadding(WindowInsets.displayCutout)
@@ -73,7 +73,7 @@ fun AppNavigation() {
                     if (currentRoute in Routes.mitraButtonRoutes &&
                         currentRoute != Routes.HOME && currentRoute != Routes.SCHEMES &&
                         currentRoute != Routes.SCHEME_DETAIL && currentRoute != Routes.ELIGIBILITY &&
-                        currentRoute != Routes.ELIGIBILITY_RESULTS
+                        currentRoute != Routes.ELIGIBILITY_RESULTS && currentRoute != Routes.SAVED
                     ) Modifier.padding(bottom = mitraReservedSpace)
                     else Modifier
                 )
@@ -128,7 +128,8 @@ fun AppNavigation() {
                 SavedSchemesScreen(
                     onBack = { navController.popBackStack() },
                     onSchemeClick = { navController.navigate(Routes.schemeDetail(it, "saved")) },
-                    selectedLanguage = profile.language
+                    selectedLanguage = profile.language,
+                    onBrowseSchemes = { navController.navigate(Routes.SCHEMES) { launchSingleTop = true } }
                 )
             }
 

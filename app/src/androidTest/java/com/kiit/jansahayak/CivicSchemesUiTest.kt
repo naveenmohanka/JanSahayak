@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kiit.jansahayak.core.navigation.AppNavigation
 import com.kiit.jansahayak.data.model.Scheme
+import com.kiit.jansahayak.features.saved.SavedSchemesContent
 import com.kiit.jansahayak.features.schemes.FullCatalogueHero
 import com.kiit.jansahayak.features.schemes.SchemeBrowseContent
 import com.kiit.jansahayak.features.schemes.SchemeDetailContent
@@ -109,5 +110,42 @@ class CivicSchemesUiTest {
         }
         compose.onNodeWithText("Explore full scheme catalogue").assertHasClickAction().performClick()
         compose.runOnIdle { assertEquals(1, clicks) }
+    }
+
+    @Test fun savedEmptyStateCanBrowseSchemes() {
+        var browsed = 0
+        compose.setContent {
+            JanSahayakTheme {
+                SavedSchemesContent(emptyList(), false, {}, {}, {}, { browsed++ })
+            }
+        }
+        compose.onNodeWithText("No saved schemes yet").assertIsDisplayed()
+        compose.onNodeWithText("Explore schemes").performClick()
+        compose.runOnIdle { assertEquals(1, browsed) }
+    }
+
+    @Test fun savedSearchAndConfirmationUseCorrectSchemeId() {
+        var schemes by mutableStateOf(listOf(pension, health))
+        var opened: String? = null
+        var removed: String? = null
+        compose.setContent {
+            JanSahayakTheme {
+                SavedSchemesContent(schemes, false, {}, { opened = it },
+                    { id -> removed = id; schemes = schemes.filterNot { it.id == id } }, {})
+            }
+        }
+        val list = compose.onNodeWithTag("saved_schemes_list")
+        list.performScrollToNode(hasTestTag("saved_search"))
+        compose.onNodeWithTag("saved_search").performTextInput("Pension")
+        list.performScrollToNode(hasTestTag("saved_card_pension"))
+        compose.onNodeWithText("View details").performClick()
+        compose.runOnIdle { assertEquals("pension", opened) }
+        compose.onNodeWithTag("saved_remove_pension").performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.runOnIdle { assertEquals(null, removed) }
+        compose.onNodeWithTag("saved_remove_pension").performClick()
+        compose.onNodeWithText("Remove").performClick()
+        compose.runOnIdle { assertEquals("pension", removed) }
+        compose.onNodeWithTag("saved_card_pension").assertDoesNotExist()
     }
 }
