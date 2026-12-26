@@ -8,6 +8,7 @@ from typing import Optional
 from app.schemas.normalized_catalogue import NormalizedSchemeResponse
 from app.services.scheme_catalogue import load_bundled_schemes
 from app.services.reviewed_eligibility import hydrate_normalized_records
+from app.services.reviewed_application_windows import prefer_reviewed_window, database_reviewed_windows
 
 
 def _curated_record(scheme):
@@ -46,7 +47,7 @@ def _curated_record(scheme):
 def _with_lifecycle(record, today=None, curated_window=None):
     # Only reviewed records may assert a current application window. A date extracted
     # from candidate text is not enough to establish applicability or an open window.
-    window = (curated_window or record.application_window) if record.classification == "VERIFIED_SCHEME" else None
+    window = prefer_reviewed_window(curated_window, record.application_window, today) if record.classification == "VERIFIED_SCHEME" else None
     return record.model_copy(update={"application_window": window, "application_lifecycle": lifecycle(window, today)})
 
 
@@ -91,10 +92,6 @@ def _database_page(limit, offset, search, category, state, district, government_
         bundled = load_bundled_schemes()
         windows = {s.scheme_id: getattr(s, "application_window", None) for s in bundled}
         if visibility in ("current", "open"):
-            if visibility == "open":
-                confirmed = [key for key, window in windows.items() if lifecycle(window, today).status in {"OPEN", "ONGOING", "CLOSING_SOON"}]
-                predicates.append("canonical_id = ANY(%s)")
-                params.append(confirmed)
             predicates.append("classification = 'VERIFIED_SCHEME'")
             # Bundled reviewed windows are authoritative even before the next normalization.
             # SQL filtering before pagination preserves correct total and page offsets.
@@ -135,8 +132,14 @@ def _database_page(limit, offset, search, category, state, district, government_
         if classification:
             predicates.append("classification = %s")
             params.append(classification)
-        where = " AND ".join(predicates)
         with connect(dsn, timeout=5) as db:
+            if visibility == "open":
+                checked = database_reviewed_windows(db, windows)
+                confirmed = [key for key, window in checked.items()
+                             if lifecycle(window, today).status in {"OPEN", "ONGOING", "CLOSING_SOON"}]
+                predicates.append("canonical_id = ANY(%s)")
+                params.append(confirmed)
+            where = " AND ".join(predicates)
             total = db.execute(
                 f"SELECT count(*) FROM jansahayak.normalized_schemes WHERE {where}",
                 params,

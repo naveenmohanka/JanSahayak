@@ -139,6 +139,11 @@ def stable_content_hash(record):
     """Hash substantive facts, excluding freshness-only timestamps."""
     stable = {key: value for key, value in record.items()
               if key not in ("version", "freshness_at", "origin", "content_hash")}
+    window = stable.get("application_window")
+    if isinstance(window, dict) and window.get("mode") == "rolling":
+        stable["application_window"] = {key: value for key, value in window.items() if key not in ("verified_on", "checked_on", "blocked_on")}
+        if window.get("blocked_on"):
+            stable["application_window"]["blocked"] = True
     references = []
     for reference in stable.get("source_references", []):
         cleaned = dict(reference)
@@ -428,6 +433,39 @@ def normalize_catalogue(candidate_rows, curated, alias_data):
     return sorted(records.values(), key=lambda item: (item["canonical_name"].casefold(), item["canonical_id"])), possible_duplicates, stats
 
 
+def retain_reviewed_window(record, previous):
+    """Keep a recent, previously confirmed check through an unavailable source."""
+    if isinstance(previous, str):
+        previous = json.loads(previous)
+    if record.get("classification") != "VERIFIED_SCHEME" or not isinstance(previous, dict):
+        return
+    if previous.get("classification") != "VERIFIED_SCHEME":
+        return
+    current, prior = record.get("application_window"), previous.get("application_window")
+    if not current or not prior or current.get("mode") != "rolling":
+        return
+    keys = ("mode", "source_url", "opens_on", "closes_on")
+    if all(current.get(key) == prior.get(key) for key in keys):
+        from datetime import date
+        from zoneinfo import ZoneInfo
+        try:
+            old_date = date.fromisoformat(prior["verified_on"])
+            seed_date = date.fromisoformat(current["verified_on"])
+            old_check = date.fromisoformat(prior.get("checked_on") or prior["verified_on"])
+            new_check = date.fromisoformat(current.get("checked_on") or current["verified_on"])
+            today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+            if seed_date <= old_date <= old_check <= today:
+                if old_check > new_check or (old_check == new_check and not current.get("checked_on")):
+                    record["application_window"] = {**current, **{
+                        key: prior[key] for key in ("verified_on", "checked_on", "blocked_on") if key in prior
+                    }}
+                elif current.get("blocked_on") and old_date > seed_date:
+                    record["application_window"] = {**current, "verified_on": prior["verified_on"]}
+                record["content_hash"] = stable_content_hash(record)
+        except (ValueError, KeyError, TypeError):
+            pass
+
+
 def retain_candidate_evidence(record, previous):
     """A skipped or failed detail fetch is not evidence that earlier facts disappeared."""
     if isinstance(previous, str):
@@ -472,6 +510,7 @@ def persist_records(records, duplicates, stats, db):
                     old = existing.get(canonical_id)
                     if old:
                         retain_candidate_evidence(record, old[2])
+                        retain_reviewed_window(record, old[2])
                     if old and old[0] == record["content_hash"]:
                         unchanged += 1
                         record["version"] = old[1]
@@ -570,6 +609,7 @@ def main():
     inputs.add_argument("--feed", type=Path)
     parser.add_argument("--curated", type=Path, default=DEFAULT_CURATED)
     parser.add_argument("--aliases", type=Path, default=DEFAULT_ALIASES)
+    parser.add_argument("--verified-windows", type=Path, help="Daily source check report.")
     parser.add_argument("--apply", action="store_true", help="Persist through CATALOGUE_INGEST_URL.")
     parser.add_argument("--out", type=Path, help="Write the normalized preview JSON.")
     args = parser.parse_args()
@@ -580,8 +620,26 @@ def main():
             manifest = json.loads((DEFAULT_CURATED.parent / "application_windows.json").read_text(encoding="utf-8"))
             if manifest.get("schema_version") != 1:
                 raise ValueError("Invalid reviewed application window manifest")
+            from datetime import date
+            from zoneinfo import ZoneInfo
+            today = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+            refresh = {}
+            checks = {}
+            if args.verified_windows:
+                report = json.loads(args.verified_windows.read_text(encoding="utf-8"))
+                if report.get("as_of") == today:
+                    refresh = report.get("windows", {})
+                    checks = report.get("checks", {})
             for scheme in curated:
-                window = manifest["windows"].get(scheme["scheme_id"])
+                scheme_id = scheme["scheme_id"]
+                window = manifest["windows"].get(scheme_id)
+                checked = refresh.get(scheme_id)
+                if (window and checked and window.get("mode") == "rolling"
+                        and checked == {**window, "verified_on": today}):
+                    window = {**checked, "checked_on": today}
+                elif (window and window.get("mode") == "rolling"
+                        and checks.get(scheme_id) in ("possible_closure_review", "evidence_changed_review")):
+                    window = {**window, "checked_on": today, "blocked_on": today}
                 if window:
                     scheme["application_window"] = dict(window)
         alias_data = json.loads(args.aliases.read_text(encoding="utf-8"))

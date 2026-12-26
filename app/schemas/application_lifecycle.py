@@ -16,6 +16,8 @@ class ApplicationWindow(BaseModel):
     closes_on: date | None = None
     verified_on: date
     source_url: HttpUrl
+    checked_on: date | None = None
+    blocked_on: date | None = None
 
     @model_validator(mode="after")
     def validate_window(self):
@@ -25,6 +27,10 @@ class ApplicationWindow(BaseModel):
             raise ValueError("Rolling window cannot have a closing date")
         if self.opens_on and self.closes_on and self.opens_on > self.closes_on:
             raise ValueError("Opening date must precede closing date")
+        if self.blocked_on and self.blocked_on != self.checked_on:
+            raise ValueError("Blocked evidence must have a matching check date")
+        if self.checked_on and self.checked_on < self.verified_on:
+            raise ValueError("Evidence check cannot predate verification")
         return self
 
 
