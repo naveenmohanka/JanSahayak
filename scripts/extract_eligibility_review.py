@@ -19,6 +19,7 @@ from scripts.enrich_catalogue import (
 from scripts.normalize_catalogue import DEFAULT_CURATED, normalize_text
 from scripts.eligibility_language import unicode_key, language_hint, review_tags, parse_hindi_rules
 from scripts.official_pdf_review import is_pdf_url, pdf_document
+from scripts.district_portals import same_publisher
 
 
 EXCLUDED_EXTENSIONS = (".doc", ".docx", ".xls", ".xlsx", ".zip")
@@ -55,7 +56,7 @@ def targets(feed, curated):
                 or not _target_url(url) or not _target_url(source)
                 or url == source or url in primary):
             continue
-        if urlsplit(url).hostname != urlsplit(source).hostname:
+        if not same_publisher(source, url):
             continue
         other[url].append(_target(row["name"], row["id"], "discovery", url, source))
     return dict(primary), dict(other)
