@@ -18,13 +18,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kiit.jansahayak.features.mitra.components.MitraSymbol
 
-private val ForestGreen = Color(0xFF174B37)
+private val ForestGreen = Color(0xFF125A46)
 private val SageGreen = Color(0xFFE8F0D9)
 
 @Composable
 fun GlobalMitraButton(
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectedLanguage: String = "English"
 ) {
     Surface(
         onClick = onClick,
@@ -48,7 +49,7 @@ fun GlobalMitraButton(
             )
 
             Text(
-                text = "Ask Mitra",
+                text = if (selectedLanguage.equals("Hindi", true)) "मित्र से पूछें" else "Ask Mitra",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold
             )
