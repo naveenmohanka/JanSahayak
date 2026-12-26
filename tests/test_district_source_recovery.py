@@ -104,3 +104,19 @@ def test_public_feed_keeps_candidate_count_and_separate_empty_index_count():
     queue, _ = build_queue(feed, review, [], {})
     assert queue["stats"]["tasks_by_kind"]["INDEX_EMPTY"] == 1
     assert queue["stats"]["auto_activated"] == 0
+
+
+def test_importer_accepts_only_explicit_empty_state():
+    from unittest.mock import MagicMock
+    from scripts.import_catalogue import ingest
+
+    report = {"source": SURAT, "collected_at": "2026-12-26T03:00:00Z",
+              "count": 0, "candidates": [], "source_status": "explicit_empty_index"}
+    db = MagicMock()
+    assert ingest(db, [report]) == 0
+    assert db.execute.call_args.args[1] == (SURAT, report["collected_at"], 0, None)
+    assert db.cursor.return_value.__enter__.return_value.executemany.call_args.args[1] == []
+    with pytest.raises(ValueError):
+        ingest(db, [{**report, "source_status": None}])
+    with pytest.raises(ValueError):
+        ingest(db, [{**report, "error": "fetch failed"}])
