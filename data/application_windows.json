@@ -44,7 +44,7 @@
     "PMAY-U2-001": {
       "mode": "rolling",
       "verified_on": "2026-12-26",
-      "source_url": "https://www.pmaymis.gov.in/PMAYMIS2_2024/PmayDefault.aspx",
+      "source_url": "https://pmaymis.gov.in/PMAYMIS2_2024/PmayDefault.aspx",
       "evidence_note": "Current mission portal has a direct application pathway for PMAY-U 2.0; projects and individual eligibility vary.",
       "refresh_markers": [
         "Apply for PMAY-U 2.0",
