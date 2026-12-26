@@ -75,6 +75,16 @@ def application_window(raw, document, today):
     return None
 
 
+def identity_matches(name, text):
+    if name in name_key(text):
+        return True
+    generic = {"scheme", "program", "programme", "yojana", "योजना"}
+    core = [token for token in name.split() if token not in generic]
+    target = [token for token in name_key(text).split() if token not in generic]
+    return len(core) >= 3 and any(target[i:i + len(core)] == core
+                                  for i in range(len(target) - len(core) + 1))
+
+
 def validate(candidate, document, raw, today):
     """Return only exact supported facts; incomplete candidates remain research records."""
     if not isinstance(raw, dict) or raw.get("kind") != "scheme":
@@ -82,8 +92,8 @@ def validate(candidate, document, raw, today):
     name = name_key(candidate["canonical_name"])
     identity = quote(raw.get("identity"), document)
     # A listing with a passing mention is insufficient; require identity in the page heading or beginning.
-    if (not name or not identity or name not in name_key(identity)
-            or name not in name_key(document["heading"] + " " + document["text"][:1200])):
+    if (not name or not identity or not identity_matches(name, identity)
+            or not identity_matches(name, document["heading"] + " " + document["text"][:1200])):
         return None, "identity_not_grounded"
     raw_facts = raw.get("facts")
     facts = quoted_facts(raw_facts if isinstance(raw_facts, dict) else {}, document)
