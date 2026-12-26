@@ -1,0 +1,69 @@
+name: Autonomous scheme intelligence
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Maximum candidates to analyze (1-100)
+        required: false
+        default: '100'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/autonomous-catalogue.yml']
+  schedule:
+    - cron: '30 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalogue-ingestion
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    if: ${{ vars.AUTONOMOUS_CATALOGUE_ENABLED != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 32a04a6d6e6fb78e5bd20e00965aaa70d11674f4
+          persist-credentials: false
+      - name: Install bounded worker dependencies
+        run: |
+          python3 -m venv .agent
+          .agent/bin/python -m pip install 'psycopg[binary]>=3.2,<4'
+          if ! command -v pdftotext; then
+            sudo apt-get update && sudo apt-get install -y poppler-utils
+          fi
+      - name: Research and validate candidate batch
+        env:
+          CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+          BATCH_LIMIT: ${{ inputs.limit || '100' }}
+        run: |
+          if [ -z "$CATALOGUE_INGEST_URL" ]; then
+            echo "::error::Existing catalogue importer connection is missing"
+            exit 1
+          fi
+          .agent/bin/python -m scripts.autonomous_catalogue --limit "$BATCH_LIMIT" --time-budget 1100 --out autonomous-report.json
+      - name: Summarize autonomous outcomes
+        if: ${{ !cancelled() && hashFiles('autonomous-report.json') != '' }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report = json.loads(Path("autonomous-report.json").read_text())
+          print("## Autonomous scheme intelligence")
+          for key, value in report.items():
+              print(f"- {key}: {value}")
+          print("Only evidence-validated, independently approved records are published.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && hashFiles('autonomous-report.json') != '' }}
+        with:
+          name: autonomous-catalogue-report
+          path: autonomous-report.json
+          retention-days: 30
