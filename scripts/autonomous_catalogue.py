@@ -10,7 +10,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from scripts.autonomous_agent import analyze
+from scripts.autonomous_agent import analyze, verify_access
 from scripts.normalize_catalogue import persist_records, stable_content_hash, source_reference, name_key
 
 ENGINE = "autonomous-v1"
@@ -154,6 +154,7 @@ def main():
         raise SystemExit("Invalid configured budget")
     if not os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"):
         raise SystemExit("GitHub OIDC unavailable; refusing unauthenticated AI usage")
+    verify_access()
     from catalogue_tls import connect
     with connect(os.environ["CATALOGUE_INGEST_URL"], timeout=10) as db:
         if db.execute("SELECT current_user").fetchone()[0] != "catalogue_ingest":
