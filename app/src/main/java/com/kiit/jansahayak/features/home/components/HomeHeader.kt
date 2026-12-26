@@ -47,7 +47,7 @@ fun HomeHeader(selectedLanguage: String, onProfileClick: () -> Unit) {
             }, CivicGreen)
         }
         Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 18.dp, top = 14.dp, bottom = 24.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 18.dp, top = 2.dp, bottom = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {

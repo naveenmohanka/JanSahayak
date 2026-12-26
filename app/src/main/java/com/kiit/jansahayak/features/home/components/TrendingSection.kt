@@ -1,6 +1,5 @@
 package com.kiit.jansahayak.features.home.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -12,6 +11,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,6 +28,8 @@ fun TrendingSection(
     onBrowseAll: () -> Unit = {}
 ) {
     val hindi = selectedLanguage.equals("Hindi", true)
+    // Equal card dimensions at every font scale; long titles cannot stretch a card.
+    val cardHeight = (194f * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(6.dp).height(24.dp).clip(CircleShape)
@@ -66,25 +69,32 @@ fun TrendingSection(
                 if (hindi) "कोई योजना नहीं मिली। कुछ और खोजें।" else "No schemes found. Try another search.",
                 color = CivicMuted
             )
-            else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            else -> LazyRow(
+                modifier = Modifier.testTag("home_scheme_carousel"),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 items(uiState.schemes, key = { it.id }) { scheme ->
                     ElevatedCard(
                         onClick = { onSchemeClick(scheme.id) },
-                        modifier = Modifier.width(252.dp),
+                        modifier = Modifier.width(252.dp).height(cardHeight)
+                            .testTag("home_scheme_${scheme.id}"),
                         shape = RoundedCornerShape(20.dp),
                         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
                         colors = CardDefaults.elevatedCardColors(containerColor = Color.White)
                     ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.fillMaxSize().padding(16.dp)) {
                             HomeCategoryChip(scheme.category, hindi)
+                            Spacer(Modifier.height(10.dp))
                             Text(scheme.name, style = MaterialTheme.typography.titleMedium,
-                                color = CivicInk, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                color = CivicInk, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(6.dp))
                             Text(scheme.description, style = MaterialTheme.typography.bodyMedium,
-                                color = CivicMuted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                color = CivicMuted, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.weight(1f))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(if (hindi) "पूरी जानकारी" else "View details",
                                     color = CivicGreen, style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.weight(1f))
+                                    modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 CivicIcon("arrow", CivicGreen, Modifier.size(20.dp))
                             }
                         }

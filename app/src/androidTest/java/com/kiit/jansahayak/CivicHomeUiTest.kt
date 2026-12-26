@@ -10,6 +10,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kiit.jansahayak.features.home.components.*
+import com.kiit.jansahayak.features.home.HomeUiState
+import com.kiit.jansahayak.data.model.Scheme
 import com.kiit.jansahayak.ui.components.GlobalMitraButton
 import com.kiit.jansahayak.ui.theme.JanSahayakTheme
 import androidx.compose.ui.unit.dp
@@ -86,5 +88,25 @@ class CivicHomeUiTest {
         compose.onNodeWithText("Profile").performClick()
         compose.onNodeWithText("Ask Mitra").performClick()
         compose.runOnIdle { assertEquals(listOf("profile", "mitra"), actions) }
+    }
+
+    @Test fun homeSchemeCardsStayTheSameSizeWithDifferentTitleLengths() {
+        val short = Scheme(id = "short", name = "Atal Pension Yojana (APY)", category = "pension",
+            description = "A voluntary pension scheme.", benefits = "", eligibility = emptyList(),
+            requiredDocuments = emptyList())
+        val long = short.copy(id = "long", name = "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana",
+            category = "health", description = "A public health scheme with a longer description for beneficiaries.")
+        compose.setContent {
+            JanSahayakTheme {
+                TrendingSection(HomeUiState(isLoading = false, schemes = listOf(short, long)),
+                    selectedLanguage = "English", onSchemeClick = {}, onRetry = {})
+            }
+        }
+        val first = compose.onNodeWithTag("home_scheme_short")
+        first.assertIsDisplayed().assertWidthIsEqualTo(252.dp)
+        val height = first.getUnclippedBoundsInRoot().height
+        compose.onNodeWithTag("home_scheme_carousel").performScrollToIndex(1)
+        compose.onNodeWithTag("home_scheme_long")
+            .assertIsDisplayed().assertWidthIsEqualTo(252.dp).assertHeightIsEqualTo(height)
     }
 }
