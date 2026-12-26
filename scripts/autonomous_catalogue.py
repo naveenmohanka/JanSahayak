@@ -90,6 +90,7 @@ def apply_result(candidate, facts, reason, document, reviewed, today, now):
         else:
             record.update(facts)
             record["classification"] = "VERIFIED_SCHEME"
+            record["verification_method"] = "AI_SOURCE_CHECKED"
             record["last_verified_at"] = today.isoformat()
             record["eligibility_conditions"] = []
             record["eligibility_rule_groups"] = []
