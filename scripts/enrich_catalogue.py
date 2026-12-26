@@ -7,6 +7,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path
@@ -295,7 +296,7 @@ def enrich_candidate(source, row, fetcher=fetch_official_page):
     return updated, "enriched" if facts["enrichment_evidence"]["fields"] else "no_facts"
 
 
-def enrich_report(reports, limit=20, fetcher=fetch_official_page):
+def enrich_report(reports, limit=20, fetcher=fetch_official_page, rotation_day=None):
     """Enrich at most limit official detail URLs using bounded concurrency."""
     if limit < 0 or limit > 100:
         raise ValueError("limit must be between 0 and 100")
@@ -304,15 +305,16 @@ def enrich_report(reports, limit=20, fetcher=fetch_official_page):
     for report_index, report in enumerate(output):
         source = report.get("source", "")
         for row_index, row in enumerate(report["candidates"]):
-            if len(tasks) >= limit:
-                break
             url = row.get("listed_url") or row.get("url")
             if (url and is_government_url(url)
                     and not urlsplit(url).path.casefold().endswith((".pdf", ".doc", ".docx", ".xls", ".xlsx"))
                     and "indiabudget.gov.in" not in (urlsplit(url).hostname or "").casefold()):
                 tasks.append((report_index, row_index, source, row))
-        if len(tasks) >= limit:
-            break
+    # Deterministic daily rotation avoids repeatedly enriching the same first 20 rows.
+    if tasks and rotation_day is not None:
+        start = (rotation_day.toordinal() * max(1, limit)) % len(tasks)
+        tasks = tasks[start:] + tasks[:start]
+    tasks = tasks[:limit]
 
     counts = {}
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
@@ -328,7 +330,7 @@ def enrich_report(reports, limit=20, fetcher=fetch_official_page):
     return output, {"selected": len(tasks), "workers": MAX_WORKERS, "outcomes": dict(sorted(counts.items()))}
 
 
-def enrich_feed(feed, limit=20, fetcher=fetch_official_page):
+def enrich_feed(feed, limit=20, fetcher=fetch_official_page, rotation_day=None):
     """Enrich a bounded subset of accumulated public-feed detail URLs."""
     if not isinstance(feed, dict) or not isinstance(feed.get("items"), list):
         raise ValueError("Feed must contain an items list")
@@ -339,7 +341,7 @@ def enrich_feed(feed, limit=20, fetcher=fetch_official_page):
         {"source": source, "count": len(items), "candidates": items}
         for source, items in sorted(by_source.items())
     ]
-    enriched, stats = enrich_report(grouped, limit, fetcher)
+    enriched, stats = enrich_report(grouped, limit, fetcher, rotation_day)
     replacements = {
         (report["source"], item.get("id", item.get("source_id"))): item
         for report in enriched for item in report["candidates"]
@@ -358,13 +360,15 @@ def main():
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--daily-rotation", action="store_true", help="Rotate the bounded detail-page budget daily.")
     args = parser.parse_args()
     reports = json.loads(args.report.read_text(encoding="utf-8"))
     is_feed = isinstance(reports, dict) and isinstance(reports.get("items"), list)
+    rotation = datetime.now(ZoneInfo("Asia/Kolkata")).date() if args.daily_rotation else None
     if is_feed:
-        result, stats = enrich_feed(reports, args.limit)
+        result, stats = enrich_feed(reports, args.limit, rotation_day=rotation)
     else:
-        enriched, stats = enrich_report(reports, args.limit)
+        enriched, stats = enrich_report(reports, args.limit, rotation_day=rotation)
         result = enriched
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(stats, ensure_ascii=False))

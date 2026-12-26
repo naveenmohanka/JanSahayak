@@ -428,6 +428,24 @@ def normalize_catalogue(candidate_rows, curated, alias_data):
     return sorted(records.values(), key=lambda item: (item["canonical_name"].casefold(), item["canonical_id"])), possible_duplicates, stats
 
 
+def retain_candidate_evidence(record, previous):
+    """A skipped or failed detail fetch is not evidence that earlier facts disappeared."""
+    if record.get("origin") != "discovery" or previous.get("origin") != "discovery":
+        return
+    for field in ("description", "benefits", "required_documents", "application_steps",
+                  "application_deadline", "eligibility_evidence", "official_application_url"):
+        if not record.get(field) and previous.get(field):
+            record[field] = previous[field]
+    old_refs = {ref["url"]: ref for ref in previous.get("source_references", [])}
+    for ref in record.get("source_references", []):
+        old = old_refs.get(ref["url"], {})
+        evidence = ref.get("evidence", {})
+        prior = old.get("evidence", {}).get("enrichment")
+        if prior and not evidence.get("enrichment"):
+            evidence["enrichment"] = prior
+    record["content_hash"] = stable_content_hash(record)
+
+
 def persist_records(records, duplicates, stats, db):
     """Upsert normalized rows and retain a version before each changed update."""
     with db.transaction():
@@ -450,6 +468,8 @@ def persist_records(records, duplicates, stats, db):
                 for record in records[start:start + 100]:
                     canonical_id = record["canonical_id"]
                     old = existing.get(canonical_id)
+                    if old:
+                        retain_candidate_evidence(record, old[2])
                     if old and old[0] == record["content_hash"]:
                         unchanged += 1
                         record["version"] = old[1]

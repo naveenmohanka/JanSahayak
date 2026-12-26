@@ -74,3 +74,26 @@ def test_candidate_date_is_review_only():
     report = build_review(data, DAY)
     assert report["auto_activated"] == 0
     assert report["tasks"][0]["reason"] == "REVIEW_HISTORICAL_DEADLINE"
+
+def test_daily_rotation_and_missing_fetch_retains_candidate_evidence():
+    from scripts.enrich_catalogue import enrich_report
+    from scripts.normalize_catalogue import retain_candidate_evidence
+    urls = ["https://example.gov.in/scheme/" + str(i) for i in range(4)]
+    reports = [{"source": "https://example.gov.in", "candidates": [{"listed_url": u} for u in urls]}]
+    fetched = []
+    def fetcher(url):
+        fetched.append(url)
+        return "<html><body>Scheme information</body></html>", url
+    enrich_report(reports, limit=2, fetcher=fetcher, rotation_day=DAY)
+    first = set(fetched)
+    fetched.clear()
+    enrich_report(reports, limit=2, fetcher=fetcher, rotation_day=DAY + timedelta(days=1))
+    assert len(first) == len(fetched) == 2 and first.isdisjoint(fetched)
+    newer = {"origin": "discovery", "description": None, "source_references": [
+        {"url": urls[0], "evidence": {"enrichment": []}}]}
+    old = {"origin": "discovery", "description": "Historical detail", "application_deadline": "2018-01-01",
+           "source_references": [{"url": urls[0], "evidence": {"enrichment": [{"date": "2018-01-01"}]}}]}
+    retain_candidate_evidence(newer, old)
+    assert newer["application_deadline"] == "2018-01-01"
+    assert newer["source_references"][0]["evidence"]["enrichment"]
+    assert "application_window" not in newer
