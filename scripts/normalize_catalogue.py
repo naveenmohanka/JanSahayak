@@ -139,6 +139,9 @@ def stable_content_hash(record):
     """Hash substantive facts, excluding freshness-only timestamps."""
     stable = {key: value for key, value in record.items()
               if key not in ("version", "freshness_at", "origin", "content_hash")}
+    window = stable.get("application_window")
+    if isinstance(window, dict) and window.get("mode") == "rolling":
+        stable["application_window"] = {key: value for key, value in window.items() if key != "verified_on"}
     references = []
     for reference in stable.get("source_references", []):
         cleaned = dict(reference)
