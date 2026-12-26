@@ -24,7 +24,7 @@ internal fun schemePageBrush() = Brush.verticalGradient(
 
 @Composable
 internal fun SchemePageHeader(title: String, subtitle: String, hindi: Boolean, onBack: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Surface(shape = CircleShape, color = Color.White, shadowElevation = 2.dp) {
             IconButton(onClick = onBack,

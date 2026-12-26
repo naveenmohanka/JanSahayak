@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.kiit.jansahayak.core.navigation.AppNavigation
 import com.kiit.jansahayak.data.model.Scheme
 import com.kiit.jansahayak.features.schemes.FullCatalogueHero
 import com.kiit.jansahayak.features.schemes.SchemeBrowseContent
 import com.kiit.jansahayak.features.schemes.SchemesUiState
 import com.kiit.jansahayak.ui.theme.JanSahayakTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,6 +59,18 @@ class CivicSchemesUiTest {
         compose.onNodeWithText("Clear").performClick()
         list.performScrollToNode(hasText("2 results in this catalogue"))
         compose.onNodeWithText("2 results in this catalogue").assertIsDisplayed()
+    }
+
+    @Test fun schemeListExtendsBehindFloatingMitra() {
+        compose.setContent { JanSahayakTheme { AppNavigation() } }
+        compose.onNodeWithText("Schemes").performClick()
+        compose.waitUntil(timeoutMillis = 5000) {
+            compose.onAllNodesWithTag("scheme_results_list").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+        val list = compose.onNodeWithTag("scheme_results_list").fetchSemanticsNode().boundsInRoot
+        val mitra = compose.onNodeWithText("Ask Mitra").fetchSemanticsNode().boundsInRoot
+        assertTrue("The list viewport must extend underneath the floating action", list.bottom > mitra.center.y)
     }
 
     @Test fun fullCatalogueHeroCanOpen() {

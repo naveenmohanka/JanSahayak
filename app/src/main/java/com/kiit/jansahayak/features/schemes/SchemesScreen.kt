@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kiit.jansahayak.data.repository.CatalogueSource
+import com.kiit.jansahayak.ui.components.mitraButtonDiameter
 import com.kiit.jansahayak.ui.theme.*
 
 @Composable
@@ -52,12 +53,15 @@ internal fun SchemeBrowseContent(
                 (category == "All" || scheme.category.split(",").any { it.trim().equals(category, true) })
         }
     }
+    // The floating Mitra overlays the list viewport; only its scrollable tail needs space.
+    val listEndClearance = mitraButtonDiameter() + 24.dp +
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Column(Modifier.fillMaxSize().background(schemePageBrush()).imePadding()) {
         SchemePageHeader(if (hindi) "सरकारी योजनाएँ" else "Discover schemes",
             if (hindi) "अपने लिए सही योजना खोजें" else "Find the right support for you", hindi, onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize().testTag("scheme_results_list"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = listEndClearance),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {

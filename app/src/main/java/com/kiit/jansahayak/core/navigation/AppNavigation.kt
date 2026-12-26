@@ -56,7 +56,8 @@ fun AppNavigation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (currentRoute == null || currentRoute == Routes.HOME) HomeCream else CivicPaper)
+            .background(if (currentRoute == null || currentRoute == Routes.HOME || currentRoute == Routes.SCHEMES)
+                HomeCream else CivicPaper)
             // Immersive bars can disappear, but physical display cutouts still need safe space.
             .windowInsetsPadding(WindowInsets.displayCutout)
     ) {
@@ -68,7 +69,7 @@ fun AppNavigation() {
                 .fillMaxSize()
                 .then(
                     if (currentRoute in Routes.mitraButtonRoutes &&
-                        currentRoute != Routes.HOME
+                        currentRoute != Routes.HOME && currentRoute != Routes.SCHEMES
                     ) Modifier.padding(bottom = mitraReservedSpace)
                     else Modifier
                 )
