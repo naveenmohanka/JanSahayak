@@ -15,7 +15,7 @@ from scripts.normalize_catalogue import persist_records, stable_content_hash, so
 
 ENGINE = "autonomous-v1"
 MAX_BATCH = 100
-WORKERS = 2
+WORKERS = 1
 
 
 def as_record(value):
@@ -49,6 +49,13 @@ def select_queue(db, limit):
                 refresh.append(row)
         elif days >= 7:
             backlog.append(row)
+    def quality(row):
+        previous = row.get("analysis") or {}
+        url = row.get("official_information_url") or ""
+        detail = any(token in url.casefold() for token in ("/scheme/", "/yojana/", "/schemes/"))
+        enriched = bool(row.get("benefits") and row.get("eligibility_evidence"))
+        return (previous.get("last_attempt", ""), not enriched, not detail, row["canonical_id"])
+    backlog.sort(key=quality)
     reserved = min(len(refresh), max(1, limit // 4))
     chosen = refresh[:reserved] + backlog[:limit - reserved]
     return chosen + refresh[reserved:reserved + limit - len(chosen)]
@@ -144,7 +151,9 @@ def run(db, limit, time_budget):
             db.commit()
     return {"engine": ENGINE, "queued": len(queue), "processed": len(records),
             "outcomes": dict(counts), "published": counts["approved"],
-            "deferred": len(queue) - len(records)}
+            "deferred": len(queue) - len(records),
+            "decisions": [{"id": row["canonical_id"], "result": row["analysis"]["result"]}
+                          for row in records]}
 
 
 def main():
