@@ -1,7 +1,11 @@
 package com.kiit.jansahayak.features.schemes
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import com.kiit.jansahayak.ui.theme.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -82,23 +86,30 @@ internal fun NormalizedEligibilityForm(
         it.kind == "number" && !answers[it.name].isNullOrBlank() &&
             answers[it.name]?.toDoubleOrNull()?.let { n -> n.isFinite() && n >= 0 } != true
     }
-    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(16.dp)) {
-        TextButton(onClick = back) { Text(if (hindi) "← वापस" else "← Back") }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().background(schemePageBrush()).safeDrawingPadding().imePadding()) {
+        SchemePageHeader(if (hindi) "पात्रता जाँच" else "Eligibility check", "", hindi, back)
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item {
-                Text(if (hindi) "पात्रता जाँच" else "Eligibility check",
-                    style = MaterialTheme.typography.headlineSmall)
-                Text(item.name)
-                Text(if (hindi) "उत्तर देना वैकल्पिक है। अनिश्चित होने पर खाली छोड़ें। उत्तर जाँच के लिए सर्वर पर भेजे जाते हैं।"
-                    else "Answers are optional. Leave uncertain fields unanswered. Your answers are sent to the server when you check; this form does not save them on your device.")
-                Text(if (hindi) "यह अंतिम सरकारी निर्णय नहीं है।" else "This is guidance, not an official eligibility or approval decision.")
+                DetailHero(item.name, item.category, "", hindi)
+            }
+            item {
+                DetailSection(if (hindi) "आपकी जानकारी" else "Your answers", "profile") {
+                    Text(if (hindi) "उत्तर देना वैकल्पिक है। अनिश्चित होने पर खाली छोड़ें। उत्तर जाँच के लिए सर्वर पर भेजे जाते हैं। यह फ़ॉर्म उत्तर फ़ोन पर सहेजता नहीं है।"
+                        else "Answers are optional. Leave uncertain fields unanswered. Your answers are sent to the server when you check; this form does not save them on your device.")
+                    DetailNotice(if (hindi) "यह अंतिम सरकारी निर्णय नहीं है।" else "This is guidance, not an official eligibility or approval decision.")
+                }
             }
             items(fields, key = { it.name }) { field ->
                 val answer = answers[field.name].orEmpty()
-                EligibilityInput(field, answer, hindi, !busy) {
-                    answers[field.name] = it
-                    result = null
-                    error = false
+                Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.White) {
+                    Column(Modifier.padding(16.dp)) {
+                        EligibilityInput(field, answer, hindi, !busy) {
+                            answers[field.name] = it
+                            result = null
+                            error = false
+                        }
+                    }
                 }
             }
             item {
@@ -117,12 +128,13 @@ internal fun NormalizedEligibilityForm(
                             busy = false
                         }
                     }
-                }, enabled = !busy && !invalid, modifier = Modifier.fillMaxWidth()) {
+                }, enabled = !busy && !invalid, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = CivicGold, contentColor = CivicDeep)) {
                     Text(if (hindi) "पात्रता जाँचें" else "Check eligibility")
                 }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                if (error) Text(if (hindi) "जाँच उपलब्ध नहीं है। पुनः प्रयास करें।"
-                    else "Eligibility check unavailable. Please try again.")
+                if (error) DetailNotice(if (hindi) "जाँच उपलब्ध नहीं है। पुनः प्रयास करें।"
+                    else "Eligibility check unavailable. Please try again.", negative = true)
             }
             result?.let { value -> item { EligibilitySummary(value, hindi) } }
         }
@@ -169,13 +181,12 @@ internal fun EligibilityInput(
 
 @Composable
 private fun EligibilitySummary(value: NormalizedEligibilityDto, hindi: Boolean) {
-    ElevatedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(when (value.outcome) {
+    DetailSection(if (hindi) "पात्रता परिणाम" else "Eligibility result", "profile") {
+            DetailNotice(when (value.outcome) {
                 "ELIGIBLE" -> if (hindi) "जाँची गई शर्तें पूरी हैं" else "Evaluated eligibility conditions met"
                 "NOT_ELIGIBLE" -> if (hindi) "कुछ शर्तें पूरी नहीं हैं" else "Eligibility conditions not met"
                 else -> if (hindi) "अधिक जानकारी चाहिए" else "More information needed"
-            }, style = MaterialTheme.typography.titleLarge)
+            }, positive = value.outcome == "ELIGIBLE", negative = value.outcome == "NOT_ELIGIBLE")
             Text(value.explanation)
             conditionList(value.matched, if (hindi) "मेल खाने वाली शर्तें" else "Matched conditions")
             conditionList(value.unmatched, if (hindi) "मेल न खाने वाली शर्तें" else "Unmatched conditions")
@@ -187,7 +198,6 @@ private fun EligibilitySummary(value: NormalizedEligibilityDto, hindi: Boolean) 
                 val url = it.stringField("url")
                 OfficialCatalogueLink(url, it.stringField("source_name").ifBlank { url }, hindi)
             }
-        }
     }
 }
 

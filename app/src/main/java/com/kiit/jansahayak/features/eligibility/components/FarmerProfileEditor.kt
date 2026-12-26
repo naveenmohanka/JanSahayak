@@ -1,6 +1,8 @@
 package com.kiit.jansahayak.features.eligibility.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.kiit.jansahayak.ui.theme.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -88,7 +90,9 @@ private fun FarmerAnswer(
                 onClick = { onChange(answer) },
                 label = { Text(text) },
                 enabled = enabled,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HomeNavMint,
+                    selectedLabelColor = CivicDeep)
             )
         }
     }
@@ -102,6 +106,8 @@ private fun FarmerTextField(label: String, value: String?, enabled: Boolean, onC
         label = { Text(label) },
         enabled = enabled,
         singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = CivicGreen, unfocusedBorderColor = CivicLine),
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
     )
 }
