@@ -27,11 +27,11 @@ def select_queue(db, limit):
         raise ValueError("Invalid batch size")
     rows = db.execute("""
         SELECT record FROM jansahayak.normalized_schemes
-        WHERE canonical_id LIKE 'DISC-%'
+        WHERE canonical_id LIKE %s
           AND classification IN ('DISCOVERY_CANDIDATE', 'NEEDS_REVIEW', 'VERIFIED_SCHEME')
           AND (classification <> 'VERIFIED_SCHEME' OR record->'analysis'->>'engine' = %s)
         ORDER BY coalesce(record->'analysis'->>'last_attempt', ''), canonical_id
-    """, (ENGINE,)).fetchall()
+    """, ("DISC-%", ENGINE)).fetchall()
     now = datetime.now(timezone.utc)
     refresh, backlog = [], []
     for (value,) in rows:
