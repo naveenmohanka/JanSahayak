@@ -133,7 +133,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c53a59582251e5e8ed4bcf600a4141c9f1e28728
+          ref: 32a04a6d6e6fb78e5bd20e00965aaa70d11674f4
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
