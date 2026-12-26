@@ -48,7 +48,9 @@ def mitra_interpret(request: AssistantTurnRequest):
         return interpret_turn(request)
     except MitraUnavailableError:
         raise HTTPException(status_code=503, detail="Mitra is temporarily busy.")
-    except Exception:
-        # Never log user messages or model output from conversational intake.
-        logger.warning("Mitra intake unavailable")
+    except Exception as error:
+        # Log only exception class and numeric provider status; never content, keys or user messages.
+        code = getattr(error, "code", None)
+        logger.warning("Mitra intake unavailable: kind=%s provider_status=%s",
+                       type(error).__name__, code if isinstance(code, int) else "none")
         raise HTTPException(status_code=502, detail="Mitra intake is temporarily unavailable.")
