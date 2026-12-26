@@ -111,3 +111,17 @@ internal fun NormalizedBrowseCard(entry: NormalizedSchemeDto, hindi: Boolean, on
         }
     }
 }
+
+@Composable
+internal fun SearchModeNotice(mode: String?, truncated: Boolean, hindi: Boolean) {
+    val label = when (mode) {
+        "ai_intent" -> if (hindi) "AI ने आपकी खोज का अर्थ समझा" else "AI-assisted relevance search"
+        "local_relevance" -> if (hindi) "स्थानीय शब्द-मिलान से खोज" else "Local relevance search"
+        else -> if (hindi) "शब्दों से खोज" else "Keyword search"
+    }
+    Text(label, color = CivicMuted, style = MaterialTheme.typography.bodySmall)
+    if (truncated) Text(
+        if (hindi) "खोज सीमित है। स्थान या श्रेणी फ़िल्टर लगाएँ।"
+        else "Search coverage is limited. Narrow the location or category.",
+        color = CivicMuted, style = MaterialTheme.typography.bodySmall)
+}

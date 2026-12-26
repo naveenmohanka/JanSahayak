@@ -8,7 +8,9 @@ data class NormalizedPageDto(
     val total: Int,
     val limit: Int,
     val offset: Int,
-    val items: List<NormalizedSchemeDto>
+    val items: List<NormalizedSchemeDto>,
+    @SerializedName("search_mode") val searchMode: String? = null,
+    @SerializedName("search_truncated") val searchTruncated: Boolean = false
 )
 
 data class NormalizedSchemeDto(

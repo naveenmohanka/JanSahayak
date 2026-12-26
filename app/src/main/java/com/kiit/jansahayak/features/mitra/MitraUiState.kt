@@ -2,10 +2,12 @@
 package com.kiit.jansahayak.features.mitra
 
 import com.kiit.jansahayak.data.model.Scheme
+import com.kiit.jansahayak.data.remote.dto.MitraSourceDto
 
 data class MitraMessage(
     val role: String,
-    val content: String
+    val content: String,
+    @Transient val sources: List<MitraSourceDto> = emptyList()
 )
 
 enum class VoiceStatus {

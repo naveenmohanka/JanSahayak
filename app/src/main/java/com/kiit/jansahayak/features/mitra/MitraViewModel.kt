@@ -76,7 +76,6 @@ class MitraViewModel(
     }
 
     // Voice state management
-
     fun updateVoiceStatus(status: VoiceStatus) {
         _uiState.update {
             it.copy(
@@ -187,7 +186,8 @@ class MitraViewModel(
                     it.copy(
                         messages = it.messages + MitraMessage(
                             role = "assistant",
-                            content = response.reply
+                            content = response.reply,
+                            sources = response.sources.orEmpty()
                         )
                     )
                 }

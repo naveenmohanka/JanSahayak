@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalUriHandler
+import android.net.Uri
 import androidx.compose.ui.unit.dp
 import com.kiit.jansahayak.features.mitra.components.MitraSymbol
 import com.kiit.jansahayak.ui.components.CivicIcon
@@ -136,6 +138,23 @@ internal fun MitraMessageBubble(message: MitraMessage, hindi: Boolean) {
             ) {
                 Text(message.content, Modifier.padding(14.dp), color = if (user) Color.White else CivicInk,
                     style = MaterialTheme.typography.bodyLarge)
+            }
+            if (!user && message.sources.isNotEmpty()) MitraSourceLinks(message, hindi)
+        }
+    }
+}
+
+@Composable
+private fun MitraSourceLinks(message: MitraMessage, hindi: Boolean) {
+    val handler = LocalUriHandler.current
+    Text(if (hindi) "आधिकारिक स्रोत" else "Official sources",
+        style = MaterialTheme.typography.labelSmall, color = CivicMuted)
+    message.sources.take(5).forEach { source ->
+        val uri = Uri.parse(source.url)
+        if (uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null) {
+            TextButton(onClick = { runCatching { handler.openUri(source.url) } }) {
+                Text(listOfNotNull(uri.host, source.verifiedOn).joinToString(" · "),
+                    color = CivicGreen, style = MaterialTheme.typography.labelMedium)
             }
         }
     }

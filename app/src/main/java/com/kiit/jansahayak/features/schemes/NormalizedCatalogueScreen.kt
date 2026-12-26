@@ -106,7 +106,7 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SchemeSearchField(draft.query, { draft = draft.copy(query = it) }, hindi,
-                        if (hindi) "योजना खोजें" else "Search by scheme name or keyword")
+                        if (hindi) "नाम या अपनी ज़रूरत लिखें" else "Search by name or describe your need")
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { search() }, modifier = Modifier.weight(1f)) {
@@ -142,6 +142,7 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(if (hindi) "${page.total} परिणाम" else "${page.total} results",
                                 color = CivicDeep, style = MaterialTheme.typography.titleLarge)
+                            if (applied.query.isNotBlank()) SearchModeNotice(page.searchMode, page.searchTruncated, hindi)
                             if (current.cached) Text(
                                 if (hindi) "ऑफ़लाइन सहेजी गई सूची" else "Offline · saved public page",
                                 color = CivicMuted, style = MaterialTheme.typography.bodySmall)

@@ -38,7 +38,8 @@ class NormalizedCatalogueRepository(context: Context, private val api: Normalize
                     query.state.trim().take(100).ifBlank { null },
                     query.district.trim().take(100).ifBlank { null },
                     query.category.trim().take(80).ifBlank { null },
-                    "VERIFIED_SCHEME", if (query.confirmedOnly) "open" else "current"
+                    "VERIFIED_SCHEME", if (query.confirmedOnly) "open" else "current",
+                    if (query.query.isBlank()) "keyword" else "smart"
                 )
                 try {
                     directory.mkdirs()
