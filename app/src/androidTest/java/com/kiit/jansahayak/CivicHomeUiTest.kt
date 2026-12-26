@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kiit.jansahayak.features.home.components.*
 import com.kiit.jansahayak.features.home.HomeUiState
+import com.kiit.jansahayak.core.navigation.AppNavigation
 import com.kiit.jansahayak.data.model.Scheme
 import com.kiit.jansahayak.ui.components.GlobalMitraButton
 import com.kiit.jansahayak.ui.theme.JanSahayakTheme
@@ -104,9 +105,19 @@ class CivicHomeUiTest {
         }
         val first = compose.onNodeWithTag("home_scheme_short")
         first.assertIsDisplayed().assertWidthIsEqualTo(252.dp)
-        val height = first.getUnclippedBoundsInRoot().height
+        val height = first.fetchSemanticsNode().boundsInRoot.height
         compose.onNodeWithTag("home_scheme_carousel").performScrollToIndex(1)
-        compose.onNodeWithTag("home_scheme_long")
-            .assertIsDisplayed().assertWidthIsEqualTo(252.dp).assertHeightIsEqualTo(height)
+        val second = compose.onNodeWithTag("home_scheme_long")
+        second.assertIsDisplayed().assertWidthIsEqualTo(252.dp)
+        assertEquals(height, second.fetchSemanticsNode().boundsInRoot.height, 1f)
+    }
+
+    @Test fun startupOpensHomeWithoutTheOldOnboardingGate() {
+        compose.setContent {
+            JanSahayakTheme { AppNavigation() }
+        }
+        compose.onNodeWithText("JanSahayak").assertIsDisplayed()
+        // The home search is immediately accessible even with no completed onboarding.
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
     }
 }

@@ -14,7 +14,6 @@ import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 import com.kiit.jansahayak.core.di.AppContainer
@@ -32,7 +31,6 @@ import com.kiit.jansahayak.features.household.HouseholdProfileScreen
 import com.kiit.jansahayak.features.saved.SavedSchemesScreen
 import com.kiit.jansahayak.features.schemes.SchemeDetailScreen
 import com.kiit.jansahayak.features.schemes.SchemesScreen
-import com.kiit.jansahayak.features.splash.SplashScreen
 import com.kiit.jansahayak.features.onboarding.LanguageSelectionScreen
 import com.kiit.jansahayak.features.onboarding.GuestOnboardingScreen
 import com.kiit.jansahayak.ui.components.GlobalMitraButton
@@ -58,13 +56,14 @@ fun AppNavigation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (currentRoute == Routes.HOME) HomeCream else CivicPaper)
+            .background(if (currentRoute == null || currentRoute == Routes.HOME) HomeCream else CivicPaper)
             // Immersive bars can disappear, but physical display cutouts still need safe space.
             .windowInsetsPadding(WindowInsets.displayCutout)
     ) {
         NavHost(
             navController = navController,
-            startDestination = Routes.SPLASH,
+            // Preview mode: one native branded splash, then Home. Onboarding routes remain available.
+            startDestination = Routes.HOME,
             modifier = Modifier
                 .fillMaxSize()
                 .then(
@@ -74,23 +73,12 @@ fun AppNavigation() {
                     else Modifier
                 )
         ) {
+            // A legacy restored splash route redirects without displaying a second logo.
             composable(Routes.SPLASH) {
-                SplashScreen {
-                    scope.launch {
-                        val savedProfile = profileRepository.profile.first()
-
-                        val destination =
-                            if (savedProfile.onboardingCompleted) {
-                                Routes.HOME
-                            } else {
-                                Routes.LANGUAGE_SELECTION
-                            }
-
-                        navController.navigate(destination) {
-                            popUpTo(Routes.SPLASH) {
-                                inclusive = true
-                            }
-                        }
+                LaunchedEffect(Unit) {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.SPLASH) { inclusive = true }
+                        launchSingleTop = true
                     }
                 }
             }

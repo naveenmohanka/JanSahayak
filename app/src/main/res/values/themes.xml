@@ -1,7 +1,19 @@
-﻿<resources>
+<resources>
     <style name="Theme.JanSahayak" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:navigationBarColor">#F7EBDD</item>
+        <item name="android:windowBackground">#FFF6D8</item>
+        <item name="android:navigationBarColor">#FFF6D8</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+    <style name="Theme.JanSahayak.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#FFF6D8</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/jansahayak_brand_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.JanSahayak</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:navigationBarColor">#FFF6D8</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>
