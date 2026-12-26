@@ -1,6 +1,7 @@
 package com.kiit.jansahayak
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -8,6 +9,8 @@ import com.kiit.jansahayak.core.navigation.AppNavigation
 import com.kiit.jansahayak.data.model.Scheme
 import com.kiit.jansahayak.features.schemes.FullCatalogueHero
 import com.kiit.jansahayak.features.schemes.SchemeBrowseContent
+import com.kiit.jansahayak.features.schemes.SchemeDetailContent
+import com.kiit.jansahayak.features.schemes.SchemeDetailUiState
 import com.kiit.jansahayak.features.schemes.SchemesUiState
 import com.kiit.jansahayak.ui.theme.JanSahayakTheme
 import org.junit.Assert.assertEquals
@@ -71,6 +74,32 @@ class CivicSchemesUiTest {
         val list = compose.onNodeWithTag("scheme_results_list").fetchSemanticsNode().boundsInRoot
         val mitra = compose.onNodeWithText("Ask Mitra").fetchSemanticsNode().boundsInRoot
         assertTrue("The list viewport must extend underneath the floating action", list.bottom > mitra.center.y)
+    }
+
+    @Test fun detailActionsAndPublicEligibilityRemainAccurate() {
+        var saved by mutableStateOf(false)
+        var checks = 0
+        compose.setContent {
+            JanSahayakTheme {
+                SchemeDetailContent(SchemeDetailUiState(isLoading = false,
+                    scheme = pension, isSaved = saved), false, {}, {}, { checks++ }, { saved = !saved })
+            }
+        }
+        val list = compose.onNodeWithTag("scheme_detail_list")
+        list.performScrollToNode(hasText("Personal eligibility has not been checked."))
+        compose.onNodeWithText("Personal eligibility has not been checked.").assertIsDisplayed()
+        list.performScrollToNode(hasText("Check my eligibility"))
+        compose.onNodeWithText("Check my eligibility").performClick()
+        compose.runOnIdle { assertEquals(1, checks) }
+        list.performScrollToNode(hasText("Save Scheme"))
+        compose.onNodeWithText("Save Scheme").performClick()
+        compose.onNodeWithText("Remove from Saved").assertIsDisplayed()
+        compose.onNodeWithText("Remove from Saved").performClick()
+        compose.runOnIdle { assertEquals(false, saved) }
+        list.performScrollToNode(hasText("Required documents"))
+        compose.onNodeWithText("Required documents").assertIsDisplayed()
+        list.performScrollToNode(hasText("Official sources"))
+        compose.onNodeWithText("Official sources").assertIsDisplayed()
     }
 
     @Test fun fullCatalogueHeroCanOpen() {

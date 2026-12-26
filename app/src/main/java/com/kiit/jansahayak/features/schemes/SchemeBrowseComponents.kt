@@ -34,7 +34,7 @@ internal fun SchemePageHeader(title: String, subtitle: String, hindi: Boolean, o
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = CivicDeep)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = CivicMuted)
+            if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = CivicMuted)
         }
     }
 }
