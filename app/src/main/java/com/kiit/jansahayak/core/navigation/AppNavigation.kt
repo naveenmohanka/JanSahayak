@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.kiit.jansahayak.ui.theme.CivicPaper
+import com.kiit.jansahayak.ui.theme.HomeCream
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
@@ -57,7 +58,9 @@ fun AppNavigation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(CivicPaper)
+            .background(if (currentRoute == Routes.HOME) HomeCream else CivicPaper)
+            // Immersive bars can disappear, but physical display cutouts still need safe space.
+            .windowInsetsPadding(WindowInsets.displayCutout)
     ) {
         NavHost(
             navController = navController,
