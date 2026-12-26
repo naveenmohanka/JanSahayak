@@ -6,7 +6,7 @@ from pathlib import Path
 from pydantic import ValidationError
 from app.schemas.scheme import Scheme
 from app.services.reviewed_eligibility import apply_reviewed_packs
-from app.services.reviewed_application_windows import apply_reviewed_windows
+from app.services.reviewed_application_windows import apply_reviewed_windows, load_reviewed_windows, database_reviewed_windows
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -28,10 +28,11 @@ def load_schemes():
                 rows = db.execute(
                     "SELECT record FROM jansahayak.schemes ORDER BY position, scheme_id"
                 ).fetchall()
+                reviewed = database_reviewed_windows(db, load_reviewed_windows())
             if not rows:
                 raise SchemeCatalogueError("Empty database catalogue")
             schemes = apply_reviewed_packs(validate_schemes([row[0] for row in rows]))
-            schemes = apply_reviewed_windows(schemes)
+            schemes = apply_reviewed_windows(schemes, reviewed)
             logging.getLogger("uvicorn.error").info(
                 "Catalogue source=postgresql records=%d active=%d",
                 len(schemes), sum(s.status.value == "active" for s in schemes),
