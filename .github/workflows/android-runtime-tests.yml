@@ -38,7 +38,7 @@ jobs:
           disable-animations: true
           script: >-
             bash gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest
-            -Pandroid.testInstrumentationRunnerArguments.class=com.kiit.jansahayak.FarmerProfilePersistenceTest,com.kiit.jansahayak.GuestOnboardingPersistenceTest,com.kiit.jansahayak.data.local.HouseholdPersistenceTest,com.kiit.jansahayak.data.local.JanSahayakMigrationTest,com.kiit.jansahayak.Stage2LiveConnectivityTest,com.kiit.jansahayak.PublicCatalogueConnectivityTest,com.kiit.jansahayak.EligibilityResultsUiTest,com.kiit.jansahayak.PrivacySettingsIntentTest,com.kiit.jansahayak.HomeNavigationTest,com.kiit.jansahayak.CivicHomeUiTest,com.kiit.jansahayak.CivicSchemesUiTest,com.kiit.jansahayak.CivicMitraUiTest,com.kiit.jansahayak.CivicDirectoryUiTest
+            -Pandroid.testInstrumentationRunnerArguments.class=com.kiit.jansahayak.FarmerProfilePersistenceTest,com.kiit.jansahayak.GuestOnboardingPersistenceTest,com.kiit.jansahayak.data.local.HouseholdPersistenceTest,com.kiit.jansahayak.data.local.JanSahayakMigrationTest,com.kiit.jansahayak.Stage2LiveConnectivityTest,com.kiit.jansahayak.PublicCatalogueConnectivityTest,com.kiit.jansahayak.EligibilityResultsUiTest,com.kiit.jansahayak.PrivacySettingsIntentTest,com.kiit.jansahayak.HomeNavigationTest,com.kiit.jansahayak.CivicHomeUiTest,com.kiit.jansahayak.CivicSchemesUiTest,com.kiit.jansahayak.CivicMitraUiTest,com.kiit.jansahayak.CivicDirectoryUiTest,com.kiit.jansahayak.CivicRecommendationsUiTest
       - name: Upload device test reports
         if: always()
         uses: actions/upload-artifact@v4
