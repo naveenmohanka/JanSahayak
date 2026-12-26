@@ -47,7 +47,8 @@ def official_host(url):
     parts = urlsplit(url)
     host = (parts.hostname or "").lower().removeprefix("www.")
     if (parts.scheme != "https" or parts.username or parts.password
-            or parts.port not in (None, 443) or not host.endswith((".gov.in", ".nic.in"))):
+            or parts.port not in (None, 443)
+            or not (host.endswith((".gov.in", ".nic.in")) or host == "pfrda.org.in")):
         raise ValueError("Non-official HTTPS source")
     return host
 
