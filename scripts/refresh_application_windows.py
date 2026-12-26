@@ -6,7 +6,7 @@ from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, HTTPRedirectHandler, build_opener
 from zoneinfo import ZoneInfo
 
 MANIFEST = Path(__file__).resolve().parents[1] / "data" / "application_windows.json"
@@ -52,10 +52,17 @@ def official_host(url):
     return host
 
 
+class OfficialRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if official_host(req.full_url) != official_host(newurl):
+            raise ValueError("Unexpected redirect")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def get_html(url):
     host = official_host(url)
     request = Request(url, headers={"User-Agent": "JanSahayak scheme availability monitor/1.0"})
-    with urlopen(request, timeout=12) as response:
+    with build_opener(OfficialRedirect()).open(request, timeout=12) as response:
         if official_host(response.geturl()) != host:
             raise ValueError("Unexpected redirect")
         if response.status != 200 or response.headers.get_content_type() != "text/html":
