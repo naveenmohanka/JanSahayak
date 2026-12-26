@@ -133,15 +133,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fa9d4e41c20221eb55fce5731e95978fa340194c
+          ref: 60d730966bacfa87758616935e541c3b75135b0d
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: discovery-feed
       - name: Enrich and normalize the accumulated public feed
         run: |
-          python3 -m scripts.enrich_catalogue --report directory.json --out enriched-directory.json --limit 20
+          python3 -m scripts.enrich_catalogue --report directory.json --out enriched-directory.json --limit 20 --daily-rotation
           python3 -m scripts.normalize_catalogue --feed enriched-directory.json --out normalized-preview.json
+          python3 -m scripts.lifecycle_review --preview normalized-preview.json --out lifecycle-review.json
       - name: Check normalized schema readiness
         id: readiness
         if: ${{ success() && vars.NORMALIZED_CATALOGUE_READY != 'false' }}
@@ -204,6 +205,9 @@ jobs:
           print("- source failures by type:", stats.get("source_failures_by_type", {}))
           print("- enrichment:", result.get("enrichment_stats", {}))
           print("Duplicate groups are review-only; no candidates are promoted automatically.")
+          review = json.loads(Path("lifecycle-review.json").read_text(encoding="utf-8"))
+          assert review["status"] == "REVIEW_ONLY" and review["auto_activated"] == 0
+          print("- application status review queue:", review["stats"])
           PY
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && hashFiles('normalized-preview.json') != '' }}
@@ -212,4 +216,5 @@ jobs:
           path: |
             normalized-preview.json
             enriched-directory.json
+            lifecycle-review.json
           retention-days: 7
