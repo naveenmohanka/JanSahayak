@@ -23,7 +23,8 @@ def build_review(records, today=None):
             if window:
                 try:
                     verified = date.fromisoformat(window["verified_on"])
-                    reason = "RECHECK_WINDOW" if (today - verified).days > 30 else None
+                    reason = ("VERIFY_CHANGED_SOURCE" if window.get("blocked_on") else
+                              "RECHECK_WINDOW" if (today - verified).days > 30 else None)
                 except (ValueError, KeyError, TypeError):
                     reason = "INVALID_WINDOW"
             else:
@@ -47,7 +48,7 @@ def build_review(records, today=None):
             "source_references": record.get("source_references", []),
         })
     priority = {"INVALID_WINDOW": 0, "RECHECK_WINDOW": 1, "VERIFY_APPLICATION_WINDOW": 2,
-                "VERIFY_EXTRACTED_DEADLINE": 3, "REVIEW_HISTORICAL_DEADLINE": 4, "VERIFY_EXPLICIT_CLOSURE": 5}
+                "VERIFY_EXTRACTED_DEADLINE": 3, "REVIEW_HISTORICAL_DEADLINE": 4, "VERIFY_EXPLICIT_CLOSURE": 5, "VERIFY_CHANGED_SOURCE": 0}
     tasks.sort(key=lambda row: (priority[row["reason"]], row["id"] or ""))
     return {"as_of": today.isoformat(), "status": "REVIEW_ONLY",
             "stats": dict(counts), "auto_activated": 0, "tasks": tasks}
