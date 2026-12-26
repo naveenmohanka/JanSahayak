@@ -95,7 +95,7 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().background(schemePageBrush()).safeDrawingPadding().imePadding()) {
         SchemePageHeader(if (hindi) "योजना सूची" else "Scheme catalogue",
-            if (hindi) "राष्ट्रीय, राज्य और जिला स्रोत" else "Central, state and district sources", hindi, close)
+            if (hindi) "सत्यापित योजनाएँ और हाल में बंद आवेदन" else "Verified schemes and recently closed windows", hindi, close)
         LazyColumn(state = listState, modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -144,7 +144,7 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
                                 color = CivicMuted, style = MaterialTheme.typography.bodySmall)
                             if (applied.state.isNotBlank() || applied.district.isNotBlank()) Text(
                                 if (hindi) "केवल ज्ञात लागू क्षेत्रों वाली योजनाएँ।"
-                                else "Only schemes with confirmed geographic scope. Clear location to browse unverified listings.",
+                                else "Only schemes with confirmed geographic scope.",
                                 color = CivicMuted, style = MaterialTheme.typography.bodySmall)
                         }
                     }

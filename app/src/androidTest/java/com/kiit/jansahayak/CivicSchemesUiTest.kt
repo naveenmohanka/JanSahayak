@@ -106,12 +106,27 @@ class CivicSchemesUiTest {
         compose.onNodeWithText("Official sources").assertIsDisplayed()
     }
 
+    @Test fun archivedRecordsAndRawListingsAreNotInNormalBrowse() {
+        val old = pension.copy(applicationLifecycle = com.kiit.jansahayak.data.model.ApplicationLifecycle(
+            "ARCHIVED", closesOn = "2018-12-31", verifiedOn = "2018-12-01"))
+        compose.setContent {
+            JanSahayakTheme {
+                SchemeBrowseContent(SchemesUiState(listOf(old, health), isLoading = false),
+                    false, {}, {}, {}, {})
+            }
+        }
+        compose.onNodeWithText("Daily listings").assertDoesNotExist()
+        compose.onNodeWithTag("scheme_results_list").performScrollToNode(hasTestTag("scheme_card_health"))
+        compose.onNodeWithTag("scheme_card_pension").assertDoesNotExist()
+        compose.onNodeWithText("Application status unverified").assertIsDisplayed()
+    }
+
     @Test fun fullCatalogueHeroCanOpen() {
         var clicks = 0
         compose.setContent {
             JanSahayakTheme { Column { FullCatalogueHero(false) { clicks++ } } }
         }
-        compose.onNodeWithText("Explore full scheme catalogue").assertHasClickAction().performClick()
+        compose.onNodeWithText("Explore current schemes").assertHasClickAction().performClick()
         compose.runOnIdle { assertEquals(1, clicks) }
     }
 

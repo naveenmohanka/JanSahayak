@@ -41,7 +41,8 @@ data class SchemeRecommendationDto(
     @SerializedName("department_name") val departmentName: String? = null,
     @SerializedName("office_details") val officeDetails: OfficeDetailsDto? = null,
     @SerializedName("contact_details") val contactDetails: ContactDetailsDto? = null,
-    @SerializedName("source_references") val sourceReferences: List<SourceReferenceDto>? = null
+    @SerializedName("source_references") val sourceReferences: List<SourceReferenceDto>? = null,
+    @SerializedName("application_lifecycle") val applicationLifecycle: ApplicationLifecycleDto? = null
 )
 
 data class ConditionResultDto(

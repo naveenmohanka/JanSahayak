@@ -22,7 +22,7 @@ internal fun LazyListScope.schemeResultItems(
 ) {
     item {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(if (isHindi) "उपलब्ध योजनाएँ" else "Available schemes",
+            Text(if (isHindi) "सत्यापित योजना रिकॉर्ड" else "Verified scheme records",
                 style = MaterialTheme.typography.titleLarge, color = CivicDeep)
             Text(if (isHindi) "${filteredSchemes.size} परिणाम • इस सूची में"
                 else "${filteredSchemes.size} results in this catalogue",
@@ -66,6 +66,7 @@ private fun SchemeBrowseCard(scheme: Scheme, hindi: Boolean, onClick: () -> Unit
             SchemeCategoryLabel(scheme.category, hindi)
             Text(scheme.name, color = CivicDeep, style = MaterialTheme.typography.titleMedium,
                 minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            ApplicationLifecycleBadge(scheme.applicationLifecycle, hindi)
             Text(scheme.description, color = CivicMuted, style = MaterialTheme.typography.bodyMedium,
                 minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kiit.jansahayak.ui.theme.*
+import com.kiit.jansahayak.features.schemes.ApplicationLifecycleBadge
 
 @Composable
 internal fun MitraAssistantScreen(
@@ -77,6 +78,7 @@ internal fun MitraAssistantScreen(
                     Surface(shape = RoundedCornerShape(16.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(scheme.name, style = MaterialTheme.typography.titleMedium, color = CivicDeep)
+                            ApplicationLifecycleBadge(scheme.applicationLifecycle, hi)
                             Text(scheme.benefits.ifBlank { scheme.description }, maxLines = 4, color = CivicInk)
                             Text(if (hi) "अंतिम निर्णय सरकारी प्राधिकरण का है।" else "Final eligibility is determined by the government.",
                                 style = MaterialTheme.typography.bodySmall, color = CivicMuted)

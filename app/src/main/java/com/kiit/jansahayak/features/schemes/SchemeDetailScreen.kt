@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kiit.jansahayak.data.model.Scheme
+import com.kiit.jansahayak.data.model.canUseApplicationLink
 import com.kiit.jansahayak.features.eligibility.components.eligibilityLabel
 import com.kiit.jansahayak.features.eligibility.components.SchemeEligibilityContent
 import com.kiit.jansahayak.features.eligibility.components.SchemeDocumentsContent
@@ -70,6 +71,7 @@ internal fun SchemeDetailContent(
                             if (hindi) "$level • सूची की स्थिति: $status"
                             else "$level government • Catalogue status: ${scheme.status}", hindi)
                     }
+                    item { ApplicationLifecycleBadge(scheme.applicationLifecycle, hindi, detail = true) }
                     if (state.isSnapshot) item {
                         DetailNotice(if (hindi) "सहेजी हुई जानकारी है; आधिकारिक स्रोत से नवीनतम जानकारी जाँचें।"
                             else "Saved information; check the official source for current details.")
@@ -81,7 +83,7 @@ internal fun SchemeDetailContent(
                     item {
                         DetailSection(if (hindi) "पात्रता की स्थिति" else "Eligibility status", "profile") {
                             PublicEligibilityNotice(scheme, hindi)
-                            if (!scheme.isPersonalized) DetailEligibilityAction(hindi, onCheckEligibility)
+                            if (!scheme.isPersonalized && scheme.applicationLifecycle.canUseApplicationLink()) DetailEligibilityAction(hindi, onCheckEligibility)
                         }
                     }
                     item { DetailSaveAction(state.isSaved, state.isSaving, hindi, onToggleSaved) }
@@ -113,7 +115,7 @@ internal fun SchemeDetailContent(
                             SchemeDocumentsContent(scheme, hindi, showTitle = false)
                         }
                     }
-                    item {
+                    if (scheme.applicationLifecycle.canUseApplicationLink()) item {
                         DetailSection(if (hindi) "आवेदन कैसे करें" else "How to apply", "arrow") {
                             SchemeApplicationContent(scheme, hindi)
                             val details = scheme.assessmentDetails

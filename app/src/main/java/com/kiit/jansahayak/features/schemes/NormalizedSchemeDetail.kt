@@ -12,6 +12,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.gson.JsonObject
 import com.kiit.jansahayak.data.remote.api.NormalizedCatalogueApi
+import com.kiit.jansahayak.data.model.effectiveStatus
+import com.kiit.jansahayak.data.model.canUseApplicationLink
 import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
 import com.kiit.jansahayak.ui.theme.*
 import kotlinx.coroutines.CancellationException
@@ -41,6 +43,7 @@ internal fun NormalizedSchemeDetail(
         return
     }
     val verified = scheme.classification == "VERIFIED_SCHEME"
+    val application = scheme.applicationLifecycle?.toDomain()
     Column(Modifier.fillMaxSize().background(schemePageBrush()).safeDrawingPadding().imePadding()) {
         SchemePageHeader(if (hindi) "योजना की जानकारी" else "Scheme details", "", hindi, back)
         LazyColumn(modifier = Modifier.fillMaxSize(),
@@ -49,6 +52,7 @@ internal fun NormalizedSchemeDetail(
             item {
                 DetailHero(scheme.name, scheme.category, classificationLabel(scheme.classification, hindi), hindi)
             }
+            item { ApplicationLifecycleBadge(application, hindi, detail = true) }
             if (stale) item {
                 DetailNotice(if (hindi) "सहेजी गई जानकारी • नई जानकारी उपलब्ध नहीं है।"
                     else "Saved listing · detail refresh unavailable")
@@ -57,7 +61,7 @@ internal fun NormalizedSchemeDetail(
                 DetailNotice(if (hindi) "पात्रता और आवेदन की स्थिति सत्यापित नहीं है।"
                     else "Eligibility and application status are unverified. Check the official source.")
             }
-            if (verified && eligibilityFields(scheme).isNotEmpty()) item {
+            if (verified && application.canUseApplicationLink() && eligibilityFields(scheme).isNotEmpty()) item {
                 DetailSection(if (hindi) "पात्रता जाँच" else "Eligibility check", "profile") {
                     Text(if (hindi) "अपनी जानकारी के आधार पर शर्तों की जाँच करें।"
                         else "Check the available eligibility conditions using your details.", color = CivicMuted)
@@ -91,11 +95,10 @@ internal fun NormalizedSchemeDetail(
             }
             item {
                 DetailSection(if (hindi) "आधिकारिक जानकारी और आवेदन" else "Official information & application", "arrow") {
-                    scheme.deadline?.let {
-                        Text((if (hindi) "आवेदन की अंतिम तिथि: " else "Application deadline: ") + it)
-                    }
-                    if (verified) OfficialCatalogueLink(scheme.applicationUrl,
-                        if (hindi) "आवेदन करें" else "Application portal", hindi)
+                    if (verified && application.canUseApplicationLink()) OfficialCatalogueLink(scheme.applicationUrl,
+                        if (application.effectiveStatus() == "UNVERIFIED") {
+                            if (hindi) "आवेदन की स्थिति जाँचें" else "Check application availability"
+                        } else if (hindi) "आवेदन पोर्टल" else "Application portal", hindi)
                     OfficialCatalogueLink(scheme.informationUrl, if (hindi) "आधिकारिक जानकारी" else "Official information", hindi)
                     if (scheme.informationUrl.isNullOrBlank() && (!verified || scheme.applicationUrl.isNullOrBlank())) {
                         Text(if (hindi) "नीचे दिए स्रोत देखें।" else "Check the sources below for official information.", color = CivicMuted)

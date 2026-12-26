@@ -27,7 +27,8 @@ interface NormalizedCatalogueApi {
         @Query("state") state: String?,
         @Query("district") district: String?,
         @Query("category") category: String?,
-        @Query("classification") classification: String?
+        @Query("classification") classification: String?,
+        @Query("visibility") visibility: String = "current"
     ): NormalizedPageDto
 
     @GET("v2/schemes/{id}")

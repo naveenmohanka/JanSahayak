@@ -27,7 +27,7 @@ internal fun FullCatalogueHero(hindi: Boolean, onClick: () -> Unit) {
             .padding(18.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(if (hindi) "पूरी योजना सूची खोजें" else "Explore full scheme catalogue",
+                Text(if (hindi) "वर्तमान योजनाएँ खोजें" else "Explore current schemes",
                     color = Color.White, style = MaterialTheme.typography.titleLarge)
                 Text(if (hindi) "राज्य, जिला और श्रेणी से खोजें" else "Search by state, district and category",
                     color = CivicMint, style = MaterialTheme.typography.bodyMedium)
@@ -56,16 +56,6 @@ internal fun NormalizedFilters(query: NormalizedQuery, change: (NormalizedQuery)
             OutlinedTextField(query.category, { change(query.copy(category = it)) },
                 label = { Text(if (hindi) "श्रेणी (सटीक नाम)" else "Category (exact name)") },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
-            Text(if (hindi) "सूची का प्रकार" else "Listing type",
-                color = CivicDeep, style = MaterialTheme.typography.labelLarge)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(listOf("", "VERIFIED_SCHEME", "DISCOVERY_CANDIDATE", "BUDGET_PROGRAMME",
-                    "ADMINISTRATIVE_SERVICE", "NEEDS_REVIEW", "EXPIRED")) { value ->
-                    FilterChip(selected = query.classification == value,
-                        onClick = { change(query.copy(classification = value)) },
-                        label = { Text(classificationLabel(value, hindi)) })
-                }
-            }
             Button(onClick = onApply, modifier = Modifier.fillMaxWidth()) {
                 Text(if (hindi) "फ़िल्टर लागू करें" else "Apply filters")
             }
@@ -107,6 +97,7 @@ internal fun NormalizedBrowseCard(entry: NormalizedSchemeDto, hindi: Boolean, on
                     style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
             }
             Text(entry.name, color = CivicDeep, style = MaterialTheme.typography.titleMedium)
+            ApplicationLifecycleBadge(entry.applicationLifecycle?.toDomain(), hindi)
             entry.category?.takeIf { it.isNotBlank() }?.let { SchemeCategoryLabel(it, hindi) }
             entry.description?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = CivicMuted,

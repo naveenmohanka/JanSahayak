@@ -83,7 +83,7 @@ private fun RecommendationSummary(result: RecommendationResultDto, hindi: Boolea
             null, if (hindi) "चुनी हुई योजनाओं की प्रारंभिक जाँच" else "Curated scheme records considered", hindi
         )
         DetailNotice(if (hindi) "यह चुनी हुई योजनाओं की प्रारंभिक जाँच है, सरकारी पात्रता निर्णय नहीं। पूरी खोज सूची अलग उपलब्ध है।"
-            else "Preliminary assessment of curated schemes only. Discovery listings are in the full catalogue; these results are not an official eligibility decision.")
+            else "Preliminary assessment of curated schemes only. Application status and eligibility are separate; these results are not an official decision.")
         DetailSection(if (hindi) "परिणाम का सारांश" else "Assessment summary", "schemes") {
             recommendationStatuses.forEach { status ->
                 val (background, tint) = outcomeColors(status)
@@ -124,6 +124,7 @@ private fun RecommendationCard(row: RecommendationRowDto, hindi: Boolean, open: 
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             row.scheme.category?.takeIf { it.isNotBlank() }?.let { SchemeCategoryLabel(it, hindi) }
             Text(row.scheme.name, style = MaterialTheme.typography.titleLarge, color = CivicDeep)
+            ApplicationLifecycleBadge(row.scheme.applicationLifecycle?.toDomain(), hindi)
             val (background, tint) = outcomeColors(row.outcome)
             Surface(shape = RoundedCornerShape(12.dp), color = background) {
                 Text(recommendationLabel(row.outcome, hindi), Modifier.padding(10.dp),

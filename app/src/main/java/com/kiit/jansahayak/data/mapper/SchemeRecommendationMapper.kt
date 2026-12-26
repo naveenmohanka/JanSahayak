@@ -36,6 +36,7 @@ fun SchemeRecommendationDto.toDomain(): Scheme {
         finalGovernmentDecision = requireNotNull(finalGovernmentDecision),
         lastVerified = lastVerified,
         assessmentDetails = toAssessmentDetails(),
-        isPersonalized = true
+        isPersonalized = true,
+        applicationLifecycle = applicationLifecycle?.toDomain()
     )
 }

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.kiit.jansahayak.data.model.Scheme
+import com.kiit.jansahayak.features.schemes.ApplicationLifecycleBadge
 
 @Composable
 fun DiscoveredSchemeCard(scheme: Scheme) {
@@ -25,7 +26,8 @@ fun DiscoveredSchemeCard(scheme: Scheme) {
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Text(scheme.name, style = MaterialTheme.typography.titleMedium)
-            Text("${scheme.governmentLevel.replaceFirstChar(Char::uppercase)} government - ${scheme.status}")
+            Text("${scheme.governmentLevel.replaceFirstChar(Char::uppercase)} government")
+            ApplicationLifecycleBadge(scheme.applicationLifecycle, false)
             Text(eligibilityLabel(scheme.eligibilityStatus), style = MaterialTheme.typography.titleSmall)
             Text(scheme.description)
             Text("Benefits", style = MaterialTheme.typography.labelLarge)

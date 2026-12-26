@@ -30,7 +30,8 @@ data class NormalizedSchemeDto(
     @SerializedName("application_deadline") val deadline: String?,
     @SerializedName("source_references") val sources: List<JsonObject>,
     @SerializedName("last_verified_at") val verifiedAt: String?,
-    @SerializedName("freshness_at") val freshness: String?
+    @SerializedName("freshness_at") val freshness: String?,
+    @SerializedName("application_lifecycle") val applicationLifecycle: ApplicationLifecycleDto? = null
 )
 
 data class NormalizedEligibilityDto(

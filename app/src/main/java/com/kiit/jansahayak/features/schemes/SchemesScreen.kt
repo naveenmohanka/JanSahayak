@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kiit.jansahayak.data.repository.CatalogueSource
+import com.kiit.jansahayak.data.model.effectiveStatus
 import com.kiit.jansahayak.ui.components.mitraButtonDiameter
 import com.kiit.jansahayak.ui.theme.*
 
@@ -41,7 +42,7 @@ internal fun SchemeBrowseContent(
 ) {
     var category by rememberSaveable { mutableStateOf("All") }
     var query by rememberSaveable { mutableStateOf("") }
-    val schemes = uiState.schemes
+    val schemes = uiState.schemes.filter { it.applicationLifecycle.effectiveStatus() != "ARCHIVED" }
     val categories = remember(schemes) {
         listOf("All") + schemes.flatMap { it.category.split(",") }
             .map { it.trim() }.filter { it.isNotBlank() }
@@ -67,11 +68,8 @@ internal fun SchemeBrowseContent(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     NormalizedCatalogueButton(hindi)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DailyDirectoryButton(hindi, Modifier.weight(1f))
-                        FilledTonalButton(onClick = onOfficialPortal, modifier = Modifier.weight(1f)) {
-                            Text(if (hindi) "myScheme देखें" else "myScheme portal")
-                        }
+                    FilledTonalButton(onClick = onOfficialPortal, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (hindi) "myScheme देखें" else "myScheme portal")
                     }
                 }
             }
