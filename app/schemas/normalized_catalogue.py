@@ -3,6 +3,7 @@ from datetime import date, datetime
 from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, HttpUrl
+from app.schemas.application_lifecycle import ApplicationWindow, ApplicationLifecycle
 
 
 Classification = Literal[
@@ -36,6 +37,8 @@ class NormalizedSchemeResponse(BaseModel):
     official_information_url: Optional[HttpUrl] = None
     official_application_url: Optional[HttpUrl] = None
     application_deadline: Optional[date] = None
+    application_window: Optional[ApplicationWindow] = None
+    application_lifecycle: ApplicationLifecycle = Field(default_factory=ApplicationLifecycle)
     source_references: list[dict[str, Any]] = Field(default_factory=list)
     last_verified_at: Optional[date] = None
     freshness_at: Optional[str] = None

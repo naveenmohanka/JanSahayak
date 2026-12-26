@@ -250,6 +250,7 @@ def normalize_catalogue(candidate_rows, curated, alias_data):
             "official_information_url": safe_url(base_url),
             "official_application_url": safe_url(str(scheme.get("application_url") or "")),
             "application_deadline": scheme.get("application_deadline"),
+            "application_window": scheme.get("application_window"),
             "source_references": refs,
             "last_verified_at": str(scheme.get("last_verified") or "") or None,
             "classification": classification,

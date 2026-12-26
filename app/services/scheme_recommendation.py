@@ -8,6 +8,7 @@ from app.engine.availability_engine import check_availability
 from app.schemas.response import SchemeDiscoveryResponse, SchemeCatalogueResponse
 from app.services.scheme_catalogue import load_schemes
 from app.schemas.scheme import SchemeStatus
+from app.engine.application_lifecycle import for_scheme, india_today
 
 
 FINAL_DECISION_MESSAGE = (
@@ -109,6 +110,7 @@ def build_recommendation(scheme, user_details):
         "official_source": scheme.official_source,
         "last_verified": scheme.last_verified,
         "status": scheme.status,
+        "application_lifecycle": for_scheme(scheme),
 
         "eligibility_status": map_eligibility_status(
             eligibility["eligibility_status"]
@@ -211,7 +213,10 @@ def recommend_schemes(user_details):
     for scheme in excluded_schemes:
         status = getattr(scheme.status, "value", scheme.status)
 
-        if status == "under_review":
+        lifecycle_status = for_scheme(scheme).status
+        if lifecycle_status in {"ARCHIVED", "RECENTLY_CLOSED", "UPCOMING"} and status == "active":
+            reason = "The recorded application window is not currently open."
+        elif status == "under_review":
             reason = (
                 "This scheme is under review and is not currently "
                 "included in active recommendations."
@@ -243,8 +248,9 @@ def recommend_schemes(user_details):
 def get_public_catalogue():
     """Return active public scheme metadata without assessing any individual."""
     entries = []
+    today = india_today()
     for scheme in sorted(load_schemes(), key=lambda item: item.name.casefold()):
-        if scheme.status != SchemeStatus.ACTIVE:
+        if scheme.status != SchemeStatus.ACTIVE or for_scheme(scheme, today).status == "ARCHIVED":
             continue
         item = build_recommendation(scheme, {})
         # A catalogue entry is not a result for an individual or a region.

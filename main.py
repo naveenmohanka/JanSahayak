@@ -42,7 +42,7 @@ def health_check():
     revision = os.getenv("RENDER_GIT_COMMIT", "").strip().lower()
     return {
         "status": "healthy",
-        "capabilities": ["farmer_profile_v1", "mitra_intake_v1"],
+        "capabilities": ["farmer_profile_v1", "mitra_intake_v1", "application_lifecycle_v1"],
         "revision": revision if re.fullmatch(r"[0-9a-f]{40}", revision) else None
     }
 

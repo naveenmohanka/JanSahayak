@@ -1,6 +1,8 @@
 """Paginated access to normalized records with a curated fallback."""
 import logging
 import os
+from datetime import timedelta
+from app.engine.application_lifecycle import lifecycle, india_today, GRACE_DAYS
 from typing import Optional
 
 from app.schemas.normalized_catalogue import NormalizedSchemeResponse
@@ -9,7 +11,7 @@ from app.services.reviewed_eligibility import hydrate_normalized_records
 
 
 def _curated_record(scheme):
-    return NormalizedSchemeResponse(
+    record = NormalizedSchemeResponse(
         canonical_id=scheme.scheme_id,
         canonical_name=scheme.name,
         alternate_names=[],
@@ -33,10 +35,19 @@ def _curated_record(scheme):
         official_information_url=scheme.official_source,
         official_application_url=scheme.application_url,
         application_deadline=getattr(scheme, "application_deadline", None),
+        application_window=getattr(scheme, "application_window", None),
         source_references=[item.model_dump(mode="json") for item in scheme.source_references],
         last_verified_at=scheme.last_verified,
         version=1,
     )
+    return _with_lifecycle(record)
+
+
+def _with_lifecycle(record, today=None, curated_window=None):
+    # Only reviewed records may assert a current application window. A date extracted
+    # from candidate text is not enough to establish applicability or an open window.
+    window = (curated_window or record.application_window) if record.classification == "VERIFIED_SCHEME" else None
+    return record.model_copy(update={"application_window": window, "application_lifecycle": lifecycle(window, today)})
 
 
 def _matches(record, search, category, state, district, government_level, classification):
@@ -66,7 +77,7 @@ def _matches(record, search, category, state, district, government_level, classi
     return True
 
 
-def _database_page(limit, offset, search, category, state, district, government_level, classification):
+def _database_page(limit, offset, search, category, state, district, government_level, classification, visibility="research"):
     dsn = os.getenv("CATALOGUE_DATABASE_URL")
     if not dsn:
         return None
@@ -76,6 +87,25 @@ def _database_page(limit, offset, search, category, state, district, government_
 
         predicates = ["true"]
         params = []
+        today = india_today()
+        bundled = load_bundled_schemes()
+        windows = {s.scheme_id: getattr(s, "application_window", None) for s in bundled}
+        if visibility == "current":
+            predicates.append("classification = 'VERIFIED_SCHEME'")
+            # Bundled reviewed windows are authoritative even before the next normalization.
+            # SQL filtering before pagination preserves correct total and page offsets.
+            archived = [key for key, window in windows.items() if lifecycle(window, today).status == "ARCHIVED"]
+            if archived:
+                predicates.append("NOT (canonical_id = ANY(%s))")
+                params.append(archived)
+            overrides = [key for key, value in windows.items() if value is not None]
+            predicates.append("(canonical_id = ANY(%s) OR NOT ("
+                "coalesce(record->'application_window'->>'mode', '') = 'dated' AND "
+                "coalesce(record->'application_window'->>'verified_on', '') <> '' AND "
+                "record->'application_window'->>'verified_on' <= %s AND "
+                "coalesce(record->'application_window'->>'closes_on', '') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND "
+                "record->'application_window'->>'closes_on' < %s))")
+            params.extend([overrides, today.isoformat(), (today - timedelta(days=GRACE_DAYS)).isoformat()])
         if search:
             predicates.append("search_vector @@ plainto_tsquery('simple', %s)")
             params.append(search)
@@ -138,10 +168,11 @@ def search_normalized_schemes(
     district=None,
     government_level=None,
     classification=None,
+    visibility="research",
 ):
     """Return a bounded page; public catalogue endpoint compatibility is unchanged."""
     result = _database_page(
-        limit, offset, search, category, state, district, government_level, classification
+        limit, offset, search, category, state, district, government_level, classification, visibility
     )
     if result is not None:
         total, items = result
@@ -151,6 +182,8 @@ def search_normalized_schemes(
     matched = [
         item for item in records
         if _matches(item, search, category, state, district, government_level, classification)
+        and (visibility != "current" or (item.classification == "VERIFIED_SCHEME"
+            and item.application_lifecycle.status != "ARCHIVED"))
     ]
     matched.sort(key=lambda item: (item.canonical_name.casefold(), item.canonical_id))
     return {
@@ -175,9 +208,10 @@ def get_normalized_scheme(canonical_id):
                     (canonical_id,),
                 ).fetchone()
             if row:
-                return hydrate_normalized_records(
-                    [NormalizedSchemeResponse.model_validate(row[0])], load_bundled_schemes()
-                )[0]
+                bundled = load_bundled_schemes()
+                record = hydrate_normalized_records([NormalizedSchemeResponse.model_validate(row[0])], bundled)[0]
+                window = next((getattr(s, "application_window", None) for s in bundled if s.scheme_id == canonical_id), None)
+                return _with_lifecycle(record, curated_window=window)
             return None
         except (ImportError, OSError, ValueError) as exc:
             logging.getLogger("uvicorn.error").warning(

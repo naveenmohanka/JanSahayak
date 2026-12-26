@@ -30,6 +30,13 @@ def load_schemes():
             if not rows:
                 raise SchemeCatalogueError("Empty database catalogue")
             schemes = apply_reviewed_packs(validate_schemes([row[0] for row in rows]))
+            # A reviewed bundled window takes precedence over a stale DB copy.
+            with SCHEMES_FILE.open(encoding="utf-8") as source:
+                from app.schemas.application_lifecycle import ApplicationWindow
+                windows = {item["scheme_id"]: ApplicationWindow.model_validate(item["application_window"])
+                           for item in json.load(source) if item.get("application_window") is not None}
+            schemes = [s.model_copy(update={"application_window": windows[s.scheme_id]})
+                       if s.scheme_id in windows else s for s in schemes]
             logging.getLogger("uvicorn.error").info(
                 "Catalogue source=postgresql records=%d active=%d",
                 len(schemes), sum(s.status.value == "active" for s in schemes),

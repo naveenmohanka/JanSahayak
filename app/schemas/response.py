@@ -4,6 +4,7 @@ from typing import Optional, Literal
 
 from pydantic import BaseModel, Field, HttpUrl
 
+from app.schemas.application_lifecycle import ApplicationLifecycle
 from app.schemas.scheme import (
     SchemeLevel,
     SchemeStatus,
@@ -74,6 +75,8 @@ class SchemeRecommendationResponse(BaseModel):
     availability_records: list[SchemeAvailability] = Field(
         default_factory=list
     )
+
+    application_lifecycle: ApplicationLifecycle = Field(default_factory=ApplicationLifecycle)
 
     availability_note: Optional[str] = None
 
