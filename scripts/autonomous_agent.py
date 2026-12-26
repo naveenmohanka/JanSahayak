@@ -23,6 +23,14 @@ def oidc_token():
         return json.load(response)["value"]
 
 
+def verify_access():
+    request = Request(ENDPOINT.rsplit("/", 1)[0] + "/ready",
+                      headers={"Authorization": "Bearer " + oidc_token()})
+    with urlopen(request, timeout=25) as response:
+        if json.load(response).get("ready") is not True:
+            raise RuntimeError("Catalogue agent not ready")
+
+
 def ask(stage, name, document, claims=None):
     data = json.dumps({"stage": stage, "candidate_name": name, "document": document,
                        "claims": claims}, ensure_ascii=False).encode()
