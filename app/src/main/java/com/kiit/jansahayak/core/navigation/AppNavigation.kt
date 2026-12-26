@@ -35,11 +35,13 @@ import com.kiit.jansahayak.features.splash.SplashScreen
 import com.kiit.jansahayak.features.onboarding.LanguageSelectionScreen
 import com.kiit.jansahayak.features.onboarding.GuestOnboardingScreen
 import com.kiit.jansahayak.ui.components.GlobalMitraButton
+import com.kiit.jansahayak.ui.components.mitraButtonDiameter
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
+    val mitraReservedSpace = mitraButtonDiameter() + 20.dp
 
     val profileRepository = remember {
         AppContainer.profilePreferencesRepository
@@ -65,7 +67,7 @@ fun AppNavigation() {
                 .then(
                     if (currentRoute in Routes.mitraButtonRoutes &&
                         currentRoute != Routes.HOME
-                    ) Modifier.padding(bottom = 72.dp)
+                    ) Modifier.padding(bottom = mitraReservedSpace)
                     else Modifier
                 )
         ) {
@@ -117,7 +119,10 @@ fun AppNavigation() {
             composable(Routes.HOME) {
                 HomeScreen(
                     selectedLanguage = profile.language,
-                    onNavigate = navController::navigate
+                    onNavigate = navController::navigate,
+                    onMitraClick = {
+                        navController.navigate(Routes.MITRA) { launchSingleTop = true }
+                    }
                 )
             }
 
@@ -165,7 +170,7 @@ fun AppNavigation() {
         }
 
         if (currentRoute in Routes.mitraButtonRoutes &&
-            currentRoute != Routes.MITRA
+            currentRoute != Routes.MITRA && currentRoute != Routes.HOME
         ) {
             GlobalMitraButton(
                 selectedLanguage = profile.language,
@@ -179,7 +184,7 @@ fun AppNavigation() {
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(
                         end = 16.dp,
-                        bottom = if (currentRoute == Routes.HOME) 88.dp else 12.dp
+                        bottom = 12.dp
                     )
             )
         }

@@ -63,8 +63,28 @@ class CivicHomeUiTest {
         compose.onNodeWithText("Ask Mitra")
             .assertIsDisplayed()
             .assertHasClickAction()
-            .assertHeightIsAtLeast(56.dp)
+            .assertHeightIsAtLeast(76.dp)
+            .assertWidthIsAtLeast(76.dp)
             .performClick()
         compose.runOnIdle { assertEquals(1, clicks) }
+    }
+
+    @Test fun floatingDockKeepsAllActionsAndMitraReachable() {
+        val actions = mutableListOf<String>()
+        compose.setContent {
+            JanSahayakTheme {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    HomeActionDock("English", onNavigate = { actions.add(it) },
+                        onMitraClick = { actions.add("mitra") })
+                }
+            }
+        }
+        listOf("Home", "Schemes", "Saved", "Profile", "Ask Mitra").forEach {
+            compose.onNodeWithText(it).assertIsDisplayed()
+        }
+        compose.onNodeWithText("Home").assertIsSelected()
+        compose.onNodeWithText("Profile").performClick()
+        compose.onNodeWithText("Ask Mitra").performClick()
+        compose.runOnIdle { assertEquals(listOf("profile", "mitra"), actions) }
     }
 }

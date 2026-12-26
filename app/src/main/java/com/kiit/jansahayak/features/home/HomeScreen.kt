@@ -19,7 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kiit.jansahayak.core.navigation.Routes
 import com.kiit.jansahayak.features.home.components.EligibilitySection
-import com.kiit.jansahayak.features.home.components.HomeBottomNavigation
+import com.kiit.jansahayak.features.home.components.HomeActionDock
 import com.kiit.jansahayak.features.home.components.HomeHeader
 import com.kiit.jansahayak.features.home.components.SearchSection
 import com.kiit.jansahayak.features.home.components.TrendingSection
@@ -29,16 +29,18 @@ import com.kiit.jansahayak.features.home.components.TrendingSection
 fun HomeScreen(
     selectedLanguage: String,
     homeViewModel: HomeViewModel = viewModel(),
-    onNavigate: (String) -> Unit = {}
+    onNavigate: (String) -> Unit = {},
+    onMitraClick: () -> Unit = { onNavigate(Routes.MITRA) }
 ) {
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         containerColor = HomeCream,
         bottomBar = {
-            HomeBottomNavigation(
+            HomeActionDock(
                 selectedLanguage = selectedLanguage,
-                onNavigate = onNavigate
+                onNavigate = onNavigate,
+                onMitraClick = onMitraClick
             )
         }
     ) { padding ->
@@ -52,9 +54,9 @@ fun HomeScreen(
                     0.60f to CivicPaper,
                     1f to HomeGarden
                 ))
-                .padding(padding)
+                .padding(top = padding.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 76.dp),
+                .padding(bottom = padding.calculateBottomPadding() + 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
