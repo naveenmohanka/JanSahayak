@@ -6,7 +6,9 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kiit.jansahayak.features.home.components.*
+import com.kiit.jansahayak.ui.components.GlobalMitraButton
 import com.kiit.jansahayak.ui.theme.JanSahayakTheme
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -43,5 +45,20 @@ class CivicHomeUiTest {
         compose.runOnIdle { assertEquals("Pension", query) }
         compose.onNodeWithText("Clear").performClick()
         compose.runOnIdle { assertEquals("", query) }
+    }
+
+    @Test fun floatingMitraRemainsAccessibleAndClickable() {
+        var clicks = 0
+        compose.setContent {
+            JanSahayakTheme {
+                GlobalMitraButton(onClick = { clicks++ }, selectedLanguage = "English")
+            }
+        }
+        compose.onNodeWithText("Ask Mitra")
+            .assertIsDisplayed()
+            .assertHasClickAction()
+            .assertHeightIsAtLeast(56.dp)
+            .performClick()
+        compose.runOnIdle { assertEquals(1, clicks) }
     }
 }
