@@ -1,0 +1,11 @@
+package com.kiit.jansahayak.data.remote.api
+
+import com.kiit.jansahayak.features.mitra.AssistantTurn
+import com.kiit.jansahayak.features.mitra.AssistantAnswer
+import retrofit2.http.Body
+import retrofit2.http.POST
+
+interface MitraAssistantApi {
+    @POST("mitra/interpret")
+    suspend fun interpret(@Body request: AssistantTurn): AssistantAnswer
+}

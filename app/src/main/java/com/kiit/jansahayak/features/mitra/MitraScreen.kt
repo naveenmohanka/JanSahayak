@@ -11,11 +11,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun MitraScreen(
+private fun MitraSchemeScreen(
     onBack: () -> Unit,
     selectedLanguage: String = "English",
     viewModel: MitraViewModel = viewModel(),
-    onDiscoverSchemes: () -> Unit = {}
+    onDiscoverSchemes: () -> Unit = {},
+    onGeneralMode: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -140,9 +141,30 @@ fun MitraScreen(
         onMessageChange = viewModel::onMessageChange, onSend = viewModel::sendMessage,
         onToggleListening = { toggleListening() },
         onDiscoverSchemes = onDiscoverSchemes,
+        onGeneralMode = onGeneralMode,
         onQuestion = { question ->
             viewModel.onMessageChange(question)
             viewModel.sendMessage()
         }
     )
+}
+
+@Composable
+fun MitraScreen(
+    onBack: () -> Unit,
+    selectedLanguage: String = "English",
+    viewModel: MitraViewModel = viewModel(),
+    onDiscoverSchemes: () -> Unit = {}
+) {
+    val assistant: MitraAssistantViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    var general by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    if (general) {
+        MitraAssistantScreen(assistant, selectedLanguage, onBack, onDiscoverSchemes,
+            onSchemeChat = { id ->
+                if (id != null) viewModel.selectScheme(id)
+                general = false
+            })
+    } else {
+        MitraSchemeScreen(onBack, selectedLanguage, viewModel, onDiscoverSchemes) { general = true }
+    }
 }

@@ -15,7 +15,8 @@ internal fun MitraContent(
     state: MitraUiState, language: String, onLanguageChange: (String) -> Unit,
     onBack: () -> Unit, onSelect: (String) -> Unit, onMessageChange: (String) -> Unit,
     onSend: () -> Unit, onToggleListening: () -> Unit, onQuestion: (String) -> Unit,
-    onDiscoverSchemes: () -> Unit = {}
+    onDiscoverSchemes: () -> Unit = {},
+    onGeneralMode: (() -> Unit)? = null
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(state.messages.size, state.isLoading) {
@@ -36,6 +37,11 @@ internal fun MitraContent(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
             .imePadding()) {
             MitraHeader(language, onLanguageChange, onBack)
+            onGeneralMode?.let { action ->
+                androidx.compose.material3.TextButton(onClick = action, modifier = Modifier.fillMaxWidth()) {
+                    androidx.compose.material3.Text(if (language == "Hindi") "सामान्य मित्र चैट" else "General Mitra chat", color = CivicGreen)
+                }
+            }
             if (state.availableSchemes.isNotEmpty()) {
                 MitraSchemeSelector(state, language, onSelect)
             }

@@ -112,7 +112,7 @@ private fun MitraWelcome(
 }
 
 @Composable
-private fun MitraMessageBubble(message: MitraMessage, hindi: Boolean) {
+internal fun MitraMessageBubble(message: MitraMessage, hindi: Boolean) {
     val user = message.role == "user"
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (user) Arrangement.End else Arrangement.Start) {
         if (!user) {
