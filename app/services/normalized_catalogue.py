@@ -90,7 +90,11 @@ def _database_page(limit, offset, search, category, state, district, government_
         today = india_today()
         bundled = load_bundled_schemes()
         windows = {s.scheme_id: getattr(s, "application_window", None) for s in bundled}
-        if visibility == "current":
+        if visibility in ("current", "open"):
+            if visibility == "open":
+                confirmed = [key for key, window in windows.items() if lifecycle(window, today).status in {"OPEN", "ONGOING", "CLOSING_SOON"}]
+                predicates.append("canonical_id = ANY(%s)")
+                params.append(confirmed)
             predicates.append("classification = 'VERIFIED_SCHEME'")
             # Bundled reviewed windows are authoritative even before the next normalization.
             # SQL filtering before pagination preserves correct total and page offsets.
@@ -143,9 +147,10 @@ def _database_page(limit, offset, search, category, state, district, government_
                     LIMIT %s OFFSET %s""",
                 [*params, limit, offset],
             ).fetchall()
-        return total, hydrate_normalized_records(
-            [NormalizedSchemeResponse.model_validate(row[0]) for row in rows], load_bundled_schemes()
+        hydrated = hydrate_normalized_records(
+            [NormalizedSchemeResponse.model_validate(row[0]) for row in rows], bundled
         )
+        return total, [_with_lifecycle(row, today, windows.get(row.canonical_id)) for row in hydrated]
     except (ImportError, OSError, ValueError) as exc:
         logging.getLogger("uvicorn.error").warning(
             "Normalized catalogue database unavailable (%s); using curated fallback.",
@@ -182,8 +187,9 @@ def search_normalized_schemes(
     matched = [
         item for item in records
         if _matches(item, search, category, state, district, government_level, classification)
-        and (visibility != "current" or (item.classification == "VERIFIED_SCHEME"
+        and (visibility == "research" or (item.classification == "VERIFIED_SCHEME"
             and item.application_lifecycle.status != "ARCHIVED"))
+        and (visibility != "open" or item.application_lifecycle.status in {"OPEN", "ONGOING", "CLOSING_SOON"})
     ]
     matched.sort(key=lambda item: (item.canonical_name.casefold(), item.canonical_id))
     return {

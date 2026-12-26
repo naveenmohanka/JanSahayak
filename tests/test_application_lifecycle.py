@@ -105,3 +105,26 @@ def test_reviewed_manifest_applies_to_bundled_scheme():
     assert "PMJDY-001" in windows
     record = next(s for s in load_bundled_schemes() if s.scheme_id == "PMJDY-001")
     assert record.application_window == windows["PMJDY-001"]
+
+def test_database_page_propagates_reviewed_window_to_list(monkeypatch):
+    import catalogue_tls
+    from app.services.scheme_catalogue import load_bundled_schemes
+    from app.engine.application_lifecycle import india_today
+    scheme = next(s for s in load_bundled_schemes() if s.scheme_id == "PMJDY-001")
+    record = normalized_catalogue._curated_record(scheme).model_dump(mode="json")
+    record["application_window"] = None
+    record["application_lifecycle"] = {"status": "UNVERIFIED"}
+    class Result:
+        def fetchone(self): return (1,)
+        def fetchall(self): return [(record,)]
+    class DB:
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def execute(self, sql, params): return Result()
+    monkeypatch.setenv("CATALOGUE_DATABASE_URL", "postgresql://example.invalid/test")
+    monkeypatch.setattr(catalogue_tls, "connect", lambda *args, **kwargs: DB())
+    total, items = normalized_catalogue._database_page(10, 0, None, None, None, None, None, None, "current")
+    assert total == 1
+    assert items[0].application_window == scheme.application_window
+    assert items[0].application_lifecycle.as_of == india_today()
+    assert items[0].application_lifecycle.source_url == scheme.application_window.source_url
