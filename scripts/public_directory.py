@@ -73,7 +73,7 @@ def build(reports, previous):
         unique.setdefault((key(item["name"]), item["source"]), item)
     items = sorted(unique.values(), key=lambda v: v["first"], reverse=True)
     print(f"Discovery feed: {len(items)} listings, {len(seen - original)} new source IDs, "
-          f"{successful}/{len(reports)} readable indexes")
+          f"{successful}/{len(reports)} indexes with listings")
     source_failures = [
         {"source": report.get("source"),
          "failure_types": report.get("failure_types", []) or ["unclassified"]}
@@ -83,6 +83,8 @@ def build(reports, previous):
         report["source"] for report in reports
         if report.get("source_status") == "explicit_empty_index" and not report.get("error")
     })
+    print(f"Readable indexes including confirmed empty: {successful + len(explicit_empty_sources)}/{len(reports)}; "
+          f"confirmed empty: {len(explicit_empty_sources)}")
     return dict(updated=now.isoformat(), successful=successful, sources=len(reports),
                 readable_indexes=successful + len(explicit_empty_sources),
                 explicit_empty_sources=explicit_empty_sources,
