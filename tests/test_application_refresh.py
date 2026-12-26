@@ -72,3 +72,26 @@ def test_normalization_keeps_previous_success_when_source_is_unavailable():
     candidate = {"classification": "DISCOVERY_CANDIDATE", "application_window": dict(SEED)}
     retain_reviewed_window(candidate, old)
     assert candidate["application_window"] == SEED
+
+def test_changed_evidence_blocks_open_status_even_on_seed_date():
+    seed = ApplicationWindow.model_validate({**SEED, "verified_on": TODAY})
+    blocked = ApplicationWindow.model_validate({**SEED, "verified_on": TODAY,
+                                                 "checked_on": TODAY, "blocked_on": TODAY})
+    assert lifecycle(prefer_reviewed_window(seed, blocked, TODAY), TODAY).status == "UNVERIFIED"
+    restored = ApplicationWindow.model_validate({**SEED, "verified_on": TODAY,
+                                                  "checked_on": TODAY})
+    assert lifecycle(prefer_reviewed_window(seed, restored, TODAY), TODAY).status == "ONGOING"
+
+
+def test_block_survives_failed_check_and_success_can_restore():
+    from app.engine.application_lifecycle import india_today
+    today = india_today().isoformat()
+    blocked = {**SEED, "checked_on": today, "blocked_on": today}
+    old = {"classification": "VERIFIED_SCHEME", "application_window": blocked}
+    record = {"classification": "VERIFIED_SCHEME", "application_window": dict(SEED)}
+    retain_reviewed_window(record, old)
+    assert record["application_window"]["blocked_on"] == today
+    restored = {"classification": "VERIFIED_SCHEME",
+                "application_window": {**SEED, "verified_on": today, "checked_on": today}}
+    retain_reviewed_window(restored, old)
+    assert "blocked_on" not in restored["application_window"]
