@@ -85,7 +85,8 @@ def validate(candidate, document, raw, today):
     if (not name or not identity or name not in name_key(identity)
             or name not in name_key(document["heading"] + " " + document["text"][:1200])):
         return None, "identity_not_grounded"
-    facts = quoted_facts(raw, document)
+    raw_facts = raw.get("facts")
+    facts = quoted_facts(raw_facts if isinstance(raw_facts, dict) else {}, document)
     if not all(facts.get(field) for field in ("description", "benefits", "eligibility", "application_steps")):
         return None, "insufficient_core_evidence"
     scope = raw.get("geography")
