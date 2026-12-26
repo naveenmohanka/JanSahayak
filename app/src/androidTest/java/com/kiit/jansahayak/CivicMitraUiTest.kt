@@ -5,6 +5,12 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kiit.jansahayak.data.model.Scheme
+import com.kiit.jansahayak.features.mitra.AssistantComposer
+import com.kiit.jansahayak.features.mitra.AssistantDraft
+import com.kiit.jansahayak.features.mitra.AssistantReview
+import com.kiit.jansahayak.features.mitra.AssistantState
+import com.kiit.jansahayak.features.mitra.AssistantVoiceMode
+import com.kiit.jansahayak.features.mitra.AssistantVoiceUi
 import com.kiit.jansahayak.features.mitra.MitraContent
 import com.kiit.jansahayak.features.mitra.MitraMessage
 import com.kiit.jansahayak.features.mitra.MitraUiState
@@ -91,5 +97,38 @@ class CivicMitraUiTest {
         compose.runOnIdle { assertEquals("Benefits?", sent) }
         compose.onNodeWithText("हिन्दी").performClick()
         compose.onNodeWithContentDescription("भेजें").assertExists()
+    }
+
+    @Test fun handsFreeRequiresExplicitConsent() {
+        var starts = 0
+        compose.setContent {
+            JanSahayakTheme {
+                AssistantComposer(AssistantState(), false,
+                    AssistantVoiceUi(AssistantVoiceMode.OFF, false, false, null,
+                        {}, { starts++ }, {}), {}, {})
+            }
+        }
+        compose.onNodeWithTag("mitra_hands_free").performClick()
+        compose.runOnIdle { assertEquals(0, starts) }
+        compose.onNodeWithText("Cancel").performClick()
+        compose.runOnIdle { assertEquals(0, starts) }
+        compose.onNodeWithTag("mitra_hands_free").performClick()
+        compose.onNodeWithText("Start hands-free").performClick()
+        compose.runOnIdle { assertEquals(1, starts) }
+    }
+
+    @Test fun reviewRequiresExplicitConfirmation() {
+        var searches = 0
+        compose.setContent {
+            JanSahayakTheme {
+                AssistantReview(AssistantDraft("Bihar", "Patna", "agriculture"),
+                    false, false, {}, { searches++ })
+            }
+        }
+        compose.onNodeWithText("State: Bihar").assertIsDisplayed()
+        compose.onNodeWithText("District: Patna").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(0, searches) }
+        compose.onNodeWithTag("mitra_confirm_search").performClick()
+        compose.runOnIdle { assertEquals(1, searches) }
     }
 }
