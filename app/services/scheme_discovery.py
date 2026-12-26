@@ -50,9 +50,10 @@ def discover_schemes(state: str, district: str, issue: str):
 
 
 def discover_excluded_schemes(state: str, district: str, issue: str):
-    """Return matching schemes that are not currently active."""
+    """Return inactive or application-window-excluded matches."""
 
     schemes = load_schemes()
+    today = india_today()
 
     return [
         scheme
