@@ -93,7 +93,7 @@ def research(url):
         for label, href in parser.links:
             target = urljoin(final, href)
             if (_trusted_https(target) and target != final and
-                    re.search(r"guideline|scheme|application|apply|register|notification|योजना|आवेदन", label, re.I)):
+                    re.search(r"guideline|scheme|application|apply|register|notification|details|know more|read more|portal|forms?|योजना|आवेदन", label, re.I)):
                 links.append({"label": label[:160], "url": target[:2048]})
     else:
         raise ValueError("Unsupported source type")
