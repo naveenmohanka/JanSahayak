@@ -1,71 +1,42 @@
-
 package com.kiit.jansahayak.features.home.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
-private val ForestGreen = Color(0xFF174B37)
-private val SageGreen = Color(0xFFE8F0D9)
+import com.kiit.jansahayak.features.mitra.components.MitraSymbol
+import com.kiit.jansahayak.ui.components.CivicIcon
+import com.kiit.jansahayak.ui.theme.*
 
 @Composable
-fun HomeHeader(
-    selectedLanguage: String,
-    onProfileClick: () -> Unit
-) {
-    val isHindi = selectedLanguage.equals("Hindi", ignoreCase = true)
-
+fun HomeHeader(selectedLanguage: String, onProfileClick: () -> Unit) {
+    val hindi = selectedLanguage.equals("Hindi", true)
+    val profileLabel = if (hindi) "प्रोफ़ाइल" else "Profile"
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ForestGreen)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(11.dp)
     ) {
-        Column {
-            Text(
-                "JanSahayak",
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                text = if (isHindi)
-                    "सरकारी योजनाएं, अब आसान।"
-                else
-                    "Government schemes, made simpler.",
-                color = SageGreen,
-                fontSize = 11.sp
-            )
+        Surface(shape = CircleShape, color = CivicMint) {
+            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                MitraSymbol(Modifier.size(29.dp), petalColor = CivicGreen)
+            }
         }
-
-        TextButton(
-            onClick = onProfileClick,
-            contentPadding = PaddingValues(
-                horizontal = 12.dp,
-                vertical = 4.dp
-            )
-        ) {
-            Text(
-                text = if (isHindi) "प्रोफ़ाइल" else "Profile",
-                color = Color.White,
-                fontSize = 13.sp
-            )
+        Column(Modifier.weight(1f)) {
+            Text("JanSahayak", style = MaterialTheme.typography.titleLarge, color = CivicDeep)
+            Text(if (hindi) "आपका योजना साथी" else "Your scheme companion",
+                style = MaterialTheme.typography.bodySmall, color = CivicMuted)
+        }
+        FilledTonalIconButton(onClick = onProfileClick,
+            modifier = Modifier.size(48.dp).semantics { contentDescription = profileLabel },
+            colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Color.White)) {
+            CivicIcon("profile", CivicGreen)
         }
     }
 }
