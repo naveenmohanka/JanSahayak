@@ -2,6 +2,7 @@ package com.kiit.jansahayak.features.schemes
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,6 +19,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
+import com.kiit.jansahayak.ui.theme.*
 
 private const val FEED =
     "https://raw.githubusercontent.com/naveenmohanka/JanSahayak/scheme-feed/directory.json"
@@ -57,10 +59,10 @@ private fun downloadDirectory(): Directory {
 }
 
 @Composable
-internal fun DailyDirectoryButton(hindi: Boolean) {
+internal fun DailyDirectoryButton(hindi: Boolean, modifier: Modifier = Modifier) {
     var visible by remember { mutableStateOf(false) }
-    TextButton(onClick = { visible = true }) {
-        Text(if (hindi) "सरकारी पोर्टल की नई सूची" else "Search daily government listings")
+    FilledTonalButton(onClick = { visible = true }, modifier = modifier) {
+        Text(if (hindi) "नई सरकारी सूची" else "Daily listings")
     }
     if (!visible) return
     val context = LocalContext.current
@@ -80,13 +82,10 @@ internal fun DailyDirectoryButton(hindi: Boolean) {
     }
     Dialog(onDismissRequest = { visible = false },
         properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding().imePadding().padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(if (hindi) "सरकारी सूची" else "Official listings",
-                        style = MaterialTheme.typography.titleLarge)
-                    TextButton(onClick = { visible = false }) { Text(if (hindi) "बंद करें" else "Close") }
-                }
+        Surface(Modifier.fillMaxSize(), color = HomeCream) {
+            Column(Modifier.background(schemePageBrush()).safeDrawingPadding().imePadding().padding(16.dp)) {
+                SchemePageHeader(if (hindi) "सरकारी सूची" else "Official listings",
+                    if (hindi) "नए सरकारी स्रोत" else "Daily source discovery", hindi) { visible = false }
                 val directory = data
                 when {
                     failed -> {
@@ -99,9 +98,8 @@ internal fun DailyDirectoryButton(hindi: Boolean) {
                         Text(if (hindi) "पात्रता और आवेदन की तारीख पोर्टल पर जाँचें। जिला प्रकाशक है।"
                              else "District names identify publishers. Check eligibility and dates on the portal.",
                              style = MaterialTheme.typography.bodySmall)
-                        OutlinedTextField(value = query, onValueChange = { query = it },
-                            label = { Text(if (hindi) "योजना या जिला" else "Scheme or district") },
-                            singleLine = true, modifier = Modifier.fillMaxWidth())
+                        SchemeSearchField(query, { query = it }, hindi,
+                            if (hindi) "योजना या जिला" else "Scheme or district")
                         val regions = remember(directory) {
                             directory.entries.mapNotNull { it.region() }.distinct().sorted()
                         }

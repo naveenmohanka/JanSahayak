@@ -1,0 +1,70 @@
+package com.kiit.jansahayak
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.kiit.jansahayak.data.model.Scheme
+import com.kiit.jansahayak.features.schemes.FullCatalogueHero
+import com.kiit.jansahayak.features.schemes.SchemeBrowseContent
+import com.kiit.jansahayak.features.schemes.SchemesUiState
+import com.kiit.jansahayak.ui.theme.JanSahayakTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class CivicSchemesUiTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val pension = Scheme(id = "pension", name = "Pension example", category = "pension",
+        description = "Pension information", benefits = "", eligibility = emptyList(),
+        requiredDocuments = emptyList())
+    private val health = pension.copy(id = "health", name = "Health example", category = "health",
+        description = "Health information")
+
+    @Test fun categoryFilterAndDetailsUseRealSchemeId() {
+        var selected: String? = null
+        compose.setContent {
+            JanSahayakTheme {
+                SchemeBrowseContent(SchemesUiState(listOf(pension, health), isLoading = false),
+                    false, {}, { selected = it }, {}, {})
+            }
+        }
+        val list = compose.onNodeWithTag("scheme_results_list")
+        list.performScrollToNode(hasTestTag("scheme_categories"))
+        compose.onNodeWithTag("scheme_category_health").performClick().assertIsSelected()
+        list.performScrollToNode(hasTestTag("scheme_card_health"))
+        compose.onNodeWithTag("scheme_card_health").performClick()
+        compose.runOnIdle { assertEquals("health", selected) }
+        compose.onNodeWithTag("scheme_card_pension").assertDoesNotExist()
+    }
+
+    @Test fun searchAndClearRestoreResults() {
+        compose.setContent {
+            JanSahayakTheme {
+                SchemeBrowseContent(SchemesUiState(listOf(pension, health), isLoading = false),
+                    false, {}, {}, {}, {})
+            }
+        }
+        val list = compose.onNodeWithTag("scheme_results_list")
+        list.performScrollToNode(hasTestTag("scheme_search"))
+        compose.onNodeWithTag("scheme_search").performTextInput("Pension")
+        list.performScrollToNode(hasText("1 results in this catalogue"))
+        compose.onNodeWithText("1 results in this catalogue").assertIsDisplayed()
+        list.performScrollToNode(hasTestTag("scheme_search"))
+        compose.onNodeWithText("Clear").performClick()
+        list.performScrollToNode(hasText("2 results in this catalogue"))
+        compose.onNodeWithText("2 results in this catalogue").assertIsDisplayed()
+    }
+
+    @Test fun fullCatalogueHeroCanOpen() {
+        var clicks = 0
+        compose.setContent {
+            JanSahayakTheme { Column { FullCatalogueHero(false) { clicks++ } } }
+        }
+        compose.onNodeWithText("Explore full scheme catalogue").assertHasClickAction().performClick()
+        compose.runOnIdle { assertEquals(1, clicks) }
+    }
+}

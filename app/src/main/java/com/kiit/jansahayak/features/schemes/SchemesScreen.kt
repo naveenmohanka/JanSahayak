@@ -1,30 +1,21 @@
-
 package com.kiit.jansahayak.features.schemes
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kiit.jansahayak.data.repository.CatalogueSource
+import com.kiit.jansahayak.ui.theme.*
 
-private val WarmIvory = Color(0xFFF5F7F3)
-private val ForestGreen = Color(0xFF125A46)
-private val SageGreen = Color(0xFFE0F1E8)
 @Composable
 fun SchemesScreen(
     onBack: () -> Unit,
@@ -34,197 +25,85 @@ fun SchemesScreen(
     selectedLanguage: String = "English"
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    SchemeBrowseContent(uiState, selectedLanguage.equals("Hindi", true),
+        onBack, onSchemeClick, onOfficialPortal, viewModel::retryCatalogue)
+}
+
+@Composable
+internal fun SchemeBrowseContent(
+    uiState: SchemesUiState,
+    hindi: Boolean,
+    onBack: () -> Unit,
+    onSchemeClick: (String) -> Unit,
+    onOfficialPortal: () -> Unit,
+    onRetry: () -> Unit
+) {
+    var category by rememberSaveable { mutableStateOf("All") }
+    var query by rememberSaveable { mutableStateOf("") }
     val schemes = uiState.schemes
-    val isHindi = selectedLanguage.equals("Hindi", true)
-
-    var selectedCategory by remember { mutableStateOf("All") }
-    var searchQuery by remember { mutableStateOf("") }
-
     val categories = remember(schemes) {
-        listOf("All") + schemes
-            .flatMap { it.category.split(",") }
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
-            .distinctBy { it.lowercase() }
+        listOf("All") + schemes.flatMap { it.category.split(",") }
+            .map { it.trim() }.filter { it.isNotBlank() }
+            .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
     }
-
-    val filteredSchemes = schemes.filter { scheme ->
-        val matchesSearch =
-            "${scheme.name} ${scheme.description}"
-                .contains(searchQuery.trim(), ignoreCase = true)
-
-        val matchesCategory = selectedCategory == "All" ||
-                scheme.category.split(",").any {
-                    it.trim().equals(selectedCategory, ignoreCase = true)
-                }
-
-        matchesSearch && matchesCategory
+    val matches = remember(schemes, query, category) {
+        schemes.filter { scheme ->
+            "${scheme.name} ${scheme.description} ${scheme.category}".contains(query.trim(), true) &&
+                (category == "All" || scheme.category.split(",").any { it.trim().equals(category, true) })
+        }
     }
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(WarmIvory)
-    ) {
+    Column(Modifier.fillMaxSize().background(schemePageBrush()).imePadding()) {
+        SchemePageHeader(if (hindi) "सरकारी योजनाएँ" else "Discover schemes",
+            if (hindi) "अपने लिए सही योजना खोजें" else "Find the right support for you", hindi, onBack)
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 18.dp,
-                end = 18.dp,
-                top = 20.dp,
-                bottom = 32.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxSize().testTag("scheme_results_list"),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
-                TextButton(onClick = onBack) {
-                    Text(if (isHindi) "← वापस" else "← Back", color = ForestGreen)
-                }
-
-                Column(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text(
-                        if (isHindi) "सरकारी योजनाएँ" else "Discover schemes",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = ForestGreen
-                    )
-                    Text(
-                        if (isHindi) "योजनाओं की जानकारी देखें; पात्रता की अलग से जाँच करें।" else "Explore scheme information and check eligibility separately.",
-                        color = Color(0xFF4F665E), style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        if (isHindi) "इस सूची में ${schemes.size} योजनाएँ" else "${schemes.size} schemes in this app catalogue",
-                        color = ForestGreen, style = MaterialTheme.typography.labelLarge
-                    )
-                }
-            }
-            item { NormalizedCatalogueButton(isHindi) }
-            item {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(if (isHindi) "सरकारी योजनाएँ खोजें..." else "Search government schemes...")
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            TextButton(
-                                onClick = { searchQuery = "" }
-                            ) {
-                                Text(if (isHindi) "हटाएँ" else "Clear", color = ForestGreen)
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = ForestGreen,
-                        unfocusedBorderColor = SageGreen,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
-                    )
-                )
-            }
-
-            if (uiState.isLoading) {
-                item {
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = ForestGreen
-                    )
-                }
-            }
-
-            uiState.errorMessage?.let { errorMessage ->
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color.White
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(if (isHindi) "योजना सूची उपलब्ध नहीं है।" else errorMessage, color = Color.DarkGray)
-                            TextButton(
-                                onClick = viewModel::retryCatalogue,
-                                enabled = !uiState.isLoading
-                            ) {
-                                Text(
-                                    if (isHindi) "दोबारा प्रयास करें" else if (uiState.isLoading) "Retrying..." else "Retry",
-                                    color = ForestGreen
-                                )
-                            }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    NormalizedCatalogueButton(hindi)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DailyDirectoryButton(hindi, Modifier.weight(1f))
+                        FilledTonalButton(onClick = onOfficialPortal, modifier = Modifier.weight(1f)) {
+                            Text(if (hindi) "myScheme देखें" else "myScheme portal")
                         }
                     }
                 }
             }
-
-            if (uiState.source == CatalogueSource.CACHED) {
-                item {
-                    Text(if (isHindi) "सहेजी गई सूची; रिफ्रेश करें।" else "Saved catalogue — refresh for current information.")
-                    TextButton(onClick = viewModel::retryCatalogue, enabled = !uiState.isLoading) { Text(if (isHindi) "रिफ्रेश" else "Refresh") }
-                }
+            item {
+                SchemeSearchField(query, { query = it }, hindi,
+                    if (hindi) "इस सूची में खोजें" else "Search this catalogue",
+                    Modifier.testTag("scheme_search"))
             }
             item {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        if (isHindi) "श्रेणियाँ" else "Explore Categories",
-                        color = ForestGreen,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp
-                    )
-
-                    Row(
-                        modifier = Modifier.horizontalScroll(
-                            rememberScrollState()
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        categories.forEach { category ->
-                            val selected = selectedCategory == category
-
-                            Surface(
-                                shape = CircleShape,
-                                color = if (selected) ForestGreen else SageGreen,
-                                modifier = Modifier.clickable {
-                                    selectedCategory = category
-                                }
-                            ) {
-                                Text(
-                                    category,
-                                    modifier = Modifier.padding(
-                                        horizontal = 17.dp,
-                                        vertical = 10.dp
-                                    ),
-                                    color = if (selected) Color.White
-                                    else ForestGreen,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 12.sp
-                                )
-                            }
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(if (hindi) "श्रेणियाँ" else "Categories",
+                        style = MaterialTheme.typography.titleMedium, color = CivicDeep)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.testTag("scheme_categories")) {
+                        items(categories, key = { it }) { value ->
+                            SchemeCategoryFilter(value, category == value, hindi) { category = value }
                         }
                     }
                 }
             }
-
-            schemeResultItems(
-                filteredSchemes = filteredSchemes,
-                allSchemesEmpty = schemes.isEmpty(),
-                isLoading = uiState.isLoading,
-                isHindi = isHindi,
-                onSchemeClick = onSchemeClick,
-                onClearFilters = {
-                    selectedCategory = "All"
-                    searchQuery = ""
+            if (uiState.isLoading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            uiState.errorMessage?.let { message ->
+                item {
+                    SchemeNotice(if (hindi) "योजना सूची उपलब्ध नहीं है।" else message,
+                        if (hindi) "दोबारा प्रयास करें" else "Retry", !uiState.isLoading, onRetry)
                 }
-            )
-            item { DailyDirectoryButton(isHindi) }
-            item { TextButton(onClick = onOfficialPortal) { Text(if (isHindi) "सभी सरकारी योजनाएँ खोजें" else "Browse all schemes on myScheme") } }
+            }
+            if (uiState.source == CatalogueSource.CACHED) item {
+                SchemeNotice(
+                    if (hindi) "सहेजी गई सूची • नई जानकारी के लिए रिफ्रेश करें।"
+                    else "Saved catalogue • Refresh for current information.",
+                    if (hindi) "रिफ्रेश" else "Refresh", !uiState.isLoading, onRetry)
+            }
+            schemeResultItems(matches, schemes.isEmpty(), uiState.isLoading, hindi, onSchemeClick) {
+                category = "All"; query = ""
+            }
         }
     }
 }
-
