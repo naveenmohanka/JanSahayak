@@ -133,7 +133,7 @@ private fun RecommendationCard(row: RecommendationRowDto, hindi: Boolean, open: 
             if (row.missing.isNotEmpty()) {
                 Text(if (hindi) "आवश्यक जानकारी" else "Missing information",
                     color = CivicDeep, style = MaterialTheme.typography.titleSmall)
-                DetailBullets(row.missing.map { it.replace('_', ' ') }, "")
+                DetailBullets(row.missing.map { eligibilityFieldLabel(it, hindi) }, "")
             }
             if (row.geography == "UNKNOWN") DetailNotice(
                 if (hindi) "लागू क्षेत्र की पुष्टि आवश्यक" else "Geographic applicability unconfirmed")

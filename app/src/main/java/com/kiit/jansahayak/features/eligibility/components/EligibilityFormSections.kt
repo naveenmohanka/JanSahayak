@@ -2,6 +2,8 @@ package com.kiit.jansahayak.features.eligibility.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -72,8 +74,11 @@ internal fun FarmerFormSection(state: EligibilityUiState, hindi: Boolean, action
                 Text(if (hindi) "दोबारा प्रयास करें" else "Retry")
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = state.includeFarmerProfile, onCheckedChange = actions.includeFarmer,
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
+            value = state.includeFarmerProfile, enabled = state.farmerProfileLoaded && !state.isLoading,
+            role = Role.Checkbox, onValueChange = actions.includeFarmer),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Checkbox(checked = state.includeFarmerProfile, onCheckedChange = null,
                 enabled = state.farmerProfileLoaded && !state.isLoading)
             Text(if (hindi) "कृषि योजनाओं के लिए किसान की जानकारी शामिल करें"
                 else "Include farmer information for this scheme search", modifier = Modifier.weight(1f))

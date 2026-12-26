@@ -55,9 +55,19 @@ internal fun SchemeDetailContent(
                 }
                 else -> {
                     item {
-                        val level = scheme.governmentLevel.replace('_', ' ').replaceFirstChar { it.uppercase() }
+                        val level = if (hindi) when (scheme.governmentLevel.lowercase()) {
+                            "central" -> "केंद्र सरकार"
+                            "state" -> "राज्य सरकार"
+                            else -> scheme.governmentLevel
+                        } else scheme.governmentLevel.replace('_', ' ').replaceFirstChar { it.uppercase() }
+                        val status = if (hindi) when (scheme.status.lowercase()) {
+                            "active" -> "सक्रिय"
+                            "inactive" -> "निष्क्रिय"
+                            "under_review" -> "समीक्षा में"
+                            else -> scheme.status
+                        } else scheme.status
                         DetailHero(scheme.name, scheme.category,
-                            if (hindi) "$level • सूची की स्थिति: ${scheme.status}"
+                            if (hindi) "$level • सूची की स्थिति: $status"
                             else "$level government • Catalogue status: ${scheme.status}", hindi)
                     }
                     if (state.isSnapshot) item {

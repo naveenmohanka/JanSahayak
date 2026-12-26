@@ -190,6 +190,8 @@ fun HouseholdProfileScreen(
 
     if (showMemberDialog) {
         AlertDialog(
+            containerColor = Color.White, titleContentColor = CivicDeep, textContentColor = CivicInk,
+            shape = RoundedCornerShape(24.dp),
             onDismissRequest = { if (!save.isSaving) { showMemberDialog = false; viewModel.clearFeedback() } },
             title = { Text(if (editingId == null) label("Add Family Member", "सदस्य जोड़ें") else label("Edit Family Member", "सदस्य का विवरण बदलें")) },
             text = {

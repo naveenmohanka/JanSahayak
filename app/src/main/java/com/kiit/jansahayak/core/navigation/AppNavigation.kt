@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import com.kiit.jansahayak.ui.theme.CivicDeep
 import com.kiit.jansahayak.ui.theme.CivicPaper
 import com.kiit.jansahayak.ui.theme.HomeCream
@@ -53,6 +54,7 @@ fun AppNavigation() {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
     Box(
         modifier = Modifier
@@ -173,7 +175,7 @@ fun AppNavigation() {
             }
         }
 
-        if (currentRoute in Routes.mitraButtonRoutes &&
+        if (!keyboardVisible && currentRoute in Routes.mitraButtonRoutes &&
             currentRoute != Routes.MITRA && currentRoute != Routes.HOME
         ) {
             GlobalMitraButton(

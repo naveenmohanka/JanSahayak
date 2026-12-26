@@ -49,12 +49,14 @@ fun ProfileScreen(
     ProfileContent(
         uiState, hindi, onBack, onHouseholdClick,
         onEdit = {
+            viewModel.clearSaveFeedback()
             name = uiState.name
             mobile = uiState.mobileNumber
             address = uiState.address
             showEditDialog = true
         },
         onAction = {
+            viewModel.clearSaveFeedback()
             settingsError = false
             activeAction = it
         }

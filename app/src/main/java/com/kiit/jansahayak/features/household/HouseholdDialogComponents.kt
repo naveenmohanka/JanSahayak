@@ -24,6 +24,8 @@ internal fun HouseholdDeleteDialog(
 ) {
     fun label(en: String, hi: String) = if (hindi) hi else en
     AlertDialog(
+            containerColor = Color.White, titleContentColor = CivicDeep, textContentColor = CivicInk,
+            shape = RoundedCornerShape(24.dp),
         onDismissRequest = { if (!save.isSaving) onDismiss() },
         title = { Text(label("Remove family member?", "सदस्य हटाएँ?")) },
         text = {

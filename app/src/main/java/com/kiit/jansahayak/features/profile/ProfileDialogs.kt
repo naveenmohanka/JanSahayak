@@ -1,7 +1,8 @@
 package com.kiit.jansahayak.features.profile
 
 import android.content.ActivityNotFoundException
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -13,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import com.kiit.jansahayak.features.schemes.DetailNotice
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.KeyboardType
 import com.kiit.jansahayak.ui.theme.*
@@ -42,7 +45,9 @@ internal fun ProfileDialogs(
     var settingsError by settingsErrorState
     if (showEditDialog) {
         AlertDialog(
-            onDismissRequest = { showEditDialog = false },
+            containerColor = Color.White, titleContentColor = CivicDeep, textContentColor = CivicInk,
+            shape = RoundedCornerShape(24.dp),
+            onDismissRequest = { if (!uiState.isSaving) showEditDialog = false },
             title = { Text(t("Edit Profile", "प्रोफ़ाइल बदलें")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -50,7 +55,7 @@ internal fun ProfileDialogs(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text(t("Full Name", "पूरा नाम")) },
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), enabled = !uiState.isSaving,
                         singleLine = true
                     )
                     OutlinedTextField(
@@ -58,27 +63,29 @@ internal fun ProfileDialogs(
                         onValueChange = { mobile = it },
                         label = { Text(t("Mobile Number (optional, unverified)", "मोबाइल नंबर (वैकल्पिक, असत्यापित)")) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), enabled = !uiState.isSaving,
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = address,
                         onValueChange = { address = it },
                         label = { Text(t("Address", "पता")) },
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), enabled = !uiState.isSaving
                     )
+                    if (uiState.saveFailed) DetailNotice(t("Could not save profile. Please try again.",
+                        "प्रोफ़ाइल सहेजी नहीं गई। फिर प्रयास करें।"), negative = true)
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.updateProfile(name, mobile, address)
-                    showEditDialog = false
+                TextButton(enabled = !uiState.isSaving, onClick = {
+                    viewModel.updateProfile(name, mobile, address) { showEditDialog = false }
                 }) {
-                    Text(t("Save", "सहेजें"), color = CivicGreen)
+                    if (uiState.isSaving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Text(t("Save", "सहेजें"), color = CivicGreen)
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
+                TextButton(enabled = !uiState.isSaving, onClick = {
                     showEditDialog = false
                 }) {
                     Text(t("Cancel", "रद्द करें"))
@@ -89,35 +96,34 @@ internal fun ProfileDialogs(
 
     if (activeAction == ProfileAction.LANGUAGE) {
         AlertDialog(
-            onDismissRequest = { activeAction = null },
+            containerColor = Color.White, titleContentColor = CivicDeep, textContentColor = CivicInk,
+            shape = RoundedCornerShape(24.dp),
+            onDismissRequest = { if (!uiState.isSaving) activeAction = null },
             title = { Text(t("Language Preferences", "भाषा चुनें")) },
             text = {
-                Column {
+                Column(Modifier.selectableGroup()) {
                     listOf("English", "Hindi").forEach { language ->
+                        val selected = if (language == "Hindi") hindi else !hindi
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    viewModel.updateLanguage(language)
-                                    activeAction = null
-                                }
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .selectable(selected = selected, enabled = !uiState.isSaving,
+                                    role = Role.RadioButton,
+                                    onClick = { viewModel.updateLanguage(language) { activeAction = null } })
                                 .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            RadioButton(
-                                selected = uiState.language == language,
-                                onClick = {
-                                    viewModel.updateLanguage(language)
-                                    activeAction = null
-                                }
-                            )
+                            RadioButton(selected = selected, onClick = null, enabled = !uiState.isSaving)
                             Text(if (language == "Hindi") "हिन्दी" else "English", color = CivicGreen)
                         }
                     }
+                    if (uiState.isSaving) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (uiState.saveFailed) DetailNotice(t("Could not save language. Please try again.",
+                        "भाषा सहेजी नहीं गई। फिर प्रयास करें।"), negative = true)
                 }
             },
             confirmButton = {
-                TextButton(onClick = { activeAction = null }) {
+                TextButton(enabled = !uiState.isSaving, onClick = { activeAction = null }) {
                     Text(t("Done", "हो गया"), color = CivicGreen)
                 }
             }
@@ -129,8 +135,8 @@ internal fun ProfileDialogs(
                 "योजना का विवरण खोलकर आधिकारिक जानकारी और दस्तावेज़ देखें। पात्रता केवल मार्गदर्शन है, सरकारी मंज़ूरी नहीं। आवेदन के लिए आधिकारिक योजना पोर्टल पर दिए विभाग से संपर्क करें। जनसहायक का अलग सहायता संपर्क अभी उपलब्ध नहीं है।"
             )
             ProfileAction.PRIVACY -> t(
-                "Profile, household, saved farmer answers and saved schemes are stored on this device. Eligibility inputs and Mitra messages are sent to the JanSahayak service when used; Mitra uses Google Gemini to generate replies. When you use voice, Android speech services may process audio or reply text. Do not enter Aadhaar numbers, bank details, passwords or OTPs in chat. Android settings let you manage microphone permission or clear local app storage. Clearing storage deletes local data and restarts onboarding; it does not delete any information previously sent to a service. A formal privacy policy is not yet available.",
-                "प्रोफ़ाइल, परिवार, किसान के सहेजे गए जवाब और योजनाएँ इस डिवाइस में रहती हैं। पात्रता की जानकारी और मित्र चैट उपयोग करने पर जनसहायक सेवा को भेजी जाती हैं; मित्र जवाब बनाने के लिए Google Gemini इस्तेमाल करता है। आवाज़ का उपयोग करने पर Android की वाणी सेवाएँ ऑडियो या जवाब का पाठ प्रोसेस कर सकती हैं। चैट में आधार नंबर, बैंक विवरण, पासवर्ड या OTP न डालें। Android सेटिंग्स से माइक्रोफ़ोन अनुमति बदलें या स्थानीय ऐप डेटा मिटाएँ। डेटा मिटाने से स्थानीय जानकारी हटेगी और शुरुआती सेटअप फिर करना होगा; पहले सेवा को भेजी गई जानकारी नहीं मिटेगी। औपचारिक गोपनीयता नीति अभी उपलब्ध नहीं है।"
+                "Profile, household, saved farmer answers and saved schemes are stored on this device. Eligibility inputs and Mitra messages are sent to the JanSahayak service when used; Mitra uses Google Gemini to generate replies. When you use voice, Android speech services may process audio or reply text. Do not enter Aadhaar numbers, bank details, passwords or OTPs in chat. Android settings let you manage microphone permission or clear local app storage. Clearing storage deletes local app data and resets preferences; it does not delete any information previously sent to a service. A formal privacy policy is not yet available.",
+                "प्रोफ़ाइल, परिवार, किसान के सहेजे गए जवाब और योजनाएँ इस डिवाइस में रहती हैं। पात्रता की जानकारी और मित्र चैट उपयोग करने पर जनसहायक सेवा को भेजी जाती हैं; मित्र जवाब बनाने के लिए Google Gemini इस्तेमाल करता है। आवाज़ का उपयोग करने पर Android की वाणी सेवाएँ ऑडियो या जवाब का पाठ प्रोसेस कर सकती हैं। चैट में आधार नंबर, बैंक विवरण, पासवर्ड या OTP न डालें। Android सेटिंग्स से माइक्रोफ़ोन अनुमति बदलें या स्थानीय ऐप डेटा मिटाएँ। डेटा मिटाने से स्थानीय जानकारी हटेगी और सेटिंग्स रीसेट होंगी; पहले सेवा को भेजी गई जानकारी नहीं मिटेगी। औपचारिक गोपनीयता नीति अभी उपलब्ध नहीं है।"
             )
             ProfileAction.ABOUT -> t(
                 "JanSahayak helps people discover government schemes and understand eligibility. It is not a government approval service. Version ${BuildConfig.VERSION_NAME}.",
@@ -141,6 +147,8 @@ internal fun ProfileDialogs(
 
         information?.let { message ->
             AlertDialog(
+            containerColor = Color.White, titleContentColor = CivicDeep, textContentColor = CivicInk,
+            shape = RoundedCornerShape(24.dp),
                 onDismissRequest = { activeAction = null },
                 title = {
                     Text(

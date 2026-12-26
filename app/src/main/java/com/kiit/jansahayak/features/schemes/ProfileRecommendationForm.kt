@@ -121,7 +121,7 @@ private fun RecommendationCategoryCard(state: RecommendationFormState, hindi: Bo
                 FilterChip(selected = state.category == value, enabled = !state.busy,
                     modifier = Modifier.testTag("recommendation_category_" + value.ifBlank { "all" }),
                     onClick = { onCategory(value) },
-                    label = { Text(value.ifBlank { if (hindi) "सभी" else "All" }.replace('_', ' ')) },
+                    label = { Text(schemeCategoryText(value.ifBlank { if (hindi) "सभी" else "All" }, hindi).replace('_', ' ')) },
                     colors = FilterChipDefaults.filterChipColors(containerColor = CivicPaper,
                         selectedContainerColor = CivicGreen, selectedLabelColor = Color.White))
             }

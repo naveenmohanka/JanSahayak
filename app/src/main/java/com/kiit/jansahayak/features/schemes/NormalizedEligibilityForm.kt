@@ -146,7 +146,7 @@ internal fun EligibilityInput(
     field: EligibilityField, answer: String, hindi: Boolean, enabled: Boolean, setAnswer: (String) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(field.name.replace('_', ' ').replaceFirstChar { it.uppercase() },
+        Text(eligibilityFieldLabel(field.name, hindi),
             style = MaterialTheme.typography.titleSmall)
         field.guidance.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         val options = when {
@@ -155,9 +155,15 @@ internal fun EligibilityInput(
                 "true" to if (hindi) "हाँ" else "Yes",
                 "false" to if (hindi) "नहीं" else "No"
             )
-            field.name == "gender" -> listOf("" to "Unknown", "female" to "Female",
-                "male" to "Male", "other" to "Other")
-            field.name == "residence_type" -> listOf("" to "Unknown", "rural" to "Rural", "urban" to "Urban")
+            field.name == "gender" -> listOf(
+                "" to if (hindi) "पता नहीं" else "Unknown",
+                "female" to if (hindi) "महिला" else "Female",
+                "male" to if (hindi) "पुरुष" else "Male",
+                "other" to if (hindi) "अन्य" else "Other")
+            field.name == "residence_type" -> listOf(
+                "" to if (hindi) "पता नहीं" else "Unknown",
+                "rural" to if (hindi) "ग्रामीण" else "Rural",
+                "urban" to if (hindi) "शहरी" else "Urban")
             else -> emptyList()
         }
         if (options.isNotEmpty()) {
@@ -171,6 +177,7 @@ internal fun EligibilityInput(
             val numeric = field.kind == "number"
             OutlinedTextField(value = answer, onValueChange = setAnswer,
                 modifier = Modifier.fillMaxWidth(), enabled = enabled, singleLine = true,
+                shape = RoundedCornerShape(16.dp),
                 isError = numeric && answer.isNotBlank() &&
                     answer.toDoubleOrNull()?.let { it.isFinite() && it >= 0 } != true,
                 keyboardOptions = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Decimal else KeyboardType.Text),
@@ -192,7 +199,7 @@ private fun EligibilitySummary(value: NormalizedEligibilityDto, hindi: Boolean) 
             conditionList(value.unmatched, if (hindi) "मेल न खाने वाली शर्तें" else "Unmatched conditions")
             if (value.missing.isNotEmpty()) {
                 Text(if (hindi) "अनुपलब्ध जानकारी" else "Missing information")
-                value.missing.forEach { Text("• " + it.replace('_', ' ')) }
+                value.missing.forEach { Text("• " + eligibilityFieldLabel(it, hindi)) }
             }
             value.sources.distinctBy { it.stringField("url") }.forEach {
                 val url = it.stringField("url")

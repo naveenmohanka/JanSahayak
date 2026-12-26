@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kiit.jansahayak.features.home.HomeUiState
+import com.kiit.jansahayak.features.schemes.schemeCategoryText
 import com.kiit.jansahayak.data.repository.CatalogueSource
 import com.kiit.jansahayak.ui.components.CivicIcon
 import com.kiit.jansahayak.ui.theme.*
@@ -123,7 +124,7 @@ private fun HomeCategoryChip(category: String, hindi: Boolean) {
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             CivicIcon(icon, tint, Modifier.size(17.dp))
-            Text(category.ifBlank { if (hindi) "योजना" else "Scheme" },
+            Text(schemeCategoryText(category, hindi).ifBlank { if (hindi) "योजना" else "Scheme" },
                 color = CivicInk, style = MaterialTheme.typography.labelMedium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

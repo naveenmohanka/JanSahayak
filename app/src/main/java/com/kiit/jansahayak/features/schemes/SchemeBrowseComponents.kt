@@ -75,7 +75,7 @@ private fun categoryAppearance(category: String): Triple<String, Color, Color> {
 internal fun SchemeCategoryFilter(category: String, selected: Boolean, hindi: Boolean, onClick: () -> Unit) {
     val (icon, _, tint) = categoryAppearance(category)
     FilterChip(selected = selected, onClick = onClick,
-        label = { Text(if (category == "All") { if (hindi) "सभी" else "All" } else category) },
+        label = { Text(if (category == "All") { if (hindi) "सभी" else "All" } else schemeCategoryText(category, hindi)) },
         modifier = Modifier.testTag("scheme_category_$category"),
         leadingIcon = { CivicIcon(icon, if (selected) Color.White else tint, Modifier.size(18.dp)) },
         shape = CircleShape,
@@ -90,7 +90,7 @@ internal fun SchemeCategoryLabel(category: String, hindi: Boolean) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CivicIcon(icon, tint, Modifier.size(16.dp))
-            Text(category.ifBlank { if (hindi) "योजना" else "Scheme" }, maxLines = 1,
+            Text(schemeCategoryText(category, hindi).ifBlank { if (hindi) "योजना" else "Scheme" }, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium, color = CivicInk)
         }
     }

@@ -102,6 +102,8 @@ internal fun SavedSchemesContent(
     val pending = schemes.firstOrNull { it.id == pendingRemoveId }
     if (pending != null) {
         AlertDialog(onDismissRequest = { pendingRemoveId = null },
+            containerColor = Color.White, titleContentColor = CivicDeep, textContentColor = CivicInk,
+            shape = RoundedCornerShape(24.dp),
             title = { Text(if (hindi) "सहेजी सूची से हटाएँ?" else "Remove bookmark?") },
             text = { Text(if (hindi) "${pending.name} आपकी सहेजी गई सूची से हट जाएगी।"
                 else "${pending.name} will be removed from your saved list. You can save it again later.") },
