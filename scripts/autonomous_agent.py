@@ -31,6 +31,10 @@ def verify_access():
             raise RuntimeError("Catalogue agent not ready")
 
 
+class AgentUnavailable(RuntimeError):
+    pass
+
+
 def ask(stage, name, document, claims=None):
     data = json.dumps({"stage": stage, "candidate_name": name, "document": document,
                        "claims": claims}, ensure_ascii=False).encode()
@@ -42,9 +46,11 @@ def ask(stage, name, document, claims=None):
                 return json.load(response)
         except HTTPError as error:
             if error.code != 429 or attempt:
-                raise
+                raise AgentUnavailable("Provider request failed") from None
             time.sleep(3)
-    raise RuntimeError("Agent unavailable")
+        except (OSError, ValueError, KeyError):
+            raise AgentUnavailable("Provider response unavailable") from None
+    raise AgentUnavailable("Agent unavailable")
 
 
 def analyze(candidate, today, fetch=research, model=ask):
