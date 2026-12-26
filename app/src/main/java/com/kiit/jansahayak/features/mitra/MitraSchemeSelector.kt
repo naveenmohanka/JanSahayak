@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val ForestGreen = Color(0xFF174B2F)
+private val ForestGreen = Color(0xFF125A46)
 private val SageGreen = Color(0xFFE8F0D9)
 private val WarmIvory = Color(0xFFF7EBDD)
 
@@ -29,13 +29,13 @@ internal fun MitraSchemeSelector(
             // Scheme selector
             Box(
                 Modifier
-                    .padding(horizontal = 18.dp)
+                    .padding(horizontal = 18.dp, vertical = 8.dp)
                     .fillMaxWidth()
             ) {
                 Surface(
                     onClick = { expanded = true },
                     enabled = state.availableSchemes.isNotEmpty(),
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = Color.White,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -48,7 +48,7 @@ internal fun MitraSchemeSelector(
                         ),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("♙", color = ForestGreen, fontSize = 18.sp)
+                        com.kiit.jansahayak.ui.components.CivicIcon("schemes", ForestGreen)
 
                         Spacer(Modifier.width(12.dp))
 
