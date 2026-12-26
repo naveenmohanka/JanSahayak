@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "windows": {
+    "PMJDY-001": {
+      "mode": "rolling",
+      "verified_on": "2026-12-26",
+      "source_url": "https://pmjdy.gov.in/scheme",
+      "evidence_note": "Official scheme page describes opening a basic account at a bank branch or Bank Mitra outlet for people without an existing account; no fixed application deadline is stated. Availability remains subject to the bank and scheme requirements."
+    }
+  }
+}

@@ -574,6 +574,14 @@ def main():
 
     try:
         curated = json.loads(args.curated.read_text(encoding="utf-8"))
+        if args.curated.resolve() == DEFAULT_CURATED.resolve():
+            manifest = json.loads((DEFAULT_CURATED.parent / "application_windows.json").read_text(encoding="utf-8"))
+            if manifest.get("schema_version") != 1:
+                raise ValueError("Invalid reviewed application window manifest")
+            for scheme in curated:
+                window = manifest["windows"].get(scheme["scheme_id"])
+                if window:
+                    scheme["application_window"] = dict(window)
         alias_data = json.loads(args.aliases.read_text(encoding="utf-8"))
         input_data = json.loads((args.feed or args.report).read_text(encoding="utf-8"))
         candidates, failures = _candidate_rows(

@@ -97,3 +97,11 @@ def test_daily_rotation_and_missing_fetch_retains_candidate_evidence():
     assert newer["application_deadline"] == "2018-01-01"
     assert newer["source_references"][0]["evidence"]["enrichment"]
     assert "application_window" not in newer
+
+def test_reviewed_manifest_applies_to_bundled_scheme():
+    from app.services.scheme_catalogue import load_bundled_schemes
+    from app.services.reviewed_application_windows import load_reviewed_windows
+    windows = load_reviewed_windows()
+    assert "PMJDY-001" in windows
+    record = next(s for s in load_bundled_schemes() if s.scheme_id == "PMJDY-001")
+    assert record.application_window == windows["PMJDY-001"]
