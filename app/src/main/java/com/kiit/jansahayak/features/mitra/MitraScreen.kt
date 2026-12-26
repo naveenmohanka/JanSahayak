@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kiit.jansahayak.ui.theme.CivicPaper
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -171,16 +172,16 @@ fun MitraScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF17191A))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .background(CivicPaper)
+            .safeDrawingPadding()
+            .imePadding(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
             Modifier
                 .fillMaxSize()
                 .widthIn(max = 520.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(WarmIvory)
+                .background(CivicPaper)
         ) {
 
             MitraHeader(language = language, onLanguageChange = { language = it }, onBack = onBack)
