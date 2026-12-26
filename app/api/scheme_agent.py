@@ -53,6 +53,15 @@ class AgentRequest(BaseModel):
     claims: dict | None = None
 
 
+@router.get("/ready")
+def ready(authorization: str | None = Header(default=None)):
+    if not authorize(authorization):
+        raise HTTPException(403, "Unauthorized catalogue workflow")
+    if not os.getenv("GEMINI_API_KEY") or not (os.getenv("SCHEME_AGENT_MODEL") or os.getenv("MITRA_MODEL")):
+        raise HTTPException(503, "Catalogue AI unavailable")
+    return {"ready": True}
+
+
 @router.post("/analyze")
 def analyze(request: AgentRequest, authorization: str | None = Header(default=None)):
     if not authorize(authorization):
