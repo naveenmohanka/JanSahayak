@@ -4,6 +4,8 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from app.schemas.mitra import MitraChatRequest, MitraChatResponse
+from app.schemas.mitra_assistant import AssistantTurnRequest, AssistantTurnResponse
+from app.services.mitra_assistant_service import interpret_turn
 from app.services.mitra_service import (
     MitraUnavailableError,
     chat_with_mitra,
@@ -37,3 +39,16 @@ def mitra_chat(request: MitraChatRequest):
             status_code=502,
             detail="Mitra is temporarily unavailable. Please try again.",
         )
+
+
+@router.post("/interpret", response_model=AssistantTurnResponse)
+def mitra_interpret(request: AssistantTurnRequest):
+    """Collect proposed search inputs; never run discovery or submit applications."""
+    try:
+        return interpret_turn(request)
+    except MitraUnavailableError:
+        raise HTTPException(status_code=503, detail="Mitra is temporarily busy.")
+    except Exception:
+        # Never log user messages or model output from conversational intake.
+        logger.warning("Mitra intake unavailable")
+        raise HTTPException(status_code=502, detail="Mitra intake is temporarily unavailable.")

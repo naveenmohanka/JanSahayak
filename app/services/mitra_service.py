@@ -60,7 +60,7 @@ MAX_ATTEMPTS = 4
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
 
-def generate_with_retry(client, conversation):
+def generate_with_retry(client, conversation, config=None):
     model = os.getenv("MITRA_MODEL", "").strip()
     if not model:
         raise MitraUnavailableError(
@@ -72,7 +72,7 @@ def generate_with_retry(client, conversation):
             return client.models.generate_content(
                 model=model,
                 contents=json.dumps(conversation, ensure_ascii=False),
-                config=types.GenerateContentConfig(
+                config=config or types.GenerateContentConfig(
                     system_instruction=SYSTEM_INSTRUCTION,
                     temperature=0.2,
                 ),
