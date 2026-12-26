@@ -14,6 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 from regional_indexes import RAJ, REGIONS, regional_rows
+from district_portals import same_publisher, allowed_index_response
 from national_budget import BUDGET, read_budget
 from collect_bihar_dbt import SOURCE, LIMIT, collect
 
@@ -314,9 +315,15 @@ CENTRAL_ALT = "https://dbtbharat.gov.in/central-scheme/list"
 
 
 class Index(HTMLParser):
-    def __init__(self, url):
+    def __init__(self, url, base_url=None):
         super().__init__()
         self.url = url
+        self.base_url = base_url or url
+        self.in_main = False
+        self.main_h1 = None
+        self.scheme_heading = False
+        self.in_paragraph = False
+        self.explicit_empty = False
         self.department = ""
         self.last = ""
         self.anchor = None
@@ -334,12 +341,12 @@ class Index(HTMLParser):
         name = " ".join(name.split())
         if not name or len(name) > 450:
             return
-        target = urljoin(self.url, link)
+        target = urljoin(self.base_url, link)
         if urlsplit(target).scheme != "https" or link.startswith("#"):
             target = self.url
         if self.url == KERALA or self.url in DISTRICTS:
             parsed = urlsplit(target)
-            if parsed.netloc != urlsplit(self.url).netloc:
+            if not same_publisher(self.url, target):
                 return
             if self.url == KERALA:
                 if parsed.path != "/scheme-info.php" or "scheme_id=" not in parsed.query:
@@ -354,6 +361,13 @@ class Index(HTMLParser):
                                listed_url=target, review_status="needs_review")
 
     def handle_starttag(self, tag, attrs):
+        if self.url in DISTRICTS:
+            if tag == "main":
+                self.in_main = True
+            elif self.in_main and tag == "h1":
+                self.main_h1 = []
+            elif self.in_main and tag == "p":
+                self.in_paragraph = True
         if tag in ("script", "style"):
             self.ignore = True
         if self.url == MSME:
@@ -384,6 +398,11 @@ class Index(HTMLParser):
                 self.cell.append(s)
             return
         if self.url == KERALA or self.url in DISTRICTS:
+            if self.main_h1 is not None:
+                self.main_h1.append(s)
+            if (self.in_main and self.scheme_heading and self.in_paragraph
+                    and s.casefold().rstrip(".") == "sorry, there is no scheme"):
+                self.explicit_empty = True
             if self.heading is not None:
                 self.heading.append(s)
             if self.anchor is not None:
@@ -405,6 +424,13 @@ class Index(HTMLParser):
                 self.department = match[1].strip()
 
     def handle_endtag(self, tag):
+        if tag == "h1" and self.main_h1 is not None:
+            self.scheme_heading = " ".join(self.main_h1).casefold() == "schemes"
+            self.main_h1 = None
+        elif tag == "p":
+            self.in_paragraph = False
+        elif tag == "main":
+            self.in_main = False
         if tag in ("script", "style"):
             self.ignore = False
         if self.url == MSME:
@@ -422,15 +448,19 @@ class Index(HTMLParser):
             self.heading = None
         if tag == "a":
             if self.url in DISTRICTS and self.anchor:
-                page = urljoin(self.url, self.anchor)
-                if re.fullmatch(r"https://" + re.escape(urlsplit(self.url).netloc)
-                                + r"/(?:en/)?schemes/page/[1-9][0-9]?/", page):
+                page = urljoin(self.base_url, self.anchor)
+                parsed_page = urlsplit(page)
+                if (same_publisher(self.url, page) and not parsed_page.query and not parsed_page.fragment
+                        and re.fullmatch(r"/(?:en/)?schemes/page/[1-9][0-9]?/", parsed_page.path)):
                     self.pages.add(page)
             label = " ".join(self.anchor_text)
             if self.url == KERALA and self.anchor:
                 self.department = "Social Justice Department, Kerala"
                 self.add(label, self.anchor)
-            elif self.url in DISTRICTS and label.casefold() == "view details" and self.anchor:
+            elif (self.url in DISTRICTS and self.anchor
+                    and (label.casefold() == "view details"
+                         or (self.in_main and self.scheme_heading
+                             and label.casefold() in {"view all", "विवरण देखें"}))):
                 self.department = DISTRICTS[self.url] + " (district listing)"
                 self.add(self.last, self.anchor)
                 self.last = ""
@@ -444,9 +474,12 @@ class Index(HTMLParser):
 def fetch_page(url, endpoint):
     with urlopen(endpoint, timeout=55 if url == RAJ else 22) as response:
         allowed = (CENTRAL, CENTRAL_ALT) if url == CENTRAL else (url,)
+        actual = response.url
         if url in DISTRICTS:
-            allowed = (endpoint,) if "/page/" in endpoint else (url, urljoin(url, "/en/schemes/"), urljoin(url, "/schemes/"))
-        if response.url not in allowed:
+            valid_response = allowed_index_response(url, endpoint, actual)
+        else:
+            valid_response = actual in allowed
+        if not valid_response:
             raise ValueError("Unexpected redirect")
         data = response.read(LIMIT + 1)
     if len(data) > LIMIT:
@@ -456,10 +489,10 @@ def fetch_page(url, endpoint):
         return collect(html), set()
     if url in REGIONS:
         return (regional_rows(url, html), None), set()
-    parser = Index(url)
+    parser = Index(url, actual)
     parser.feed(html)
     parser.close()
-    if not parser.items:
+    if not parser.items and not (url in DISTRICTS and parser.explicit_empty):
         raise ValueError("No recognized scheme rows")
     return (list(parser.items.values()), None), parser.pages
 
@@ -525,7 +558,9 @@ def collect_source(url):
             rows, skipped = fetch(url, endpoint)
             report.update(candidates=rows, count=len(rows), skipped_rows=skipped,
                           requested_url=endpoint)
-            print(endpoint, len(rows), "candidates")
+            if url in DISTRICTS and not rows:
+                report["source_status"] = "explicit_empty_index"
+            print(endpoint, len(rows), "candidates", report.get("source_status", ""))
             return report
         except (OSError, ValueError, EOFError) as exc:
             caught.append(exc)
