@@ -1,5 +1,5 @@
 """Backward-compatible normalized catalogue search API."""
-from typing import Any, Optional
+from typing import Any, Optional, Literal
 
 from fastapi import APIRouter, Body, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -31,6 +31,7 @@ def list_normalized_schemes(
     district: Optional[str] = Query(default=None, max_length=100),
     government_level: Optional[str] = Query(default=None, pattern="^(central|state|union_territory|district|unknown)$"),
     classification: Optional[Classification] = None,
+    visibility: Literal["current", "research"] = "research",
 ):
     return search_normalized_schemes(
         limit=limit,
@@ -41,6 +42,7 @@ def list_normalized_schemes(
         district=district,
         government_level=government_level,
         classification=classification,
+        visibility=visibility,
     )
 
 

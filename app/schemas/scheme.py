@@ -4,6 +4,7 @@ from enum import Enum
 from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, HttpUrl
+from app.schemas.application_lifecycle import ApplicationWindow
 
 
 class SchemeLevel(str, Enum):
@@ -146,6 +147,8 @@ class Scheme(BaseModel):
     )
 
     application_url: Optional[HttpUrl] = None
+    # Only source-reviewed, explicit application-window evidence belongs here.
+    application_window: Optional[ApplicationWindow] = None
 
     online_application_steps: list[ApplicationStep] = Field(
         default_factory=list

@@ -10,6 +10,7 @@ from typing import Any
 from app.services.eligibility_service import evaluate_scheme_eligibility
 from app.services.normalized_catalogue import _curated_record
 from app.services.scheme_catalogue import load_bundled_schemes
+from app.engine.application_lifecycle import recommendable, india_today
 
 
 def _category(scheme):
@@ -17,9 +18,10 @@ def _category(scheme):
 
 
 def _active_schemes(category=None):
+    today = india_today()
     return [
         scheme for scheme in load_bundled_schemes()
-        if scheme.status.value == "active"
+        if scheme.status.value == "active" and recommendable(scheme, today)
         and (not category or _category(scheme).casefold() == category.strip().casefold())
     ]
 

@@ -1,5 +1,6 @@
 from app.services.scheme_catalogue import load_schemes
 from app.schemas.scheme import SchemeStatus
+from app.engine.application_lifecycle import recommendable, india_today
 
 
 def _matches_location_and_issue(scheme, state, district, issue):
@@ -38,23 +39,25 @@ def discover_schemes(state: str, district: str, issue: str):
     """Return matching active schemes only."""
 
     schemes = load_schemes()
+    today = india_today()
 
     return [
         scheme
         for scheme in schemes
-        if scheme.status == SchemeStatus.ACTIVE
+        if scheme.status == SchemeStatus.ACTIVE and recommendable(scheme, today)
         and _matches_location_and_issue(scheme, state, district, issue)
     ]
 
 
 def discover_excluded_schemes(state: str, district: str, issue: str):
-    """Return matching schemes that are not currently active."""
+    """Return inactive or application-window-excluded matches."""
 
     schemes = load_schemes()
+    today = india_today()
 
     return [
         scheme
         for scheme in schemes
-        if scheme.status != SchemeStatus.ACTIVE
+        if (scheme.status != SchemeStatus.ACTIVE or not recommendable(scheme, today))
         and _matches_location_and_issue(scheme, state, district, issue)
     ]
