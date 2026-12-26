@@ -14,6 +14,14 @@ data class MitraChatResponseDto(
     val schemeName: String,
 
     @SerializedName("language")
-    val language: String
+    val language: String,
+
+    val sources: List<MitraSourceDto>? = null
 )
 
+
+data class MitraSourceDto(
+    val url: String,
+    val label: String,
+    @SerializedName("verified_on") val verifiedOn: String?
+)

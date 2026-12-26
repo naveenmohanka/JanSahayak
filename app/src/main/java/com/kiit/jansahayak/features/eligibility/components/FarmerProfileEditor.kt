@@ -1,6 +1,11 @@
 package com.kiit.jansahayak.features.eligibility.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import com.kiit.jansahayak.ui.theme.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -70,13 +75,14 @@ fun FarmerProfileEditor(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FarmerAnswer(
     question: String, value: Boolean?, enabled: Boolean, isHindi: Boolean,
     onChange: (Boolean?) -> Unit
 ) {
     Text(question, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val options: List<Pair<Boolean?, String>> = listOf(
             true to (if (isHindi) "हाँ" else "Yes"),
             false to (if (isHindi) "नहीं" else "No"),
@@ -88,7 +94,8 @@ private fun FarmerAnswer(
                 onClick = { onChange(answer) },
                 label = { Text(text) },
                 enabled = enabled,
-                modifier = Modifier.weight(1f)
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HomeNavMint,
+                    selectedLabelColor = CivicDeep)
             )
         }
     }
@@ -102,6 +109,8 @@ private fun FarmerTextField(label: String, value: String?, enabled: Boolean, onC
         label = { Text(label) },
         enabled = enabled,
         singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = CivicGreen, unfocusedBorderColor = CivicLine),
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
     )
 }
@@ -113,10 +122,15 @@ private fun FarmerChoice(
 ) {
     Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
     val options: List<Pair<String?, String>> = choices + (null to (if (isHindi) "पता नहीं" else "Not sure"))
-    options.forEach { (key, text) ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = value == key, onClick = { onChange(key) }, enabled = enabled)
-            Text(text)
+    Column(Modifier.selectableGroup()) {
+        options.forEach { (key, text) ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .selectable(selected = value == key, enabled = enabled, role = Role.RadioButton,
+                    onClick = { onChange(key) }), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RadioButton(selected = value == key, onClick = null, enabled = enabled)
+                Text(text)
+            }
         }
     }
 }

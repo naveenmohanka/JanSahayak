@@ -1,117 +1,79 @@
 package com.kiit.jansahayak.features.schemes
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.kiit.jansahayak.data.model.Scheme
-
-private val ForestGreen = Color(0xFF174B37)
+import com.kiit.jansahayak.ui.components.CivicIcon
+import com.kiit.jansahayak.ui.theme.*
 
 internal fun LazyListScope.schemeResultItems(
-    filteredSchemes: List<Scheme>,
-    allSchemesEmpty: Boolean,
-    isLoading: Boolean,
-    isHindi: Boolean,
-    onSchemeClick: (String) -> Unit,
-    onClearFilters: () -> Unit
+    filteredSchemes: List<Scheme>, allSchemesEmpty: Boolean, isLoading: Boolean,
+    isHindi: Boolean, onSchemeClick: (String) -> Unit, onClearFilters: () -> Unit
 ) {
-            item {
-                Text(
-                    if (isHindi) "योजनाएँ (${filteredSchemes.size})" else "Available Schemes (${filteredSchemes.size})",
-                    color = ForestGreen,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
+    item {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(if (isHindi) "सत्यापित योजना रिकॉर्ड" else "Verified scheme records",
+                style = MaterialTheme.typography.titleLarge, color = CivicDeep)
+            Text(if (isHindi) "${filteredSchemes.size} परिणाम • इस सूची में"
+                else "${filteredSchemes.size} results in this catalogue",
+                style = MaterialTheme.typography.bodySmall, color = CivicMuted)
+        }
+    }
+    if (filteredSchemes.isEmpty() && !isLoading) {
+        item {
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.White) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CivicIcon("search", CivicGreen)
+                    Text(if (allSchemesEmpty) {
+                        if (isHindi) "अभी कोई योजना उपलब्ध नहीं है" else "No schemes available"
+                    } else {
+                        if (isHindi) "कोई योजना नहीं मिली" else "No matching schemes found"
+                    }, style = MaterialTheme.typography.titleMedium, color = CivicDeep)
+                    Text(if (allSchemesEmpty) {
+                        if (isHindi) "दोबारा प्रयास करें या बाद में देखें।" else "Retry the catalogue or check back later."
+                    } else {
+                        if (isHindi) "दूसरा शब्द या श्रेणी चुनें।" else "Try another category or search."
+                    }, style = MaterialTheme.typography.bodyMedium, color = CivicMuted)
+                    if (!allSchemesEmpty) FilledTonalButton(onClick = onClearFilters) {
+                        Text(if (isHindi) "फ़िल्टर हटाएँ" else "Clear filters")
+                    }
+                }
             }
+        }
+    } else {
+        items(filteredSchemes, key = { it.id }) { scheme ->
+            SchemeBrowseCard(scheme, isHindi) { onSchemeClick(scheme.id) }
+        }
+    }
+}
 
-            if (filteredSchemes.isEmpty() && !isLoading) {
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        color = Color.White
-                    ) {
-                        Column(
-                            Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                if (allSchemesEmpty) "No schemes are currently available"
-                                else "No matching schemes found",
-                                color = ForestGreen,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                if (allSchemesEmpty) {
-                                    "Remote catalogue may be unavailable. Retry or check back later."
-                                } else {
-                                    "Try another category or search."
-                                },
-                                color = Color.Gray,
-                                fontSize = 13.sp
-                            )
-                            if (!allSchemesEmpty) {
-                                TextButton(onClick = {
-                                    onClearFilters()
-                                }) {
-                                    Text("Clear Filters", color = ForestGreen)
-                                }
-                            }
-                        }
-                    }
-                }
-            } else if (filteredSchemes.isNotEmpty()) {
-                items(filteredSchemes, key = { it.id }) { scheme ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onSchemeClick(scheme.id)
-                            },
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color.White
-                        ),
-                        elevation = CardDefaults.cardElevation(2.dp)
-                    ) {
-                        Column(
-                            Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(9.dp)
-                        ) {
-                            Text(
-                                scheme.name,
-                                color = ForestGreen,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                scheme.category,
-                                color = ForestGreen,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                scheme.description,
-                                color = Color.DarkGray,
-                                fontSize = 14.sp
-                            )
-                            Text(
-                                if (isHindi) "विवरण देखें →" else "View Details →",
-                                color = ForestGreen,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.align(Alignment.End)
-                            )
-                        }
-                    }
-                }
+@Composable
+private fun SchemeBrowseCard(scheme: Scheme, hindi: Boolean, onClick: () -> Unit) {
+    ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth().testTag("scheme_card_${scheme.id}"),
+        shape = RoundedCornerShape(22.dp), colors = CardDefaults.elevatedCardColors(containerColor = Color.White),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            SchemeCategoryLabel(scheme.category, hindi)
+            Text(scheme.name, color = CivicDeep, style = MaterialTheme.typography.titleMedium,
+                minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            ApplicationLifecycleBadge(scheme.applicationLifecycle, hindi)
+            Text(scheme.description, color = CivicMuted, style = MaterialTheme.typography.bodyMedium,
+                minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (hindi) "विवरण देखें" else "View details",
+                    color = CivicGreen, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                CivicIcon("arrow", CivicGreen, Modifier.size(21.dp))
             }
+        }
+    }
 }

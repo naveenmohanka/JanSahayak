@@ -21,7 +21,8 @@ data class Scheme(
     val finalGovernmentDecision: String = "",
     val lastVerified: String? = null,
     val assessmentDetails: SchemeAssessmentDetails? = null,
-    val isPersonalized: Boolean = false
+    val isPersonalized: Boolean = false,
+    val applicationLifecycle: ApplicationLifecycle? = null
 )
 
 data class SchemeCondition(

@@ -43,6 +43,21 @@ class PublicCatalogueTest {
     }
 
     @Test
+    fun districtSchemesAreAcceptedWithoutInventingDocumentsOrEligibility() {
+        val entry = publicDto().schemes!!.first().copy(
+            schemeId = "DISC-DISTRICT-TEST", governmentLevel = "district",
+            applicableStates = listOf("Tamil Nadu"), applicableDistricts = listOf("Ariyalur"),
+            requiredDocuments = emptyList(), conditionResults = emptyList(), eligibilityStatus = "UNKNOWN"
+        )
+        assertTrue(entry.hasExpectedStructure())
+        val schemes = SchemeCatalogueDto(1, listOf(entry)).validatedPublicSchemes()
+        assertEquals("district", schemes?.single()?.governmentLevel)
+        assertEquals("UNKNOWN", schemes?.single()?.eligibilityStatus)
+        assertTrue(schemes?.single()?.requiredDocuments.orEmpty().isEmpty())
+        assertNull(SchemeCatalogueDto(1, listOf(entry.copy(governmentLevel = "invalid"))).validatedPublicSchemes())
+    }
+
+    @Test
     fun bookmarksDropPersonalAssessmentButPreservePublicDetails() {
         val original = discovery().first { it.schemeId == "PM-KISAN-001" }.toDomain()
         assertTrue(original.isPersonalized)

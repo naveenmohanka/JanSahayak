@@ -1,97 +1,82 @@
-
 package com.kiit.jansahayak.features.home.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
-private val ForestGreen = Color(0xFF174B37)
-private val WarmIvory = Color(0xFFF7EBDD)
-private val SageGreen = Color(0xFFE8F0D9)
+import com.kiit.jansahayak.R
+import com.kiit.jansahayak.ui.components.CivicIcon
+import com.kiit.jansahayak.ui.theme.*
 
 @Composable
-fun EligibilitySection(
-    selectedLanguage: String,
-    onClick: () -> Unit
-) {
-    val isHindi = selectedLanguage.equals("Hindi", ignoreCase = true)
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = ForestGreen
-        )
+fun EligibilitySection(selectedLanguage: String, onClick: () -> Unit) {
+    val hindi = selectedLanguage.equals("Hindi", true)
+    val shape = RoundedCornerShape(26.dp)
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = 230.dp).clip(shape)
+            .background(CivicDeep)
+            .border(1.5.dp, Color.White.copy(alpha = .9f), shape)
     ) {
-        Column(
-            modifier = Modifier.padding(
-                horizontal = 16.dp,
-                vertical = 14.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
+        Image(
+            painter = painterResource(R.drawable.home_village_hero),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize(),
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.Center
+        )
+        // Maintain readable contrast even when large text wraps into the illustrated area.
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
+            0f to CivicDeep.copy(alpha = .94f),
+            .48f to CivicDeep.copy(alpha = .90f),
+            .76f to CivicDeep.copy(alpha = .70f),
+            1f to CivicDeep.copy(alpha = .14f)
+        )))
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Text(
-                text = if (isHindi)
-                    "आपके लाभ यहीं से शुरू होते हैं"
-                else
-                    "YOUR BENEFITS START HERE",
-                color = SageGreen,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold
+                buildAnnotatedString {
+                    if (hindi) {
+                        append("कौन सी योजना ")
+                        withStyle(SpanStyle(color = CivicGold)) { append("आपके लिए") }
+                        append(" है?")
+                    } else {
+                        append("Find benefits\nthat fit ")
+                        withStyle(SpanStyle(color = CivicGold)) { append("your life.") }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(.90f),
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color.White
             )
-
             Text(
-                text = if (isHindi)
-                    "अपनी पात्रता जांचें"
-                else
-                    "Check Your Eligibility",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                if (hindi) "कुछ आसान सवालों के जवाब दें और अपनी पात्रता जाँचें।"
+                else "Answer a few questions to check which schemes may suit you.",
+                modifier = Modifier.fillMaxWidth(.82f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White
             )
-
-            Text(
-                text = if (isHindi)
-                    "अपने लिए योजनाएं जानने के लिए कुछ आसान सवालों के जवाब दें।"
-                else
-                    "Answer a few simple questions to discover schemes for you.",
-                color = Color.White,
-                fontSize = 13.sp
-            )
-
             Button(
-                onClick = onClick,
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = 8.dp
-                ),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = WarmIvory,
-                    contentColor = ForestGreen
-                ),
-                shape = RoundedCornerShape(12.dp)
+                onClick = onClick, shape = RoundedCornerShape(32.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = CivicGold, contentColor = CivicDeep),
+                modifier = Modifier.heightIn(min = 50.dp)
             ) {
-                Text(
-                    text = if (isHindi)
-                        "मेरी पात्रता जांचें"
-                    else
-                        "Check My Eligibility",
-                    fontWeight = FontWeight.Bold
-                )
+                Text(if (hindi) "पात्रता जाँचें" else "Check eligibility")
+                Spacer(Modifier.width(12.dp))
+                CivicIcon("arrow", CivicDeep, Modifier.size(21.dp))
             }
         }
     }

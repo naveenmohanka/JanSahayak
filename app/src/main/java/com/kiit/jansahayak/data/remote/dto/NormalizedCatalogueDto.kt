@@ -1,13 +1,16 @@
 package com.kiit.jansahayak.data.remote.dto
 
 import com.google.gson.JsonObject
+import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 
 data class NormalizedPageDto(
     val total: Int,
     val limit: Int,
     val offset: Int,
-    val items: List<NormalizedSchemeDto>
+    val items: List<NormalizedSchemeDto>,
+    @SerializedName("search_mode") val searchMode: String? = null,
+    @SerializedName("search_truncated") val searchTruncated: Boolean = false
 )
 
 data class NormalizedSchemeDto(
@@ -30,7 +33,10 @@ data class NormalizedSchemeDto(
     @SerializedName("application_deadline") val deadline: String?,
     @SerializedName("source_references") val sources: List<JsonObject>,
     @SerializedName("last_verified_at") val verifiedAt: String?,
-    @SerializedName("freshness_at") val freshness: String?
+    @SerializedName("freshness_at") val freshness: String?,
+    @SerializedName("application_lifecycle") val applicationLifecycle: ApplicationLifecycleDto? = null,
+    @SerializedName("verification_method") val verificationMethod: String? = null,
+    @SerializedName("application_steps") val applicationSteps: List<JsonElement>? = null
 )
 
 data class NormalizedEligibilityDto(

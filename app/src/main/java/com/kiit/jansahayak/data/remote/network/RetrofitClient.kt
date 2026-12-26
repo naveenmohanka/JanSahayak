@@ -37,6 +37,7 @@ object RetrofitClient {
             .build()
     }
 
+    val mitraAssistantApi by lazy { retrofit.create(com.kiit.jansahayak.data.remote.api.MitraAssistantApi::class.java) }
     val janSahayakApi: JanSahayakApi by lazy { retrofit.create(JanSahayakApi::class.java) }
     val normalizedCatalogueApi: NormalizedCatalogueApi by lazy { retrofit.create(NormalizedCatalogueApi::class.java) }
     val schemeCatalogueApi: SchemeCatalogueApi by lazy {

@@ -1,9 +1,9 @@
 package com.kiit.jansahayak.features.household
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -20,9 +21,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kiit.jansahayak.data.model.FamilyMember
 import com.kiit.jansahayak.data.model.FamilyMemberDraft
 
-private val ForestGreen = Color(0xFF174B37)
-private val SageGreen = Color(0xFFE8F0D9)
-private val WarmIvory = Color(0xFFF7EBDD)
+import com.kiit.jansahayak.features.schemes.SchemePageHeader
+import com.kiit.jansahayak.features.schemes.DetailNotice
+import com.kiit.jansahayak.features.schemes.schemePageBrush
+import com.kiit.jansahayak.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,39 +88,31 @@ fun HouseholdProfileScreen(
     val enabled = !state.isLoading && state.error == null && !save.isSaving
     val dialogOpen = showMemberDialog || removingId != null
 
-    Scaffold(
-        containerColor = WarmIvory,
-        topBar = {
-            TopAppBar(
-                title = { Text(label("Household Details", "परिवार का विवरण"), fontWeight = FontWeight.Bold, color = ForestGreen) },
-                navigationIcon = {
-                    TextButton(onClick = onBackClick, enabled = !save.isSaving) {
-                        Text(label("← Back", "← वापस"), color = ForestGreen)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = WarmIvory)
-            )
+    Column(Modifier.fillMaxSize().background(schemePageBrush()).imePadding()) {
+        SchemePageHeader(label("Household Details", "परिवार का विवरण"), "", hindi) {
+            if (!save.isSaving) onBackClick()
         }
-    ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            Modifier.fillMaxSize().testTag("household_content")
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp,
+                    bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (state.isLoading) {
-                CircularProgressIndicator(color = ForestGreen, modifier = Modifier.align(Alignment.CenterHorizontally))
+                CircularProgressIndicator(color = CivicGreen, modifier = Modifier.align(Alignment.CenterHorizontally))
                 Text(label("Loading saved household…", "सहेजी गई जानकारी लोड हो रही है…"))
             } else if (state.error != null) {
-                Text(label("Unable to load household information.", "परिवार की जानकारी लोड नहीं हो सकी।"),
-                    color = MaterialTheme.colorScheme.error)
+                DetailNotice(label("Unable to load household information.", "परिवार की जानकारी लोड नहीं हो सकी।"), negative = true)
                 Button(onClick = viewModel::retry) { Text(label("Retry", "फिर कोशिश करें")) }
             } else {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = SageGreen)
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
                 ) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(label("My Household", "मेरा परिवार"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ForestGreen)
+                        Text(label("My Household", "मेरा परिवार"), style = MaterialTheme.typography.titleLarge, color = CivicDeep)
                         HouseholdField(label("Household Name", "परिवार का नाम"), householdName, enabled) {
                             householdName = it
                             viewModel.clearFeedback()
@@ -131,7 +125,7 @@ fun HouseholdProfileScreen(
                             onClick = { viewModel.saveHousehold(householdName, householdLocation) },
                             enabled = enabled && householdName.isNotBlank() && householdLocation.isNotBlank(),
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = ForestGreen)
+                            colors = ButtonDefaults.buttonColors(containerColor = CivicGold, contentColor = CivicDeep)
                         ) { Text(label("Save Household", "परिवार सहेजें")) }
                     }
                 }
@@ -140,21 +134,21 @@ fun HouseholdProfileScreen(
                 }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White)
                 ) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         // The Room-backed list is authoritative, not a stale navigation count.
                         Text(label("Family Members", "परिवार के सदस्य") + " (${state.members.size})",
-                            fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ForestGreen)
+                            style = MaterialTheme.typography.titleLarge, color = CivicDeep)
                         if (state.members.isEmpty()) {
-                            Text(label("No family members added yet.", "अभी कोई सदस्य नहीं जोड़ा गया है।"), color = Color.Gray)
+                            Text(label("No family members added yet.", "अभी कोई सदस्य नहीं जोड़ा गया है।"), color = CivicMuted, style = MaterialTheme.typography.bodyMedium)
                         }
                         state.members.forEach { member ->
                             key(member.id) {
-                                Card(colors = CardDefaults.cardColors(containerColor = SageGreen)) {
+                                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = CivicMint)) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(member.name, fontWeight = FontWeight.Bold, color = ForestGreen)
+                                        Text(member.name, fontWeight = FontWeight.Bold, color = CivicGreen)
                                         Text(member.relationship)
                                         member.age?.let { Text(label("Age: ", "उम्र: ") + it) }
                                         member.occupation?.let { Text(label("Occupation: ", "व्यवसाय: ") + it) }
@@ -177,11 +171,11 @@ fun HouseholdProfileScreen(
                             onClick = { startEditing(null) },
                             enabled = enabled && state.household != null,
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = ForestGreen)
+                            colors = ButtonDefaults.buttonColors(containerColor = CivicGreen)
                         ) { Text(label("+ Add Family Member", "+ सदस्य जोड़ें")) }
                         if (state.household == null) {
                             Text(label("Save your household before adding members.", "सदस्य जोड़ने से पहले परिवार का विवरण सहेजें।"),
-                                color = Color.Gray, fontSize = 13.sp)
+                                color = CivicMuted, fontSize = 13.sp)
                         }
                         Text(
                             label("Optional member details are stored on this device. Farmer eligibility answers are collected separately.",
@@ -196,6 +190,8 @@ fun HouseholdProfileScreen(
 
     if (showMemberDialog) {
         AlertDialog(
+            containerColor = Color.White, titleContentColor = CivicDeep, textContentColor = CivicInk,
+            shape = RoundedCornerShape(24.dp),
             onDismissRequest = { if (!save.isSaving) { showMemberDialog = false; viewModel.clearFeedback() } },
             title = { Text(if (editingId == null) label("Add Family Member", "सदस्य जोड़ें") else label("Edit Family Member", "सदस्य का विवरण बदलें")) },
             text = {

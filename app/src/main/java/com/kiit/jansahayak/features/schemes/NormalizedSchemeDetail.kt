@@ -2,6 +2,7 @@ package com.kiit.jansahayak.features.schemes
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -11,7 +12,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.gson.JsonObject
 import com.kiit.jansahayak.data.remote.api.NormalizedCatalogueApi
+import com.kiit.jansahayak.data.model.effectiveStatus
+import com.kiit.jansahayak.data.model.canUseApplicationLink
 import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
+import com.kiit.jansahayak.ui.theme.*
 import kotlinx.coroutines.CancellationException
 
 internal fun JsonObject.stringField(name: String): String =
@@ -39,54 +43,109 @@ internal fun NormalizedSchemeDetail(
         return
     }
     val verified = scheme.classification == "VERIFIED_SCHEME"
-    Column(Modifier.safeDrawingPadding().imePadding().padding(16.dp)) {
-        TextButton(onClick = back) { Text(if (hindi) "← वापस" else "← Back") }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val application = scheme.applicationLifecycle?.toDomain()
+    Column(Modifier.fillMaxSize().background(schemePageBrush()).safeDrawingPadding().imePadding()) {
+        SchemePageHeader(if (hindi) "योजना की जानकारी" else "Scheme details", "", hindi, back)
+        LazyColumn(modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)) {
             item {
-                Text(scheme.name, style = MaterialTheme.typography.headlineSmall)
-                Text(classificationLabel(scheme.classification, hindi),
-                    color = MaterialTheme.colorScheme.primary)
-                if (stale) Text(if (hindi) "सहेजी गई जानकारी" else "Saved listing · detail refresh unavailable")
-                if (!verified) Text(
-                    if (hindi) "पात्रता और आवेदन की स्थिति सत्यापित नहीं है।"
-                    else "Eligibility and application status are unverified. Check the official source.",
-                    style = MaterialTheme.typography.bodyMedium)
+                DetailHero(scheme.name, scheme.category, classificationLabel(scheme.classification, hindi), hindi)
+            }
+            item {
+                ApplicationLifecycleBadge(application, hindi, detail = true)
+                OfficialCatalogueLink(application?.sourceUrl, if (hindi) "आवेदन अवधि का आधिकारिक स्रोत" else "Application-window source", hindi)
+            }
+            if (stale) item {
+                DetailNotice(if (hindi) "सहेजी गई जानकारी • नई जानकारी उपलब्ध नहीं है।"
+                    else "Saved listing · detail refresh unavailable")
+            }
+            if (scheme.verificationMethod == "AI_SOURCE_CHECKED") item {
+                DetailNotice(if (hindi) "AI ने आधिकारिक स्रोत से जानकारी जाँची है। व्यक्तिगत पात्रता की पुष्टि विभाग करेगा।"
+                    else "AI source-checked information. The authority must confirm individual eligibility.")
+            }
+            if (!verified) item {
+                DetailNotice(if (hindi) "पात्रता और आवेदन की स्थिति सत्यापित नहीं है।"
+                    else "Eligibility and application status are unverified. Check the official source.")
+            }
+            if (verified && application.canUseApplicationLink() && eligibilityFields(scheme).isNotEmpty()) item {
+                DetailSection(if (hindi) "पात्रता जाँच" else "Eligibility check", "profile") {
+                    Text(if (hindi) "अपनी जानकारी के आधार पर शर्तों की जाँच करें।"
+                        else "Check the available eligibility conditions using your details.", color = CivicMuted)
+                    DetailEligibilityAction(hindi) { checkEligibility = true }
+                }
             }
             scheme.description?.takeIf { it.isNotBlank() }?.let { description ->
-                item { Text(description) }
+                item {
+                    DetailSection(if (hindi) "योजना के बारे में" else "About the scheme", "schemes") {
+                        Text(description)
+                    }
+                }
             }
             item {
-                val scope = if (scheme.scopeKnown) scheme.states.joinToString().ifBlank { "—" }
-                    else if (hindi) "अज्ञात" else "Unknown"
-                Text((if (hindi) "लागू क्षेत्र: " else "Applicable regions: ") + scope)
-                if (scheme.districts.isNotEmpty()) Text(scheme.districts.joinToString())
-                scheme.verifiedAt?.let { Text((if (hindi) "सत्यापन: " else "Verified: ") + it) }
-                scheme.freshness?.let { Text((if (hindi) "अंतिम अपडेट: " else "Last seen: ") + it.take(10)) }
+                DetailSection(if (hindi) "लागू क्षेत्र" else "Applicable regions", "home") {
+                    val scope = if (scheme.scopeKnown) scheme.states.joinToString().ifBlank { "—" }
+                        else if (hindi) "अज्ञात" else "Unknown"
+                    Text(scope)
+                    if (scheme.districts.isNotEmpty()) Text(scheme.districts.joinToString())
+                }
             }
             if (scheme.benefits.isNotEmpty()) item {
-                Text(if (hindi) "लाभ" else "Benefits", style = MaterialTheme.typography.titleMedium)
-                scheme.benefits.forEach { Text("• " + it) }
+                DetailSection(if (hindi) "लाभ" else "Benefits", "leaf") {
+                    DetailBullets(scheme.benefits, if (hindi) "लाभ सूची उपलब्ध नहीं है।" else "Benefits not listed.")
+                }
+            }
+            if (scheme.evidence.isNotEmpty()) item {
+                DetailSection(if (hindi) "पात्रता की जानकारी" else "Eligibility information", "profile") {
+                    DetailBullets(scheme.evidence, "")
+                }
+            }
+            val steps = scheme.applicationSteps.orEmpty().mapNotNull { entry ->
+                when {
+                    entry.isJsonPrimitive && entry.asJsonPrimitive.isString -> entry.asString
+                    entry.isJsonObject -> listOf(entry.asJsonObject.stringField("title"),
+                        entry.asJsonObject.stringField("description")).filter { it.isNotBlank() }.distinct().joinToString(" — ")
+                    else -> null
+                }
+            }.filter { it.isNotBlank() }
+            if (steps.isNotEmpty()) item {
+                DetailSection(if (hindi) "आवेदन कैसे करें" else "How to apply", "schemes") {
+                    DetailBullets(steps, "")
+                }
             }
             if (scheme.documents.isNotEmpty()) item {
-                Text(if (hindi) "आवश्यक दस्तावेज़" else "Required documents",
-                    style = MaterialTheme.typography.titleMedium)
-                scheme.documents.forEach { Text("• " + it) }
+                DetailSection(if (hindi) "आवश्यक दस्तावेज़" else "Required documents", "schemes") {
+                    DetailBullets(scheme.documents, if (hindi) "दस्तावेज़ सूची उपलब्ध नहीं है।" else "Documents not listed.")
+                }
             }
-            if (verified && eligibilityFields(scheme).isNotEmpty()) item {
-                Button(onClick = { checkEligibility = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (hindi) "मेरी पात्रता जाँचें" else "Check my eligibility")
+            if (scheme.documents.isEmpty() && scheme.verificationMethod == "AI_SOURCE_CHECKED") item {
+                DetailNotice(if (hindi) "स्रोत में दस्तावेज़ों की सूची नहीं मिली।" else "Required documents were not listed in the checked source.")
+            }
+            item {
+                DetailSection(if (hindi) "आधिकारिक जानकारी और आवेदन" else "Official information & application", "arrow") {
+                    if (verified && application.canUseApplicationLink()) OfficialCatalogueLink(scheme.applicationUrl,
+                        if (application.effectiveStatus() == "UNVERIFIED") {
+                            if (hindi) "आवेदन की स्थिति जाँचें" else "Check application availability"
+                        } else if (hindi) "आवेदन पोर्टल" else "Application portal", hindi)
+                    OfficialCatalogueLink(scheme.informationUrl, if (hindi) "आधिकारिक जानकारी" else "Official information", hindi)
+                    if (scheme.informationUrl.isNullOrBlank() && (!verified || scheme.applicationUrl.isNullOrBlank())) {
+                        Text(if (hindi) "नीचे दिए स्रोत देखें।" else "Check the sources below for official information.", color = CivicMuted)
+                    }
                 }
             }
             item {
-                scheme.deadline?.let {
-                    Text((if (hindi) "आवेदन की अंतिम तिथि: " else "Application deadline: ") + it)
-                }
-                if (verified) OfficialCatalogueLink(scheme.applicationUrl, if (hindi) "आवेदन करें" else "Application portal", hindi)
-                OfficialCatalogueLink(scheme.informationUrl, if (hindi) "आधिकारिक जानकारी" else "Official information", hindi)
-                Text(if (hindi) "स्रोत" else "Sources", style = MaterialTheme.typography.titleMedium)
-                scheme.sources.distinctBy { it.stringField("url") }.forEach { source ->
-                    val url = source.stringField("url")
-                    OfficialCatalogueLink(url, source.stringField("source_name").ifBlank { url }, hindi)
+                DetailSection(if (hindi) "स्रोत" else "Sources", "book") {
+                    scheme.verifiedAt?.let { Text((if (hindi) "सत्यापन: " else "Verified: ") + it) }
+                    scheme.freshness?.let { Text((if (hindi) "अंतिम अपडेट: " else "Last seen: ") + it.take(10)) }
+                    scheme.sources.distinctBy { it.stringField("url") }.forEach { source ->
+                        val url = source.stringField("url")
+                        OfficialCatalogueLink(url, source.stringField("source_name").ifBlank { url }, hindi)
+                    }
+                    if (scheme.sources.isEmpty()) Text(if (hindi) "स्रोत सूची उपलब्ध नहीं है।" else "Source list not available.",
+                        color = CivicMuted)
+                    Text(if (hindi) "अंतिम मंज़ूरी संबंधित सरकारी प्राधिकरण तय करता है।"
+                        else "Final approval is determined by the concerned government authority.",
+                        style = MaterialTheme.typography.bodySmall, color = CivicMuted)
                 }
             }
         }

@@ -4,6 +4,8 @@ package com.kiit.jansahayak.features.mitra
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -21,6 +23,10 @@ class MitraVoiceController(
 
     private val appContext = context.applicationContext
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var destroyed = false
+    private var recognitionActive = false
+    private var speechId = 0
     private var recognizer: SpeechRecognizer? = null
     private var textToSpeech: TextToSpeech? =
         TextToSpeech(appContext, this)
@@ -53,8 +59,10 @@ class MitraVoiceController(
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             }
 
+            recognitionActive = true
             recognizer?.startListening(intent)
         } catch (error: Exception) {
+            recognitionActive = false
             onListeningChanged(false)
             onError(error.message ?: "Unable to start voice recognition.")
         }
@@ -62,6 +70,12 @@ class MitraVoiceController(
 
     fun stopListening() {
         recognizer?.stopListening()
+    }
+
+    fun cancelListening() {
+        recognitionActive = false
+        recognizer?.cancel()
+        onListeningChanged(false)
     }
 
     fun speak(text: String, languageTag: String) {
@@ -85,21 +99,26 @@ class MitraVoiceController(
             return
         }
 
-        textToSpeech?.speak(
+        val speakResult = textToSpeech?.speak(
             text,
             TextToSpeech.QUEUE_FLUSH,
             null,
-            "mitra_response"
+            (++speechId).toString()
         )
+        if (speakResult != TextToSpeech.SUCCESS) onError("Unable to play Mitra's voice response.")
     }
 
     fun stopSpeaking() {
         pendingSpeech = null
+        speechId++
         textToSpeech?.stop()
         onSpeakingChanged(false)
     }
 
     fun destroy() {
+        destroyed = true
+        recognitionActive = false
+        mainHandler.removeCallbacksAndMessages(null)
         recognizer?.destroy()
         recognizer = null
 
@@ -111,6 +130,7 @@ class MitraVoiceController(
     }
 
     override fun onInit(status: Int) {
+        if (destroyed) return
         ttsReady = status == TextToSpeech.SUCCESS
 
         if (!ttsReady) {
@@ -121,17 +141,21 @@ class MitraVoiceController(
         textToSpeech?.setOnUtteranceProgressListener(
             object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {
-                    onSpeakingChanged(true)
+                    mainHandler.post { if (!destroyed && utteranceId == speechId.toString()) onSpeakingChanged(true) }
                 }
 
                 override fun onDone(utteranceId: String?) {
-                    onSpeakingChanged(false)
+                    mainHandler.post { if (!destroyed && utteranceId == speechId.toString()) onSpeakingChanged(false) }
                 }
 
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
-                    onSpeakingChanged(false)
-                    onError("Unable to play Mitra's voice response.")
+                    mainHandler.post {
+                        if (!destroyed && utteranceId == speechId.toString()) {
+                            onSpeakingChanged(false)
+                            onError("Unable to play Mitra's voice response.")
+                        }
+                    }
                 }
             }
         )
@@ -142,18 +166,20 @@ class MitraVoiceController(
     }
 
     override fun onReadyForSpeech(params: Bundle?) {
-        onListeningChanged(true)
+        if (recognitionActive && !destroyed) onListeningChanged(true)
     }
 
     override fun onBeginningOfSpeech() {
-        onListeningChanged(true)
+        if (recognitionActive && !destroyed) onListeningChanged(true)
     }
 
     override fun onEndOfSpeech() {
-        onListeningChanged(false)
+        // Keep the input busy until the final recognition result or error arrives.
     }
 
     override fun onResults(results: Bundle?) {
+        if (!recognitionActive || destroyed) return
+        recognitionActive = false
         onListeningChanged(false)
 
         val spokenText = results
@@ -168,6 +194,8 @@ class MitraVoiceController(
     }
 
     override fun onError(error: Int) {
+        if (!recognitionActive || destroyed) return
+        recognitionActive = false
         onListeningChanged(false)
 
         onError(

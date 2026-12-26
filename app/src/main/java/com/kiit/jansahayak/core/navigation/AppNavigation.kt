@@ -6,14 +6,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import com.kiit.jansahayak.ui.theme.CivicDeep
+import com.kiit.jansahayak.ui.theme.CivicPaper
+import com.kiit.jansahayak.ui.theme.HomeCream
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 import com.kiit.jansahayak.core.di.AppContainer
@@ -31,15 +33,16 @@ import com.kiit.jansahayak.features.household.HouseholdProfileScreen
 import com.kiit.jansahayak.features.saved.SavedSchemesScreen
 import com.kiit.jansahayak.features.schemes.SchemeDetailScreen
 import com.kiit.jansahayak.features.schemes.SchemesScreen
-import com.kiit.jansahayak.features.splash.SplashScreen
 import com.kiit.jansahayak.features.onboarding.LanguageSelectionScreen
 import com.kiit.jansahayak.features.onboarding.GuestOnboardingScreen
 import com.kiit.jansahayak.ui.components.GlobalMitraButton
+import com.kiit.jansahayak.ui.components.mitraButtonDiameter
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
+    val mitraReservedSpace = mitraButtonDiameter() + 20.dp
 
     val profileRepository = remember {
         AppContainer.profilePreferencesRepository
@@ -51,41 +54,45 @@ fun AppNavigation() {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF7EBDD))
+            .background(if (currentRoute == Routes.MITRA) CivicDeep
+                else if (currentRoute == null || currentRoute == Routes.HOME || currentRoute == Routes.SCHEMES ||
+                currentRoute == Routes.SCHEME_DETAIL || currentRoute == Routes.OFFICIAL_SCHEME_PORTAL ||
+                currentRoute == Routes.ELIGIBILITY ||
+                currentRoute == Routes.ELIGIBILITY_RESULTS || currentRoute == Routes.SAVED ||
+                currentRoute == Routes.PROFILE || currentRoute == Routes.HOUSEHOLD_PROFILE ||
+                currentRoute == Routes.LANGUAGE_SELECTION || currentRoute == Routes.GUEST_ONBOARDING)
+                HomeCream else CivicPaper)
+            // Immersive bars can disappear, but physical display cutouts still need safe space.
+            .windowInsetsPadding(WindowInsets.displayCutout)
     ) {
         NavHost(
             navController = navController,
-            startDestination = Routes.SPLASH,
+            // Preview mode: one native branded splash, then Home. Onboarding routes remain available.
+            startDestination = Routes.HOME,
             modifier = Modifier
                 .fillMaxSize()
                 .then(
                     if (currentRoute in Routes.mitraButtonRoutes &&
-                        currentRoute != Routes.HOME
-                    ) Modifier.padding(bottom = 72.dp)
+                        currentRoute != Routes.HOME && currentRoute != Routes.SCHEMES &&
+                        currentRoute != Routes.SCHEME_DETAIL && currentRoute != Routes.OFFICIAL_SCHEME_PORTAL &&
+                        currentRoute != Routes.ELIGIBILITY &&
+                        currentRoute != Routes.ELIGIBILITY_RESULTS && currentRoute != Routes.SAVED &&
+                        currentRoute != Routes.PROFILE
+                    ) Modifier.padding(bottom = mitraReservedSpace)
                     else Modifier
                 )
         ) {
+            // A legacy restored splash route redirects without displaying a second logo.
             composable(Routes.SPLASH) {
-                SplashScreen {
-                    scope.launch {
-                        val savedProfile = profileRepository.profile.first()
-
-                        val destination =
-                            if (savedProfile.onboardingCompleted) {
-                                Routes.HOME
-                            } else {
-                                Routes.LANGUAGE_SELECTION
-                            }
-
-                        navController.navigate(destination) {
-                            popUpTo(Routes.SPLASH) {
-                                inclusive = true
-                            }
-                        }
+                LaunchedEffect(Unit) {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.SPLASH) { inclusive = true }
+                        launchSingleTop = true
                     }
                 }
             }
@@ -117,7 +124,10 @@ fun AppNavigation() {
             composable(Routes.HOME) {
                 HomeScreen(
                     selectedLanguage = profile.language,
-                    onNavigate = navController::navigate
+                    onNavigate = navController::navigate,
+                    onMitraClick = {
+                        navController.navigate(Routes.MITRA) { launchSingleTop = true }
+                    }
                 )
             }
 
@@ -127,7 +137,8 @@ fun AppNavigation() {
                 SavedSchemesScreen(
                     onBack = { navController.popBackStack() },
                     onSchemeClick = { navController.navigate(Routes.schemeDetail(it, "saved")) },
-                    selectedLanguage = profile.language
+                    selectedLanguage = profile.language,
+                    onBrowseSchemes = { navController.navigate(Routes.SCHEMES) { launchSingleTop = true } }
                 )
             }
 
@@ -149,9 +160,9 @@ fun AppNavigation() {
             composable(
                 route = Routes.HOUSEHOLD_PROFILE,
                 arguments = listOf(
-                    navArgument("name") { type = NavType.StringType },
-                    navArgument("location") { type = NavType.StringType },
-                    navArgument("members") { type = NavType.IntType }
+                    navArgument("name") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("location") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("members") { type = NavType.IntType; defaultValue = 0 }
                 )
             ) { entry ->
                 HouseholdProfileScreen(
@@ -164,10 +175,11 @@ fun AppNavigation() {
             }
         }
 
-        if (currentRoute in Routes.mitraButtonRoutes &&
-            currentRoute != Routes.MITRA
+        if (!keyboardVisible && currentRoute in Routes.mitraButtonRoutes &&
+            currentRoute != Routes.MITRA && currentRoute != Routes.HOME
         ) {
             GlobalMitraButton(
+                selectedLanguage = profile.language,
                 onClick = {
                     navController.navigate(Routes.MITRA) {
                         launchSingleTop = true
@@ -178,7 +190,7 @@ fun AppNavigation() {
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(
                         end = 16.dp,
-                        bottom = if (currentRoute == Routes.HOME) 88.dp else 12.dp
+                        bottom = 12.dp
                     )
             )
         }

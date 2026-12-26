@@ -5,6 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kiit.jansahayak.core.di.AppContainer
 import com.kiit.jansahayak.data.model.Scheme
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -19,6 +23,11 @@ class SavedViewModel : ViewModel() {
         emptyList()
     )
 
+    private val _removingIds = MutableStateFlow<Set<String>>(emptySet())
+    val removingIds = _removingIds.asStateFlow()
+    private val _removalError = MutableStateFlow(false)
+    val removalError = _removalError.asStateFlow()
+
     fun saveScheme(scheme: Scheme) {
         viewModelScope.launch {
             repository.saveScheme(scheme)
@@ -26,8 +35,19 @@ class SavedViewModel : ViewModel() {
     }
 
     fun unsaveScheme(schemeId: String) {
+        if (schemeId in _removingIds.value) return
+        _removingIds.update { it + schemeId }
+        _removalError.value = false
         viewModelScope.launch {
-            repository.unsaveScheme(schemeId)
+            try {
+                repository.unsaveScheme(schemeId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _removalError.value = true
+            } finally {
+                _removingIds.update { it - schemeId }
+            }
         }
     }
 }

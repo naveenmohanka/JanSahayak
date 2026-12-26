@@ -16,19 +16,20 @@ data class NormalizedQuery(
     val state: String = "",
     val district: String = "",
     val category: String = "",
-    val classification: String = ""
+    val classification: String = "VERIFIED_SCHEME",
+    val confirmedOnly: Boolean = false
 )
 
 data class NormalizedPageResult(val page: NormalizedPageDto, val cached: Boolean)
 
 class NormalizedCatalogueRepository(context: Context, private val api: NormalizedCatalogueApi) {
-    private val directory = File(context.applicationContext.cacheDir, "normalized-public-pages")
+    private val directory = File(context.applicationContext.cacheDir, "normalized-current-pages-v1")
     private val gson = Gson()
 
     suspend fun page(query: NormalizedQuery, offset: Int): NormalizedPageResult =
         withContext(Dispatchers.IO) {
             val key = MessageDigest.getInstance("SHA-256")
-                .digest(gson.toJson(query).plus("|").plus(offset).toByteArray())
+                .digest(gson.toJson(query).plus("|").plus(com.kiit.jansahayak.data.model.indiaToday()).plus("|").plus(offset).toByteArray())
                 .joinToString("") { "%02x".format(it) }
             val file = AtomicFile(File(directory, key))
             try {
@@ -37,7 +38,8 @@ class NormalizedCatalogueRepository(context: Context, private val api: Normalize
                     query.state.trim().take(100).ifBlank { null },
                     query.district.trim().take(100).ifBlank { null },
                     query.category.trim().take(80).ifBlank { null },
-                    query.classification.ifBlank { null }
+                    "VERIFIED_SCHEME", if (query.confirmedOnly) "open" else "current",
+                    if (query.query.isBlank()) "keyword" else "smart"
                 )
                 try {
                     directory.mkdirs()

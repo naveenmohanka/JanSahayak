@@ -83,6 +83,7 @@ internal fun NavGraphBuilder.eligibilityAndSchemeRoutes(
             composable(Routes.MITRA) {
                 MitraScreen(
                     onBack = { navController.popBackStack() },
+                    onDiscoverSchemes = { navController.navigate(Routes.ELIGIBILITY) { launchSingleTop = true } },
                     selectedLanguage = selectedLanguage
                 )
             }
@@ -99,7 +100,7 @@ internal fun NavGraphBuilder.eligibilityAndSchemeRoutes(
             }
 
             composable(Routes.OFFICIAL_SCHEME_PORTAL) {
-                OfficialSchemePortalScreen(onBack = { navController.popBackStack() })
+                OfficialSchemePortalScreen(onBack = { navController.popBackStack() }, selectedLanguage = selectedLanguage)
             }
 
             composable(

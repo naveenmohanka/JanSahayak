@@ -1,125 +1,72 @@
 package com.kiit.jansahayak.features.mitra
 
-import androidx.compose.foundation.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.shape.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
-private val ForestGreen = Color(0xFF174B2F)
-private val SageGreen = Color(0xFFE8F0D9)
-private val WarmIvory = Color(0xFFF7EBDD)
+import com.kiit.jansahayak.ui.components.CivicIcon
+import com.kiit.jansahayak.ui.theme.*
 
 @Composable
 internal fun MitraInput(
-    state: MitraUiState,
-    language: String,
-    viewModel: MitraViewModel,
-    onToggleListening: () -> Unit
+    state: MitraUiState, language: String, onMessageChange: (String) -> Unit,
+    onSend: () -> Unit, onToggleListening: () -> Unit
 ) {
-            // Error message
+    val hindi = language == "Hindi"
+    val selected = state.selectedSchemeId.isNotBlank()
+    val active = state.voiceStatus == VoiceStatus.LISTENING || state.voiceStatus == VoiceStatus.SPEAKING
+    val micLabel = if (active) { if (hindi) "रोकें" else "Stop voice" } else { if (hindi) "बोलें" else "Speak" }
+    val sendLabel = if (hindi) "भेजें" else "Send message"
+    val canSend = state.messageInput.isNotBlank() && selected &&
+        state.voiceStatus != VoiceStatus.LISTENING && !state.isLoading
+    Surface(color = Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        border = BorderStroke(1.dp, CivicLine), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
             state.error?.let { error ->
-                Text(
-                    error,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(
-                        horizontal = 16.dp,
-                        vertical = 3.dp
-                    ),
-                    fontSize = 12.sp
-                )
+                Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
-
-            HorizontalDivider(color = SageGreen)
-
-            // Persistent input row with microphone
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = { onToggleListening() },
-                    enabled = !state.isLoading &&
-                            state.selectedSchemeId.isNotBlank() &&
-                            state.voiceStatus != VoiceStatus.PROCESSING,
-                    modifier = Modifier
-                        .size(46.dp)
-                        .background(
-                            when (state.voiceStatus) {
-                                VoiceStatus.LISTENING -> Color(0xFFB33A3A)
-                                VoiceStatus.SPEAKING -> Color(0xFF477D5E)
-                                else -> ForestGreen
-                            },
-                            CircleShape
-                        )
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalIconButton(
+                    onClick = onToggleListening,
+                    enabled = !state.isLoading && selected && state.voiceStatus != VoiceStatus.PROCESSING,
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = CivicMint),
+                    modifier = Modifier.size(48.dp).semantics { contentDescription = micLabel }
                 ) {
-                    Text(
-                        when (state.voiceStatus) {
-                            VoiceStatus.LISTENING -> "■"
-                            VoiceStatus.SPEAKING -> "■"
-                            else -> "🎙"
-                        },
-                        color = Color.White,
-                        fontSize = 19.sp
-                    )
+                    CivicIcon(if (active) "stop" else "mic", if (selected) CivicGreen else CivicMuted)
                 }
-
-                Spacer(Modifier.width(8.dp))
-
                 OutlinedTextField(
-                    value = state.messageInput,
-                    onValueChange = viewModel::onMessageChange,
-                    modifier = Modifier.weight(1f),
+                    value = state.messageInput, onValueChange = onMessageChange,
+                    modifier = Modifier.weight(1f).testTag("mitra_input"), maxLines = 3,
+                    enabled = selected && !state.isLoading,
                     placeholder = {
-                        Text(
-                            if (language == "Hindi") {
-                                "मित्र से कुछ पूछें…"
-                            } else {
-                                "Ask Mitra anything…"
-                            },
-                            fontSize = 14.sp
-                        )
+                        Text(if (selected) {
+                            if (hindi) "मित्र से पूछें…" else "Ask about this scheme…"
+                        } else {
+                            if (hindi) "पहले योजना चुनें" else "Select a scheme first"
+                        }, style = MaterialTheme.typography.bodyMedium)
                     },
-                    shape = RoundedCornerShape(28.dp),
-                    enabled = state.selectedSchemeId.isNotBlank() &&
-                            !state.isLoading,
-                    maxLines = 3,
+                    shape = RoundedCornerShape(22.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = Color.White,
-                        focusedContainerColor = Color.White
-                    )
+                        unfocusedBorderColor = CivicLine, focusedBorderColor = CivicGreen,
+                        unfocusedContainerColor = CivicPaper, focusedContainerColor = CivicPaper)
                 )
-
-                Spacer(Modifier.width(9.dp))
-
-                IconButton(
-                    onClick = viewModel::sendMessage,
-                    enabled = state.messageInput.isNotBlank() &&
-                            state.selectedSchemeId.isNotBlank() &&
-                            state.voiceStatus != VoiceStatus.LISTENING &&
-                            !state.isLoading,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(ForestGreen, CircleShape)
+                FilledIconButton(
+                    onClick = onSend, enabled = canSend,
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = CivicGreen),
+                    modifier = Modifier.size(48.dp).semantics { contentDescription = sendLabel }
                 ) {
-                    Text(
-                        "↑",
-                        color = Color.White,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                    CivicIcon("send", if (canSend) Color.White else CivicMuted)
                 }
             }
-
+        }
+    }
 }
