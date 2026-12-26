@@ -22,9 +22,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kiit.jansahayak.data.repository.CatalogueSource
 
-private val WarmIvory = Color(0xFFF7EBDD)
-private val ForestGreen = Color(0xFF174B37)
-private val SageGreen = Color(0xFFE8F0D9)
+private val WarmIvory = Color(0xFFF5F7F3)
+private val ForestGreen = Color(0xFF125A46)
+private val SageGreen = Color(0xFFE0F1E8)
 @Composable
 fun SchemesScreen(
     onBack: () -> Unit,
@@ -81,39 +81,20 @@ fun SchemesScreen(
                     Text(if (isHindi) "← वापस" else "← Back", color = ForestGreen)
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = SageGreen,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            "🌿 JanSahayak",
-                            color = ForestGreen,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            if (isHindi) "सरकारी योजनाएँ" else "Government Schemes",
-                            fontSize = 23.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = ForestGreen
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            if (isHindi) "योजनाओं की जानकारी देखें; पात्रता की अलग से जाँच करें।" else "Browse active schemes. Check eligibility separately.",
-                            color = ForestGreen,
-                            fontSize = 13.sp
-                        )
-                        Text(
-                            if (isHindi) "इस सूची में ${schemes.size} योजनाएँ" else "${schemes.size} schemes in this app catalogue",
-                            color = ForestGreen,
-                            fontSize = 12.sp
-                        )
-                    }
+                Column(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(
+                        if (isHindi) "सरकारी योजनाएँ" else "Discover schemes",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = ForestGreen
+                    )
+                    Text(
+                        if (isHindi) "योजनाओं की जानकारी देखें; पात्रता की अलग से जाँच करें।" else "Explore scheme information and check eligibility separately.",
+                        color = Color(0xFF4F665E), style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        if (isHindi) "इस सूची में ${schemes.size} योजनाएँ" else "${schemes.size} schemes in this app catalogue",
+                        color = ForestGreen, style = MaterialTheme.typography.labelLarge
+                    )
                 }
             }
             item { NormalizedCatalogueButton(isHindi) }
@@ -135,7 +116,7 @@ fun SchemesScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ForestGreen,
                         unfocusedBorderColor = SageGreen,
