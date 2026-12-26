@@ -33,13 +33,16 @@ object Routes {
     )
 
     const val HOUSEHOLD_PROFILE =
-        "household/{name}/{location}/{members}"
+        "household?name={name}&location={location}&members={members}"
 
     fun householdProfile(
         name: String,
         location: String,
         members: Int
     ): String {
-        return "household/${android.net.Uri.encode(name)}/${android.net.Uri.encode(location)}/$members"
+        val params = mutableListOf("members=$members")
+        if (name.isNotBlank()) params.add("name=${android.net.Uri.encode(name)}")
+        if (location.isNotBlank()) params.add("location=${android.net.Uri.encode(location)}")
+        return "household?" + params.joinToString("&")
     }
 }

@@ -80,6 +80,37 @@ fun CivicIcon(name: String, color: Color, modifier: Modifier = Modifier) {
                 }
                 "stop" -> drawRoundRect(color, Offset(6f, 6f), Size(12f,12f),
                     androidx.compose.ui.geometry.CornerRadius(2f))
+                "settings" -> {
+                    drawCircle(color, 7f, Offset(12f,12f), style = stroke)
+                    drawCircle(color, 2.5f, Offset(12f,12f), style = stroke)
+                    line(12f,2f,12f,5f); line(12f,19f,12f,22f)
+                    line(2f,12f,5f,12f); line(19f,12f,22f,12f)
+                }
+                "shield" -> path {
+                    moveTo(12f,3f); lineTo(20f,6f); lineTo(20f,12f)
+                    cubicTo(20f,17f,15f,21f,12f,22f)
+                    cubicTo(9f,21f,4f,17f,4f,12f); lineTo(4f,6f); close()
+                }
+                "language" -> {
+                    drawCircle(color, 9f, Offset(12f,12f), style = stroke)
+                    drawOval(color, Offset(8f,3f), Size(8f,18f), style = stroke)
+                    line(3f,12f,21f,12f)
+                }
+                "info" -> {
+                    drawCircle(color, 9f, Offset(12f,12f), style = stroke)
+                    drawCircle(color, 1f, Offset(12f,8f))
+                    line(12f,11f,12f,17f)
+                }
+                "help" -> {
+                    drawCircle(color, 9f, Offset(12f,12f), style = stroke)
+                    path { moveTo(9f,8f); cubicTo(9f,4f,16f,6f,15f,10f)
+                        cubicTo(14f,12f,12f,12f,12f,14f) }
+                    drawCircle(color, 1f, Offset(12f,17f))
+                }
+                "edit" -> path {
+                    moveTo(4f,16f); lineTo(16f,4f); lineTo(20f,8f)
+                    lineTo(8f,20f); lineTo(3f,21f); close()
+                }
                 "back" -> { line(20f, 12f, 4f, 12f); line(4f,12f,11f,5f); line(4f,12f,11f,19f) }
                 "send" -> { line(12f, 20f, 12f, 4f); line(12f,4f,5f,11f); line(12f,4f,19f,11f) }
                 else -> { line(4f, 12f, 20f, 12f); line(20f,12f,13f,5f); line(20f,12f,13f,19f) }

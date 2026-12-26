@@ -3,6 +3,8 @@ package com.kiit.jansahayak.features.profile
 import android.content.ActivityNotFoundException
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -12,9 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.KeyboardType
+import com.kiit.jansahayak.ui.theme.*
 import com.kiit.jansahayak.BuildConfig
 
-private val ForestGreen = Color(0xFF174B37)
+
 
 @Composable
 internal fun ProfileDialogs(
@@ -41,23 +45,27 @@ internal fun ProfileDialogs(
             onDismissRequest = { showEditDialog = false },
             title = { Text(t("Edit Profile", "प्रोफ़ाइल बदलें")) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text(t("Full Name", "पूरा नाम")) },
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = mobile,
                         onValueChange = { mobile = it },
                         label = { Text(t("Mobile Number (optional, unverified)", "मोबाइल नंबर (वैकल्पिक, असत्यापित)")) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = address,
                         onValueChange = { address = it },
-                        label = { Text(t("Address", "पता")) }
+                        label = { Text(t("Address", "पता")) },
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)
                     )
                 }
             },
@@ -66,7 +74,7 @@ internal fun ProfileDialogs(
                     viewModel.updateProfile(name, mobile, address)
                     showEditDialog = false
                 }) {
-                    Text(t("Save", "सहेजें"), color = ForestGreen)
+                    Text(t("Save", "सहेजें"), color = CivicGreen)
                 }
             },
             dismissButton = {
@@ -103,14 +111,14 @@ internal fun ProfileDialogs(
                                     activeAction = null
                                 }
                             )
-                            Text(if (language == "Hindi") "हिन्दी" else "English", color = ForestGreen)
+                            Text(if (language == "Hindi") "हिन्दी" else "English", color = CivicGreen)
                         }
                     }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { activeAction = null }) {
-                    Text(t("Done", "हो गया"), color = ForestGreen)
+                    Text(t("Done", "हो गया"), color = CivicGreen)
                 }
             }
         )
@@ -163,10 +171,10 @@ internal fun ProfileDialogs(
                             } catch (_: SecurityException) {
                                 settingsError = true
                             }
-                        }) { Text(t("Open app settings", "ऐप सेटिंग्स खोलें"), color = ForestGreen) }
+                        }) { Text(t("Open app settings", "ऐप सेटिंग्स खोलें"), color = CivicGreen) }
                     } else {
                         TextButton(onClick = { activeAction = null }) {
-                            Text(t("Close", "बंद करें"), color = ForestGreen)
+                            Text(t("Close", "बंद करें"), color = CivicGreen)
                         }
                     }
                 },

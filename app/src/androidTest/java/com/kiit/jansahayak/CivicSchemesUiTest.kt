@@ -8,6 +8,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kiit.jansahayak.core.navigation.AppNavigation
 import com.kiit.jansahayak.data.model.Scheme
 import com.kiit.jansahayak.features.saved.SavedSchemesContent
+import com.kiit.jansahayak.features.profile.ProfileContent
+import com.kiit.jansahayak.features.profile.ProfileUiState
+import com.kiit.jansahayak.features.profile.ProfileAction
 import com.kiit.jansahayak.features.schemes.FullCatalogueHero
 import com.kiit.jansahayak.features.schemes.SchemeBrowseContent
 import com.kiit.jansahayak.features.schemes.SchemeDetailContent
@@ -147,5 +150,44 @@ class CivicSchemesUiTest {
         compose.onNodeWithText("Remove").performClick()
         compose.runOnIdle { assertEquals("pension", removed) }
         compose.onNodeWithTag("saved_card_pension").assertDoesNotExist()
+    }
+
+    @Test fun profileActionsRemainReachable() {
+        var edited = 0
+        var household = 0
+        var action: ProfileAction? = null
+        compose.setContent {
+            JanSahayakTheme {
+                ProfileContent(ProfileUiState(name = "Example", mobileNumber = "1234567890"),
+                    false, {}, { household++ }, { edited++ }, { action = it })
+            }
+        }
+        val list = compose.onNodeWithTag("profile_list")
+        list.performScrollToNode(hasText("Edit Profile"))
+        compose.onNodeWithText("Edit Profile").performClick()
+        compose.runOnIdle { assertEquals(1, edited) }
+        list.performScrollToNode(hasText("Household Details"))
+        compose.onNodeWithText("Household Details").performClick()
+        compose.runOnIdle { assertEquals(1, household) }
+        list.performScrollToNode(hasText("Privacy & Security"))
+        compose.onNodeWithText("Privacy & Security").performClick()
+        compose.runOnIdle { assertEquals(ProfileAction.PRIVACY, action) }
+    }
+
+    @Test fun profileOpensHouseholdWithEmptyNavigationArguments() {
+        compose.setContent { JanSahayakTheme { AppNavigation() } }
+        compose.onNodeWithText("Profile").performClick()
+        compose.waitUntil(timeoutMillis = 5000) {
+            compose.onAllNodesWithTag("profile_list").fetchSemanticsNodes().isNotEmpty()
+        }
+        val list = compose.onNodeWithTag("profile_list")
+        val mitra = compose.onNodeWithText("Ask Mitra").fetchSemanticsNode().boundsInRoot
+        assertTrue(list.fetchSemanticsNode().boundsInRoot.bottom > mitra.center.y)
+        list.performScrollToNode(hasText("Household Details"))
+        compose.onNodeWithText("Household Details").performClick()
+        compose.waitUntil(timeoutMillis = 5000) {
+            compose.onAllNodesWithTag("household_content").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Household Details").assertIsDisplayed()
     }
 }

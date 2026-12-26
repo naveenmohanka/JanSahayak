@@ -1,6 +1,7 @@
 package com.kiit.jansahayak.features.household
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -8,8 +9,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.kiit.jansahayak.ui.theme.*
 
-private val ForestGreen = Color(0xFF174B37)
+
 
 @Composable
 internal fun HouseholdDeleteDialog(
@@ -49,7 +52,11 @@ internal fun HouseholdField(label: String, value: String, enabled: Boolean,
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) },
         modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType)
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        shape = RoundedCornerShape(16.dp),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = CivicGreen,
+            unfocusedBorderColor = CivicLine, focusedContainerColor = Color.White,
+            unfocusedContainerColor = Color.White)
     )
 }
 
@@ -75,6 +82,6 @@ internal fun SaveFeedback(save: HouseholdSaveState, hindi: Boolean) {
             "Family member removed." -> "सदस्य हटा दिया गया।"
             else -> "जानकारी सहेजी गई।"
         }
-        Text(if (hindi) translated else it, color = ForestGreen)
+        Text(if (hindi) translated else it, color = CivicGreen)
     }
 }

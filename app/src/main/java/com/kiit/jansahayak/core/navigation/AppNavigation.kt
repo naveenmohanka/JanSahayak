@@ -58,7 +58,8 @@ fun AppNavigation() {
             .fillMaxSize()
             .background(if (currentRoute == null || currentRoute == Routes.HOME || currentRoute == Routes.SCHEMES ||
                 currentRoute == Routes.SCHEME_DETAIL || currentRoute == Routes.ELIGIBILITY ||
-                currentRoute == Routes.ELIGIBILITY_RESULTS || currentRoute == Routes.SAVED)
+                currentRoute == Routes.ELIGIBILITY_RESULTS || currentRoute == Routes.SAVED ||
+                currentRoute == Routes.PROFILE || currentRoute == Routes.HOUSEHOLD_PROFILE)
                 HomeCream else CivicPaper)
             // Immersive bars can disappear, but physical display cutouts still need safe space.
             .windowInsetsPadding(WindowInsets.displayCutout)
@@ -73,7 +74,8 @@ fun AppNavigation() {
                     if (currentRoute in Routes.mitraButtonRoutes &&
                         currentRoute != Routes.HOME && currentRoute != Routes.SCHEMES &&
                         currentRoute != Routes.SCHEME_DETAIL && currentRoute != Routes.ELIGIBILITY &&
-                        currentRoute != Routes.ELIGIBILITY_RESULTS && currentRoute != Routes.SAVED
+                        currentRoute != Routes.ELIGIBILITY_RESULTS && currentRoute != Routes.SAVED &&
+                        currentRoute != Routes.PROFILE
                     ) Modifier.padding(bottom = mitraReservedSpace)
                     else Modifier
                 )
@@ -151,9 +153,9 @@ fun AppNavigation() {
             composable(
                 route = Routes.HOUSEHOLD_PROFILE,
                 arguments = listOf(
-                    navArgument("name") { type = NavType.StringType },
-                    navArgument("location") { type = NavType.StringType },
-                    navArgument("members") { type = NavType.IntType }
+                    navArgument("name") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("location") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("members") { type = NavType.IntType; defaultValue = 0 }
                 )
             ) { entry ->
                 HouseholdProfileScreen(
