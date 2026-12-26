@@ -21,6 +21,8 @@ def lifecycle(window: ApplicationWindow | None, today: date | None = None) -> Ap
     if window.closes_on and window.closes_on < today:
         elapsed = (today - window.closes_on).days
         status = "RECENTLY_CLOSED" if elapsed <= GRACE_DAYS else "ARCHIVED"
+    elif window.blocked_on and window.verified_on <= window.blocked_on <= today:
+        status = "UNVERIFIED"
     elif (today - window.verified_on).days <= FRESHNESS_DAYS:
         if window.opens_on and window.opens_on > today:
             status = "UPCOMING"
