@@ -9,7 +9,7 @@ from typing import Any
 
 from app.services.eligibility_service import evaluate_scheme_eligibility
 from app.services.normalized_catalogue import _curated_record
-from app.services.scheme_catalogue import load_bundled_schemes
+from app.services.scheme_catalogue import load_bundled_schemes, load_schemes
 from app.engine.application_lifecycle import recommendable, india_today
 
 
@@ -19,8 +19,11 @@ def _category(scheme):
 
 def _active_schemes(category=None):
     today = india_today()
+    curated = load_bundled_schemes()
+    # Autonomous schemes have only manual eligibility evidence, never automatic MET.
+    autonomous = [scheme for scheme in load_schemes() if scheme.scheme_id.startswith("DISC-")]
     return [
-        scheme for scheme in load_bundled_schemes()
+        scheme for scheme in [*curated, *autonomous]
         if scheme.status.value == "active" and recommendable(scheme, today)
         and (not category or _category(scheme).casefold() == category.strip().casefold())
     ]
