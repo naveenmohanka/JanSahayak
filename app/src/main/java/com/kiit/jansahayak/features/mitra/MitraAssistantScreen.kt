@@ -30,6 +30,12 @@ internal fun MitraAssistantScreen(
         mutableStateOf(if (selectedLanguage.equals("Hindi", true) || selectedLanguage in setOf("हिंदी", "हिन्दी")) "Hindi" else "English")
     }
     val hi = language == "Hindi"
+    var workspace by rememberSaveable { mutableStateOf(false) }
+    if (workspace) {
+        com.kiit.jansahayak.features.mitra.workspace.MitraWorkspace(
+            hi, state.messages.map { it.role + ": " + it.content }, onClose = { workspace = false })
+        return
+    }
     val voice = rememberAssistantVoice(vm, state, hi)
     val list = rememberLazyListState()
     val hasResults = !state.results.isNullOrEmpty()
@@ -45,6 +51,9 @@ internal fun MitraAssistantScreen(
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).imePadding()) {
         MitraHeader(language, { if (language != it) { voice.disable(); language = it } }, onBack)
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = { voice.disable(); workspace = true }, enabled = !state.busy) {
+                Text(if (hi) "परिवार योजना" else "Family planner", color = CivicGreen)
+            }
             TextButton(onClick = { onSchemeChat(null) }, enabled = !state.busy) {
                 Text(if (hi) "योजना के बारे में पूछें" else "Ask about a scheme", color = CivicGreen)
             }

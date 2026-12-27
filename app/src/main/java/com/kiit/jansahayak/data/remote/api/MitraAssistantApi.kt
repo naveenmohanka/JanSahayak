@@ -8,6 +8,9 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 
 interface MitraAssistantApi {
+    @POST("mitra/workspace")
+    suspend fun workspace(@Body request: com.kiit.jansahayak.features.mitra.workspace.WorkspaceRequest):
+        com.kiit.jansahayak.features.mitra.workspace.WorkspaceResponse
     @POST("mitra/guide")
     suspend fun guide(@Body request: GuideRequest): GuideAnswer
 
