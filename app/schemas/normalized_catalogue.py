@@ -51,7 +51,7 @@ class NormalizedSchemePage(BaseModel):
     limit: int
     offset: int
     items: list[NormalizedSchemeResponse]
-    search_mode: Optional[Literal["ai_intent", "local_relevance"]] = None
+    search_mode: Optional[Literal["ai_intent", "local_relevance", "hybrid", "hybrid_reranked"]] = None
     search_truncated: bool = False
 
 

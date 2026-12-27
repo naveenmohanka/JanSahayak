@@ -141,7 +141,26 @@ def _geography(scheme, state, district):
     return "MATCHED", []
 
 
-def recommend_schemes(profile: dict[str, Any], state=None, district=None, category=None):
+ROLE_HINTS = {
+    "farmer": ("agriculture", "farmer", "farmers", "kisan"),
+    "student": ("education", "student", "scholarship"),
+    "vendor": ("street vendor", "street vendors", "svanidhi"),
+    "artisan": ("artisan", "artisans", "craftspeople", "vishwakarma"),
+    "worker": ("labour", "worker", "workers", "employment"),
+    "entrepreneur": ("enterprise", "entrepreneur", "business", "self employment"),
+}
+
+
+def _role_bonus(record, occupation):
+    from app.services.smart_search import tokens
+    if occupation not in ROLE_HINTS:
+        return 0
+    words = tokens(" ".join([record.category or "", record.canonical_name, record.description or ""]))
+    return int(any(tokens(term) <= words for term in ROLE_HINTS[occupation]))
+
+
+def recommend_schemes(profile: dict[str, Any], state=None, district=None, category=None,
+                      query=None, occupation=None):
     """Rank evaluated matches first; unknown never becomes eligibility."""
     state = (state or "").strip()
     district = (district or "").strip()
@@ -177,9 +196,28 @@ def recommend_schemes(profile: dict[str, Any], state=None, district=None, catego
             "explanation": explanation,
             "eligibility": evaluation,
         })
+    search = {}
+    positions = {}
+    if query and query.strip():
+        from app.services.smart_search import rank_records, MAX_RECORDS
+        ranked, mode = rank_records(query, [row["scheme"] for row in items[:MAX_RECORDS]])
+        positions = {r.canonical_id: i for i, r in enumerate(ranked)}
+        search = {"search_mode": mode, "search_truncated": len(items) > MAX_RECORDS}
+        items = [row for row in items if row["scheme"].canonical_id in positions]
+
+    def preference(row):
+        record = row["scheme"]
+        position = positions.get(record.canonical_id, 0)
+        if positions:
+            from app.services.smart_search import direct_name
+            if direct_name(query, record):
+                return -100
+        return position - 2 * _role_bonus(record, occupation)
+
     order = {"ELIGIBLE": 0, "UNKNOWN": 1, "NO_RULES": 2, "NOT_ELIGIBLE": 3}
     items.sort(key=lambda row: (
         order[row["outcome"]],
+        preference(row),
         len(row["missing_information"]) if row["outcome"] == "UNKNOWN" else 0,
         row["scheme"].canonical_name.casefold(),
         row["scheme"].canonical_id,
@@ -187,6 +225,7 @@ def recommend_schemes(profile: dict[str, Any], state=None, district=None, catego
     counts = Counter(row["outcome"] for row in items)
     return {
         "scope": "curated_active",
+        **search,
         "considered": len(schemes),
         "outside_location": outside,
         "counts": {key: counts[key] for key in order},
