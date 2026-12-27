@@ -1,0 +1,569 @@
+{
+  "schema_version": 1,
+  "dataset": "https://huggingface.co/datasets/smartduketech/indian-government-schemes-2025",
+  "revision": "a1bbf7b20778f4e82ed35e09b187bf4fd86a1a29",
+  "sha256": "31605736a693fb638cbb722d8a36f95ee46ddd13ce7ecc970a401ee4c3fd739e",
+  "attribution": "SmartDuke Technologies, Indian Government Schemes 2025, CC BY 4.0 (declared); names and links only",
+  "items": [
+    {
+      "slug": "akckvy",
+      "name": "Aaloo Ke Kufri Chipsona-1 Prabhed Ke Kshetra Vistaar Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/akckvy"
+    },
+    {
+      "slug": "amapbbocwwb",
+      "name": "Annual Medical Assistance Scheme (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/amapbbocwwb"
+    },
+    {
+      "slug": "amptmsy",
+      "name": "Alpsankhyak Muslim Parityaqta/Talaqshuda Mahila Sahayata Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/amptmsy"
+    },
+    {
+      "slug": "apvkc",
+      "name": "Anya Pichhda Varg Kalyan Chhatravaas ",
+      "url": "https://www.myscheme.gov.in/schemes/apvkc"
+    },
+    {
+      "slug": "avpay",
+      "name": "Antarjatiye Vivah Protsahan Anudan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/avpay"
+    },
+    {
+      "slug": "bcebcgrhs",
+      "name": "BC & EBC Girls Residential +2 High School",
+      "url": "https://www.myscheme.gov.in/schemes/bcebcgrhs"
+    },
+    {
+      "slug": "bdps",
+      "name": "Bihar Disability Pension Scheme",
+      "url": "https://www.myscheme.gov.in/schemes/bdps"
+    },
+    {
+      "slug": "bdy",
+      "name": "Bhraman - Darshan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/bdy"
+    },
+    {
+      "slug": "bmky",
+      "name": "Beej Masaale Ki Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/bmky"
+    },
+    {
+      "slug": "brfsy",
+      "name": "Bihar Rajya Fasal Sahayata Yojna",
+      "url": "https://www.myscheme.gov.in/schemes/brfsy"
+    },
+    {
+      "slug": "bsaavy",
+      "name": "Bihar State Alpsankhyak Awasiya Vidyalaya Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/bsaavy"
+    },
+    {
+      "slug": "bsaidspky",
+      "name": "Bihar Shatabdi AIDS Pirit Kalyan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/bsaidspky"
+    },
+    {
+      "slug": "bsakad",
+      "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Accidental Death",
+      "url": "https://www.myscheme.gov.in/schemes/bsakad"
+    },
+    {
+      "slug": "bsakai",
+      "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Accidental Injuries",
+      "url": "https://www.myscheme.gov.in/schemes/bsakai"
+    },
+    {
+      "slug": "bsakmaid",
+      "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Medical Assistance for Incurable Diseases",
+      "url": "https://www.myscheme.gov.in/schemes/bsakmaid"
+    },
+    {
+      "slug": "bsaknd",
+      "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Natural Death",
+      "url": "https://www.myscheme.gov.in/schemes/bsaknd"
+    },
+    {
+      "slug": "bsakppd",
+      "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Permanent Partial Disability",
+      "url": "https://www.myscheme.gov.in/schemes/bsakppd"
+    },
+    {
+      "slug": "bsaktpd",
+      "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Total Permanent Disability",
+      "url": "https://www.myscheme.gov.in/schemes/bsaktpd"
+    },
+    {
+      "slug": "bsccs",
+      "name": "Bihar Student Credit Card Scheme",
+      "url": "https://www.myscheme.gov.in/schemes/bsccs"
+    },
+    {
+      "slug": "bsjis",
+      "name": "Bihar State Journalist Insurance Scheme",
+      "url": "https://www.myscheme.gov.in/schemes/bsjis"
+    },
+    {
+      "slug": "bslws",
+      "name": "Bihar Shatabdi Leper Welfare Scheme",
+      "url": "https://www.myscheme.gov.in/schemes/bslws"
+    },
+    {
+      "slug": "bsmssy",
+      "name": "Bihar State Madarsa Strengthening Scheme",
+      "url": "https://www.myscheme.gov.in/schemes/bsmssy"
+    },
+    {
+      "slug": "bsp",
+      "name": "Bihar Startup Policy",
+      "url": "https://www.myscheme.gov.in/schemes/bsp"
+    },
+    {
+      "slug": "cmbccay",
+      "name": "Chief Minister BC & EBC Chhatravas Anudan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/cmbccay"
+    },
+    {
+      "slug": "cmbky",
+      "name": "Cluster Mei Bagwani Ki Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/cmbky"
+    },
+    {
+      "slug": "cmbkyii",
+      "name": "Cluster Mei Bagwani Ki Yojana-II",
+      "url": "https://www.myscheme.gov.in/schemes/cmbkyii"
+    },
+    {
+      "slug": "cmdes",
+      "name": "Chief Minister Divyangjan Empowerment Scheme (Sambal)",
+      "url": "https://www.myscheme.gov.in/schemes/cmdes"
+    },
+    {
+      "slug": "cmfbs",
+      "name": "Chief Minister Family Benefit Scheme ",
+      "url": "https://www.myscheme.gov.in/schemes/cmfbs"
+    },
+    {
+      "slug": "cmkuy",
+      "name": "Chief Minister Kanya Utthan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/cmkuy"
+    },
+    {
+      "slug": "cmnsy",
+      "name": "Chief Minister Nari Shakti Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/cmnsy"
+    },
+    {
+      "slug": "cpsbocwwb",
+      "name": "Cash Prizes Scheme (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/cpsbocwwb"
+    },
+    {
+      "slug": "cvyb",
+      "name": "Chai Vikas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/cvyb"
+    },
+    {
+      "slug": "dasbbocwwb",
+      "name": "Death Assistance Scheme (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/dasbbocwwb"
+    },
+    {
+      "slug": "dpbbocwwb",
+      "name": "Disability Pension (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/dpbbocwwb"
+    },
+    {
+      "slug": "fafcbbocwwb",
+      "name": "Financial Assistance for Cremation (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/fafcbbocwwb"
+    },
+    {
+      "slug": "fambbocwwb",
+      "name": "Financial Assistance for Marriage (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/fambbocwwb"
+    },
+    {
+      "slug": "fasbbocwwb",
+      "name": "Financial Assistance for Studies (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/fasbbocwwb"
+    },
+    {
+      "slug": "fpbbocwwb",
+      "name": "Family Pension (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/fpbbocwwb"
+    },
+    {
+      "slug": "fvy",
+      "name": "Phool Vikash Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/fvy"
+    },
+    {
+      "slug": "gpbbbocwwb",
+      "name": "Grant for Purchase of Bicycle (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/gpbbbocwwb"
+    },
+    {
+      "slug": "gptbbocwwb",
+      "name": "Grant for Purchase of Tools (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/gptbbocwwb"
+    },
+    {
+      "slug": "grhbbocwwb",
+      "name": "Grant for the Repair of House (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/grhbbocwwb"
+    },
+    {
+      "slug": "igndpsb",
+      "name": "Indira Gandhi National Disability Pension Scheme- Bihar",
+      "url": "https://www.myscheme.gov.in/schemes/igndpsb"
+    },
+    {
+      "slug": "ignoapsb",
+      "name": "Indira Gandhi National Old Age Pension Scheme- Bihar",
+      "url": "https://www.myscheme.gov.in/schemes/ignoapsb"
+    },
+    {
+      "slug": "ignwpsb",
+      "name": "Indira Gandhi National Widow Pension Scheme- Bihar",
+      "url": "https://www.myscheme.gov.in/schemes/ignwpsb"
+    },
+    {
+      "slug": "jnktkhs",
+      "name": "Jan-Nayak Karpoori Thakur Kalyan Hostel Scheme",
+      "url": "https://www.myscheme.gov.in/schemes/jnktkhs"
+    },
+    {
+      "slug": "jnpedak",
+      "name": "Jan Nayak Pustakalaya evam Digital Adhyan Kendra ",
+      "url": "https://www.myscheme.gov.in/schemes/jnpedak"
+    },
+    {
+      "slug": "kaay",
+      "name": "Kabir Anthyesthi Anudan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/kaay"
+    },
+    {
+      "slug": "kiay",
+      "name": "Krishi Input Anudan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/kiay"
+    },
+    {
+      "slug": "kjmpampky",
+      "name": "Khule Jalsroto Mei Pen Aadharit Matsya Paalan ki Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/kjmpampky"
+    },
+    {
+      "slug": "lbsspy",
+      "name": "Lakshmi Bai Samajik Suraksha Pension Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/lbsspy"
+    },
+    {
+      "slug": "majajuy",
+      "name": "Mukhyamantri Anusuchit Jati / Anusuchit Janjati Udyami Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/majajuy"
+    },
+    {
+      "slug": "majeajcay",
+      "name": "Mukhyamantri Anusuchit Jati Evam Anusuchit Janjati Chhatrawas Anudan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/majeajcay"
+    },
+    {
+      "slug": "mapvmy",
+      "name": "Mukhyamantri Atyant Pichhda Varg Medhavriti Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mapvmy"
+    },
+    {
+      "slug": "mapvuy",
+      "name": "Mukhyamantri Ati Pichhada Varg Udyami Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mapvuy"
+    },
+    {
+      "slug": "marry",
+      "name": "Mukhyamantri Alpsankhyak Rozgar Rinn Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/marry"
+    },
+    {
+      "slug": "mauyb",
+      "name": "Mukhyamantri Alpasankhyak Udyami Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mauyb"
+    },
+    {
+      "slug": "mbcyb",
+      "name": "Mukhyamantri Balika Cycle Yojna",
+      "url": "https://www.myscheme.gov.in/schemes/mbcyb"
+    },
+    {
+      "slug": "mbpyip",
+      "name": "Mukhyamantri Balika Protsahan Yojana (Intermediate Pass)",
+      "url": "https://www.myscheme.gov.in/schemes/mbpyip"
+    },
+    {
+      "slug": "mbpym",
+      "name": "Mukhyamantri Balika Protsahan Yojana (Matriculation)",
+      "url": "https://www.myscheme.gov.in/schemes/mbpym"
+    },
+    {
+      "slug": "mbsbbocwwb",
+      "name": "Maternity Benefits Scheme (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/mbsbbocwwb"
+    },
+    {
+      "slug": "mbspy",
+      "name": "Mukhyamantri Balika (Snatak) Protsahan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mbspy"
+    },
+    {
+      "slug": "mbyavy",
+      "name": "Mukhyamantri Bagwani Mission: Aam Vikas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mbyavy"
+    },
+    {
+      "slug": "mbyavyb",
+      "name": "Mukhyamantri Bagwani Mission: Anjeer Vikas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mbyavyb"
+    },
+    {
+      "slug": "mbyb",
+      "name": "Makhana Beej Vitaran",
+      "url": "https://www.myscheme.gov.in/schemes/mbyb"
+    },
+    {
+      "slug": "mbydfvy",
+      "name": "Mukhyamantri Bagwani Mission: Dragon Fruit Vikas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mbydfvy"
+    },
+    {
+      "slug": "mbykvy",
+      "name": "Mukhyamantri Bagwani Mission: Kela Vikas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mbykvy"
+    },
+    {
+      "slug": "mbypvy",
+      "name": "Mukhyamantri Bagwani Mission: Papita Vikas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mbypvy"
+    },
+    {
+      "slug": "mbysvy",
+      "name": "Mukhyamantri Bagwani Mission: Strawberry Vikas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mbysvy"
+    },
+    {
+      "slug": "mdscy",
+      "name": "Mukhyamantri Divyangjan Sashaktikaran Chhatra Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mdscy"
+    },
+    {
+      "slug": "mdvpay",
+      "name": "Mukhyamantri Divyangjan Vivah Protsahan Anudan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mdvpay"
+    },
+    {
+      "slug": "mgawb",
+      "name": "Mukhyamantri Gramin Awas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mgawb"
+    },
+    {
+      "slug": "mgpny",
+      "name": "Mukhyamantri Gramin Peyjal Nishchay Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mgpny"
+    },
+    {
+      "slug": "mgpy",
+      "name": "Mukhyamantri Gram Parivahan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mgpy"
+    },
+    {
+      "slug": "mksybb",
+      "name": "Mukhyamantri Kanya Suraksha Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mksybb"
+    },
+    {
+      "slug": "mksybs",
+      "name": "Mukhyamantri Kishori Swasthya Yojna",
+      "url": "https://www.myscheme.gov.in/schemes/mksybs"
+    },
+    {
+      "slug": "mkvb",
+      "name": "Mushroom Kit Vitaran",
+      "url": "https://www.myscheme.gov.in/schemes/mkvb"
+    },
+    {
+      "slug": "mkvy",
+      "name": "Mukhyamantri Kanya Vivah Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mkvy"
+    },
+    {
+      "slug": "mmacy",
+      "name": "Mukhyamantri Alpsankhyak Chhatravas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmacy"
+    },
+    {
+      "slug": "mmajeajcspy",
+      "name": "Mukhyamantri Anusuchit Jati Ewam Anusuchit Janjati Civil Sewa Protsahan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmajeajcspy"
+    },
+    {
+      "slug": "mmapvcspy",
+      "name": "Chief Minister EBC Civil Seva Protsahan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmapvcspy"
+    },
+    {
+      "slug": "mmbpybb",
+      "name": "Mukhya Mantri Balika Poshak Yojna",
+      "url": "https://www.myscheme.gov.in/schemes/mmbpybb"
+    },
+    {
+      "slug": "mmppy",
+      "name": "Mukhyamantri Prakhand Parivahan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmppy"
+    },
+    {
+      "slug": "mmpveapvkvpy",
+      "name": "Mukhyamantri Pichhda Varg Evam Ati Pichhda Varg Kaushal Vikas Prashikshan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmpveapvkvpy"
+    },
+    {
+      "slug": "mmscvy",
+      "name": "Mukhyamantri Samekit Chaur Vikas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmscvy"
+    },
+    {
+      "slug": "mmssy",
+      "name": "Mukhyamantri Shramshakti Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmssy"
+    },
+    {
+      "slug": "mmuyb",
+      "name": "Mukhyamantri Mahila Udyami Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmuyb"
+    },
+    {
+      "slug": "mmvpy",
+      "name": "Mukhyamantri Vidyarthi Protsahan Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmvpy"
+    },
+    {
+      "slug": "mmvsksy",
+      "name": "Mukhyamantri Vas Sthal Kray Sahayata Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mmvsksy"
+    },
+    {
+      "slug": "mnny",
+      "name": "Mukhyamantri Nijee Nalkup Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mnny"
+    },
+    {
+      "slug": "mnssby",
+      "name": "Mukhyamantri Nischay Swayam Sahayata Bhatta Yojna",
+      "url": "https://www.myscheme.gov.in/schemes/mnssby"
+    },
+    {
+      "slug": "mvpmeuy",
+      "name": "Mukhyamantri Vyavsayik Pathyakram Margdarshan Evam Utpreran Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mvpmeuy"
+    },
+    {
+      "slug": "mvpy-bihar",
+      "name": "Mukhyamantri Vridhjan Pension Yojna",
+      "url": "https://www.myscheme.gov.in/schemes/mvpy-bihar"
+    },
+    {
+      "slug": "mvyb",
+      "name": "Makhana Vikas Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/mvyb"
+    },
+    {
+      "slug": "myuyb",
+      "name": "Mukhyamantri Yuva Udyami Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/myuyb"
+    },
+    {
+      "slug": "nfbsb",
+      "name": "National Family Benefit Scheme- Bihar",
+      "url": "https://www.myscheme.gov.in/schemes/nfbsb"
+    },
+    {
+      "slug": "npvy",
+      "name": "Nariwal Paudha Vitaran Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/npvy"
+    },
+    {
+      "slug": "ntkjky",
+      "name": "Niji Talabon Ka Jirnoddhar Ki Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/ntkjky"
+    },
+    {
+      "slug": "oah",
+      "name": "Old Age Home (Sahara)",
+      "url": "https://www.myscheme.gov.in/schemes/oah"
+    },
+    {
+      "slug": "pbsbbocwwb",
+      "name": "Paternity Benefit Scheme (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/pbsbbocwwb"
+    },
+    {
+      "slug": "pby",
+      "name": "Pashu Bima Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/pby"
+    },
+    {
+      "slug": "pktnampy",
+      "name": "Pathari Kshetr Talab Nirman Aadharit Matsya Paalan ki Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/pktnampy"
+    },
+    {
+      "slug": "pmssb",
+      "name": "Post-Matric Scholarship Scheme-Bihar",
+      "url": "https://www.myscheme.gov.in/schemes/pmssb"
+    },
+    {
+      "slug": "pmsscstb",
+      "name": "Post-Matric Scholarship for Scheduled Castes (SC) and Scheduled Tribes (ST) Students-Bihar",
+      "url": "https://www.myscheme.gov.in/schemes/pmsscstb"
+    },
+    {
+      "slug": "pppk",
+      "name": "Prak Pariksha Prashikshan Kendra",
+      "url": "https://www.myscheme.gov.in/schemes/pppk"
+    },
+    {
+      "slug": "psbbocwwb",
+      "name": "Pension Scheme (BBOCWWB)",
+      "url": "https://www.myscheme.gov.in/schemes/psbbocwwb"
+    },
+    {
+      "slug": "pybihar",
+      "name": "Parwarish Yojana",
+      "url": "https://www.myscheme.gov.in/schemes/pybihar"
+    },
+    {
+      "slug": "sagb",
+      "name": "Scheme for Adolescent Girls- Bihar",
+      "url": "https://www.myscheme.gov.in/schemes/sagb"
+    },
+    {
+      "slug": "sbvcydpsc",
+      "name": "Samekit Baal Vikas Chhtra Yojana: Dress for Pre-school Children",
+      "url": "https://www.myscheme.gov.in/schemes/sbvcydpsc"
+    },
+    {
+      "slug": "sjy",
+      "name": "Satat Jeevikoparjan Yojana (SJY)",
+      "url": "https://www.myscheme.gov.in/schemes/sjy"
+    },
+    {
+      "slug": "snpb",
+      "name": "Supplementary Nutrition Programme- Bihar",
+      "url": "https://www.myscheme.gov.in/schemes/snpb"
+    },
+    {
+      "slug": "tmvsy-ajjap",
+      "name": "Talab Matsyiki Vishesh Sahayata Yojana (Anusuchit Jaati/Janajati/Ati Pichhada)",
+      "url": "https://www.myscheme.gov.in/schemes/tmvsy-ajjap"
+    }
+  ]
+}
