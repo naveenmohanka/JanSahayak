@@ -3,6 +3,7 @@ from typing import Any, Optional, Literal
 
 from fastapi import APIRouter, Body, HTTPException, Query
 from pydantic import BaseModel, Field
+from app.services.bihar_discovery import BiharDiscoveryPage, page as bihar_discovery_page
 from app.services.profile_recommendations import recommendation_fields, recommend_schemes
 
 from app.schemas.normalized_catalogue import (
@@ -69,6 +70,18 @@ def normalized_recommendations(request: RecommendationRequest):
     return recommend_schemes(
         request.profile, request.state, request.district, request.category, request.q, request.occupation
     )
+
+
+@router.get("/bihar-discovery", response_model=BiharDiscoveryPage)
+def bihar_discovery(
+    limit: int = Query(default=30, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=1_000_000),
+):
+    """Discovery leads with official links; inclusion does not confirm eligibility."""
+    try:
+        return bihar_discovery_page(limit, offset)
+    except RuntimeError:
+        raise HTTPException(status_code=503, detail="Catalogue unavailable") from None
 
 
 @router.get("/{canonical_id}", response_model=NormalizedSchemeResponse)
