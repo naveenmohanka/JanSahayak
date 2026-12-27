@@ -5,6 +5,7 @@ from datetime import timedelta
 from app.engine.application_lifecycle import lifecycle, india_today, GRACE_DAYS
 from typing import Optional
 
+from app.services.reviewed_documents import hydrate_documents
 from app.schemas.normalized_catalogue import NormalizedSchemeResponse
 from app.services.scheme_catalogue import load_bundled_schemes
 from app.services.reviewed_eligibility import hydrate_normalized_records
@@ -29,6 +30,7 @@ def _curated_record(scheme):
         eligibility_conditions=[item.model_dump(mode="json") for item in scheme.eligibility_criteria],
         eligibility_rule_groups=[item.model_dump(mode="json") for item in scheme.eligibility_rule_groups],
         required_documents=scheme.required_documents,
+        required_document_details=[d.model_dump(mode="json") for d in scheme.required_document_details],
         application_steps=[
             *[item.model_dump(mode="json") for item in scheme.online_application_steps],
             *[item.model_dump(mode="json") for item in scheme.offline_application_steps],
@@ -162,7 +164,7 @@ def _database_page(limit, offset, search, category, state, district, government_
         hydrated = hydrate_normalized_records(
             [NormalizedSchemeResponse.model_validate(row[0]) for row in rows], bundled
         )
-        return total, [_with_lifecycle(row, today, windows.get(row.canonical_id)) for row in hydrated]
+        return total, [_with_lifecycle(hydrate_documents(row, bundled), today, windows.get(row.canonical_id)) for row in hydrated]
     except (ImportError, OSError, ValueError) as exc:
         logging.getLogger("uvicorn.error").warning(
             "Normalized catalogue database unavailable (%s); using curated fallback.",
@@ -229,7 +231,7 @@ def get_normalized_scheme(canonical_id):
                 bundled = load_bundled_schemes()
                 record = hydrate_normalized_records([NormalizedSchemeResponse.model_validate(row[0])], bundled)[0]
                 window = next((getattr(s, "application_window", None) for s in bundled if s.scheme_id == canonical_id), None)
-                return _with_lifecycle(record, curated_window=window)
+                return _with_lifecycle(hydrate_documents(record, bundled), curated_window=window)
             return None
         except (ImportError, OSError, ValueError) as exc:
             logging.getLogger("uvicorn.error").warning(

@@ -34,6 +34,7 @@ class NormalizedSchemeResponse(BaseModel):
     eligibility_conditions: list[dict[str, Any]] = Field(default_factory=list)
     eligibility_rule_groups: list[dict[str, Any]] = Field(default_factory=list)
     required_documents: list[str] = Field(default_factory=list)
+    required_document_details: list[dict[str, Any]] = Field(default_factory=list)
     application_steps: list[Any] = Field(default_factory=list)
     official_information_url: Optional[HttpUrl] = None
     official_application_url: Optional[HttpUrl] = None
