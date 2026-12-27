@@ -5,6 +5,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 from app.schemas.scheme import Scheme
+from app.services.reviewed_documents import apply_documents
 from app.services.autonomous_scheme_projection import load_autonomous_schemes
 from app.services.reviewed_eligibility import apply_reviewed_packs
 from app.services.reviewed_application_windows import apply_reviewed_windows, load_reviewed_windows, database_reviewed_windows
@@ -41,7 +42,7 @@ def load_schemes():
                 "Catalogue source=postgresql records=%d active=%d",
                 len(schemes), sum(s.status.value == "active" for s in schemes),
             )
-            return schemes
+            return apply_documents(schemes)
         except (ImportError, SchemeCatalogueError, ValueError, OSError):
             logging.warning("Database catalogue unavailable or invalid. Using bundled data.")
         except psycopg.Error as exc:
@@ -64,7 +65,7 @@ def load_bundled_schemes():
     except OSError as exc:
         raise SchemeCatalogueError(f"Unable to read catalogue: {exc}") from exc
 
-    return apply_reviewed_windows(apply_reviewed_packs(validate_schemes(scheme_data)))
+    return apply_documents(apply_reviewed_windows(apply_reviewed_packs(validate_schemes(scheme_data))))
 
 
 def validate_schemes(scheme_data):
