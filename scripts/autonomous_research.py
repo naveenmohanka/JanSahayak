@@ -123,14 +123,14 @@ def html_document(html, final, candidate_name=""):
     return text, heading, links
 
 
-def research(url, candidate_name=""):
-    if not _trusted_https(url) or not robots_allowed(url):
+def research(url, candidate_name="", allowed_url=None):
+    if (allowed_url and not allowed_url(url)) or not _trusted_https(url) or not robots_allowed(url):
         raise PermissionError("Source not allowed")
     host = urlsplit(url).hostname
     _throttle(host)
     req = Request(url, headers={"User-Agent": USER_AGENT,
                                 "Accept": "text/html,application/pdf"})
-    with _open_official(req, timeout=15, enforce_robots=True) as response:
+    with _open_official(req, timeout=15, enforce_robots=True, **({"allowed_url": allowed_url} if allowed_url else {})) as response:
         final = response.geturl()
         if not _trusted_https(final) or urlsplit(final).hostname != host:
             raise ValueError("Unexpected source redirect")
