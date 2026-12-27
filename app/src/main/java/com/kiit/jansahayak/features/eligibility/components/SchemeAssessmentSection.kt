@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import com.kiit.jansahayak.data.model.officialSchemeUrl
+import com.kiit.jansahayak.features.schemes.OfficialSchemeInformationLink
 import com.kiit.jansahayak.data.model.ApplicationStep
 import com.kiit.jansahayak.data.model.Scheme
 import com.kiit.jansahayak.data.model.SchemeCondition
@@ -191,7 +193,11 @@ internal fun SchemeSourcesContent(scheme: Scheme, isHindi: Boolean, showTitle: B
         }
     }
     Text("Last verified: ${scheme.lastVerified ?: "Not available"}")
-    OfficialLink(scheme.officialUrl, t("Official scheme information", "योजना की आधिकारिक जानकारी"))
+    val official = officialSchemeUrl(scheme.officialUrl, details?.sourceReferences.orEmpty()
+        .map { "official_information" to it.url })
+    if (official != null) OfficialSchemeInformationLink(official, isHindi)
+    else Text(t("Official scheme link unavailable.", "आधिकारिक योजना लिंक उपलब्ध नहीं है।"),
+        style = MaterialTheme.typography.bodySmall)
     Text(scheme.finalGovernmentDecision.ifBlank {
         t("Final approval is determined by the concerned government authority, not by JanSahayak.", "अंतिम मंज़ूरी संबंधित सरकारी प्राधिकरण तय करता है, जनसहायक नहीं।")
     }, style = MaterialTheme.typography.bodySmall)
