@@ -51,6 +51,8 @@ def list_normalized_schemes(
 
 
 class RecommendationRequest(BaseModel):
+    q: Optional[str] = Field(default=None, max_length=200)
+    occupation: Optional[Literal["farmer", "student", "vendor", "artisan", "worker", "entrepreneur"]] = None
     state: Optional[str] = Field(default=None, max_length=100)
     district: Optional[str] = Field(default=None, max_length=100)
     category: Optional[str] = Field(default=None, max_length=80)
@@ -65,7 +67,7 @@ def normalized_recommendation_fields():
 @router.post("/recommendations")
 def normalized_recommendations(request: RecommendationRequest):
     return recommend_schemes(
-        request.profile, request.state, request.district, request.category
+        request.profile, request.state, request.district, request.category, request.q, request.occupation
     )
 
 

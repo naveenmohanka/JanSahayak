@@ -1,7 +1,11 @@
 """AI intent expansion and deterministic ranking over source-checked records.
 The model never creates scheme IDs, facts, or eligibility decisions.
 """
+import math
+import re
 import hashlib
+from functools import lru_cache
+from app.services import search_vectors
 import json
 import logging
 import os
@@ -15,26 +19,34 @@ from google.genai import types
 
 from app.services.normalized_catalogue import search_normalized_schemes
 
-STOP = set("a an the to for of in is are i me my want need help scheme schemes government benefit benefits how can get please and or with support yojana yojna mujhe chahiye ke ki ka ko hai mein se aur liye kya मुझे चाहिए के की का को है में से और लिए क्या योजना योजनाएं सरकारी".split())
+STOP = set("a an the on at through in from us do how can you your by this that would could my am cannot not afford mera meri mere karna kaise mujhe nahi hain ho hai koi krna ke aur पर मैं है हैं हो को कैसे to for of in is are i me my want need help scheme schemes government benefit benefits how can get please and or with support yojana yojna mujhe chahiye ke ki ka ko hai mein se aur liye kya मुझे चाहिए के की का को है में से और लिए क्या योजना योजनाएं सरकारी".split())
 # Language bridge for common public-service topics, also used when AI is offline.
 CONCEPTS = (
-    ("scholarship", "education", "student", "college", "school", "padhai", "chatravriti", "छात्रवृत्ति", "पढ़ाई", "शिक्षा"),
-    ("farmer", "agriculture", "crop", "farming", "kisan", "kheti", "fasal", "किसान", "खेती", "फसल", "कृषि"),
-    ("housing", "house", "home", "awas", "ghar", "आवास", "घर", "मकान"),
-    ("health", "hospital", "medical", "treatment", "ilaj", "swasthya", "इलाज", "अस्पताल", "स्वास्थ्य"),
-    ("pension", "elderly", "senior citizen", "old age", "vridha", "बुजुर्ग", "वृद्ध", "पेंशन"),
+    ("scholarship", "education", "student", "college", "school", "padhai", "chatravriti", "school fees", "tuition", "पढाई", "फीस", "scholarships", "students", "छात्रवृत्ति", "पढ़ाई", "शिक्षा"),
+    ("farmer", "agriculture", "crop", "farming", "kisan", "farms", "farmers", "crops", "फसलों", "किसानों", "kisaan", "kheti", "fasal", "किसान", "खेती", "फसल", "कृषि"),
+    ("housing", "house", "home", "awas", "ghar", "makaan", "makan", "आवासीय", "awaas", "homeless", "shelter", "आवास", "घर", "मकान"),
+    ("health", "hospital", "medical", "treatment", "ilaj", "ilaaj", "hospitalization", "दवाई", "अस्पतालों", "swasthya", "इलाज", "अस्पताल", "स्वास्थ्य"),
+    ("pension", "elderly", "senior citizen", "old age", "vridha", "retirement", "vriddhjan", "budhapa", "बुढ़ापा", "वृद्धावस्था", "बुजुर्ग", "वृद्ध", "पेंशन"),
     ("widow", "vidhwa", "विधवा"),
     ("disability", "disabled", "divyang", "दिव्यांग", "विकलांग"),
     ("employment", "job", "work", "rojgar", "naukri", "रोजगार", "नौकरी"),
-    ("business", "enterprise", "entrepreneur", "self employment", "udyam", "vyapar", "व्यापार", "उद्यम"),
+    ("business", "enterprise", "enterprises", "microenterprise", "mudra", "entrepreneur", "self employment", "udyam", "vyapar", "dukan", "shop", "startup", "karobar", "दुकान", "व्यवसाय", "व्यापार", "उद्यम"),
     ("women", "woman", "mahila", "महिला", "स्त्री"),
     ("maternity", "pregnancy", "pregnant", "garbh", "गर्भवती", "मातृत्व"),
     ("food", "ration", "grain", "anaj", "राशन", "अनाज"),
-    ("electricity", "solar", "bijli", "बिजली", "सौर"),
-    ("loan", "credit", "rin", "ऋण", "लोन"),
+    ("electricity", "solar", "bijli", "बिजली", "सौर", "सोलर", "rooftop solar"),
+    ("loan", "credit", "rin", "karz", "karja", "कर्ज", "ऋण", "लोन"),
     ("insurance", "bima", "बीमा"),
     ("water", "irrigation", "sinchai", "पानी", "सिंचाई"),
-    ("construction worker", "labour", "labor", "mazdoor", "मजदूर", "श्रमिक"),
+    ("construction worker", "labour", "labor", "mazdoor", "मजदूर", "श्रमिक", "worker", "workers"),
+    ("skill", "skills", "training", "kaushal", "प्रशिक्षण", "कौशल", "hunar"),
+    ("artisan", "artisans", "craftspeople", "karigar", "कारीगर", "शिल्पकार"),
+    ("street vendor", "street vendors", "thela", "selling cart", "sell cart", "vendor cart", "ठेला", "रेहड़ी", "rehri"),
+    ("lpg", "cooking gas", "gas cylinder", "rasoi", "गैस", "चूल्हा", "सिलेंडर"),
+    ("childbirth", "delivery", "institutional births", "प्रसव", "प्रसूति"),
+    ("crop loss", "crop damage", "fasal kharab", "fasal barbad", "फसल बर्बाद", "फसल खराब", "crop insurance", "fasal bima"),
+    ("income support", "income assistance", "paisa", "paise", "पैसे", "आर्थिक मदद"),
+    ("marriage", "wedding", "shaadi", "shadi", "शादी", "विवाह"),
 )
 MAX_RECORDS = 5000
 _CACHE = OrderedDict()
@@ -48,32 +60,40 @@ def tokens(value):
     return set("".join(c if unicodedata.category(c)[0] in "LMN" else " "
                        for c in value).split()) - STOP
 
+@lru_cache(maxsize=512)
+def _term(value):
+    return frozenset(tokens(value))
+
 def detected_concepts(query):
     words = tokens(query)
-    return [group for group in CONCEPTS if any(tokens(term) <= words for term in group)]
+    if re.search(r"(?:age|umar|उम्र)\s*(?:is\s*)?(?:[6-9]\d|10\d)\b|\b(?:[6-9]\d|10\d)\s*(?:years old|साल|saal)", query.casefold()):
+        words.add("elderly")
+    return [group for group in CONCEPTS if any(_term(term) and _term(term) <= words for term in group)]
 
 def bridge(query):
     return {token for group in detected_concepts(query) for term in group for token in tokens(term)}
 
 # A loan or insurance is a mechanism, not an independent welfare need if the
 # original question gives a specific domain (e.g. student loan or farm insurance).
-MECHANISMS = {"loan", "insurance"}
+MECHANISMS = {"loan", "insurance", "income support"}
 GENERIC = set("financial finance assistance grant aid money payment cash amount program programme funding fees".split())
 
 def domain_matches(record, groups):
     if not groups:
         return True
     specific = [group for group in groups if group[0] not in MECHANISMS] or groups
+    if {group[0] for group in specific} == {"housing"} and (record.category or "").lower() == "energy":
+        return False
     text = tokens(" ".join([record.canonical_name, *record.alternate_names, record.category or "",
                             record.description or "", *record.benefits, *record.eligibility_evidence]))
-    return any(tokens(term) <= text for group in specific for term in group)
+    return any(_term(term) and _term(term) <= text for group in specific for term in group)
 
 def expand_intent(query):
     """Return bounded AI search terms, not facts. Never store the raw query in cache."""
     key = hashlib.sha256(query.casefold().encode()).hexdigest()
     now = time.monotonic()
     # Avoid sending obvious identifiers or contact details to the intent model.
-    if not os.getenv("GEMINI_API_KEY") or not os.getenv("MITRA_MODEL") or sum(c.isdigit() for c in query) >= 7 or "@" in query:
+    if not os.getenv("GEMINI_API_KEY") or not os.getenv("MITRA_MODEL") or not search_vectors.permitted(query):
         return set(), False
     with _LOCK:
         cached = _CACHE.get(key)
@@ -86,7 +106,7 @@ def expand_intent(query):
         _LAST_CALLS.append(now)
     try:
         client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
-                              http_options=types.HttpOptions(timeout=30000))
+                              http_options=types.HttpOptions(timeout=7000))
         try:
             response = client.models.generate_content(
                 model=os.environ["MITRA_MODEL"],
@@ -145,15 +165,78 @@ def smart_search(query, limit, offset, state=None, district=None, category=None,
     records = [r for r in page["items"] if r.classification == "VERIFIED_SCHEME"
                and r.official_information_url and r.application_lifecycle.status != "ARCHIVED"
                and (visibility != "open" or r.application_lifecycle.status in {"OPEN", "ONGOING", "CLOSING_SOON"})]
-    original = tokens(query)
-    ai, used_ai = expand_intent(query) if records and original else (set(), False)
-    expanded = (bridge(query) | ai) - original
-    groups = detected_concepts(query)
-    ranked = [(score(r, query, original, expanded), r) for r in records
-              if domain_matches(r, groups)] if original else []
-    ranked = [(value, r) for value, r in ranked if value > 0]
-    ranked.sort(key=lambda pair: (-pair[0], pair[1].canonical_name.casefold(), pair[1].canonical_id))
+    ranked, mode = rank_records(query, records)
     return {"total": len(ranked), "limit": limit, "offset": offset,
-            "items": [r for _, r in ranked[offset:offset + limit]],
-            "search_mode": "ai_intent" if used_ai else "local_relevance",
+            "items": ranked[offset:offset + limit], "search_mode": mode,
             "search_truncated": page["total"] > MAX_RECORDS}
+
+
+def _name(value):
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", value).casefold())
+
+
+def direct_name(query, row):
+    needle = _name(query)
+    return len(needle) >= 3 and any(needle == _name(name) for name in
+        [row.canonical_name, *row.alternate_names, *re.findall(r"\(([^()]*)\)", row.canonical_name)])
+
+
+def _rank_key(item):
+    return (-item[0], item[1].canonical_name.casefold(), item[1].canonical_id)
+
+
+def rank_records(query, records):
+    """Blend weighted lexical evidence and cosine similarity before a bounded second stage."""
+    query = query.strip()
+    original = tokens(query)
+    records = [r for r in records if r.classification == "VERIFIED_SCHEME"
+               and r.official_information_url and r.application_lifecycle.status != "ARCHIVED"]
+    if not original or not records:
+        return [], "local_relevance"
+    groups = detected_concepts(query)
+    aliases = bridge(query) - original
+    exact = {r.canonical_id for r in records if direct_name(query, r)}
+    lexical = {r.canonical_id: score(r, query, original, aliases) for r in records}
+    records.sort(key=lambda r: (-lexical[r.canonical_id], r.canonical_id))
+    vectors = search_vectors.similarities(query, records)
+    ai, used_ai = (set(), False) if vectors else expand_intent(query)
+    mode = "hybrid" if vectors else "ai_intent" if used_ai else "local_relevance"
+    peak = max(vectors.values(), default=0)
+    ranked, tentative = [], set()
+    for row in records:
+        rid = row.canonical_id
+        if rid in exact:
+            ranked.append((1000, row))
+            continue
+        in_domain = domain_matches(row, groups)
+        if not in_domain and (not vectors or (row.category == "energy" and any(g[0] == "housing" for g in groups))):
+            continue
+        points = score(row, query, original, aliases | (ai - original)) if ai else lexical[rid]
+        cosine = vectors.get(rid, 0)
+        if not points or not in_domain:
+            # A vector-only result needs a strong relative score AND confirmation by the judge.
+            if cosine < max(0.40, peak - 0.09):
+                continue
+            tentative.add(rid)
+        if groups:
+            # Phrase-level matches should beat a stray word buried in a long eligibility section.
+            body = tokens(" ".join([row.canonical_name, row.category or "", row.description or "", *row.benefits]))
+            points += 8 * sum(any(_term(t) and _term(t) <= body for t in g) for g in groups)
+        semantic = max(0, min(1, (cosine - 0.35) / 0.45))
+        ranked.append((math.log1p(points) + 3.3 * semantic, row))
+    ranked.sort(key=_rank_key)
+    shortlist = [r for _, r in ranked if r.canonical_id not in exact][:10]
+    order = search_vectors.rerank(query, shortlist) if vectors and (
+        len(shortlist) > 1 or tentative) else None
+    bonuses = {}
+    if order is not None:
+        mode = "hybrid_reranked"
+        bonuses = {shortlist[i].canonical_id: 4.0 - 0.35 * pos for pos, i in enumerate(order)}
+    if order:
+        # Demote incidental matches when better evidence exists. Keep direct lookups pinned.
+        tentative.update(r.canonical_id for r in shortlist if r.canonical_id not in bonuses
+                         and lexical[r.canonical_id] < 5)
+    final = [(value + bonuses.get(r.canonical_id, 0), r) for value, r in ranked
+             if r.canonical_id not in tentative or r.canonical_id in bonuses]
+    final.sort(key=_rank_key)
+    return [r for _, r in final], mode
