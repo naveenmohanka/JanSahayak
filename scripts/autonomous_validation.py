@@ -1,5 +1,6 @@
 """Deterministic evidence gates: the model cannot publish, set eligibility or invent dates."""
 import re
+import unicodedata
 from datetime import date, datetime
 from scripts.normalize_catalogue import name_key, is_government_url
 from scripts.enrich_catalogue import _trusted_https
@@ -15,9 +16,78 @@ STATES = {"andhra pradesh", "arunachal pradesh", "assam", "bihar", "chhattisgarh
           "jammu and kashmir", "ladakh", "chandigarh", "puducherry", "lakshadweep",
           "andaman and nicobar islands", "dadra and nagar haveli and daman and diu"}
 
+HINDI_STATE_NAMES = {
+    "andhra pradesh": ("आंध्र प्रदेश", "आन्ध्र प्रदेश"),
+    "arunachal pradesh": ("अरुणाचल प्रदेश",),
+    "assam": ("असम", "आसाम"),
+    "bihar": ("बिहार",),
+    "chhattisgarh": ("छत्तीसगढ़",),
+    "goa": ("गोवा",),
+    "gujarat": ("गुजरात",),
+    "haryana": ("हरियाणा",),
+    "himachal pradesh": ("हिमाचल प्रदेश",),
+    "jharkhand": ("झारखंड", "झारखण्ड"),
+    "karnataka": ("कर्नाटक",),
+    "kerala": ("केरल",),
+    "madhya pradesh": ("मध्य प्रदेश", "मध्यप्रदेश"),
+    "maharashtra": ("महाराष्ट्र",),
+    "manipur": ("मणिपुर",),
+    "meghalaya": ("मेघालय",),
+    "mizoram": ("मिजोरम", "मिज़ोरम"),
+    "nagaland": ("नागालैंड", "नागालैण्ड"),
+    "odisha": ("ओडिशा", "उड़ीसा"),
+    "punjab": ("पंजाब",),
+    "rajasthan": ("राजस्थान",),
+    "sikkim": ("सिक्किम",),
+    "tamil nadu": ("तमिलनाडु", "तमिल नाडु"),
+    "telangana": ("तेलंगाना",),
+    "tripura": ("त्रिपुरा",),
+    "uttar pradesh": ("उत्तर प्रदेश", "उत्तरप्रदेश"),
+    "uttarakhand": ("उत्तराखंड", "उत्तराखण्ड"),
+    "west bengal": ("पश्चिम बंगाल",),
+    "delhi": ("दिल्ली",),
+    "jammu and kashmir": ("जम्मू और कश्मीर", "जम्मू एवं कश्मीर", "जम्मू-कश्मीर", "जम्मू कश्मीर"),
+    "ladakh": ("लद्दाख",),
+    "chandigarh": ("चंडीगढ़",),
+    "puducherry": ("पुदुचेरी", "पुडुचेरी"),
+    "lakshadweep": ("लक्षद्वीप",),
+    "andaman and nicobar islands": ("अंडमान और निकोबार द्वीप समूह", "अंडमान और निकोबार द्वीपसमूह",
+                                    "अंडमान एवं निकोबार द्वीप समूह", "अंडमान एवं निकोबार द्वीपसमूह"),
+    "dadra and nagar haveli and daman and diu": ("दादरा और नगर हवेली और दमन और दीव",
+                                               "दादरा और नगर हवेली तथा दमन और दीव",
+                                               "दादरा एवं नगर हवेली और दमन एवं दीव"),
+}
+HINDI_NATIONWIDE = (
+    "देश भर", "देशभर", "सभी राज्य", "सभी राज्यों", "पूरे भारत", "भारत भर",
+    "संपूर्ण भारत", "सम्पूर्ण भारत", "समस्त भारत", "पूरे देश", "संपूर्ण देश", "सम्पूर्ण देश",
+)
+HINDI_STATE_KEYS = {
+    unicodedata.normalize("NFC", alias): state
+    for state, names in HINDI_STATE_NAMES.items() for alias in names
+}
+
 
 def normalized(value):
     return " ".join(str(value).split()).casefold()
+
+
+def state_key(value):
+    key = unicodedata.normalize("NFC", value.casefold())
+    return "all" if key in HINDI_NATIONWIDE else HINDI_STATE_KEYS.get(key, key)
+
+
+def hindi_scope_contains(text, phrase):
+    # Python's \w excludes Devanagari combining marks, which are part of a word.
+    word = r"[\w\u0900-\u0963\u200c\u200d]"
+    return re.search(r"(?<!" + word + ")" + re.escape(unicodedata.normalize("NFC", phrase))
+                     + r"(?!" + word + ")", unicodedata.normalize("NFC", text)) is not None
+
+
+def state_in_scope(state, text):
+    return state in STATES and (
+        re.search(r"(?<!\w)" + re.escape(state) + r"(?!\w)", text)
+        or any(hindi_scope_contains(text, alias) for alias in HINDI_STATE_NAMES[state])
+    )
 
 
 def quote(value, document, limit=500):
@@ -112,11 +182,14 @@ def validate(candidate, document, raw, today):
             or not all(isinstance(v, str) and len(v) <= 100 for v in states + districts)):
         return None, "scope_unknown"
     scope_text = normalized(evidence)
-    states = list(dict.fromkeys(v.casefold() for v in states))
+    states = list(dict.fromkeys(state_key(v) for v in states))
     if states == ["all"]:
-        if level != "central" or not re.search(r"all india|across india|nationwide|all states|entire country|देश भर|सभी राज्य", scope_text):
+        if level != "central" or not (
+            re.search(r"all india|across india|nationwide|all states|entire country", scope_text)
+            or any(hindi_scope_contains(scope_text, phrase) for phrase in HINDI_NATIONWIDE)
+        ):
             return None, "scope_unknown"
-    elif not all(v in STATES and re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", scope_text) for v in states):
+    elif not all(state_in_scope(v, scope_text) for v in states):
         return None, "scope_unknown"
     if not all(v.casefold() in scope_text for v in districts) or (level == "district" and not districts):
         return None, "scope_unknown"
