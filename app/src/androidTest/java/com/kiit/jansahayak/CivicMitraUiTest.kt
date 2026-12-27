@@ -15,6 +15,7 @@ import com.kiit.jansahayak.features.mitra.MitraContent
 import com.kiit.jansahayak.features.mitra.MitraMessage
 import com.kiit.jansahayak.features.mitra.MitraUiState
 import com.kiit.jansahayak.ui.theme.JanSahayakTheme
+import com.kiit.jansahayak.features.documents.*
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -143,5 +144,50 @@ class CivicMitraUiTest {
         compose.runOnIdle { assertEquals("", action) }
         compose.onNodeWithTag("guide_compare").performClick()
         compose.runOnIdle { assertEquals("compare", action) }
+    }
+
+    @Test fun documentChecklistIsManualAndClearsWhenClosed() {
+        val scheme = pension.copy(requiredDocuments = listOf("Land Ownership Records", "Bank Passbook"))
+        compose.setContent { JanSahayakTheme { DocumentAssistantButton(scheme, false) } }
+        compose.onNodeWithTag("document_assistant_pension").performClick()
+        val list = compose.onNodeWithTag("document_list")
+        list.performScrollToNode(hasTestTag("document_row_0"))
+        compose.onNodeWithTag("document_row_0").assertIsOff().performClick().assertIsOn()
+        list.performScrollToNode(hasTestTag("document_progress"))
+        compose.onNodeWithText("1 ready · 1 to review").assertExists()
+        compose.onNodeWithTag("documents_close").performClick()
+        compose.onNodeWithTag("document_assistant_pension").performClick()
+        compose.onNodeWithText("0 ready · 2 to review").assertExists()
+    }
+
+    @Test fun photoSuggestionRequiresExplicitConfirmation() {
+        var selected = -1
+        compose.setContent {
+            JanSahayakTheme {
+                DocumentScanPanel(ScanResult(ScanState.SUGGESTION, 0), listOf(DocumentNeed("Passbook")),
+                    intArrayOf(), false, {}, { selected = it }, {})
+            }
+        }
+        compose.runOnIdle { assertEquals(-1, selected) }
+        compose.onNodeWithTag("document_confirm").performClick()
+        compose.runOnIdle { assertEquals(0, selected) }
+    }
+
+    @Test fun bundledOcrReadsSyntheticHeadingWithoutPersonalData() {
+        val photo = android.graphics.Bitmap.createBitmap(1300, 350, android.graphics.Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = android.graphics.Canvas(photo)
+            canvas.drawColor(android.graphics.Color.WHITE)
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 68f
+                color = android.graphics.Color.BLACK
+            }
+            canvas.drawText("LAND OWNERSHIP RECORDS", 40f, 175f, paint)
+            val image = com.google.mlkit.vision.common.InputImage.fromBitmap(photo, 0)
+            val result = classifyImage(image, listOf(DocumentNeed("Bank Passbook"), DocumentNeed("Land Ownership Records")))
+            assertEquals(ScanResult(ScanState.SUGGESTION, 1), result)
+        } finally {
+            photo.recycle()
+        }
     }
 }

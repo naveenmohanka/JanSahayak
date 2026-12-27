@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kiit.jansahayak.ui.theme.*
+import com.kiit.jansahayak.features.documents.DocumentAssistantButton
 import com.kiit.jansahayak.features.schemes.ApplicationLifecycleBadge
 
 @Composable
@@ -89,8 +90,13 @@ internal fun MitraAssistantScreen(
             state.results?.let { results ->
                 if (!state.busy) items(state.guide?.items.orEmpty()) { entry ->
                     val number = results.indexOfFirst { it.id == entry.id } + 1
-                    GuideCard(entry, number, hi, canAct) { action, label ->
-                        vm.guide(hi, action, label, listOf(entry.id))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GuideCard(entry, number, hi, canAct) { action, label ->
+                            vm.guide(hi, action, label, listOf(entry.id))
+                        }
+                        results.getOrNull(number - 1)?.let {
+                            DocumentAssistantButton(it, hi, canAct, voice.disable)
+                        }
                     }
                 }
                 if (results.isNotEmpty()) item {
@@ -110,6 +116,7 @@ internal fun MitraAssistantScreen(
                             if (index < 100) GuideChoices(index + 1, hi, canAct) { action, label ->
                                 vm.guide(hi, action, label, listOf(scheme.id))
                             }
+                            DocumentAssistantButton(scheme, hi, canAct, voice.disable)
                             TextButton(onClick = { onSchemeChat(scheme.id) }, enabled = !state.busy) {
                                 Text(if (hi) "मित्र से पूछें" else "Ask Mitra about this scheme", color = CivicGreen)
                             }

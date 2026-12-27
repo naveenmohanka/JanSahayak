@@ -16,6 +16,8 @@ import com.kiit.jansahayak.data.model.effectiveStatus
 import com.kiit.jansahayak.data.model.canUseApplicationLink
 import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
 import com.kiit.jansahayak.ui.theme.*
+import com.kiit.jansahayak.features.documents.DocumentAssistantButton
+import com.kiit.jansahayak.features.documents.DocumentNeed
 import kotlinx.coroutines.CancellationException
 
 internal fun JsonObject.stringField(name: String): String =
@@ -116,10 +118,13 @@ internal fun NormalizedSchemeDetail(
             if (scheme.documents.isNotEmpty()) item {
                 DetailSection(if (hindi) "आवश्यक दस्तावेज़" else "Required documents", "schemes") {
                     DetailBullets(scheme.documents, if (hindi) "दस्तावेज़ सूची उपलब्ध नहीं है।" else "Documents not listed.")
+                    if (verified) DocumentAssistantButton(scheme.id, scheme.name,
+                        scheme.documents.filter { it.isNotBlank() }.distinct().map { DocumentNeed(it) },
+                        scheme.informationUrl, hindi)
                 }
             }
-            if (scheme.documents.isEmpty() && scheme.verificationMethod == "AI_SOURCE_CHECKED") item {
-                DetailNotice(if (hindi) "स्रोत में दस्तावेज़ों की सूची नहीं मिली।" else "Required documents were not listed in the checked source.")
+            if (scheme.documents.isEmpty() && verified) item {
+                DetailNotice(if (hindi) "दस्तावेज़ों की सूची उपलब्ध नहीं है। आधिकारिक स्रोत देखें।" else "Document list unavailable. Check the official source.")
             }
             item {
                 DetailSection(if (hindi) "आधिकारिक जानकारी और आवेदन" else "Official information & application", "arrow") {

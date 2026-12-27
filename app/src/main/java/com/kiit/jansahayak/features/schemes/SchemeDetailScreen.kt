@@ -19,6 +19,7 @@ import com.kiit.jansahayak.features.eligibility.components.SchemeApplicationCont
 import com.kiit.jansahayak.features.eligibility.components.SchemeSourcesContent
 import com.kiit.jansahayak.ui.components.mitraButtonDiameter
 import com.kiit.jansahayak.ui.theme.*
+import com.kiit.jansahayak.features.documents.DocumentAssistantButton
 
 @Composable
 fun SchemeDetailScreen(
@@ -117,6 +118,7 @@ internal fun SchemeDetailContent(
                     item {
                         DetailSection(if (hindi) "आवश्यक दस्तावेज़" else "Required documents", "schemes") {
                             SchemeDocumentsContent(scheme, hindi, showTitle = false)
+                            DocumentAssistantButton(scheme, hindi)
                         }
                     }
                     if (scheme.applicationLifecycle.canUseApplicationLink()) item {
