@@ -115,6 +115,8 @@ internal fun NormalizedBrowseCard(entry: NormalizedSchemeDto, hindi: Boolean, on
 @Composable
 internal fun SearchModeNotice(mode: String?, truncated: Boolean, hindi: Boolean) {
     val label = when (mode) {
+        "hybrid_reranked" -> if (hindi) "शब्द और अर्थ से खोज · AI ने क्रम तय करने में मदद की" else "Keyword and meaning matches · AI-assisted ranking"
+        "hybrid" -> if (hindi) "शब्द और अर्थ से खोज" else "Keyword and meaning matches"
         "ai_intent" -> if (hindi) "AI ने आपकी खोज का अर्थ समझा" else "AI-assisted relevance search"
         "local_relevance" -> if (hindi) "स्थानीय शब्द-मिलान से खोज" else "Local relevance search"
         else -> if (hindi) "शब्दों से खोज" else "Keyword search"

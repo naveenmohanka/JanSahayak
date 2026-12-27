@@ -84,7 +84,7 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
         }
     }
     if (recommend) {
-        ProfileRecommendationsScreen(hindi, api) { recommend = false }
+        ProfileRecommendationsScreen(hindi, api, initialNeed = draft.query) { recommend = false }
         return
     }
     BackHandler(selected != null) { selected = null }
@@ -107,6 +107,10 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SchemeSearchField(draft.query, { draft = draft.copy(query = it) }, hindi,
                         if (hindi) "नाम या अपनी ज़रूरत लिखें" else "Search by name or describe your need")
+                    if (draft.query.isNotBlank()) Text(
+                        if (hindi) "खोज के शब्द Gemini को भेजे जा सकते हैं। निजी जानकारी न लिखें।"
+                        else "Search text may go to Gemini. Leave out personal details.",
+                        color = CivicMuted, style = MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { search() }, modifier = Modifier.weight(1f)) {

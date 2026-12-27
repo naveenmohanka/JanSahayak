@@ -7,6 +7,20 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ProfileRecommendationsTest {
+    @Test
+    fun optionalSearchStaysSeparateFromEligibilityAnswers() {
+        val gson = com.google.gson.Gson()
+        val request = com.kiit.jansahayak.data.remote.dto.RecommendationRequestDto(
+            "Bihar", null, null, mapOf("age" to 22), "fees bharni hai", "student")
+        val body = gson.toJsonTree(request).asJsonObject
+        assertEquals("student", body["occupation"].asString)
+        assertEquals("fees bharni hai", body["q"].asString)
+        assertEquals(setOf("age"), body["profile"].asJsonObject.keySet())
+        val blank = gson.toJsonTree(request.copy(q = null, occupation = null)).asJsonObject
+        assertEquals(false, blank.has("q"))
+        assertEquals(false, blank.has("occupation"))
+    }
+
     private val contract = RecommendationFieldsDto(
         listOf("agriculture", "pension"),
         listOf(

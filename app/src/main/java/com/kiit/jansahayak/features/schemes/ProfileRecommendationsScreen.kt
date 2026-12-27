@@ -32,10 +32,12 @@ internal fun savedFarmerAnswers(json: JsonObject, fields: List<EligibilityField>
 }
 
 @Composable
-internal fun ProfileRecommendationsScreen(hindi: Boolean, api: NormalizedCatalogueApi, back: () -> Unit) {
+internal fun ProfileRecommendationsScreen(hindi: Boolean, api: NormalizedCatalogueApi, initialNeed: String = "", back: () -> Unit) {
     var contract by remember { mutableStateOf<RecommendationFieldsDto?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
     var loadError by remember { mutableStateOf(false) }
+    var need by remember { mutableStateOf(initialNeed.take(200)) }
+    var occupation by remember { mutableStateOf("") }
     var state by remember { mutableStateOf("") }
     var district by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("") }
@@ -87,10 +89,13 @@ internal fun ProfileRecommendationsScreen(hindi: Boolean, api: NormalizedCatalog
         state = RecommendationFormState(
             state, district, category, schema.categories, displayed, answers.toMap(),
             canShowMore = category.isBlank() && fields.size > displayed.size,
-            invalid = invalid, busy = busy, error = error, importMessage = importMessage
+            invalid = invalid, busy = busy, error = error, importMessage = importMessage,
+            need = need, occupation = occupation
         ),
         hindi = hindi, back = back,
         actions = RecommendationFormActions(
+            onNeed = { need = it.take(200) },
+            onOccupation = { occupation = it },
             onState = {
                 if (!state.trim().equals(it.trim(), true)) locationDependentFields.forEach { key -> answers.remove(key) }
                 state = it.take(100)
@@ -133,7 +138,8 @@ internal fun ProfileRecommendationsScreen(hindi: Boolean, api: NormalizedCatalog
                     try {
                         result = api.recommendations(RecommendationRequestDto(
                             state.trim().ifBlank { null }, district.trim().ifBlank { null },
-                            category.ifBlank { null }, profileFromAnswers(fields, answers)
+                            category.ifBlank { null }, profileFromAnswers(fields, answers),
+                            q = need.trim().ifBlank { null }, occupation = occupation.ifBlank { null }
                         ))
                     } catch (cancelled: CancellationException) {
                         throw cancelled
@@ -144,6 +150,7 @@ internal fun ProfileRecommendationsScreen(hindi: Boolean, api: NormalizedCatalog
                 }
             },
             onClear = {
+                need = ""; occupation = ""
                 answers.clear(); state = ""; district = ""; category = ""; showAll = false; importMessage = null
             }
         )

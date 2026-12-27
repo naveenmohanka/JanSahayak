@@ -82,6 +82,7 @@ private fun RecommendationSummary(result: RecommendationResultDto, hindi: Boolea
             if (hindi) "${result.considered} सूची रिकॉर्ड" else "${result.considered} scheme records",
             null, if (hindi) "चुनी हुई योजनाओं की प्रारंभिक जाँच" else "Curated scheme records considered", hindi
         )
+        result.searchMode?.let { SearchModeNotice(it, result.searchTruncated, hindi) }
         DetailNotice(if (hindi) "यह चुनी हुई योजनाओं की प्रारंभिक जाँच है, सरकारी पात्रता निर्णय नहीं। पूरी खोज सूची अलग उपलब्ध है।"
             else "Preliminary assessment of curated schemes only. Application status and eligibility are separate; these results are not an official decision.")
         DetailSection(if (hindi) "परिणाम का सारांश" else "Assessment summary", "schemes") {

@@ -23,13 +23,14 @@ internal data class RecommendationFormState(
     val categories: List<String> = emptyList(), val fields: List<EligibilityField> = emptyList(),
     val answers: Map<String, String> = emptyMap(), val canShowMore: Boolean = false,
     val invalid: Boolean = false, val busy: Boolean = false, val error: String? = null,
-    val importMessage: String? = null
+    val importMessage: String? = null, val need: String = "", val occupation: String = ""
 )
 
 internal data class RecommendationFormActions(
     val onState: (String) -> Unit, val onDistrict: (String) -> Unit, val onCategory: (String) -> Unit,
     val onAnswer: (String, String) -> Unit, val onShowMore: () -> Unit, val onImport: () -> Unit,
-    val onSubmit: () -> Unit, val onClear: () -> Unit
+    val onSubmit: () -> Unit, val onClear: () -> Unit,
+    val onNeed: (String) -> Unit = {}, val onOccupation: (String) -> Unit = {}
 )
 
 @Composable
@@ -72,6 +73,7 @@ internal fun ProfileRecommendationForm(
                 DetailNotice(if (hindi) "उत्तर वैकल्पिक हैं और जाँच के समय सर्वर पर भेजे जाते हैं। यह फ़ॉर्म उत्तर फ़ोन पर सहेजता नहीं है। यह अंतिम सरकारी पात्रता निर्णय नहीं है।"
                     else "Answers are optional and sent only when you check. This screen does not save them on your device. Results are not official eligibility decisions.")
             }
+            item { RecommendationSearchCard(state, hindi, actions) }
             item { RecommendationLocationCard(state, hindi, actions) }
             item { RecommendationCategoryCard(state, hindi, actions.onCategory) }
             if (state.fields.isNotEmpty()) item {
@@ -160,5 +162,39 @@ private fun RecommendationFormFooter(state: RecommendationFormState, hindi: Bool
         TextButton(enabled = !state.busy, onClick = actions.onClear, modifier = Modifier.align(Alignment.CenterHorizontally)) {
             Text(if (hindi) "उत्तर हटाएँ" else "Clear answers")
         }
+    }
+}
+
+@Composable
+private fun RecommendationSearchCard(state: RecommendationFormState, hindi: Boolean, actions: RecommendationFormActions) {
+    val focus = LocalFocusManager.current
+    DetailSection(if (hindi) "आपकी ज़रूरत" else "What do you need?", "schemes") {
+        OutlinedTextField(state.need, actions.onNeed, enabled = !state.busy, singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("recommendation_need"),
+            label = { Text(if (hindi) "वैकल्पिक खोज" else "Optional search") },
+            placeholder = { Text(if (hindi) "जैसे, फसल खराब हो गई" else "e.g. My crop was damaged") },
+            shape = RoundedCornerShape(16.dp),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus(force = true) }))
+        Text(if (hindi) "खोज के शब्द Gemini को भेजे जा सकते हैं। निजी जानकारी न लिखें।"
+            else "Search text may go to Gemini. Leave out personal details.",
+            style = MaterialTheme.typography.bodySmall, color = CivicMuted)
+        Text(if (hindi) "काम या पढ़ाई (वैकल्पिक)" else "Work or study (optional)", color = CivicDeep)
+        val roles = listOf("" to if (hindi) "कोई भी" else "Any",
+            "farmer" to if (hindi) "किसान" else "Farmer",
+            "student" to if (hindi) "विद्यार्थी" else "Student",
+            "vendor" to if (hindi) "रेहड़ी विक्रेता" else "Street vendor",
+            "artisan" to if (hindi) "कारीगर" else "Artisan",
+            "worker" to if (hindi) "श्रमिक" else "Worker",
+            "entrepreneur" to if (hindi) "उद्यमी" else "Entrepreneur")
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(roles) { (key, title) ->
+                FilterChip(selected = state.occupation == key, enabled = !state.busy,
+                    modifier = Modifier.testTag("recommendation_role_" + key.ifBlank { "any" }),
+                    onClick = { actions.onOccupation(key) }, label = { Text(title) })
+            }
+        }
+        Text(if (hindi) "इससे सिर्फ़ सुझावों का क्रम बदलता है।" else "This only changes the order of suggestions.",
+            style = MaterialTheme.typography.bodySmall, color = CivicMuted)
     }
 }

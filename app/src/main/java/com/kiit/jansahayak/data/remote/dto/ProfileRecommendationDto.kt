@@ -19,7 +19,9 @@ data class RecommendationRequestDto(
     val state: String?,
     val district: String?,
     val category: String?,
-    val profile: Map<String, @JvmSuppressWildcards Any>
+    val profile: Map<String, @JvmSuppressWildcards Any>,
+    val q: String? = null,
+    val occupation: String? = null
 )
 
 data class RecommendationRowDto(
@@ -36,5 +38,7 @@ data class RecommendationResultDto(
     val considered: Int,
     @SerializedName("outside_location") val outsideLocation: Int,
     val counts: Map<String, Int>,
-    val items: List<RecommendationRowDto>
+    val items: List<RecommendationRowDto>,
+    @SerializedName("search_mode") val searchMode: String? = null,
+    @SerializedName("search_truncated") val searchTruncated: Boolean = false
 )
