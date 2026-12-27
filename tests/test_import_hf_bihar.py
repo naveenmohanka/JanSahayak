@@ -2,7 +2,7 @@ from datetime import date
 from urllib.request import Request
 
 from scripts.import_hf_bihar import (DATASET, approved_source, bihar_rows, build_records,
-                                     compare_claims, exclude_existing)
+                                     compare_claims, exclude_existing, scheme_portal_url)
 from scripts.enrich_catalogue import OfficialRedirectHandler
 from scripts.autonomous_agent import analyze
 
@@ -30,7 +30,8 @@ def test_selection_and_identity():
     again, _ = build_records(selected, policy())
     assert records[0]["canonical_id"] == again[0]["canonical_id"]
     assert records[0]["classification"] == "NEEDS_REVIEW"
-    assert records[0]["official_information_url"] is None
+    assert records[0]["official_information_url"] == row()["official_url"]
+    assert any(r["source_type"] == "scheme_portal" for r in records[0]["source_references"])
     assert records[0]["last_verified_at"] is None
     assert again[0]["official_information_url"] == row()["apply_url"]
 
@@ -81,3 +82,11 @@ def test_possible_duplicates_are_skipped():
     kept, skipped = exclude_existing(records, [{"canonical_id": "EXISTING",
         "canonical_name": "Test Bihar Scheme", "alternate_names": []}])
     assert not kept and skipped[0]["possible_matches"] == ["EXISTING"]
+
+def test_portal_links_are_exact_and_never_approved_for_fetch():
+    url = row()["official_url"]
+    assert scheme_portal_url(url, "test-scheme") == url
+    assert not approved_source(url, policy())
+    assert scheme_portal_url(url + "?redirect=evil", "test-scheme") is None
+    assert scheme_portal_url("https://www.myscheme.gov.in.evil.test/schemes/test-scheme", "test-scheme") is None
+    assert scheme_portal_url(url, "different") is None
