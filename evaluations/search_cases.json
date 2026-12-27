@@ -1,0 +1,136 @@
+[
+  {
+    "language": "en",
+    "query": "housing assistance for a rural family",
+    "relevant": [
+      "PMAY-G-001"
+    ]
+  },
+  {
+    "language": "hi",
+    "query": "मुझे घर बनाने के लिए सहायता चाहिए",
+    "relevant": [
+      "PMAY-G-001",
+      "PMAY-U2-001"
+    ]
+  },
+  {
+    "language": "hinglish",
+    "query": "mujhe ghar chahiye",
+    "relevant": [
+      "PMAY-G-001",
+      "PMAY-U2-001"
+    ]
+  },
+  {
+    "language": "en",
+    "query": "rooftop solar panels electricity subsidy",
+    "relevant": [
+      "PM-SURYA-GHAR-001"
+    ]
+  },
+  {
+    "language": "hi",
+    "query": "छत पर सोलर पैनल लगवाना है",
+    "relevant": [
+      "PM-SURYA-GHAR-001"
+    ]
+  },
+  {
+    "language": "hinglish",
+    "query": "fasal kharab ho gayi crop insurance",
+    "relevant": [
+      "PMFBY-001"
+    ]
+  },
+  {
+    "language": "en",
+    "query": "crop insurance for farmers",
+    "relevant": [
+      "PMFBY-001"
+    ]
+  },
+  {
+    "language": "hi",
+    "query": "किसान परिवार को सालाना आय सहायता",
+    "relevant": [
+      "PM-KISAN-001"
+    ]
+  },
+  {
+    "language": "hinglish",
+    "query": "college ki fees nahi bhar sakta",
+    "relevant": [
+      "PM-USP-CSSS-001",
+      "BR-BSCC-001",
+      "NMMSS-001"
+    ]
+  },
+  {
+    "language": "en",
+    "query": "university tuition scholarship",
+    "relevant": [
+      "PM-USP-CSSS-001",
+      "BR-BSCC-001"
+    ]
+  },
+  {
+    "language": "hi",
+    "query": "अस्पताल का खर्च इलाज के लिए",
+    "relevant": [
+      "AB-PMJAY-001"
+    ]
+  },
+  {
+    "language": "hinglish",
+    "query": "hospital ka kharcha afford nahi kar sakta",
+    "relevant": [
+      "AB-PMJAY-001"
+    ]
+  },
+  {
+    "language": "en",
+    "query": "street vendor working capital loan",
+    "relevant": [
+      "PM-SVANIDHI-001"
+    ]
+  },
+  {
+    "language": "hi",
+    "query": "मैं ठेला लगाता हूँ",
+    "relevant": [
+      "PM-SVANIDHI-001"
+    ]
+  },
+  {
+    "language": "hinglish",
+    "query": "apna business shuru karna hai",
+    "relevant": [
+      "PMMY-001",
+      "PMVISHWAKARMA-001"
+    ]
+  },
+  {
+    "language": "en",
+    "query": "LPG cooking gas connection",
+    "relevant": [
+      "PMUY-001"
+    ]
+  },
+  {
+    "language": "hinglish",
+    "query": "mummy ki age 65 hai pension",
+    "relevant": [
+      "BR-MVPY-001",
+      "APY-001",
+      "NSAP-001"
+    ]
+  },
+  {
+    "language": "en",
+    "query": "PM-KISAN",
+    "relevant": [
+      "PM-KISAN-001"
+    ]
+  }
+]
