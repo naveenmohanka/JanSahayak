@@ -7,58 +7,123 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request
 
+from scripts.candidate_research import title_in
 from scripts.enrich_catalogue import (
     _trusted_https, _open_official, _throttle, robots_allowed, USER_AGENT,
 )
 
 MAX_BYTES = 2_000_000
 MAX_TEXT = 24000
+MAX_LINK_CHARS = 8000
+
+
+GUIDANCE = re.compile(r"guideline|scheme|application|apply|register|notification|details|"
+                      r"know more|read more|portal|forms?|योजना|आवेदन|दिशानिर्देश|अधिसूचना", re.I)
+SPECIFIC_GUIDANCE = re.compile(r"guideline|notification|application form|how to apply|"
+                               r"दिशानिर्देश|अधिसूचना|आवेदन प्रपत्र|more details|read more", re.I)
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+        "meta", "param", "source", "track", "wbr"}
 
 
 class DocumentParser(HTMLParser):
+    """Keep original visible quotes; prefer real main content over navigation."""
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts, self.headings, self.links = [], [], []
-        self.hidden = 0
-        self.heading = False
+        self.main_parts, self.main_headings = [], []
+        self.stack = []
         self.href = None
         self.label = []
+        self.link_main = False
+
+    def inside(self, flag):
+        return any(frame[flag] for frame in self.stack)
 
     def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style", "template", "noscript"):
-            self.hidden += 1
-        if self.hidden:
-            return
-        if tag in ("title", "h1", "h2"):
-            self.heading = True
-        if tag == "a":
-            self.href = dict(attrs).get("href")
+        attrs = dict(attrs)
+        hidden = tag in ("script", "style", "template", "noscript") or "hidden" in attrs
+        main = (tag in ("main", "article") or attrs.get("role") == "main"
+                or (attrs.get("id") or "").casefold() in ("maincontent", "main-content"))
+        heading = tag in ("title", "h1", "h2")
+        if tag not in VOID:
+            if len(self.stack) >= 512:
+                raise ValueError("Document nesting exceeds limit")
+            self.stack.append((tag, hidden, main, heading))
+        if not self.inside(1) and tag == "a":
+            self.href = attrs.get("href")
             self.label = []
+            self.link_main = self.inside(2)
 
     def handle_endtag(self, tag):
-        if tag in ("script", "style", "template", "noscript"):
-            self.hidden = max(0, self.hidden - 1)
-        if self.hidden:
-            return
-        if tag in ("title", "h1", "h2"):
-            self.heading = False
         if tag == "a" and self.href:
-            self.links.append((" ".join(self.label), self.href))
+            if not self.inside(1):
+                self.links.append((" ".join(self.label), self.href, self.link_main))
             self.href = None
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
 
     def handle_data(self, text):
-        if self.hidden:
+        if self.inside(1):
             return
         text = " ".join(text.split())
-        if text:
-            self.parts.append(text)
-            if self.heading:
-                self.headings.append(text)
-            if self.href:
-                self.label.append(text)
+        if not text:
+            return
+        self.parts.append(text)
+        main = self.inside(2)
+        if main:
+            self.main_parts.append(text)
+        if self.inside(3):
+            self.headings.append(text)
+            if main:
+                self.main_headings.append(text)
+        if self.href:
+            self.label.append(text)
 
 
-def research(url):
+def html_document(html, final, candidate_name=""):
+    parser = DocumentParser()
+    parser.feed(html)
+    parser.close()
+    main_text = " ".join(parser.main_parts)
+    all_text = " ".join(parser.parts)
+    # Only prefer a main region when it is genuinely substantial and candidate-related.
+    focused = (len(main_text) >= 100 and title_in(main_text, candidate_name))
+    text = main_text if focused else all_text
+    heading = " ".join(parser.main_headings if focused and parser.main_headings
+                       else parser.headings)[:1200]
+    ranked = {}
+    for label, href, in_main in parser.links:
+        try:
+            target = urljoin(final, href)
+        except ValueError:
+            continue
+        if not _trusted_https(target) or target == final:
+            continue
+        exact = title_in(label, candidate_name)
+        guidance = bool(SPECIFIC_GUIDANCE.search(label))
+        if not (exact or GUIDANCE.search(label)):
+            continue
+        # Hints are only for bounded discovery, never validation evidence.
+        hint = exact or (focused and in_main and guidance)
+        rank = (int(exact), int(focused and in_main), int(guidance))
+        item = {"label": label[:160], "url": target, "research_hint": hint}
+        if target not in ranked or rank > ranked[target][0]:
+            ranked[target] = rank, item
+    links, remaining = [], MAX_LINK_CHARS
+    for _, item in sorted(ranked.values(), key=lambda value: value[0], reverse=True):
+        cost = len(item["url"]) + len(item["label"]) + 80
+        if cost <= remaining:
+            links.append(item)
+            remaining -= cost
+        if len(links) == 25:
+            break
+    return text, heading, links
+
+
+def research(url, candidate_name=""):
     if not _trusted_https(url) or not robots_allowed(url):
         raise PermissionError("Source not allowed")
     host = urlsplit(url).hostname
@@ -86,15 +151,8 @@ def research(url):
         text = " ".join(result.stdout.decode("utf-8", errors="replace").split())
         heading = text[:1200]
     elif mime in ("text/html", "application/xhtml+xml"):
-        parser = DocumentParser()
-        parser.feed(body.decode(charset, errors="replace"))
-        text = " ".join(parser.parts)
-        heading = " ".join(parser.headings)[:1200]
-        for label, href in parser.links:
-            target = urljoin(final, href)
-            if (_trusted_https(target) and target != final and
-                    re.search(r"guideline|scheme|application|apply|register|notification|details|know more|read more|portal|forms?|योजना|आवेदन", label, re.I)):
-                links.append({"label": label[:160], "url": target[:2048]})
+        text, heading, links = html_document(body.decode(charset, errors="replace"),
+                                             final, candidate_name)
     else:
         raise ValueError("Unsupported source type")
     if len(text) < 100:
