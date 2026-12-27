@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
 from scripts.candidate_research import text_key, permitted_url
-from scripts.normalize_catalogue import normalize_catalogue, persist_records, stable_content_hash
+from scripts.normalize_catalogue import normalize_catalogue, persist_records, stable_content_hash, source_reference
 from scripts.enrich_catalogue import _trusted_https
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,6 +104,20 @@ def bihar_rows(rows):
     return sorted(selected, key=lambda r: r["slug"])
 
 
+def scheme_portal_url(raw, slug):
+    """A user-facing link only. Never fetch myScheme automatically."""
+    try:
+        parsed = urlsplit(raw)
+        if (parsed.scheme == "https" and parsed.netloc in ("www.myscheme.gov.in", "myscheme.gov.in")
+                and parsed.path.rstrip("/") == "/schemes/" + slug
+                and not parsed.query and not parsed.fragment
+                and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,150}", slug)):
+            return raw
+    except (TypeError, ValueError):
+        pass
+    return None
+
+
 def build_records(rows, sources=None):
     sources = load_policy() if sources is None else sources
     candidates = []
@@ -127,8 +141,13 @@ def build_records(rows, sources=None):
         slug = ref["evidence"]["source_id"]
         record["hf_import"] = {"slug": slug, **metadata[slug]}
         # HF is discovery evidence only. Official scope and facts require worker validation.
-        if record["official_information_url"] == DATASET:
-            record["official_information_url"] = None
+        portal = scheme_portal_url(metadata[slug].get("original_url"), slug)
+        if portal:
+            ref = source_reference(portal, "myScheme", "scheme_portal",
+                {"dataset": DATASET, "revision": REVISION, "verification": "link_from_dataset"})
+            record["source_references"].append(ref)
+        if not record["official_information_url"] or record["official_information_url"] == DATASET:
+            record["official_information_url"] = portal
         record["classification"] = "NEEDS_REVIEW"
         record["content_hash"] = stable_content_hash(record)
     return records, stats
@@ -177,7 +196,8 @@ def main():
     selected = bihar_rows(load_csv(args.csv))
     records, _ = build_records(selected[args.offset:args.offset + args.limit])
     report = {"bihar_records": len(selected), "batch": len(records),
-              "with_reviewed_source": sum(bool(r.get("official_information_url")) for r in records),
+              "with_reviewed_source": sum(approved_source(r.get("official_information_url")) for r in records),
+              "with_portal_link": sum(bool(scheme_portal_url(r["hf_import"].get("original_url"), r["hf_import"]["slug"])) for r in records),
               "dry_run": not args.apply}
     if args.apply:
         from catalogue_tls import connect
