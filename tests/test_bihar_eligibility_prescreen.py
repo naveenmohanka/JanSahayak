@@ -21,6 +21,11 @@ CLIENT = TestClient(APP)
 FIXTURE = Path(__file__).with_name("bihar_rule_test_cases_batch_11.json.gz")
 
 
+@pytest.fixture(autouse=True)
+def opt_in_to_reviewed_test_preview(monkeypatch):
+    monkeypatch.setenv("BIHAR_PRESCREEN_ENABLED", "true")
+
+
 def _legacy_to_batch12(expected):
     if expected.startswith("DOES_NOT_MATCH"):
         return "DOES_NOT_MATCH"

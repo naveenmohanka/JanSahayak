@@ -60,3 +60,11 @@ performed by these routes.
 Dynamic rule extraction/validation for newly discovered schemes is a separate
 follow-up. A rule pack with 12 entries is not evidence of 12 new published
 schemes.
+
+### Preview switch
+
+The HTTP routes are disabled by default (503). For controlled testing only,
+set `BIHAR_PRESCREEN_ENABLED=true` in the test backend environment. Do not
+enable production until the outstanding government source and privacy checks
+are completed. The Android client treats HTTP 503/404 as unavailable and must
+not request answers in that state. See the dated source audit below.

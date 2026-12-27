@@ -21,6 +21,11 @@ PROFILE = {
 }
 
 
+@pytest.fixture(autouse=True)
+def opt_in_to_reviewed_test_preview(monkeypatch):
+    monkeypatch.setenv("BIHAR_PRESCREEN_ENABLED", "true")
+
+
 def evaluate_api(rule_id, profile, consent=False):
     return CLIENT.post(
         f"{PREFIX}/{rule_id}/evaluate",
@@ -166,3 +171,24 @@ def test_existing_main_routes_are_unchanged():
     assert CLIENT.get("/catalogue").status_code == 200
     # Verify prescreen-specific sanitisation did not replace the global handler.
     assert CLIENT.post("/discover-schemes", json={}).status_code == 422
+
+
+def test_preview_disabled_by_default(monkeypatch):
+    monkeypatch.delenv("BIHAR_PRESCREEN_ENABLED", raising=False)
+    assert CLIENT.get(PREFIX).status_code == 503
+    response = evaluate_api(BLUY, PROFILE)
+    assert response.status_code == 503
+    assert response.headers["Cache-Control"] == "no-store"
+
+
+@pytest.mark.parametrize("age,expected", [(31, "MANUAL_REVIEW"), (180, "MANUAL_REVIEW"), (366, "MANUAL_REVIEW"), (367, "DOES_NOT_MATCH")])
+def test_infant_prescreen_matches_nhm_one_year_not_30_days(age, expected):
+    response = evaluate_api("BRULE-JSSK-001", {
+        "pregnant_or_postpartum_patient": False,
+        "sick_newborn_or_infant": True,
+        "newborn_age_days": age,
+        "delivery_or_care_at_public_facility": True,
+    }, consent=True)
+    assert response.status_code == 200
+    assert response.json()["screening_status"] == expected
+    assert any("nhm.gov.in/index4.php" in s["source_url"] for s in response.json()["sources"])

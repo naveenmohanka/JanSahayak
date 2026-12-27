@@ -1,7 +1,8 @@
 """Versioned API for the Bihar Batch 11 rule-pack pre-screen."""
+import os
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
@@ -40,10 +41,17 @@ class PrivatePrescreenRoute(APIRoute):
         return private_handler
 
 
+def require_prescreen_preview():
+    """Keep unreviewed government-rule data disabled in production by default."""
+    if os.getenv("BIHAR_PRESCREEN_ENABLED", "").strip().lower() != "true":
+        raise HTTPException(status_code=503, detail="Eligibility pre-screen is not enabled")
+
+
 router = APIRouter(
     prefix="/v2/eligibility-prescreen",
     tags=["eligibility pre-screen"],
     route_class=PrivatePrescreenRoute,
+    dependencies=[Depends(require_prescreen_preview)],
 )
 
 
