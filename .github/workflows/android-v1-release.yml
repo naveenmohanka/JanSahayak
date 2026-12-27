@@ -1,0 +1,31 @@
+name: JanSahayak 1.0 release
+on:
+  push:
+    branches: [release/v1.0.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: 'platform-tools platforms;android-37.0'
+      - name: Test and build Android APK
+        run: bash gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Publish version 1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk JanSahayak-1.0.0.apk
+          gh release create v1.0.0 JanSahayak-1.0.0.apk --target "$RELEASE_SHA" --title "JanSahayak 1.0.0" --latest --notes "Version 1.0.0 Android APK. Debug-signed for direct installation and testing. A production signing key is required for a production distribution."
