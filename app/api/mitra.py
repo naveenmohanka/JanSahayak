@@ -65,3 +65,11 @@ def mitra_guide(request: GuideRequest):
         return guide(request)
     except ResultsChanged:
         raise HTTPException(409, "Search results changed. Confirm your search again.") from None
+
+from app.schemas.mitra_workspace import WorkspaceRequest, WorkspacePlan
+from app.services.mitra_workspace import build_workspace
+
+
+@router.post("/workspace", response_model=WorkspacePlan)
+def mitra_workspace(request: WorkspaceRequest):
+    return build_workspace(request)
