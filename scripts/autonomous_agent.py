@@ -8,6 +8,7 @@ from urllib.error import HTTPError
 
 from scripts.autonomous_research import research
 from scripts.autonomous_validation import validate
+from scripts.source_access import automation_block_reason
 
 ENDPOINT = "https://jansahayak-backend-bxv9.onrender.com/internal/scheme-agent/analyze"
 AUDIENCE = "jansahayak-catalogue-agent"
@@ -58,6 +59,8 @@ def analyze(candidate, today, fetch=research, model=ask):
     url = candidate.get("official_information_url")
     if not isinstance(url, str):
         return None, "no_official_source", None
+    if automation_block_reason(url):
+        return None, "source_policy_blocked", None
     document = fetch(url)
     raw = model("extract", name, document)
     facts, reason = validate(candidate, document, raw, today)
@@ -65,6 +68,8 @@ def analyze(candidate, today, fetch=research, model=ask):
         follow = raw.get("follow_url")
         links = {link["url"] for link in document["links"]}
         if isinstance(follow, str) and follow in links and follow != document["url"]:
+            if automation_block_reason(follow):
+                return None, "source_policy_blocked", document
             document = fetch(follow)
             raw = model("extract", name, document)
             facts, reason = validate(candidate, document, raw, today)

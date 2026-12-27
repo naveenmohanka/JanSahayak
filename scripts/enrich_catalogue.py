@@ -17,6 +17,7 @@ from urllib.robotparser import RobotFileParser
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 from scripts.normalize_catalogue import is_government_url, safe_url
+from scripts.source_access import automation_block_reason, require_access
 
 
 USER_AGENT = "JanSahayakCatalogue/1.0 (+public-scheme-discovery)"
@@ -187,6 +188,7 @@ class OfficialRedirectHandler(HTTPRedirectHandler):
         self.enforce_robots = enforce_robots
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        require_access(newurl)
         if (not _trusted_https(newurl)
                 or urlsplit(newurl).hostname != urlsplit(req.full_url).hostname):
             raise ValueError("Unsafe official source redirect")
@@ -196,6 +198,7 @@ class OfficialRedirectHandler(HTTPRedirectHandler):
 
 
 def _open_official(request, timeout, enforce_robots=False):
+    require_access(request.full_url)
     return build_opener(OfficialRedirectHandler(enforce_robots)).open(request, timeout=timeout)
 
 
@@ -222,6 +225,8 @@ def robots_policy(origin):
 
 
 def robots_allowed(url):
+    if automation_block_reason(url):
+        return False
     parts = urlsplit(url)
     origin = f"{parts.scheme}://{parts.netloc}"
     policy = robots_policy(origin)

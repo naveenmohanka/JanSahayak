@@ -5,7 +5,10 @@ import re
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.request import Request, urlopen
+if __package__:
+    from .source_access import guarded_open as urlopen, check_robots
+else:
+    from source_access import guarded_open as urlopen, check_robots
 
 SOURCE = "https://dbt.bihar.gov.in/wp/SchemeList.aspx"
 LIMIT = 8 * 1024 * 1024
@@ -82,8 +85,8 @@ def main():
     if args.html:
         raw = args.html.read_bytes()
     else:
-        request = Request(SOURCE, headers={"User-Agent": "JanSahayak-Catalogue/1.0"})
-        with urlopen(request, timeout=30) as response:
+        check_robots(SOURCE)
+        with urlopen(SOURCE, timeout=30) as response:
             if response.url != SOURCE:
                 raise ValueError("Registry redirected. Review the new source before import.")
             raw = response.read(LIMIT + 1)

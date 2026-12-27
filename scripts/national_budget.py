@@ -2,7 +2,10 @@
 import hashlib
 import re
 import subprocess
-from urllib.request import urlopen
+if __package__:
+    from .source_access import guarded_open as urlopen
+else:
+    from source_access import guarded_open as urlopen
 
 BUDGET = {
     "https://www.indiabudget.gov.in/doc/eb/stat4a.pdf": "Centrally Sponsored Schemes",

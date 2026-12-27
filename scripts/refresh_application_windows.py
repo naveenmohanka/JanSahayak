@@ -9,6 +9,11 @@ from urllib.parse import urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 from zoneinfo import ZoneInfo
 
+if __package__:
+    from .source_access import require_access
+else:
+    from source_access import require_access
+
 MANIFEST = Path(__file__).resolve().parents[1] / "data" / "application_windows.json"
 MAX_BYTES = 2_000_000
 BLOCKERS = (
@@ -55,12 +60,14 @@ def official_host(url):
 
 class OfficialRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        require_access(newurl)
         if official_host(req.full_url) != official_host(newurl):
             raise ValueError("Unexpected redirect")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def get_html(url):
+    require_access(url)
     host = official_host(url)
     request = Request(url, headers={"User-Agent": "JanSahayak scheme availability monitor/1.0"})
     with build_opener(OfficialRedirect()).open(request, timeout=12) as response:
@@ -86,6 +93,7 @@ def verify(manifest, today, fetch=get_html):
             report["checks"][scheme_id] = "manual_review"
             continue
         try:
+            require_access(url)
             official_host(url)
             if url not in cache:
                 try:
