@@ -34,7 +34,7 @@ def apply_documents(schemes):
         pack = PACKS.get(scheme.scheme_id)
         if (not pack or scheme.name != pack[0] or scheme.status.value != "active"
                 or scheme.government_level.value != "central" or scheme.applicable_states != ["all"]
-                or scheme.applicable_districts or scheme.required_documents or scheme.required_document_details):
+                or scheme.applicable_districts or scheme.required_document_details):
             result.append(scheme)
             continue
         _, url, title, entries = pack
@@ -47,14 +47,22 @@ def apply_documents(schemes):
         docs = [RequiredDocument(document_id=f"{ref_id}-{i}", name=name, description=note,
                                  applicability=note, mandatory=None, source_reference_id=ref_id)
                 for i, (name, note) in enumerate(entries)]
-        result.append(scheme.model_copy(update={"required_documents": [d.name for d in docs],
+        existing_names = set(scheme.required_documents)
+        for i, name in enumerate(scheme.required_documents):
+            docs.append(RequiredDocument(document_id=f"{ref_id}-existing-{i}", name=name,
+                description="Confirm current requirements with the participating institution.",
+                applicability="Requirements depend on the institution and existing records.",
+                mandatory=None, source_reference_id=ref_id))
+        result.append(scheme.model_copy(update={"required_documents": [*scheme.required_documents,
+            *(d.name for d in docs if d.name not in existing_names)],
             "required_document_details": docs, "source_references": [*scheme.source_references, ref]}))
     return result
 
 
 def hydrate_documents(record, curated):
     scheme = next((s for s in curated if s.scheme_id == record.canonical_id), None)
-    if (not scheme or record.classification != "VERIFIED_SCHEME" or record.required_documents
+    if (not scheme or record.classification != "VERIFIED_SCHEME" or record.required_document_details
+            or (record.required_documents and record.required_documents != scheme.required_documents[:len(record.required_documents)])
             or record.canonical_name != scheme.name or record.government_level != "central"
             or record.applicable_states != ["all"] or not record.geographic_scope_known
             or record.applicable_districts or scheme.scheme_id not in PACKS):
