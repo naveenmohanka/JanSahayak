@@ -1,0 +1,15 @@
+name: Promote Android preview release
+on:
+  push:
+    branches: [release/promote-android-preview]
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark preview as latest GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release edit v0.1.0-preview.1 --prerelease=false --latest
