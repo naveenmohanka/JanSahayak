@@ -62,6 +62,7 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
     var selected by remember { mutableStateOf<NormalizedSchemeDto?>(null) }
     var filtersOpen by remember { mutableStateOf(false) }
     var recommend by remember { mutableStateOf(false) }
+    var biharDiscovery by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
     fun search() {
@@ -83,6 +84,10 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
             failed = true
         }
     }
+    if (biharDiscovery) {
+        BiharDiscoveryScreen(hindi, api) { biharDiscovery = false }
+        return
+    }
     if (recommend) {
         ProfileRecommendationsScreen(hindi, api, initialNeed = draft.query) { recommend = false }
         return
@@ -102,6 +107,11 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
                 SchemeSourceCard(if (hindi) "मेरे लिए योजनाएँ" else "Schemes for me",
                     if (hindi) "प्रोफ़ाइल के आधार पर खोजें" else "Find schemes using your profile",
                     "profile") { recommend = true }
+            }
+            item {
+                SchemeSourceCard(if (hindi) "बिहार की खोज सूची" else "Bihar source listings",
+                    if (hindi) "आधिकारिक लिंक देखें · सत्यापन स्थिति सहित" else "Official links and verification status",
+                    "schemes") { biharDiscovery = true }
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
