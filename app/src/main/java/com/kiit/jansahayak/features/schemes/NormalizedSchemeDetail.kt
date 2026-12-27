@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.gson.JsonObject
 import com.kiit.jansahayak.data.remote.api.NormalizedCatalogueApi
+import com.kiit.jansahayak.data.model.officialSchemeUrl
 import com.kiit.jansahayak.data.model.effectiveStatus
 import com.kiit.jansahayak.data.model.canUseApplicationLink
 import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
@@ -132,8 +133,11 @@ internal fun NormalizedSchemeDetail(
                         if (application.effectiveStatus() == "UNVERIFIED") {
                             if (hindi) "आवेदन की स्थिति जाँचें" else "Check application availability"
                         } else if (hindi) "आवेदन पोर्टल" else "Application portal", hindi)
-                    OfficialCatalogueLink(scheme.informationUrl, if (hindi) "आधिकारिक जानकारी" else "Official information", hindi)
-                    if (scheme.informationUrl.isNullOrBlank() && (!verified || scheme.applicationUrl.isNullOrBlank())) {
+                    val officialUrl = officialSchemeUrl(scheme.informationUrl, scheme.sources.map {
+                        it.stringField("source_type") to it.stringField("url")
+                    })
+                    OfficialSchemeInformationLink(officialUrl, hindi)
+                    if (officialUrl == null && (!verified || scheme.applicationUrl.isNullOrBlank())) {
                         Text(if (hindi) "नीचे दिए स्रोत देखें।" else "Check the sources below for official information.", color = CivicMuted)
                     }
                 }
