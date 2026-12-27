@@ -3,6 +3,8 @@ import logging
 
 from fastapi import APIRouter, HTTPException
 
+from app.schemas.mitra_guide import GuideRequest, GuideAnswer
+from app.services.mitra_guide import guide, ResultsChanged
 from app.schemas.mitra import MitraChatRequest, MitraChatResponse
 from app.schemas.mitra_assistant import AssistantTurnRequest, AssistantTurnResponse
 from app.services.mitra_assistant_service import interpret_turn
@@ -54,3 +56,12 @@ def mitra_interpret(request: AssistantTurnRequest):
         logger.warning("Mitra intake unavailable: kind=%s provider_status=%s",
                        type(error).__name__, code if isinstance(code, int) else "none")
         raise HTTPException(status_code=502, detail="Mitra intake is temporarily unavailable.")
+
+
+@router.post("/guide", response_model=GuideAnswer)
+def mitra_guide(request: GuideRequest):
+    """Recheck confirmed results and run read-only comparison and guidance tools."""
+    try:
+        return guide(request)
+    except ResultsChanged:
+        raise HTTPException(409, "Search results changed. Confirm your search again.") from None
