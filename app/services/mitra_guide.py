@@ -102,19 +102,23 @@ def speech(items, tools, hi):
     for item in items:
         details = item.lines[:2]
         if len(item.lines) > 2:
+            if {"compare", "benefits"} & set(tools):
+                details.append(item.lines[2])
             if "steps" in tools:
                 details.append(next((x for x in item.lines if re.match(
                     r"^(Online|Offline|Guidance|ऑनलाइन|ऑफ़लाइन|निर्देश) \d+\.", x)), item.lines[-1]))
-            elif "documents" in tools:
+            if "documents" in tools:
                 details.append(next((x for x in item.lines if x.startswith(
                     ("Listed documents", "Document list", "दर्ज दस्तावेज़", "दस्तावेज़ों"))), item.lines[2]))
-            else:
+            if len(details) == 2:
                 details.append(item.lines[2])
-        parts.append(item.name + ". " + " ".join(details))
+        parts.append(item.name + ". " + " ".join(dict.fromkeys(details)))
     # Keep TTS concise. Full instructions remain in the corresponding cards.
     spoken = re.sub(r"https?://\S+", "", "\n\n".join(parts))
     if len(spoken) > 1400:
-        return "पूरी जानकारी नीचे दी गई है।" if hi else "See the cards below for the full details."
+        short = [item.name + ". " + " ".join(item.lines[:2]) for item in items]
+        note = "पूरी जानकारी नीचे दी गई है।" if hi else "See the cards below for full details."
+        return "\n".join(short + [note])
     return spoken
 
 
@@ -140,6 +144,8 @@ def guide(request):
     keys = request.selected or [request.ids[n - 1] for n in dict.fromkeys(plan.numbers)]
     if not keys and plan.use_focus:
         keys = request.focus
+    if "compare" in tools and not plan.numbers and not request.selected and len(keys) == 1:
+        keys = []
     if "open" in tools:
         candidates = [by_id[k] for k in keys] if keys else rows
         matches = [r for r in candidates if window(r) in OPEN and r.get("availability_status") != "UNAVAILABLE"]
