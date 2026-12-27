@@ -11,6 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
+from scripts.candidate_research import candidate_urls, evidence_priority, diversify, is_placeholder
 from scripts.normalize_catalogue import persist_records, stable_content_hash, source_reference, name_key
 
 ENGINE = "autonomous-v1"
@@ -22,7 +23,7 @@ def as_record(value):
     return json.loads(value) if isinstance(value, str) else value
 
 
-def select_queue(db, limit):
+def select_queue(db, limit, diagnostics=None):
     if not 1 <= limit <= MAX_BATCH:
         raise ValueError("Invalid batch size")
     rows = db.execute("""
@@ -34,8 +35,10 @@ def select_queue(db, limit):
     """, ("DISC-%", ENGINE)).fetchall()
     now = datetime.now(timezone.utc)
     refresh, backlog = [], []
+    stats = Counter()
     for (value,) in rows:
         row = as_record(value)
+        stats["records_examined"] += 1
         previous = row.get("analysis") or {}
         try:
             attempted = datetime.fromisoformat(previous.get("last_attempt", ""))
@@ -44,21 +47,43 @@ def select_queue(db, limit):
             days = (now - attempted).days
         except (TypeError, ValueError):
             days = 999
-        if row["classification"] == "VERIFIED_SCHEME":
-            if days >= 14:
-                refresh.append(row)
-        elif days >= 7:
-            backlog.append(row)
-    def quality(row):
+        verified = row["classification"] == "VERIFIED_SCHEME"
+        if days < (14 if verified else 7):
+            stats["cooldown"] += 1
+            continue
+        if not verified and is_placeholder(row):
+            stats["placeholder_title"] += 1
+            continue
+        if not candidate_urls(row):
+            stats["no_permitted_source"] += 1
+            continue
+        (refresh if verified else backlog).append(row)
+
+    def age(row):
         previous = row.get("analysis") or {}
-        url = row.get("official_information_url") or ""
-        detail = any(token in url.casefold() for token in ("/scheme/", "/yojana/", "/schemes/"))
-        enriched = bool(row.get("benefits") and row.get("eligibility_evidence"))
-        return (previous.get("last_attempt", ""), not enriched, not detail, row["canonical_id"])
-    backlog.sort(key=quality)
+        return previous.get("last_attempt") or "", row["canonical_id"]
+
+    def quality(row):
+        fields, detail = evidence_priority(row)
+        return -fields, -detail, *age(row)
+
+    # Keep verified refreshes and older candidates progressing. Spend remaining
+    # capacity on candidates with more useful evidence signals and varied publishers.
+    refresh.sort(key=age)
     reserved = min(len(refresh), max(1, limit // 4))
-    chosen = refresh[:reserved] + backlog[:limit - reserved]
-    return chosen + refresh[reserved:reserved + limit - len(chosen)]
+    capacity = limit - reserved
+    oldest = sorted(backlog, key=age)[:capacity // 4]
+    old_ids = {row["canonical_id"] for row in oldest}
+    ranked = sorted((row for row in backlog if row["canonical_id"] not in old_ids), key=quality)
+    priority = diversify(ranked, capacity - len(oldest))
+    chosen = refresh[:reserved] + priority + oldest
+    chosen += refresh[reserved:reserved + limit - len(chosen)]
+    stats.update({"refresh_due": len(refresh), "backlog_due": len(backlog),
+                  "selected_refresh": sum(row["classification"] == "VERIFIED_SCHEME" for row in chosen),
+                  "selected_priority": len(priority), "selected_oldest": len(oldest)})
+    if diagnostics is not None:
+        diagnostics.update(stats)
+    return chosen
 
 
 def compatible_scope(left, right):
@@ -130,7 +155,8 @@ def apply_result(candidate, facts, reason, document, reviewed, today, now):
 
 
 def run(db, limit, time_budget):
-    queue = select_queue(db, limit)
+    queue_stats = {}
+    queue = select_queue(db, limit, queue_stats)
     reviewed = [as_record(row[0]) for row in db.execute(
         "SELECT record FROM jansahayak.normalized_schemes WHERE classification='VERIFIED_SCHEME'"
     ).fetchall()]
@@ -138,6 +164,7 @@ def run(db, limit, time_budget):
     start = time.monotonic()
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     counts = Counter()
+    transitions = Counter()
     records = []
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for index in range(0, len(queue), WORKERS):
@@ -149,13 +176,20 @@ def run(db, limit, time_budget):
                 record = apply_result(candidate, facts, reason, doc, reviewed, today, now)
                 records.append(record)
                 counts[record["analysis"]["result"]] += 1
+                if record["analysis"]["result"] == "approved":
+                    kind = ("verified_refreshes" if candidate["classification"] == "VERIFIED_SCHEME"
+                            else "newly_verified")
+                    transitions[kind] += 1
             # Checkpoint each batch: interruption cannot lose earlier analyses.
             batch = records[-min(WORKERS, len(queue) - index):]
             persist_records(batch, [], {"input_sightings": len(batch),
                             "possible_duplicate_groups": 0, "source_failures_by_type": {}}, db)
             db.commit()
     return {"engine": ENGINE, "queued": len(queue), "processed": len(records),
+            "queue_stats": queue_stats,
             "outcomes": dict(counts), "published": counts["approved"],
+            "newly_verified": transitions["newly_verified"],
+            "verified_refreshes": transitions["verified_refreshes"],
             "deferred": len(queue) - len(records),
             "decisions": [{"id": row["canonical_id"], "result": row["analysis"]["result"]}
                           for row in records]}
