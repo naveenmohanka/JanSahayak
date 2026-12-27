@@ -146,7 +146,13 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
         reason = ("source_policy_blocked" if isinstance(initial, str)
                   and automation_block_reason(initial) else "no_official_source")
         return None, reason, None
-    fetch = fetch or (lambda url: research(url, candidate_name=name))
+    hf_metadata = candidate.get("hf_import")
+    if hf_metadata:
+        from scripts.import_hf_bihar import approved_source, compare_claims
+        if not any(approved_source(url) for url in queue):
+            return None, "source_policy_blocked", None
+    fetch = fetch or (lambda url: research(url, candidate_name=name,
+                      **({"allowed_url": approved_source} if hf_metadata else {})))
     model = model or (lambda stage, name, document, claims=None:
                       ask(stage, name, document, claims, diagnostics))
     seen = set()
@@ -155,7 +161,7 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
     blocked_follow = False
     while queue and attempts < MAX_SOURCE_ATTEMPTS:
         url = queue.pop(0)
-        if url in seen or not permitted_url(url):
+        if url in seen or not permitted_url(url) or (hf_metadata and not approved_source(url)):
             continue
         seen.add(url)
         attempts += 1
@@ -166,10 +172,12 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
                 diagnostics.setdefault("source_failures", []).append(source_failure(error, url))
             continue
         # The fetch implementation already enforces trusted redirects and robots.
-        if not permitted_url(current.get("url")):
+        if not permitted_url(current.get("url")) or (hf_metadata and not approved_source(current.get("url"))):
             blocked_follow = True
             continue
         document = current
+        if hf_metadata and diagnostics is not None:
+            diagnostics["hf_claim_comparison"] = compare_claims(hf_metadata, current)
         blocked_follow = False
         raw = model("extract", name, document)
         facts, reason = validate(candidate, document, raw, today)
