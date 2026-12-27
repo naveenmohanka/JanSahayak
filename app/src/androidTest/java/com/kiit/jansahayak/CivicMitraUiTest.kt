@@ -131,4 +131,17 @@ class CivicMitraUiTest {
         compose.onNodeWithTag("mitra_confirm_search").performClick()
         compose.runOnIdle { assertEquals(1, searches) }
     }
+
+    @Test fun guideActionsRequireExplicitSelection() {
+        var action = ""
+        compose.setContent {
+            JanSahayakTheme {
+                com.kiit.jansahayak.features.mitra.GuideActions(2, false, true,
+                    { next, _ -> action = next }, {})
+            }
+        }
+        compose.runOnIdle { assertEquals("", action) }
+        compose.onNodeWithTag("guide_compare").performClick()
+        compose.runOnIdle { assertEquals("compare", action) }
+    }
 }

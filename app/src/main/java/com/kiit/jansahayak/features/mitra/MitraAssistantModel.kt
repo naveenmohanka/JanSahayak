@@ -43,6 +43,8 @@ data class AssistantState(
     val busy: Boolean = false,
     val guided: Boolean = false,
     val results: List<Scheme>? = null,
+    val guide: GuideAnswer? = null,
+    val focus: List<String> = emptyList(),
     val error: String? = null
 )
 

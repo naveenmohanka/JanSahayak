@@ -28,7 +28,7 @@ class MitraAssistantViewModel(
         .filter { it.isNotEmpty() }.joinToString(" "))
 
     fun edit(draft: AssistantDraft) {
-        if (!mutable.value.busy) mutable.update { it.copy(draft = draft, results = null, error = null) }
+        if (!mutable.value.busy) mutable.update { it.copy(draft = draft, results = null, guide = null, focus = emptyList(), error = null, messages = emptyList(), input = "") }
     }
 
     fun reset() {
@@ -39,6 +39,10 @@ class MitraAssistantViewModel(
         val current = mutable.value
         val message = current.input.trim()
         if (current.busy || message.isEmpty()) return
+        if (!current.results.isNullOrEmpty()) {
+            guide(hi, "auto", message)
+            return
+        }
         mutable.value = current.copy(input = "", busy = true, error = null, results = null,
             messages = current.messages + MitraMessage("user", message))
         viewModelScope.launch {
@@ -67,7 +71,7 @@ class MitraAssistantViewModel(
         val current = mutable.value
         val request = current.draft.request()
         if (current.busy || request == null) return
-        mutable.value = current.copy(busy = true, error = null, results = null)
+        mutable.value = current.copy(busy = true, error = null, results = null, guide = null, focus = emptyList())
         viewModelScope.launch {
             try {
                 when (val result = discovery.discoverSchemes(request)) {
@@ -76,10 +80,10 @@ class MitraAssistantViewModel(
                             if (hi) "इस खोज में कोई योजना नहीं मिली। जानकारी बदलकर फिर खोजें।" else
                                 "No schemes were returned for this search. You can edit the details and try again."
                         } else {
-                            if (hi) "मिली हुई योजनाएँ नीचे हैं। अंतिम पात्रता सरकार तय करती है।" else
-                                "Here are the schemes returned by the discovery service. The government makes the final eligibility decision."
+                            if (hi) "${result.schemes.size} योजनाएँ मिलीं। तुलना करें या योजना का नंबर बताकर आवेदन के चरण पूछें।" else
+                                "I found ${result.schemes.size} schemes. Compare them or ask how to apply using a scheme number."
                         }
-                        mutable.update { it.copy(results = result.schemes,
+                        mutable.update { it.copy(results = orderMatches(result.schemes),
                             messages = it.messages + MitraMessage("assistant", reply)) }
                     }
                     else -> failure(hi)
@@ -87,6 +91,42 @@ class MitraAssistantViewModel(
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { failure(hi) }
             finally { mutable.update { it.copy(busy = false) } }
+        }
+    }
+
+    fun guide(hi: Boolean, action: String, message: String, selected: List<String> = emptyList()) {
+        val current = mutable.value
+        val request = current.guideRequest(hi, action, message, selected) ?: return
+        mutable.value = current.copy(
+            busy = true, error = null, input = if (action == "auto") "" else current.input,
+            messages = current.messages + MitraMessage("user", message)
+        )
+        viewModelScope.launch {
+            try {
+                val answer = api.guide(request)
+                require(answer.validFor(request))
+                mutable.update {
+                    it.copy(guide = answer, focus = answer.items.map { item -> item.id },
+                        messages = it.messages + MitraMessage("assistant", answer.reply))
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                val changed = (error as? retrofit2.HttpException)?.code() == 409
+                val explanation = if (changed) {
+                    if (hi) "सूची बदल गई। जानकारी जाँचकर फिर खोजें।" else
+                        "Results changed. Review your details and search again."
+                } else if (hi) "जवाब नहीं मिला। फिर कोशिश करें।" else
+                    "I couldn't check those details. Please try again."
+                mutable.update {
+                    it.copy(guide = null, error = explanation,
+                        results = if (changed) null else current.results,
+                        focus = if (changed) emptyList() else current.focus,
+                        input = if (action == "auto" && !changed) message else current.input)
+                }
+            } finally {
+                mutable.update { it.copy(busy = false) }
+            }
         }
     }
 

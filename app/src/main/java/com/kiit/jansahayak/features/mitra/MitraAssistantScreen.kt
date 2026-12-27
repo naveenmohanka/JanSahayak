@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -30,9 +31,13 @@ internal fun MitraAssistantScreen(
     val hi = language == "Hindi"
     val voice = rememberAssistantVoice(vm, state, hi)
     val list = rememberLazyListState()
-    LaunchedEffect(state.messages.size, state.results, state.busy, state.draft.nextField(), state.error) {
-        val last = list.layoutInfo.totalItemsCount - 1
-        if (last >= 0 && state.messages.isNotEmpty()) list.animateScrollToItem(last)
+    val hasResults = !state.results.isNullOrEmpty()
+    val canAct = !state.busy && !voice.listening && !voice.speaking
+    LaunchedEffect(state.messages.size, state.busy, state.error, state.draft.nextField()) {
+        if (state.messages.isNotEmpty()) {
+            // Privacy notice occupies item zero. Keep the newest reply and actions together.
+            list.scrollToItem(if (state.busy || state.error != null) state.messages.size + 1 else state.messages.size)
+        }
     }
     Column(Modifier.fillMaxSize().background(CivicPaper)
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
@@ -49,7 +54,7 @@ internal fun MitraAssistantScreen(
         LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth().testTag("mitra_assistant_chat"),
             contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { MitraPrivacyNotice(hi, handsFreeAvailable = true) }
-            if (state.messages.isEmpty()) item {
+            if (state.messages.isEmpty() && state.draft.nextField() != "review") item {
                 Surface(color = CivicDeep, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(if (hi) "नमस्ते, मैं मित्र हूँ।" else "Hello, I’m Mitra.", color = Color.White,
@@ -66,7 +71,15 @@ internal fun MitraAssistantScreen(
                 }
             }
             items(state.messages) { MitraMessageBubble(it, hi) }
-            if (state.draft.nextField() == "review") item {
+            if (state.busy) item {
+                LinearProgressIndicator(Modifier.fillMaxWidth(), color = CivicGreen)
+            }
+            state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
+            if (hasResults) item {
+                GuideActions(state.results.orEmpty().size, hi, canAct,
+                    { action, label -> vm.guide(hi, action, label) },
+                    { voice.disable(); vm.edit(state.draft) })
+            } else if (state.draft.nextField() == "review") item {
                 AssistantReview(state.draft, hi, state.busy || voice.listening, vm::edit, { vm.confirm(hi) })
             } else if (state.messages.isNotEmpty()) item {
                 TextButton(onClick = onDiscover, enabled = !state.busy) {
@@ -74,14 +87,29 @@ internal fun MitraAssistantScreen(
                 }
             }
             state.results?.let { results ->
-                items(results, key = { it.id }) { scheme ->
+                if (!state.busy) items(state.guide?.items.orEmpty()) { entry ->
+                    val number = results.indexOfFirst { it.id == entry.id } + 1
+                    GuideCard(entry, number, hi, canAct) { action, label ->
+                        vm.guide(hi, action, label, listOf(entry.id))
+                    }
+                }
+                if (results.isNotEmpty()) item {
+                    Text(if (hi) "आपकी खोज के परिणाम" else "Your search results",
+                        style = MaterialTheme.typography.titleLarge, color = CivicDeep)
+                    if (results.size > 100) Text(if (hi) "तुलना पहले 100 परिणामों तक सीमित है।" else
+                        "Follow-up guidance covers the first 100 results.", color = CivicMuted)
+                }
+                itemsIndexed(results, key = { _, scheme -> scheme.id }) { index, scheme ->
                     Surface(shape = RoundedCornerShape(16.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(scheme.name, style = MaterialTheme.typography.titleMedium, color = CivicDeep)
+                            Text("${index + 1}. ${scheme.name}", style = MaterialTheme.typography.titleMedium, color = CivicDeep)
                             ApplicationLifecycleBadge(scheme.applicationLifecycle, hi)
                             Text(scheme.benefits.ifBlank { scheme.description }, maxLines = 4, color = CivicInk)
                             Text(if (hi) "अंतिम निर्णय सरकारी प्राधिकरण का है।" else "Final eligibility is determined by the government.",
                                 style = MaterialTheme.typography.bodySmall, color = CivicMuted)
+                            if (index < 100) GuideChoices(index + 1, hi, canAct) { action, label ->
+                                vm.guide(hi, action, label, listOf(scheme.id))
+                            }
                             TextButton(onClick = { onSchemeChat(scheme.id) }, enabled = !state.busy) {
                                 Text(if (hi) "मित्र से पूछें" else "Ask Mitra about this scheme", color = CivicGreen)
                             }
@@ -89,13 +117,6 @@ internal fun MitraAssistantScreen(
                     }
                 }
             }
-            if (state.busy) item {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircularProgressIndicator(Modifier.size(20.dp), color = CivicGreen, strokeWidth = 2.dp)
-                    Text(if (hi) "कृपया प्रतीक्षा करें…" else "Working on your request…", color = CivicMuted)
-                }
-            }
-            state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
         }
         AssistantComposer(state, hi, voice, vm::setInput, { vm.send(hi) })
     }
