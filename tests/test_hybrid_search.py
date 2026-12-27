@@ -118,3 +118,32 @@ def test_profile_kept_out_of_model_and_eligibility_unchanged(monkeypatch):
     assert all(item["outcome"] == baseline[item["scheme"]["canonical_id"]] for item in result["items"])
     assert client.post(path, json={"occupation": "arbitrary"}).status_code == 422
     assert client.post(path, json={"q": "z"*201}).status_code == 422
+
+
+
+def test_provider_budget_and_order_cache(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "fake")
+    monkeypatch.setenv("MITRA_MODEL", "test")
+    fake = Mock()
+    fake.models.generate_content.return_value.text = '{"order":[1]}'
+    constructor = Mock(return_value=fake)
+    monkeypatch.setattr(vectors.genai, "Client", constructor)
+    rows = [row("a", "Farm seeds", "agriculture"), row("b", "Fasal Bima", "agriculture")]
+    for _ in range(2):
+        assert vectors.rerank("crop damage", rows) == [1]
+    assert constructor.call_args.kwargs["http_options"].timeout == 30000
+    assert fake.models.generate_content.call_count == 1
+    assert fake.models.generate_content.call_args.kwargs["config"].max_output_tokens == 6500
+    assert fake.close.called
+
+
+def test_provider_outage_preserves_lexical_hits(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "fake")
+    monkeypatch.delenv("MITRA_MODEL", raising=False)
+    batch = Mock(side_effect=TimeoutError)
+    monkeypatch.setattr(vectors, "_batch", batch)
+    for _ in range(2):
+        items, mode = search.rank_records("ghar", [row("a", "Rural housing", "housing")])
+        assert mode == "local_relevance"
+        assert items[0].canonical_id == "a"
+    assert batch.call_count == 1

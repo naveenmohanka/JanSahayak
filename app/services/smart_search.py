@@ -106,7 +106,7 @@ def expand_intent(query):
         _LAST_CALLS.append(now)
     try:
         client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
-                              http_options=types.HttpOptions(timeout=7000))
+                              http_options=types.HttpOptions(timeout=30000))
         try:
             response = client.models.generate_content(
                 model=os.environ["MITRA_MODEL"],
@@ -233,9 +233,10 @@ def rank_records(query, records):
         mode = "hybrid_reranked"
         bonuses = {shortlist[i].canonical_id: 4.0 - 0.35 * pos for pos, i in enumerate(order)}
     if order:
-        # Demote incidental matches when better evidence exists. Keep direct lookups pinned.
+        # Exclude incidental matches when the shortlist contains direct evidence.
+        # Preserve name matches and never let the model introduce IDs.
         tentative.update(r.canonical_id for r in shortlist if r.canonical_id not in bonuses
-                         and lexical[r.canonical_id] < 5)
+                         and query.casefold() not in r.canonical_name.casefold())
     final = [(value + bonuses.get(r.canonical_id, 0), r) for value, r in ranked
              if r.canonical_id not in tentative or r.canonical_id in bonuses]
     final.sort(key=_rank_key)
