@@ -1,5 +1,6 @@
 package com.kiit.jansahayak.data.remote.api
 
+import com.kiit.jansahayak.data.remote.dto.BiharDiscoveryPage
 import com.kiit.jansahayak.data.remote.dto.NormalizedPageDto
 import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
 import com.kiit.jansahayak.data.remote.dto.NormalizedEligibilityDto
@@ -31,6 +32,9 @@ interface NormalizedCatalogueApi {
         @Query("visibility") visibility: String = "current",
         @Query("mode") mode: String = "keyword"
     ): NormalizedPageDto
+
+    @GET("v2/schemes/bihar-discovery")
+    suspend fun biharDiscovery(@Query("limit") limit: Int, @Query("offset") offset: Int): BiharDiscoveryPage
 
     @GET("v2/schemes/{id}")
     suspend fun normalizedDetail(@Path("id") id: String): NormalizedSchemeDto
