@@ -71,7 +71,7 @@ internal fun AssistantComposer(state: AssistantState, hi: Boolean, voice: Assist
                     placeholder = { Text(if (hi) "मित्र से पूछें…" else "Ask Mitra…") },
                     shape = RoundedCornerShape(22.dp),
                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = CivicGreen,
-                        unfocusedBorderColor = CivicLine, focusedContainerColor = Color.White,
+                        unfocusedBorderColor = MitraControlOutline, focusedContainerColor = Color.White,
                         unfocusedContainerColor = CivicPaper))
                 FilledIconButton(onClick = send,
                     enabled = canSend,

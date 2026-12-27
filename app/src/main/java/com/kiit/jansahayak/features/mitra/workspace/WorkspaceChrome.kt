@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -12,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -20,22 +20,25 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.kiit.jansahayak.features.mitra.MitraControlOutline
 import com.kiit.jansahayak.ui.components.CivicIcon
 import com.kiit.jansahayak.ui.theme.*
 
 @Composable
 internal fun WorkspaceHeader(hi: Boolean, onClose: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(CivicDeep, CivicGreen)))
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().background(HomeCream).testTag("workspace_header")
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onClose, modifier = Modifier.semantics {
-            contentDescription = if (hi) "मित्र पर वापस" else "Back to Mitra"
-        }) { CivicIcon("back", Color.White) }
-        Column(Modifier.weight(1f).padding(start = 4.dp, end = 8.dp)) {
+        Surface(shape = CircleShape, color = Color.White) {
+            IconButton(onClick = onClose, modifier = Modifier.semantics {
+                contentDescription = if (hi) "मित्र पर वापस" else "Back to Mitra"
+            }) { CivicIcon("back", CivicGreen) }
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
             Text(if (hi) "मित्र परिवार योजनाकार" else "Mitra family planner",
-                color = Color.White, style = MaterialTheme.typography.titleLarge)
+                color = CivicDeep, style = MaterialTheme.typography.titleLarge)
         }
     }
 }
@@ -75,7 +78,7 @@ internal fun WorkspaceField(
         singleLine = singleLine, maxLines = if (singleLine) 1 else 3, keyboardOptions = keyboardOptions,
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = CivicGreen,
-            unfocusedBorderColor = CivicLine, focusedContainerColor = Color.White,
+            unfocusedBorderColor = MitraControlOutline, focusedContainerColor = Color.White,
             unfocusedContainerColor = Color.White, focusedLabelColor = CivicGreen,
             unfocusedLabelColor = CivicMuted))
 }

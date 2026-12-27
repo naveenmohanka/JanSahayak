@@ -7,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import com.kiit.jansahayak.ui.theme.CivicDeep
 import com.kiit.jansahayak.ui.theme.CivicPaper
 import com.kiit.jansahayak.ui.theme.HomeCream
 import androidx.compose.ui.unit.dp
@@ -59,8 +58,8 @@ fun AppNavigation() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (currentRoute == Routes.MITRA) CivicDeep
-                else if (currentRoute == null || currentRoute == Routes.HOME || currentRoute == Routes.SCHEMES ||
+            .background(if (currentRoute == null || currentRoute == Routes.HOME || currentRoute == Routes.MITRA ||
+                currentRoute == Routes.SCHEMES ||
                 currentRoute == Routes.SCHEME_DETAIL || currentRoute == Routes.OFFICIAL_SCHEME_PORTAL ||
                 currentRoute == Routes.ELIGIBILITY ||
                 currentRoute == Routes.ELIGIBILITY_RESULTS || currentRoute == Routes.SAVED ||

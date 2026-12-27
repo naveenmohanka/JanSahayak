@@ -8,7 +8,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -22,15 +21,17 @@ import com.kiit.jansahayak.ui.theme.*
 internal fun MitraHeader(language: String, onLanguageChange: (String) -> Unit, onBack: () -> Unit) {
     val hindi = language == "Hindi"
     val back = if (hindi) "वापस" else "Back"
-    Column(Modifier.fillMaxWidth().background(HomeCream)) {
+    Column(Modifier.fillMaxWidth().background(HomeCream).testTag("mitra_header")) {
         Row(
-            Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(CivicDeep, CivicGreen)))
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = back }) {
-                CivicIcon("back", Color.White)
+            Surface(shape = CircleShape, color = Color.White) {
+                IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = back }) {
+                    CivicIcon("back", CivicGreen)
+                }
             }
+            Spacer(Modifier.width(8.dp))
             Surface(shape = CircleShape, color = CivicGold) {
                 Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
                     MitraSymbol(Modifier.size(27.dp), CivicDeep)
@@ -38,12 +39,12 @@ internal fun MitraHeader(language: String, onLanguageChange: (String) -> Unit, o
             }
             Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (hindi) "मित्र" else "Ask Mitra", color = Color.White,
+                Text(if (hindi) "मित्र" else "Ask Mitra", color = CivicDeep,
                     style = MaterialTheme.typography.titleLarge)
                 Text(if (hindi) "योजना सहायक" else "Scheme assistant",
-                    color = CivicMint, style = MaterialTheme.typography.bodySmall)
+                    color = CivicMuted, style = MaterialTheme.typography.bodySmall)
             }
-            Surface(shape = RoundedCornerShape(24.dp), color = Color.White.copy(alpha = .14f)) {
+            Surface(shape = RoundedCornerShape(24.dp), color = CivicMint) {
                 Row(Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     MitraLanguageChip("EN", !hindi) { onLanguageChange("English") }
                     MitraLanguageChip("हिन्दी", hindi) { onLanguageChange("Hindi") }
@@ -59,7 +60,7 @@ private fun MitraLanguageChip(label: String, selected: Boolean, onClick: () -> U
         selected = selected, onClick = onClick, label = { Text(label) },
         shape = RoundedCornerShape(20.dp),
         colors = FilterChipDefaults.filterChipColors(
-            labelColor = Color.White, selectedContainerColor = CivicGold,
+            labelColor = CivicDeep, selectedContainerColor = CivicGold,
             selectedLabelColor = CivicDeep
         ),
         border = null

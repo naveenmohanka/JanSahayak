@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import com.kiit.jansahayak.ui.theme.*
 
@@ -28,12 +27,12 @@ internal fun MitraContent(
         }
     }
     Column(
-        Modifier.fillMaxSize().background(CivicDeep)
+        Modifier.fillMaxSize().background(HomeCream)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(Modifier.widthIn(max = 520.dp).fillMaxSize()
-            .background(Brush.verticalGradient(listOf(HomeCream, HomeGarden, CivicPaper)))
+            .background(mitraPageBrush())
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
             .imePadding()) {
             MitraHeader(language, onLanguageChange, onBack)

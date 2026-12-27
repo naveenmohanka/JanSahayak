@@ -15,8 +15,10 @@ import androidx.compose.ui.unit.dp
 import com.kiit.jansahayak.ui.components.CivicIcon
 import com.kiit.jansahayak.ui.theme.*
 
+internal val MitraControlOutline = Color(0xFF819181)
+
 internal fun mitraPageBrush() = Brush.verticalGradient(
-    0f to HomeCream, .42f to CivicMint, 1f to CivicPaper
+    0f to HomeCream, .25f to CivicMint, .60f to CivicPaper, 1f to HomeGarden
 )
 
 @Composable

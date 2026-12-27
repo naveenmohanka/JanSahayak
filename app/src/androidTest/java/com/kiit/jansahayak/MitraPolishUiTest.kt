@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -15,11 +17,13 @@ import com.kiit.jansahayak.features.mitra.AssistantState
 import com.kiit.jansahayak.features.mitra.AssistantVoiceMode
 import com.kiit.jansahayak.features.mitra.AssistantVoiceUi
 import com.kiit.jansahayak.features.mitra.AssistantWelcome
+import com.kiit.jansahayak.features.mitra.MitraHeader
 import com.kiit.jansahayak.features.mitra.workspace.FamilyInput
 import com.kiit.jansahayak.features.mitra.workspace.FamilyInputCard
 import com.kiit.jansahayak.features.mitra.workspace.WorkspaceHeader
 import com.kiit.jansahayak.features.mitra.workspace.WorkspaceLocationCard
 import com.kiit.jansahayak.features.mitra.workspace.WorkspaceTabs
+import com.kiit.jansahayak.ui.theme.HomeCream
 import com.kiit.jansahayak.ui.theme.JanSahayakTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -29,6 +33,34 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class MitraPolishUiTest {
     @get:Rule val compose = createComposeRule()
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun headersUseHomeCreamAndRetainLanguageAndBackControls() {
+        val language = mutableStateOf("English")
+        var back = 0
+        compose.setContent {
+            JanSahayakTheme {
+                Column {
+                    MitraHeader(language.value, { language.value = it }) { back++ }
+                    WorkspaceHeader(language.value == "Hindi") { back++ }
+                }
+            }
+        }
+        fun assertCream(tag: String) {
+            val pixels = compose.onNodeWithTag(tag).captureToImage().toPixelMap()
+            // The empty upper corner is the same solid cream as the Home header.
+            assertEquals(HomeCream.toArgb(), pixels[1, 1].toArgb())
+        }
+        assertCream("mitra_header")
+        assertCream("workspace_header")
+        compose.onNodeWithText("हिन्दी").performClick()
+        compose.onNodeWithText("मित्र").assertIsDisplayed()
+        assertCream("mitra_header")
+        assertCream("workspace_header")
+        compose.onNodeWithContentDescription("वापस").performClick()
+        compose.onNodeWithContentDescription("मित्र पर वापस").performClick()
+        compose.runOnIdle { assertEquals(2, back) }
+    }
 
     @Test fun compactActionsRetainCallbacksAndBusyState() {
         val enabled = mutableStateOf(true)

@@ -54,7 +54,7 @@ internal fun MitraWorkspace(hi: Boolean, chat: List<String>, onRestore: (List<St
             else -> error = t("Say family, dashboard or memory.", "परिवार, डैशबोर्ड या स्मृति बोलें।")
         }
     }
-    Column(Modifier.fillMaxSize().background(CivicDeep)
+    Column(Modifier.fillMaxSize().background(HomeCream)
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
         Column(Modifier.fillMaxSize().background(mitraPageBrush())
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).imePadding()) {

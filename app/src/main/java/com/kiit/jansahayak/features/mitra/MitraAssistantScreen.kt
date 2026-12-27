@@ -47,7 +47,7 @@ internal fun MitraAssistantScreen(
             list.scrollToItem(if (state.busy || state.error != null) state.messages.size + 1 else state.messages.size)
         }
     }
-    Column(Modifier.fillMaxSize().background(CivicDeep)
+    Column(Modifier.fillMaxSize().background(HomeCream)
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
         Column(Modifier.fillMaxSize().background(mitraPageBrush())
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).imePadding()) {
