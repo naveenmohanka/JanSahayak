@@ -6,7 +6,9 @@ from threading import BoundedSemaphore
 
 from fastapi import APIRouter, Header, HTTPException
 from google import genai
-from google.genai import types
+from google.genai import types, errors
+from httpx import TimeoutException
+from scripts.agent_retry_policy import ERROR_HEADER, STATUS_HEADER, retry_after_seconds, provider_status
 from pydantic import BaseModel, Field
 from typing import Literal
 
@@ -55,31 +57,61 @@ class AgentRequest(BaseModel):
     claims: dict | None = None
 
 
+def safe_error(status, kind, detail, provider_code=None, retry_after=None):
+    headers = {ERROR_HEADER: kind}
+    if provider_code is not None:
+        headers[STATUS_HEADER] = str(provider_code)
+    if retry_after is not None:
+        headers["Retry-After"] = str(retry_after)
+    return HTTPException(status, detail, headers=headers)
+
+
+def provider_error(error):
+    """Expose only stable error metadata, never provider response content."""
+    code = provider_status(error.code) if isinstance(error, errors.APIError) else None
+    response = getattr(error, "response", None)
+    headers = getattr(response, "headers", None)
+    retry_after = retry_after_seconds(headers.get("Retry-After")) if headers else None
+    if code == 429:
+        return safe_error(429, "rate_limited", "Catalogue AI rate limited", code, retry_after)
+    if code in (500, 502, 503, 504, 529):
+        return safe_error(503, "transient", "Catalogue AI temporarily unavailable", code, retry_after)
+    if code in (401, 403, 404):
+        return safe_error(503, "configuration", "Catalogue AI configuration unavailable", code)
+    if isinstance(error, TimeoutException):
+        # An ambiguous timeout can have consumed model quota. Do not replay it.
+        return safe_error(502, "invalid_response", "Catalogue AI response unavailable", code)
+    if code is not None and 400 <= code < 500:
+        return safe_error(422, "request_rejected", "Catalogue AI rejected request", code)
+    return safe_error(502, "invalid_response", "Catalogue AI response unavailable", code)
+
+
 @router.get("/ready")
 def ready(authorization: str | None = Header(default=None)):
     if not authorize(authorization):
-        raise HTTPException(403, "Unauthorized catalogue workflow")
+        raise safe_error(403, "authorization", "Unauthorized catalogue workflow")
     if not os.getenv("GEMINI_API_KEY") or not (os.getenv("SCHEME_AGENT_MODEL") or os.getenv("MITRA_MODEL")):
-        raise HTTPException(503, "Catalogue AI unavailable")
+        raise safe_error(503, "configuration", "Catalogue AI unavailable")
     return {"ready": True}
 
 
 @router.post("/analyze")
 def analyze(request: AgentRequest, authorization: str | None = Header(default=None)):
     if not authorize(authorization):
-        raise HTTPException(403, "Unauthorized catalogue workflow")
+        raise safe_error(403, "authorization", "Unauthorized catalogue workflow")
     payload = request.model_dump()
     encoded = json.dumps(payload, ensure_ascii=False)
     if len(encoded) > 46000 or not isinstance(request.document.get("text"), str):
-        raise HTTPException(413, "Source payload exceeds budget")
+        raise safe_error(413, "request_rejected", "Source payload exceeds budget")
     if not SLOTS.acquire(blocking=False):
-        raise HTTPException(429, "Catalogue agent busy")
+        raise safe_error(429, "busy", "Catalogue agent busy", retry_after=3)
     try:
         model = os.getenv("SCHEME_AGENT_MODEL") or os.getenv("MITRA_MODEL")
         key = os.getenv("GEMINI_API_KEY")
         if not model or not key:
-            raise HTTPException(503, "Catalogue AI unavailable")
-        client = genai.Client(api_key=key)
+            raise safe_error(503, "configuration", "Catalogue AI unavailable")
+        client = genai.Client(api_key=key, http_options=types.HttpOptions(
+            timeout=70000, retry_options=types.HttpRetryOptions(attempts=1)))
         result = client.models.generate_content(
             model=model, contents=encoded,
             config=types.GenerateContentConfig(
@@ -100,6 +132,6 @@ def analyze(request: AgentRequest, authorization: str | None = Header(default=No
         code = getattr(error, "code", None)
         logger.warning("Catalogue agent stage=%s error=%s provider_status=%s",
                        request.stage, type(error).__name__, code if isinstance(code, int) else "none")
-        raise HTTPException(429 if code == 429 else 502, "Catalogue AI response unavailable") from None
+        raise provider_error(error) from None
     finally:
         SLOTS.release()
