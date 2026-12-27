@@ -37,8 +37,16 @@ internal fun BiharDiscoveryScreen(hindi: Boolean, api: NormalizedCatalogueApi, b
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                DetailNotice(if (hindi) "इन सूचियों की पात्रता और आवेदन की स्थिति अलग से जाँचें।"
-                    else "Listings link to government pages. Eligibility and application status may need verification.")
+                Column {
+                    DetailNotice(if (hindi) "इन सूचियों की पात्रता और आवेदन की स्थिति अलग से जाँचें।"
+                        else "Listings link to government pages. Eligibility and application status may need verification.")
+                    Text(if (hindi) "स्रोत से बिहार की सूचियाँ चुनी गई हैं।"
+                        else "Bihar listings selected from Indian Government Schemes 2025.",
+                        style = MaterialTheme.typography.bodySmall, color = CivicMuted)
+                    OfficialCatalogueLink("https://huggingface.co/datasets/smartduketech/indian-government-schemes-2025",
+                        "SmartDuke Technologies · dataset", hindi)
+                    OfficialCatalogueLink("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0", hindi)
+                }
             }
             val current = page
             when {
