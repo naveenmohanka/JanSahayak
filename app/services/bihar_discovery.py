@@ -1,5 +1,7 @@
 """Public, minimal directory of Bihar discovery leads. No eligibility claims."""
+import json
 import os
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel
@@ -37,24 +39,34 @@ def public_item(record):
                               official_url=url, verified=record.get("classification") == "VERIFIED_SCHEME")
 
 
+DIRECTORY = Path(__file__).resolve().parents[2] / "data/hf_bihar_directory.json"
+
+
 def page(limit, offset):
     import psycopg
     from catalogue_tls import connect
 
+    manifest = json.loads(DIRECTORY.read_text(encoding="utf-8"))
+    if manifest.get("schema_version") != 1:
+        raise RuntimeError("Invalid directory")
+    items = manifest["items"]
     dsn = os.getenv("CATALOGUE_DATABASE_URL")
     if not dsn:
         raise RuntimeError("Catalogue database unavailable")
-    # Count and paginate only records with a retained portal link.
-    where = """record ? 'hf_import' AND EXISTS (
-        SELECT 1 FROM jsonb_array_elements(coalesce(record->'source_references', '[]'::jsonb)) ref
-        WHERE ref->>'source_type' = 'scheme_portal')"""
     try:
         with connect(dsn, timeout=5) as db:
-            total = db.execute("SELECT count(*) FROM jansahayak.normalized_schemes WHERE " + where).fetchone()[0]
-            rows = db.execute("SELECT record FROM jansahayak.normalized_schemes WHERE " + where +
-                              " ORDER BY canonical_name, canonical_id LIMIT %s OFFSET %s",
-                              (limit, offset)).fetchall()
+            verified = {row[0] for row in db.execute(
+                """SELECT record->'hf_import'->>'slug' FROM jansahayak.normalized_schemes
+                   WHERE classification = 'VERIFIED_SCHEME' AND record ? 'hf_import'"""
+            ).fetchall()}
     except (psycopg.Error, OSError, ValueError):
         raise RuntimeError("Catalogue database unavailable") from None
-    items = [item for (record,) in rows if (item := public_item(record)) is not None]
-    return BiharDiscoveryPage(total=total, limit=limit, offset=offset, items=items)
+    results = []
+    for item in items[offset:offset + limit]:
+        slug = item["slug"]
+        public = public_item({"canonical_id": "BHI-" + slug, "canonical_name": item["name"],
+                              "classification": "VERIFIED_SCHEME" if slug in verified else "NEEDS_REVIEW",
+                              "hf_import": {"slug": slug, "original_url": item["url"]}})
+        if public:
+            results.append(public)
+    return BiharDiscoveryPage(total=len(items), limit=limit, offset=offset, items=results)
