@@ -47,94 +47,79 @@ internal fun MitraAssistantScreen(
             list.scrollToItem(if (state.busy || state.error != null) state.messages.size + 1 else state.messages.size)
         }
     }
-    Column(Modifier.fillMaxSize().background(CivicPaper)
-        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).imePadding()) {
-        MitraHeader(language, { if (language != it) { voice.disable(); language = it } }, onBack)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { voice.disable(); workspace = true }, enabled = !state.busy) {
-                Text(if (hi) "परिवार योजना" else "Family planner", color = CivicGreen)
-            }
-            TextButton(onClick = { onSchemeChat(null) }, enabled = !state.busy) {
-                Text(if (hi) "योजना के बारे में पूछें" else "Ask about a scheme", color = CivicGreen)
-            }
-            TextButton(onClick = { voice.disable(); vm.reset() }, enabled = !state.busy) {
-                Text(if (hi) "नई चैट" else "New chat", color = CivicGreen)
-            }
-        }
-        LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth().testTag("mitra_assistant_chat"),
-            contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { MitraPrivacyNotice(hi, handsFreeAvailable = true) }
-            if (state.messages.isEmpty() && state.draft.nextField() != "review") item {
-                Surface(color = CivicDeep, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(if (hi) "नमस्ते, मैं मित्र हूँ।" else "Hello, I’m Mitra.", color = Color.White,
-                            style = MaterialTheme.typography.headlineSmall)
-                        Text(if (hi) "अपनी ज़रूरत बताइए। मैं योजनाएँ खोजने में मदद करूँगा।" else
-                            "Tell me what you need. I’ll help you find relevant government schemes.",
-                            color = CivicMint, style = MaterialTheme.typography.bodyLarge)
-                        Text(if (hi) "बोलकर या लिखकर शुरू करें।" else "Start by speaking or typing.", color = CivicGold)
-                        Button(onClick = voice.toggle, enabled = !state.busy,
-                            colors = ButtonDefaults.buttonColors(containerColor = CivicGold, contentColor = CivicDeep)) {
-                            Text(if (hi) "बोलकर शुरू करें" else "Start with voice")
-                        }
+    Column(Modifier.fillMaxSize().background(CivicDeep)
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+        Column(Modifier.fillMaxSize().background(mitraPageBrush())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).imePadding()) {
+            MitraHeader(language, { if (language != it) { voice.disable(); language = it } }, onBack)
+            AssistantQuickActions(hi, !state.busy,
+                { voice.disable(); workspace = true },
+                { onSchemeChat(null) },
+                { voice.disable(); vm.reset() })
+            LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth().testTag("mitra_assistant_chat"),
+                contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { MitraPrivacyNotice(hi, handsFreeAvailable = true) }
+                if (state.messages.isEmpty() && state.draft.nextField() != "review") item {
+                    AssistantWelcome(hi, !state.busy, voice.toggle,
+                        showExamples = canAct && !voice.handsFree && state.input.isBlank() &&
+                            state.draft.nextField() == "issue", onExample = vm::setInput)
+                }
+                items(state.messages) { MitraMessageBubble(it, hi) }
+                if (state.busy) item {
+                    LinearProgressIndicator(Modifier.fillMaxWidth(), color = CivicGreen)
+                }
+                state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
+                if (hasResults) item {
+                    GuideActions(state.results.orEmpty().size, hi, canAct,
+                        { action, label -> vm.guide(hi, action, label) },
+                        { voice.disable(); vm.edit(state.draft) })
+                } else if (state.draft.nextField() == "review") item {
+                    AssistantReview(state.draft, hi, state.busy || voice.listening, vm::edit, { vm.confirm(hi) })
+                } else if (state.messages.isNotEmpty()) item {
+                    TextButton(onClick = onDiscover, enabled = !state.busy) {
+                        Text(if (hi) "फॉर्म से खोजें" else "Use the discovery form", color = CivicGreen)
                     }
                 }
-            }
-            items(state.messages) { MitraMessageBubble(it, hi) }
-            if (state.busy) item {
-                LinearProgressIndicator(Modifier.fillMaxWidth(), color = CivicGreen)
-            }
-            state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
-            if (hasResults) item {
-                GuideActions(state.results.orEmpty().size, hi, canAct,
-                    { action, label -> vm.guide(hi, action, label) },
-                    { voice.disable(); vm.edit(state.draft) })
-            } else if (state.draft.nextField() == "review") item {
-                AssistantReview(state.draft, hi, state.busy || voice.listening, vm::edit, { vm.confirm(hi) })
-            } else if (state.messages.isNotEmpty()) item {
-                TextButton(onClick = onDiscover, enabled = !state.busy) {
-                    Text(if (hi) "फॉर्म से खोजें" else "Use the discovery form", color = CivicGreen)
-                }
-            }
-            state.results?.let { results ->
-                if (!state.busy) items(state.guide?.items.orEmpty()) { entry ->
-                    val number = results.indexOfFirst { it.id == entry.id } + 1
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GuideCard(entry, number, hi, canAct) { action, label ->
-                            vm.guide(hi, action, label, listOf(entry.id))
-                        }
-                        results.getOrNull(number - 1)?.let {
-                            DocumentAssistantButton(it, hi, canAct, voice.disable)
-                        }
-                    }
-                }
-                if (results.isNotEmpty()) item {
-                    Text(if (hi) "आपकी खोज के परिणाम" else "Your search results",
-                        style = MaterialTheme.typography.titleLarge, color = CivicDeep)
-                    if (results.size > 100) Text(if (hi) "तुलना पहले 100 परिणामों तक सीमित है।" else
-                        "Follow-up guidance covers the first 100 results.", color = CivicMuted)
-                }
-                itemsIndexed(results, key = { _, scheme -> scheme.id }) { index, scheme ->
-                    Surface(shape = RoundedCornerShape(16.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("${index + 1}. ${scheme.name}", style = MaterialTheme.typography.titleMedium, color = CivicDeep)
-                            ApplicationLifecycleBadge(scheme.applicationLifecycle, hi)
-                            Text(scheme.benefits.ifBlank { scheme.description }, maxLines = 4, color = CivicInk)
-                            Text(if (hi) "अंतिम निर्णय सरकारी प्राधिकरण का है।" else "Final eligibility is determined by the government.",
-                                style = MaterialTheme.typography.bodySmall, color = CivicMuted)
-                            if (index < 100) GuideChoices(index + 1, hi, canAct) { action, label ->
-                                vm.guide(hi, action, label, listOf(scheme.id))
+                state.results?.let { results ->
+                    if (!state.busy) items(state.guide?.items.orEmpty()) { entry ->
+                        val number = results.indexOfFirst { it.id == entry.id } + 1
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            GuideCard(entry, number, hi, canAct) { action, label ->
+                                vm.guide(hi, action, label, listOf(entry.id))
                             }
-                            DocumentAssistantButton(scheme, hi, canAct, voice.disable)
-                            TextButton(onClick = { onSchemeChat(scheme.id) }, enabled = !state.busy) {
-                                Text(if (hi) "मित्र से पूछें" else "Ask Mitra about this scheme", color = CivicGreen)
+                            results.getOrNull(number - 1)?.let {
+                                DocumentAssistantButton(it, hi, canAct, voice.disable)
+                            }
+                        }
+                    }
+                    if (results.isNotEmpty()) item {
+                        Text(if (hi) "आपकी खोज के परिणाम" else "Your search results",
+                            style = MaterialTheme.typography.titleLarge, color = CivicDeep)
+                        if (results.size > 100) Text(if (hi) "तुलना पहले 100 परिणामों तक सीमित है।" else
+                            "Follow-up guidance covers the first 100 results.", color = CivicMuted)
+                    }
+                    itemsIndexed(results, key = { _, scheme -> scheme.id }) { index, scheme ->
+                        Surface(shape = RoundedCornerShape(16.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("${index + 1}. ${scheme.name}", style = MaterialTheme.typography.titleMedium, color = CivicDeep)
+                                ApplicationLifecycleBadge(scheme.applicationLifecycle, hi)
+                                Text(scheme.benefits.ifBlank { scheme.description }, maxLines = 4, color = CivicInk)
+                                Text(if (hi) "अंतिम निर्णय सरकारी प्राधिकरण का है।" else "Final eligibility is determined by the government.",
+                                    style = MaterialTheme.typography.bodySmall, color = CivicMuted)
+                                if (index < 100) GuideChoices(index + 1, hi, canAct) { action, label ->
+                                    vm.guide(hi, action, label, listOf(scheme.id))
+                                }
+                                DocumentAssistantButton(scheme, hi, canAct, voice.disable)
+                                TextButton(onClick = { onSchemeChat(scheme.id) }, enabled = !state.busy) {
+                                    Text(if (hi) "मित्र से पूछें" else "Ask Mitra about this scheme", color = CivicGreen)
+                                }
                             }
                         }
                     }
                 }
             }
+            AssistantComposer(state, hi, voice, vm::setInput, { vm.send(hi) })
         }
-        AssistantComposer(state, hi, voice, vm::setInput, { vm.send(hi) })
     }
 }

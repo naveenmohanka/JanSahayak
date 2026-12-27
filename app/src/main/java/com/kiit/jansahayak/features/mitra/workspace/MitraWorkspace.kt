@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.kiit.jansahayak.data.remote.network.RetrofitClient
+import com.kiit.jansahayak.features.mitra.mitraPageBrush
 import com.kiit.jansahayak.ui.theme.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -53,104 +54,97 @@ internal fun MitraWorkspace(hi: Boolean, chat: List<String>, onRestore: (List<St
             else -> error = t("Say family, dashboard or memory.", "परिवार, डैशबोर्ड या स्मृति बोलें।")
         }
     }
-    Column(Modifier.fillMaxSize().background(CivicPaper).safeDrawingPadding()) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onClose) { Text(t("Back to Mitra", "मित्र पर वापस")) }
-            Text(t("Mitra family planner", "मित्र परिवार योजनाकार"), style = MaterialTheme.typography.titleMedium, color = CivicDeep)
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            listOf("family" to t("Family", "परिवार"), "tasks" to t("Dashboard", "डैशबोर्ड"),
-                "memory" to t("Memory", "स्मृति")).forEach { (key, label) ->
-                TextButton(onClick = { navigate(key) }) { Text(label) }
-            }
-        }
-        LazyColumn(state = list, modifier = Modifier.weight(1f).testTag("workspace_list"),
-            contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { WorkspaceVoiceControls(hi, voice, when (section) {
-                "family" -> plan?.members?.joinToString(". ") { m -> m.label + ": " + m.cards.joinToString { it.name } } ?: t("Enter family needs.", "परिवार की ज़रूरतें लिखें।")
-                "tasks" -> tasks.joinToString(". ") { it.member + ": " + it.card.name } 
-                else -> t("Private memory settings.", "निजी स्मृति सेटिंग।")
-            }) }
-            if (error.isNotBlank()) item { Text(error, color = MaterialTheme.colorScheme.error) }
-            when (section) {
-                "family" -> {
-                    item {
-                        Text(t("Plan for each family member", "हर सदस्य के लिए योजना बनाएँ"),
-                            style = MaterialTheme.typography.headlineSmall, color = CivicDeep)
-                        Text(t("Enter a need for each person. Optional details go to the server. Search needs may be sent to Gemini.",
-                            "हर व्यक्ति की ज़रूरत लिखें। वैकल्पिक जानकारी सर्वर पर और खोज की ज़रूरत Gemini को भेजी जा सकती है।"), color = CivicMuted)
-                        OutlinedTextField(state, { state = it.take(100) }, label = { Text(t("State", "राज्य")) }, singleLine = true)
-                        OutlinedTextField(district, { district = it.take(100) }, label = { Text(t("District (optional)", "जिला (वैकल्पिक)")) }, singleLine = true)
-                    }
-                    itemsIndexed(members) { index, member ->
-                        FamilyInputCard(member, hi, { updated ->
-                            members = members.mapIndexed { i, old -> if (i == index) updated else old }
-                        }, { members = members.filterIndexed { i, _ -> i != index } }, members.size > 1)
-                    }
-                    item {
-                        if (members.size < 6) OutlinedButton(onClick = {
-                            members = members + FamilyInput("Member ${members.size + 1}")
-                        }) { Text(t("Add member", "सदस्य जोड़ें")) }
-                        Button(enabled = !busy && state.isNotBlank() && members.all { it.valid() }, onClick = {
-                            busy = true
-                            error = ""
-                            plan = null
-                            scope.launch {
-                                try {
-                                    plan = RetrofitClient.mitraAssistantApi.workspace(WorkspaceRequest(
-                                        state.trim(), district.trim().ifBlank { null }, members.map { it.member() }))
-                                } catch (cancel: CancellationException) { throw cancel }
-                                catch (_: Exception) { error = t("Plan unavailable. Try again.", "योजना नहीं बन सकी। फिर प्रयास करें।") }
-                                finally { busy = false }
-                            }
-                        }) { Text(t("Build family plan", "परिवार योजना बनाएँ")) }
-                        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    }
-                    plan?.members?.forEach { member ->
-                        item { Text(member.label, style = MaterialTheme.typography.titleLarge, color = CivicDeep) }
-                        if (member.cards.isEmpty()) item { Text(t("No reviewed matches. Try another need.", "जाँचा गया मिलान नहीं मिला। दूसरी ज़रूरत लिखें।")) }
-                        itemsIndexed(member.cards) { _, card ->
-                            WorkspaceCard(card, hi) {
-                                if (tasks.none { it.member == member.label && it.card.id == card.id }) {
-                                    tasks = (tasks + SavedTask(member.label, card)).take(30)
-                                    persist()
+    Column(Modifier.fillMaxSize().background(CivicDeep)
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+        Column(Modifier.fillMaxSize().background(mitraPageBrush())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).imePadding()) {
+            WorkspaceHeader(hi, onClose)
+            WorkspaceTabs(hi, section, ::navigate)
+            LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth().testTag("workspace_list"),
+                contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { WorkspaceVoiceControls(hi, voice, when (section) {
+                    "family" -> plan?.members?.joinToString(". ") { m -> m.label + ": " + m.cards.joinToString { it.name } } ?: t("Enter family needs.", "परिवार की ज़रूरतें लिखें।")
+                    "tasks" -> tasks.joinToString(". ") { it.member + ": " + it.card.name }
+                    else -> t("Private memory settings.", "निजी स्मृति सेटिंग।")
+                }) }
+                if (error.isNotBlank()) item { Text(error, color = MaterialTheme.colorScheme.error) }
+                when (section) {
+                    "family" -> {
+                        item {
+                            WorkspaceLocationCard(hi, state, district,
+                                { state = it.take(100) }, { district = it.take(100) })
+                        }
+                        itemsIndexed(members) { index, member ->
+                            FamilyInputCard(member, hi, { updated ->
+                                members = members.mapIndexed { i, old -> if (i == index) updated else old }
+                            }, { members = members.filterIndexed { i, _ -> i != index } }, members.size > 1)
+                        }
+                        item {
+                            if (members.size < 6) OutlinedButton(onClick = {
+                                members = members + FamilyInput("Member ${members.size + 1}")
+                            }, modifier = Modifier.fillMaxWidth()) { Text(t("Add member", "सदस्य जोड़ें")) }
+                            Button(enabled = !busy && state.isNotBlank() && members.all { it.valid() },
+                                modifier = Modifier.fillMaxWidth(), onClick = {
+                                busy = true
+                                error = ""
+                                plan = null
+                                scope.launch {
+                                    try {
+                                        plan = RetrofitClient.mitraAssistantApi.workspace(WorkspaceRequest(
+                                            state.trim(), district.trim().ifBlank { null }, members.map { it.member() }))
+                                    } catch (cancel: CancellationException) { throw cancel }
+                                    catch (_: Exception) { error = t("Plan unavailable. Try again.", "योजना नहीं बन सकी। फिर प्रयास करें।") }
+                                    finally { busy = false }
+                                }
+                            }) { Text(t("Build family plan", "परिवार योजना बनाएँ")) }
+                            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        }
+                        plan?.members?.forEach { member ->
+                            item { Text(member.label, style = MaterialTheme.typography.titleLarge, color = CivicDeep) }
+                            if (member.cards.isEmpty()) item { Text(t("No reviewed matches. Try another need.", "जाँचा गया मिलान नहीं मिला। दूसरी ज़रूरत लिखें।")) }
+                            itemsIndexed(member.cards) { _, card ->
+                                WorkspaceCard(card, hi) {
+                                    if (tasks.none { it.member == member.label && it.card.id == card.id }) {
+                                        tasks = (tasks + SavedTask(member.label, card)).take(30)
+                                        persist()
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                "tasks" -> {
-                    item { Text(t("Application dashboard", "आवेदन डैशबोर्ड"), style = MaterialTheme.typography.headlineSmall) }
-                    if (tasks.isEmpty()) item { Text(t("Save a scheme from a family plan to track its steps.", "चरण ट्रैक करने के लिए परिवार योजना से स्कीम जोड़ें।")) }
-                    itemsIndexed(tasks) { index, task ->
-                        WorkspaceCard(task.card, hi, null)
-                        Text("${task.member} · " + listOf(t("Review documents", "दस्तावेज़ जाँचें"),
-                            t("Preparing", "तैयारी"), t("Submitted (self-reported)", "जमा किया (स्वयं बताया)"))[task.stage.coerceIn(0, 2)])
-                        Row {
-                            TextButton(enabled = task.stage < 2, onClick = {
-                                tasks = tasks.mapIndexed { i, x -> if (i == index) x.copy(stage = (x.stage + 1).coerceAtMost(2)) else x }
-                                persist()
-                            }) { Text(t("Mark next stage", "अगला चरण")) }
-                            TextButton(onClick = { tasks = tasks.filterIndexed { i, _ -> i != index }; persist() }) {
-                                Text(t("Remove", "हटाएँ"))
+                    "tasks" -> {
+                        item { Text(t("Application dashboard", "आवेदन डैशबोर्ड"), style = MaterialTheme.typography.headlineSmall) }
+                        if (tasks.isEmpty()) item { Text(t("Save a scheme from a family plan to track its steps.", "चरण ट्रैक करने के लिए परिवार योजना से स्कीम जोड़ें।")) }
+                        itemsIndexed(tasks) { index, task ->
+                            WorkspaceCard(task.card, hi, null)
+                            Text("${task.member} · " + listOf(t("Review documents", "दस्तावेज़ जाँचें"),
+                                t("Preparing", "तैयारी"), t("Submitted (self-reported)", "जमा किया (स्वयं बताया)"))[task.stage.coerceIn(0, 2)])
+                            Row {
+                                TextButton(enabled = task.stage < 2, onClick = {
+                                    tasks = tasks.mapIndexed { i, x -> if (i == index) x.copy(stage = (x.stage + 1).coerceAtMost(2)) else x }
+                                    persist()
+                                }) { Text(t("Mark next stage", "अगला चरण")) }
+                                TextButton(onClick = { tasks = tasks.filterIndexed { i, _ -> i != index }; persist() }) {
+                                    Text(t("Remove", "हटाएँ"))
+                                }
                             }
                         }
                     }
-                }
-                "memory" -> item {
-                    Text(t("Private memory", "निजी स्मृति"), style = MaterialTheme.typography.headlineSmall)
-                    Text(t("Opt in to save the current chat and dashboard on this device using Android encryption. Saved details may be sensitive.",
-                        "वर्तमान चैट और डैशबोर्ड को Android एन्क्रिप्शन से इस फ़ोन पर सहेजने की अनुमति दें। इनमें निजी जानकारी हो सकती है।"))
-                    if (!memory) Button(onClick = { consent = true }) { Text(t("Enable private memory", "निजी स्मृति चालू करें")) }
-                    else Text(t("Memory enabled for this session", "इस सत्र में स्मृति चालू है"))
-                    TextButton(onClick = {
-                        try { store.clear(); memory = false; history = emptyList() }
-                        catch (_: Exception) { error = t("Could not erase memory.", "स्मृति नहीं हट सकी।") }
-                    }) { Text(t("Erase saved memory", "सहेजी स्मृति मिटाएँ")) }
-                    if (history.isNotEmpty()) TextButton(onClick = { onRestore(history) }) {
-                        Text(t("Restore saved chat", "सहेजी चैट खोलें"))
+                    "memory" -> item {
+                        Text(t("Private memory", "निजी स्मृति"), style = MaterialTheme.typography.headlineSmall)
+                        Text(t("Opt in to save the current chat and dashboard on this device using Android encryption. Saved details may be sensitive.",
+                            "वर्तमान चैट और डैशबोर्ड को Android एन्क्रिप्शन से इस फ़ोन पर सहेजने की अनुमति दें। इनमें निजी जानकारी हो सकती है।"))
+                        if (!memory) Button(onClick = { consent = true }) { Text(t("Enable private memory", "निजी स्मृति चालू करें")) }
+                        else Text(t("Memory enabled for this session", "इस सत्र में स्मृति चालू है"))
+                        TextButton(onClick = {
+                            try { store.clear(); memory = false; history = emptyList() }
+                            catch (_: Exception) { error = t("Could not erase memory.", "स्मृति नहीं हट सकी।") }
+                        }) { Text(t("Erase saved memory", "सहेजी स्मृति मिटाएँ")) }
+                        if (history.isNotEmpty()) TextButton(onClick = { onRestore(history) }) {
+                            Text(t("Restore saved chat", "सहेजी चैट खोलें"))
+                        }
+                        history.forEach { Text(it, color = CivicMuted) }
                     }
-                    history.forEach { Text(it, color = CivicMuted) }
                 }
             }
         }

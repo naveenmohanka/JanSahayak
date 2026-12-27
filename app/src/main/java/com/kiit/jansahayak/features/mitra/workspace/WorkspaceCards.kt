@@ -1,28 +1,38 @@
 package com.kiit.jansahayak.features.mitra.workspace
 
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.kiit.jansahayak.ui.theme.*
 
 @Composable
 internal fun FamilyInputCard(member: FamilyInput, hi: Boolean, update: (FamilyInput) -> Unit,
     remove: () -> Unit, removable: Boolean) {
-    Surface(shape = RoundedCornerShape(18.dp), color = CivicMint) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(member.label, { update(member.copy(label = it.take(40))) },
-                label = { Text(if (hi) "सदस्य का नाम या रिश्ता" else "Member label") }, singleLine = true)
-            OutlinedTextField(member.need, { update(member.copy(need = it.take(200))) },
-                label = { Text(if (hi) "ज़रूरत" else "What support is needed?") })
-            OutlinedTextField(member.age, { update(member.copy(age = it.filter(Char::isDigit).take(3))) },
-                label = { Text(if (hi) "उम्र (वैकल्पिक)" else "Age (optional)") }, singleLine = true)
-            OutlinedTextField(member.income, { update(member.copy(income = it.filter { c -> c.isDigit() || c == '.' }.take(16))) },
-                label = { Text(if (hi) "वार्षिक पारिवारिक आय (वैकल्पिक)" else "Annual family income (optional)") }, singleLine = true)
+    Surface(shape = RoundedCornerShape(20.dp), color = Color.White,
+        border = BorderStroke(1.dp, CivicLine), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            WorkspaceField(member.label, { update(member.copy(label = it.take(40))) },
+                if (hi) "सदस्य का नाम या रिश्ता" else "Member label", Modifier.testTag("workspace_member_label"))
+            WorkspaceField(member.need, { update(member.copy(need = it.take(200))) },
+                if (hi) "ज़रूरत" else "What support is needed?", Modifier.testTag("workspace_member_need"),
+                singleLine = false)
+            WorkspaceField(member.age, { update(member.copy(age = it.filter(Char::isDigit).take(3))) },
+                if (hi) "उम्र (वैकल्पिक)" else "Age (optional)", Modifier.testTag("workspace_member_age"),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            WorkspaceField(member.income, { update(member.copy(income = it.filter { c -> c.isDigit() || c == '.' }.take(16))) },
+                if (hi) "वार्षिक पारिवारिक आय (वैकल्पिक)" else "Annual family income (optional)",
+                Modifier.testTag("workspace_member_income"),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             if (removable) TextButton(onClick = remove) { Text(if (hi) "हटाएँ" else "Remove member") }
         }
     }

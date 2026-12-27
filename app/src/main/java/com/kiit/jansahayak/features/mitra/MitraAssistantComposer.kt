@@ -1,5 +1,6 @@
 package com.kiit.jansahayak.features.mitra
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -29,8 +30,8 @@ internal fun AssistantComposer(state: AssistantState, hi: Boolean, voice: Assist
         )
     }
     Surface(color = Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        modifier = Modifier.fillMaxWidth(), shadowElevation = 3.dp) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (voice.enabled) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(when {
@@ -45,14 +46,18 @@ internal fun AssistantComposer(state: AssistantState, hi: Boolean, voice: Assist
             }
             if (!voice.handsFree && !voice.listening && !voice.speaking && !state.busy &&
                 state.draft.nextField() != "review" && state.input.isBlank()) {
-                TextButton(onClick = { consent = true }, modifier = Modifier.testTag("mitra_hands_free")) {
+                OutlinedButton(onClick = { consent = true },
+                    modifier = Modifier.fillMaxWidth().testTag("mitra_hands_free"),
+                    shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, CivicLine)) {
                     CivicIcon("mic", CivicGreen, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(if (hi) "हैंड्स-फ्री बातचीत" else "Hands-free conversation", color = CivicGreen)
                 }
             }
             voice.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val canSend = state.input.isNotBlank() && !state.busy && !voice.listening && !voice.speaking && !voice.handsFree
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalIconButton(onClick = voice.toggle,
                     enabled = !state.busy || voice.listening || voice.speaking || voice.handsFree,
                     colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = CivicMint),
@@ -64,12 +69,16 @@ internal fun AssistantComposer(state: AssistantState, hi: Boolean, voice: Assist
                 OutlinedTextField(state.input, change, enabled = !state.busy && !voice.handsFree && !voice.listening,
                     maxLines = 3, modifier = Modifier.weight(1f).testTag("mitra_assistant_input"),
                     placeholder = { Text(if (hi) "मित्र से पूछें…" else "Ask Mitra…") },
-                    shape = RoundedCornerShape(22.dp))
+                    shape = RoundedCornerShape(22.dp),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = CivicGreen,
+                        unfocusedBorderColor = CivicLine, focusedContainerColor = Color.White,
+                        unfocusedContainerColor = CivicPaper))
                 FilledIconButton(onClick = send,
-                    enabled = state.input.isNotBlank() && !state.busy && !voice.listening && !voice.speaking && !voice.handsFree,
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = CivicGreen),
+                    enabled = canSend,
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = CivicGreen,
+                        disabledContainerColor = CivicMint, disabledContentColor = CivicMuted),
                     modifier = Modifier.size(48.dp).semantics { contentDescription = if (hi) "भेजें" else "Send message" }) {
-                    CivicIcon("send", Color.White)
+                    CivicIcon("send", if (canSend) Color.White else CivicMuted)
                 }
             }
         }
