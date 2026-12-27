@@ -20,7 +20,9 @@ python -m scripts.import_hf_bihar --offset 100 --limit 100
 ```
 
 Use `--csv PATH` for a local copy of the exact pinned file. The default is a
-dry run. The importer never requests myScheme URLs. It uses the HF application
+dry run. The importer never requests myScheme URLs. Exact scheme-page links from the
+snapshot are retained as user-openable `scheme_portal` references. These links
+do not establish that the page or application is currently available. It uses the HF application
 link only as a possible official evidence location, and only after source review.
 A link can be a form or a PDF without sufficient evidence.
 
