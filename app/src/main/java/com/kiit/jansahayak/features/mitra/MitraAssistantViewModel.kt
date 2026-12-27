@@ -31,6 +31,16 @@ class MitraAssistantViewModel(
         if (!mutable.value.busy) mutable.update { it.copy(draft = draft, results = null, guide = null, focus = emptyList(), error = null, messages = emptyList(), input = "") }
     }
 
+    fun restoreMemory(lines: List<String>) {
+        if (mutable.value.busy) return
+        val messages = lines.takeLast(10).mapNotNull { line ->
+            val role = line.substringBefore(": ")
+            if (role !in setOf("user", "assistant")) null
+            else MitraMessage(role, line.substringAfter(": ").take(2000))
+        }
+        mutable.value = AssistantState(messages = messages)
+    }
+
     fun reset() {
         if (!mutable.value.busy) mutable.value = AssistantState()
     }

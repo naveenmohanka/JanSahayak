@@ -17,7 +17,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun MitraWorkspace(hi: Boolean, chat: List<String>, onClose: () -> Unit) {
+internal fun MitraWorkspace(hi: Boolean, chat: List<String>, onRestore: (List<String>) -> Unit, onClose: () -> Unit) {
     fun t(en: String, hindi: String) = if (hi) hindi else en
     val context = LocalContext.current
     val store = remember(context) { WorkspaceStore(context) }
@@ -147,6 +147,9 @@ internal fun MitraWorkspace(hi: Boolean, chat: List<String>, onClose: () -> Unit
                         try { store.clear(); memory = false; history = emptyList() }
                         catch (_: Exception) { error = t("Could not erase memory.", "स्मृति नहीं हट सकी।") }
                     }) { Text(t("Erase saved memory", "सहेजी स्मृति मिटाएँ")) }
+                    if (history.isNotEmpty()) TextButton(onClick = { onRestore(history) }) {
+                        Text(t("Restore saved chat", "सहेजी चैट खोलें"))
+                    }
                     history.forEach { Text(it, color = CivicMuted) }
                 }
             }

@@ -33,7 +33,8 @@ internal fun MitraAssistantScreen(
     var workspace by rememberSaveable { mutableStateOf(false) }
     if (workspace) {
         com.kiit.jansahayak.features.mitra.workspace.MitraWorkspace(
-            hi, state.messages.map { it.role + ": " + it.content }, onClose = { workspace = false })
+            hi, state.messages.map { it.role + ": " + it.content },
+            onRestore = { vm.restoreMemory(it); workspace = false }, onClose = { workspace = false })
         return
     }
     val voice = rememberAssistantVoice(vm, state, hi)
