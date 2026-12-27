@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7739a806b7860800a10e3947a2a6b2695f0c9425
+          ref: 75662e6d1003bdfd792a7d7c403ab39a7a1f7c68
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -23,3 +23,9 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-37.0'
       - run: bash gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jansahayak-bihar-links-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
