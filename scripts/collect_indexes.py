@@ -19,6 +19,8 @@ from regional_indexes import RAJ, REGIONS, regional_rows
 from district_portals import same_publisher, allowed_index_response
 from national_budget import BUDGET, read_budget
 from collect_bihar_dbt import SOURCE, LIMIT, collect
+from bihar_source_policy import sources as bihar_sources, source_for_index
+from bihar_sources import fetch_index as fetch_bihar_index, read_reviewed_export
 
 CENTRAL = "https://www.dbtbharat.gov.in/central-scheme/list"
 HORT = "https://horticulture.bihar.gov.in/SchemeDashboard.aspx"
@@ -501,6 +503,8 @@ def fetch_page(url, endpoint):
 
 
 def fetch(url, endpoint):
+    if source_for_index(url):
+        return fetch_bihar_index(url), None
     if url in BUDGET:
         return read_budget(url)
     deadline = monotonic() + 35
@@ -593,6 +597,15 @@ def collect_source(url):
                     attempt["http_status"] = index_requests[-1]["http_status"]
             attempt["finished_at"] = now()
             http_trace.reset(token)
+    source = source_for_index(url)
+    if source:
+        try:
+            rows = read_reviewed_export(source)
+            report.update(candidates=rows, count=len(rows), skipped_rows=None,
+                          input_mode="reviewed_official_export", fetch_errors=errors)
+            return report
+        except (OSError, ValueError, TypeError) as exc:
+            errors.append(f"export: {type(exc).__name__} {exc}")
     report.update(error=" | ".join(errors), failure_types=sorted(set(caught)),
                   source_status="policy_blocked" if "policy_blocked" in caught else "fetch_failed")
     print("::warning::" + escape_warning(f"Unavailable {url} - {report['error']}"))
@@ -622,7 +635,7 @@ def priority_summary(reports):
 
 def main():
     with ThreadPoolExecutor(max_workers=5) as pool:
-        reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, KERALA, MSME, *DISTRICTS, *REGIONS, *BUDGET)))
+        reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, *(s["index_url"] for s in bihar_sources()), KERALA, MSME, *DISTRICTS, *REGIONS, *BUDGET)))
     Path("scheme-review.json").write_text(
         json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")
     summary = priority_summary(reports)

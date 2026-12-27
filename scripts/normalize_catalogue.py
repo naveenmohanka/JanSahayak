@@ -304,6 +304,13 @@ def normalize_catalogue(candidate_rows, curated, alias_data):
             "review_status": row.get("review_status", "needs_review"),
             "enrichment": row.get("enrichment_evidence", []),
         }
+        if isinstance(row.get("export_provenance"), dict):
+            evidence["reviewed_export"] = row["export_provenance"]
+        # Export facts remain unverified discovery hints until independent verification.
+        export = row.get("export_facts") if isinstance(row.get("export_provenance"), dict) else {}
+        if not isinstance(export, dict):
+            export = {}
+        effective = {**export, **{key: value for key, value in row.items() if value}}
         refs = []
         if source_url:
             ref = source_reference(source_url, publisher or host, "discovery_index", evidence,
@@ -336,8 +343,8 @@ def normalize_catalogue(candidate_rows, curated, alias_data):
             level = normalize_text(row.get("government_level")).casefold()
             if level not in ("central", "state", "union_territory", "district"):
                 level = "unknown"
-            description = normalize_text(row.get("description") or row.get("summary")) or None
-            benefits = _clean_text_list(row.get("benefits"))
+            description = normalize_text(effective.get("description") or row.get("summary")) or None
+            benefits = _clean_text_list(effective.get("benefits"))
             eligibility = row.get("eligibility_conditions")
             eligibility = [item for item in eligibility if isinstance(item, dict)] if isinstance(eligibility, list) else []
             groups = row.get("eligibility_rule_groups")
@@ -356,11 +363,11 @@ def normalize_catalogue(candidate_rows, curated, alias_data):
                 "category": normalize_text(row.get("category")) or classify_category(title, description),
                 "description": description[:10000] if description else None,
                 "benefits": benefits,
-                "eligibility_evidence": _clean_text_list(row.get("eligibility_evidence")),
+                "eligibility_evidence": _clean_text_list(effective.get("eligibility_evidence")),
                 "eligibility_conditions": eligibility,
                 "eligibility_rule_groups": groups,
-                "required_documents": _clean_text_list(row.get("required_documents") or row.get("documents")),
-                "application_steps": _clean_text_list(row.get("application_steps")),
+                "required_documents": _clean_text_list(effective.get("required_documents") or row.get("documents")),
+                "application_steps": _clean_text_list(effective.get("application_steps")),
                 "official_information_url": information_url,
                 "official_application_url": safe_url(row.get("application_url")) if is_government_url(safe_url(row.get("application_url")) or "") else None,
                 "application_deadline": _iso_date(row.get("application_deadline")),
