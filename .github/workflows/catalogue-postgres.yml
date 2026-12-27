@@ -50,8 +50,17 @@ jobs:
               assert sync([changed])["updated"] == 1
               saved = db.execute("SELECT record FROM jansahayak.scheme_versions").fetchall()
               assert saved == [(prior,)]
+              from scripts.publish_bihar_reviews import load_reviews, apply_reviews
+              reviews, leads = load_reviews()
+              assert sync(leads)["created"] == len(leads)
+              with db.transaction():
+                  published = apply_reviews(db, reviews)
+                  assert published["database"]["updated"] == len(reviews)
+              with db.transaction():
+                  assert not apply_reviews(db, reviews)["selected"]
+              assert sync(leads)["unchanged"] == len(leads)
               db.execute("RESET ROLE")
               db.execute("SET ROLE catalogue_reader")
-              assert db.execute("SELECT count(*) FROM jansahayak.normalized_schemes").fetchone()[0] == len(rows)
+              assert db.execute("SELECT count(*) FROM jansahayak.normalized_schemes").fetchone()[0] == len(rows) + len(leads)
               print("Verified records:", len(rows))
           PY
