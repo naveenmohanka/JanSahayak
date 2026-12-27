@@ -115,11 +115,16 @@ def apply_result(candidate, facts, reason, document, reviewed, today, now):
                 existing = [item for item in record.get("source_references", []) if item["url"] != ref["url"]]
                 record["source_references"] = existing + [ref]
             reviewed.append(record)
-    elif reason not in ("source_or_provider_unavailable", "provider_unavailable"):
+    elif (candidate["classification"] != "VERIFIED_SCHEME"
+          and reason not in ("source_or_provider_unavailable", "provider_unavailable")):
         record["classification"] = "NEEDS_REVIEW"
-    # Keep last successful evidence on transport errors, without refreshing its dates.
-    if candidate.get("analysis", {}).get("last_success") and not record["analysis"].get("last_success"):
-        record["analysis"]["last_success"] = candidate["analysis"]["last_success"]
+    # Preserve the last successful verification on a failed refresh.
+    if not record["analysis"].get("last_success"):
+        previous = candidate.get("analysis") or {}
+        if previous.get("last_success"):
+            record["analysis"]["last_success"] = previous["last_success"]
+        if candidate["classification"] == "VERIFIED_SCHEME" and previous.get("evidence_sha256"):
+            record["analysis"]["evidence_sha256"] = previous["evidence_sha256"]
     record["content_hash"] = stable_content_hash(record)
     return record
 
