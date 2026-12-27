@@ -12,11 +12,15 @@ from zoneinfo import ZoneInfo
 
 from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
 from scripts.candidate_research import candidate_urls, evidence_priority, diversify, is_placeholder
+from scripts.agent_retry_policy import RETRYABLE
 from scripts.normalize_catalogue import persist_records, stable_content_hash, source_reference, name_key
 
 ENGINE = "autonomous-v1"
 MAX_BATCH = 100
 WORKERS = 1
+MAX_CONSECUTIVE_FAILURES = 3
+MAX_TOTAL_PROVIDER_FAILURES = 6
+MAX_BATCH_RETRIES = 20
 
 
 def as_record(value):
@@ -44,11 +48,16 @@ def select_queue(db, limit, diagnostics=None):
             attempted = datetime.fromisoformat(previous.get("last_attempt", ""))
             if attempted.tzinfo is None:
                 attempted = attempted.replace(tzinfo=timezone.utc)
-            days = (now - attempted).days
+            elapsed = (now - attempted).total_seconds()
         except (TypeError, ValueError):
-            days = 999
+            elapsed = float("inf")
         verified = row["classification"] == "VERIFIED_SCHEME"
-        if days < (14 if verified else 7):
+        cooldown = (14 if verified else 7) * 86400
+        failure = (previous.get("diagnostics") or {}).get("provider_failure") or {}
+        if previous.get("result") == "provider_unavailable" and failure.get("kind") in RETRYABLE:
+            retry_after = failure.get("retry_after_seconds")
+            cooldown = max(86400, retry_after if isinstance(retry_after, int) else 0)
+        if elapsed < cooldown:
             stats["cooldown"] += 1
             continue
         if not verified and is_placeholder(row):
@@ -100,20 +109,28 @@ def is_duplicate(row, existing):
                  and compatible_scope(row, other)), None)
 
 
-def process(candidate, today):
+def process(candidate, today, retry_allowance=None):
+    diagnostics = {"_retry_allowance": retry_allowance}
     try:
-        facts, reason, document = analyze(candidate, today)
-        return candidate, facts, reason, document
-    except AgentUnavailable:
-        return candidate, None, "provider_unavailable", None
-    except Exception:
-        # Temporary source/format errors never establish closure or invalidity.
-        return candidate, None, "source_or_provider_unavailable", None
+        facts, reason, document = analyze(candidate, today, diagnostics=diagnostics)
+        return candidate, facts, reason, document, diagnostics
+    except AgentUnavailable as error:
+        diagnostics["provider_failure"] = error.diagnostic()
+        reason = "agent_request_rejected" if error.kind == "request_rejected" else "provider_unavailable"
+        return candidate, None, reason, None, diagnostics
+    except Exception as error:
+        # Record a safe type only; arbitrary exception strings can contain secrets.
+        diagnostics["worker_failure"] = {"kind": "worker_error", "exception": type(error).__name__}
+        return candidate, None, "source_or_provider_unavailable", None, diagnostics
+    finally:
+        diagnostics.pop("_retry_allowance", None)
 
 
-def apply_result(candidate, facts, reason, document, reviewed, today, now):
+def apply_result(candidate, facts, reason, document, reviewed, today, now, diagnostics=None):
     record = dict(candidate)
     record["analysis"] = {"engine": ENGINE, "last_attempt": now, "result": reason}
+    if diagnostics:
+        record["analysis"]["diagnostics"] = diagnostics
     if facts:
         updated = {**record, **facts}
         duplicate = is_duplicate(updated, reviewed)
@@ -141,7 +158,7 @@ def apply_result(candidate, facts, reason, document, reviewed, today, now):
                 record["source_references"] = existing + [ref]
             reviewed.append(record)
     elif (candidate["classification"] != "VERIFIED_SCHEME"
-          and reason not in ("source_or_provider_unavailable", "provider_unavailable")):
+          and reason not in ("source_or_provider_unavailable", "provider_unavailable", "agent_request_rejected")):
         record["classification"] = "NEEDS_REVIEW"
     # Preserve the last successful verification on a failed refresh.
     if not record["analysis"].get("last_success"):
@@ -166,16 +183,45 @@ def run(db, limit, time_budget):
     counts = Counter()
     transitions = Counter()
     records = []
+    consecutive = 0
+    retries = 0
+    recovered = 0
+    failure_kinds = Counter()
+    stop_reason = None
+    retry_budget = min(MAX_BATCH_RETRIES, max(3, limit // 5))
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for index in range(0, len(queue), WORKERS):
-            if time.monotonic() - start >= time_budget or counts["provider_unavailable"] >= 3:
+            if stop_reason is not None:
                 break
-            for candidate, facts, reason, doc in pool.map(lambda row: process(row, today),
+            if time.monotonic() - start >= time_budget:
+                stop_reason = "time_budget"
+                break
+            for candidate, facts, reason, doc, diagnostics in pool.map(lambda row: process(row, today, retry_budget - retries),
                                                             queue[index:index + WORKERS]):
                 now = datetime.now(timezone.utc).isoformat()
-                record = apply_result(candidate, facts, reason, doc, reviewed, today, now)
+                record = apply_result(candidate, facts, reason, doc, reviewed, today, now, diagnostics)
                 records.append(record)
                 counts[record["analysis"]["result"]] += 1
+                retries += sum(event.get("retry_scheduled") is True
+                               for event in diagnostics.get("provider_events", []))
+                recovered += diagnostics.get("recovered_provider_calls", 0)
+                failure = diagnostics.get("provider_failure", {})
+                if failure:
+                    failure_kinds[failure["kind"]] += 1
+                if reason == "provider_unavailable":
+                    consecutive += 1
+                    if failure.get("stop_batch"):
+                        stop_reason = "provider_" + failure["kind"]
+                    elif consecutive >= MAX_CONSECUTIVE_FAILURES:
+                        stop_reason = "consecutive_provider_failures"
+                    elif counts["provider_unavailable"] >= MAX_TOTAL_PROVIDER_FAILURES:
+                        stop_reason = "total_provider_failures"
+                elif reason not in ("agent_request_rejected", "source_or_provider_unavailable",
+                                    "source_policy_blocked", "no_official_source"):
+                    consecutive = 0
+                if stop_reason is None and retries >= retry_budget:
+                    stop_reason = "retry_budget"
+
                 if record["analysis"]["result"] == "approved":
                     kind = ("verified_refreshes" if candidate["classification"] == "VERIFIED_SCHEME"
                             else "newly_verified")
@@ -190,8 +236,13 @@ def run(db, limit, time_budget):
             "outcomes": dict(counts), "published": counts["approved"],
             "newly_verified": transitions["newly_verified"],
             "verified_refreshes": transitions["verified_refreshes"],
+            "provider_failure_kinds": dict(failure_kinds), "provider_retries": retries,
+            "provider_calls_recovered": recovered, "retry_budget": retry_budget,
+            "stop_reason": stop_reason or "queue_complete",
             "deferred": len(queue) - len(records),
-            "decisions": [{"id": row["canonical_id"], "result": row["analysis"]["result"]}
+            "decisions": [{"id": row["canonical_id"], "result": row["analysis"]["result"],
+                           **({"diagnostics": row["analysis"]["diagnostics"]}
+                              if row["analysis"].get("diagnostics") else {})}
                           for row in records]}
 
 
@@ -205,7 +256,14 @@ def main():
         raise SystemExit("Invalid configured budget")
     if not os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"):
         raise SystemExit("GitHub OIDC unavailable; refusing unauthenticated AI usage")
-    verify_access()
+    try:
+        verify_access()
+    except AgentUnavailable as error:
+        report = {"engine": ENGINE, "queued": 0, "processed": 0, "published": 0,
+                  "stop_reason": "readiness_failed", "readiness_failure": error.diagnostic()}
+        args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report))
+        raise SystemExit("Catalogue agent readiness failed") from None
     from catalogue_tls import connect
     with connect(os.environ["CATALOGUE_INGEST_URL"], timeout=10) as db:
         if db.execute("SELECT current_user").fetchone()[0] != "catalogue_ingest":

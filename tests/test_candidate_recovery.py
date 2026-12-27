@@ -206,9 +206,9 @@ def test_run_reports_new_verifications_separately_from_refreshes(monkeypatch):
     def select(db, limit, diagnostics):
         diagnostics["records_examined"] = 2
         return [fresh, refresh]
-    def process(candidate, today):
+    def process(candidate, today, retry_allowance=None):
         # Different candidate name avoids duplicate identity in the fake refresh.
-        return candidate, facts, "approved", DOC
+        return candidate, facts, "approved", DOC, {}
     class DB(FakeDB):
         def commit(self):
             pass

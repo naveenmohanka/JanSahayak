@@ -3,6 +3,7 @@ import json
 import os
 import time
 import subprocess
+from http.client import HTTPException as HTTPTransportError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
@@ -11,6 +12,11 @@ from scripts.autonomous_research import research
 from scripts.autonomous_validation import validate
 from scripts.source_access import automation_block_reason
 from scripts.candidate_research import candidate_urls, permitted_url
+from scripts.agent_retry_policy import (ERROR_HEADER, STATUS_HEADER, MAX_ATTEMPTS,
+    MAX_RETRY_WAIT, RETRYABLE, FATAL, KNOWN_KINDS, http_failure_kind,
+    provider_status, retry_after_seconds)
+from urllib.error import URLError
+import ssl
 
 MAX_SOURCE_ATTEMPTS = 3
 
@@ -28,37 +34,108 @@ def oidc_token():
         return json.load(response)["value"]
 
 
-def verify_access():
-    request = Request(ENDPOINT.rsplit("/", 1)[0] + "/ready",
-                      headers={"Authorization": "Bearer " + oidc_token()})
-    with urlopen(request, timeout=25) as response:
-        if json.load(response).get("ready") is not True:
-            raise RuntimeError("Catalogue agent not ready")
-
-
 class AgentUnavailable(RuntimeError):
-    pass
+    """Safe diagnostic metadata; do not include headers, URLs, token or model text."""
+    def __init__(self, kind, stage, attempts=0, http_status=None,
+                 upstream_status=None, retry_after=None):
+        self.kind = kind
+        self.stage = stage
+        self.attempts = attempts
+        self.http_status = http_status
+        self.upstream_status = upstream_status
+        self.retry_after = retry_after
+        super().__init__(f"Catalogue agent {stage}: {kind}")
+
+    @property
+    def stop_batch(self):
+        return (self.kind in FATAL or self.kind == "rate_limited"
+                or (self.retry_after is not None and self.retry_after > MAX_RETRY_WAIT))
+
+    def diagnostic(self):
+        return {"kind": self.kind if self.kind in KNOWN_KINDS else "unexpected_http",
+                "stage": self.stage, "attempts": self.attempts,
+                "http_status": self.http_status, "provider_status": self.upstream_status,
+                "retry_after_seconds": self.retry_after, "stop_batch": self.stop_batch}
 
 
-def ask(stage, name, document, claims=None):
+def agent_request(stage, endpoint, data=None, timeout=90, diagnostics=None):
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            token = oidc_token()
+        except (HTTPError, OSError, ValueError, KeyError) as error:
+            status = error.code if isinstance(error, HTTPError) else None
+            raise AgentUnavailable("oidc_unavailable", stage, attempt - 1,
+                                   http_status=status) from None
+        request = Request(endpoint, data=data, headers={
+            "Content-Type": "application/json", "Authorization": "Bearer " + token})
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                result = json.load(response)
+                if not isinstance(result, dict):
+                    raise ValueError("Expected agent JSON object")
+                if attempt > 1 and diagnostics is not None:
+                    diagnostics["recovered_provider_calls"] = diagnostics.get("recovered_provider_calls", 0) + 1
+                return result
+        except HTTPError as error:
+            headers = error.headers or {}
+            kind = http_failure_kind(error.code, headers.get(ERROR_HEADER))
+            wait = retry_after_seconds(headers.get("Retry-After"))
+            failure = AgentUnavailable(kind, stage, attempt, error.code,
+                                       provider_status(headers.get(STATUS_HEADER)), wait)
+            remaining = diagnostics.get("_retry_allowance") if diagnostics is not None else None
+            can_retry = (kind in RETRYABLE and attempt < MAX_ATTEMPTS
+                         and (wait is None or wait <= MAX_RETRY_WAIT)
+                         and (remaining is None or remaining > 0))
+            if diagnostics is not None:
+                diagnostics.setdefault("provider_events", []).append(
+                    {**failure.diagnostic(), "retry_scheduled": can_retry})
+            # One bounded retry: honor Retry-After; never shorten a long cooldown.
+            if not can_retry:
+                raise failure from None
+            if remaining is not None:
+                diagnostics["_retry_allowance"] = remaining - 1
+            time.sleep(max(3, wait or 0))
+        except (OSError, EOFError, HTTPTransportError):
+            # The provider may already have accepted a timed-out request.
+            raise AgentUnavailable("transport_unknown", stage, attempt) from None
+        except (ValueError, KeyError, TypeError):
+            raise AgentUnavailable("invalid_response", stage, attempt) from None
+    raise AgentUnavailable("unexpected_http", stage, MAX_ATTEMPTS)
+
+
+def verify_access():
+    result = agent_request("ready", ENDPOINT.rsplit("/", 1)[0] + "/ready", timeout=25)
+    if result.get("ready") is not True:
+        raise AgentUnavailable("configuration", "ready", 1)
+
+
+def ask(stage, name, document, claims=None, diagnostics=None):
     data = json.dumps({"stage": stage, "candidate_name": name, "document": document,
                        "claims": claims}, ensure_ascii=False).encode()
-    for attempt in range(2):
-        request = Request(ENDPOINT, data=data, headers={
-            "Content-Type": "application/json", "Authorization": "Bearer " + oidc_token()})
-        try:
-            with urlopen(request, timeout=90) as response:
-                return json.load(response)
-        except HTTPError as error:
-            if error.code != 429 or attempt:
-                raise AgentUnavailable("Provider request failed") from None
-            time.sleep(3)
-        except (OSError, ValueError, KeyError):
-            raise AgentUnavailable("Provider response unavailable") from None
-    raise AgentUnavailable("Agent unavailable")
+    return agent_request(stage, ENDPOINT, data, diagnostics=diagnostics)
 
 
-def analyze(candidate, today, fetch=None, model=ask):
+def source_failure(error, url):
+    reason = error.reason if isinstance(error, URLError) and not isinstance(error, HTTPError) else error
+    status = error.code if isinstance(error, HTTPError) else None
+    if isinstance(error, HTTPError):
+        kind = "http_error"
+    elif isinstance(reason, TimeoutError):
+        kind = "timeout"
+    elif isinstance(reason, ssl.SSLError):
+        kind = "tls_error"
+    elif isinstance(reason, PermissionError):
+        kind = "policy_blocked"
+    elif isinstance(reason, ValueError):
+        kind = "source_format_error"
+    else:
+        kind = "source_unavailable"
+    from urllib.parse import urlsplit
+    return {"kind": kind, "host": urlsplit(url).hostname, "http_status": status,
+            "exception": type(reason).__name__}
+
+
+def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
     """Bounded single-document recovery. Never combine separate scheme sources."""
     name = candidate["canonical_name"]
     initial = candidate.get("official_information_url")
@@ -70,6 +147,8 @@ def analyze(candidate, today, fetch=None, model=ask):
                   and automation_block_reason(initial) else "no_official_source")
         return None, reason, None
     fetch = fetch or (lambda url: research(url, candidate_name=name))
+    model = model or (lambda stage, name, document, claims=None:
+                      ask(stage, name, document, claims, diagnostics))
     seen = set()
     attempts = 0
     document, reason = None, "source_or_provider_unavailable"
@@ -82,7 +161,9 @@ def analyze(candidate, today, fetch=None, model=ask):
         attempts += 1
         try:
             current = fetch(url)
-        except (OSError, ValueError, EOFError, subprocess.SubprocessError):
+        except (OSError, ValueError, EOFError, subprocess.SubprocessError) as error:
+            if diagnostics is not None:
+                diagnostics.setdefault("source_failures", []).append(source_failure(error, url))
             continue
         # The fetch implementation already enforces trusted redirects and robots.
         if not permitted_url(current.get("url")):
