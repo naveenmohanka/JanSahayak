@@ -160,19 +160,9 @@ private fun NormalizedCatalogueScreen(hindi: Boolean, close: () -> Unit) {
                         if (hindi) "खोज के शब्द Gemini को भेजे जा सकते हैं। निजी जानकारी न लिखें।"
                         else "Search text may go to Gemini. Leave out personal details.",
                         color = CivicMuted, style = MaterialTheme.typography.bodySmall)
-                    Row(verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { search() }, modifier = Modifier.weight(1f)) {
-                            Text(if (hindi) "खोजें" else "Search")
-                        }
-                        OutlinedButton(onClick = { filtersOpen = !filtersOpen },
-                            modifier = Modifier.weight(1f)) {
-                            Text(if (hindi) "फ़िल्टर" else "Filters")
-                        }
-                        TextButton(onClick = { draft = NormalizedQuery(); search() }) {
-                            Text(if (hindi) "हटाएँ" else "Clear")
-                        }
-                    }
+                    CatalogueSearchActions(hindi, filtersOpen, onSearch = { search() },
+                        onToggleFilters = { filtersOpen = !filtersOpen },
+                        onClear = { draft = NormalizedQuery(); search() })
                     FilterChip(selected = draft.confirmedOnly, onClick = {
                         draft = draft.copy(confirmedOnly = !draft.confirmedOnly); search()
                     }, label = { Text(if (hindi) "केवल खुले आवेदन" else "Confirmed open only") })
