@@ -1,6 +1,8 @@
 """Bulk discovery from public government indexes. Outputs review candidates only."""
 import hashlib
 import json
+import os
+import platform
 import re
 import socket
 import ssl
@@ -11,7 +13,7 @@ from pathlib import Path
 from time import monotonic
 from urllib.parse import urljoin, urlsplit
 from urllib.error import HTTPError, URLError
-from urllib.request import urlopen
+from source_access import guarded_open as urlopen, require_access, check_robots, http_trace, now
 
 from regional_indexes import RAJ, REGIONS, regional_rows
 from district_portals import same_publisher, allowed_index_response
@@ -20,6 +22,7 @@ from collect_bihar_dbt import SOURCE, LIMIT, collect
 
 CENTRAL = "https://www.dbtbharat.gov.in/central-scheme/list"
 HORT = "https://horticulture.bihar.gov.in/SchemeDashboard.aspx"
+PRIORITY = {SOURCE: "Bihar DBT", CENTRAL: "DBT Bharat", HORT: "Bihar Horticulture"}
 
 
 KERALA = "https://sjd.kerala.gov.in/schemes.php"
@@ -522,6 +525,8 @@ def fetch(url, endpoint):
 
 def classify_failure(exc):
     """Map source fetch failures to stable, reviewable categories."""
+    if isinstance(exc, PermissionError):
+        return "policy_blocked"
     if isinstance(exc, (TimeoutError, socket.timeout)):
         return "timeout"
     if isinstance(exc, ssl.SSLError):
@@ -547,27 +552,72 @@ def classify_failure(exc):
 
 
 def collect_source(url):
-    report = dict(source=url, collected_at=datetime.now(timezone.utc).isoformat())
+    report = dict(source=url, collected_at=now(), python_version=platform.python_version(),
+                  attempts=[], count=0)
     endpoints = (CENTRAL_ALT, CENTRAL) if url == CENTRAL else (url,)
     if url == RAJ:
         endpoints = (url, url)
     errors = []
     caught = []
     for endpoint in endpoints:
+        attempt = dict(requested_url=endpoint, started_at=now(), http_requests=[],
+                       index_fetch_attempted=False, http_status=None)
+        report["attempts"].append(attempt)
+        token = http_trace.set(attempt["http_requests"])
         try:
+            require_access(endpoint)
+            if url in PRIORITY:
+                check_robots(endpoint)
+            attempt["index_fetch_attempted"] = True
             rows, skipped = fetch(url, endpoint)
             report.update(candidates=rows, count=len(rows), skipped_rows=skipped,
                           requested_url=endpoint)
-            if url in DISTRICTS and not rows:
+            if not rows:
                 report["source_status"] = "explicit_empty_index"
             print(endpoint, len(rows), "candidates", report.get("source_status", ""))
             return report
         except (OSError, ValueError, EOFError) as exc:
-            caught.append(exc)
-            errors.append(f"{classify_failure(exc)}: {type(exc).__name__} {str(exc)[:150]}")
-    report.update(error=" | ".join(errors), failure_types=sorted({classify_failure(exc) for exc in caught}), count=0)
-    print(f"::warning::Unavailable {url} - {report['error']}")
+            category = classify_failure(exc)
+            caught.append(category)
+            errors.append(f"{category}: {type(exc).__name__} {exc}")
+            attempt.update(failure_type=category, exception=type(exc).__name__, error=str(exc))
+            if isinstance(exc, HTTPError):
+                attempt["http_status"] = exc.code
+            if category == "policy_blocked":
+                break
+        finally:
+            requests = attempt["http_requests"]
+            if attempt["index_fetch_attempted"]:
+                index_requests = [r for r in requests if r["requested_url"] == endpoint]
+                if index_requests:
+                    attempt["http_status"] = index_requests[-1]["http_status"]
+            attempt["finished_at"] = now()
+            http_trace.reset(token)
+    report.update(error=" | ".join(errors), failure_types=sorted(set(caught)),
+                  source_status="policy_blocked" if "policy_blocked" in caught else "fetch_failed")
+    print("::warning::" + escape_warning(f"Unavailable {url} - {report['error']}"))
     return report
+
+
+def escape_warning(message):
+    return message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def priority_summary(reports):
+    """Use this run's counts only, never retained public-feed listings."""
+    by_source = {r["source"]: r for r in reports}
+    lines = ["### Priority source results (fresh fetch only)", "",
+             "| Source | Fresh listings | Result |", "|---|---:|---|"]
+    for url, name in PRIORITY.items():
+        report = by_source.get(url, {})
+        count = report.get("count", 0)
+        status = report.get("source_status", "fetched" if report else "missing_report")
+        result = f"WARNING: {status}" if not count else status
+        lines.append(f"| {name} | {count} | {result} |")
+        if not count:
+            print("::warning::" + escape_warning(f"{name}: zero fresh listings ({status})"))
+    return "\n".join(lines) + "\n"
+
 
 
 def main():
@@ -575,6 +625,11 @@ def main():
         reports = list(pool.map(collect_source, (CENTRAL, HORT, SOURCE, KERALA, MSME, *DISTRICTS, *REGIONS, *BUDGET)))
     Path("scheme-review.json").write_text(
         json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")
+    summary = priority_summary(reports)
+    print(summary)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+            out.write(summary)
     if not any(r["count"] for r in reports):
         raise SystemExit("All sources unavailable")
 
