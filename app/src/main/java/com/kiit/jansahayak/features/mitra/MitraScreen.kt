@@ -154,12 +154,14 @@ fun MitraScreen(
     onBack: () -> Unit,
     selectedLanguage: String = "English",
     viewModel: MitraViewModel = viewModel(),
-    onDiscoverSchemes: () -> Unit = {}
+    onDiscoverSchemes: () -> Unit = {},
+    onPrescreen: (() -> Unit)? = null
 ) {
     val assistant: MitraAssistantViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     var general by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
     if (general) {
         MitraAssistantScreen(assistant, selectedLanguage, onBack, onDiscoverSchemes,
+            onPrescreen = onPrescreen,
             onSchemeChat = { id ->
                 if (id != null) viewModel.selectScheme(id)
                 general = false

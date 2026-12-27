@@ -37,6 +37,23 @@ object RetrofitClient {
             .build()
     }
 
+    // This separate client has no logging or disk cache: even a rule ID can
+    // reveal which sensitive scheme a user is checking. Do not follow redirects.
+    val biharPrescreenApi by lazy {
+        Retrofit.Builder()
+            .baseUrl(BuildConfig.API_BASE_URL)
+            .client(OkHttpClient.Builder()
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(90, TimeUnit.SECONDS)
+                .callTimeout(105, TimeUnit.SECONDS)
+                .followRedirects(false)
+                .followSslRedirects(false)
+                .build())
+            .addConverterFactory(GsonConverterFactory.create(gson))
+            .build()
+            .create(com.kiit.jansahayak.data.remote.api.BiharPrescreenApi::class.java)
+    }
+
     val mitraAssistantApi by lazy { retrofit.create(com.kiit.jansahayak.data.remote.api.MitraAssistantApi::class.java) }
     val janSahayakApi: JanSahayakApi by lazy { retrofit.create(JanSahayakApi::class.java) }
     val normalizedCatalogueApi: NormalizedCatalogueApi by lazy { retrofit.create(NormalizedCatalogueApi::class.java) }
