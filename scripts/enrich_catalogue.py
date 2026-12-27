@@ -184,22 +184,25 @@ def _trusted_https(url):
 class OfficialRedirectHandler(HTTPRedirectHandler):
     """Reject insecure or cross-host redirects before a request is sent."""
 
-    def __init__(self, enforce_robots=False):
+    def __init__(self, enforce_robots=False, allowed_url=None):
         self.enforce_robots = enforce_robots
+        self.allowed_url = allowed_url
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         require_access(newurl)
         if (not _trusted_https(newurl)
                 or urlsplit(newurl).hostname != urlsplit(req.full_url).hostname):
             raise ValueError("Unsafe official source redirect")
+        if self.allowed_url and not self.allowed_url(newurl):
+            raise PermissionError("Redirect outside reviewed source scope")
         if self.enforce_robots and not robots_allowed(newurl):
             raise PermissionError("Redirect blocked by robots policy")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _open_official(request, timeout, enforce_robots=False):
+def _open_official(request, timeout, enforce_robots=False, allowed_url=None):
     require_access(request.full_url)
-    return build_opener(OfficialRedirectHandler(enforce_robots)).open(request, timeout=timeout)
+    return build_opener(OfficialRedirectHandler(enforce_robots, allowed_url)).open(request, timeout=timeout)
 
 
 @lru_cache(maxsize=200)
