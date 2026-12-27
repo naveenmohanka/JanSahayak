@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.kiit.jansahayak.features.mitra.components.MitraSymbol
 import com.kiit.jansahayak.ui.components.CivicIcon
 import com.kiit.jansahayak.ui.theme.*
 
@@ -31,13 +30,7 @@ internal fun MitraHeader(language: String, onLanguageChange: (String) -> Unit, o
                     CivicIcon("back", CivicGreen)
                 }
             }
-            Spacer(Modifier.width(8.dp))
-            Surface(shape = CircleShape, color = CivicGold) {
-                Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
-                    MitraSymbol(Modifier.size(27.dp), CivicDeep)
-                }
-            }
-            Spacer(Modifier.width(9.dp))
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(if (hindi) "मित्र" else "Ask Mitra", color = CivicDeep,
                     style = MaterialTheme.typography.titleLarge)
