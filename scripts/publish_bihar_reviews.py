@@ -10,6 +10,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from scripts.autonomous_catalogue import is_duplicate
+from scripts.bihar_remaining import batch_reviews, checked_pack
 from scripts.enrich_catalogue import _trusted_https
 from scripts.import_hf_bihar import DATASET, REVISION, ROOT, SHA256, build_records, scheme_portal_url
 from scripts.normalize_catalogue import normalize_text, persist_records, source_reference, stable_content_hash
@@ -34,6 +35,10 @@ def check_source(review):
     slug, source = review["slug"], review["source"]
     if not _trusted_https(source):
         raise ValueError("Insecure evidence")
+    if slug in checked_pack():
+        if review != checked_pack()[slug]:
+            raise ValueError("Review differs from approved source pack")
+        return
     channel, application = "online", BOARD
     if slug in FORMS:
         valid = source == HORT + FORMS[slug]
@@ -49,15 +54,22 @@ def check_source(review):
         raise ValueError("Unexpected source or application channel")
 
 
-def load_reviews():
-    reviews = json.loads((DATA / "bihar_reviews.json").read_text(encoding="utf-8"))
+def load_reviews(batch="initial"):
+    if batch not in ("initial", "remaining"):
+        raise ValueError("Unknown review batch")
+    reviews = (batch_reviews() if batch == "remaining" else
+               json.loads((DATA / "bihar_reviews.json").read_text(encoding="utf-8")))
     directory = json.loads((DATA / "hf_bihar_directory.json").read_text(encoding="utf-8"))
     if (directory["dataset"], directory["revision"], directory["sha256"]) != (DATASET, REVISION, SHA256):
         raise ValueError("Directory revision mismatch")
     matches = json.loads((DATA / "bihar_identity_matches.json").read_text(encoding="utf-8"))
     items = {item["slug"]: item for item in directory["items"]}
-    if not reviews or any(len({r[k] for r in reviews}) != len(reviews) for k in ("slug", "source", "id")):
+    if not reviews or any(len({r[k] for r in reviews}) != len(reviews) for k in ("slug", "id")):
         raise ValueError("Empty or duplicate reviews")
+    if batch == "remaining":
+        initial = {r["slug"] for r in json.loads((DATA / "bihar_reviews.json").read_text(encoding="utf-8"))}
+        if initial.intersection(r["slug"] for r in reviews):
+            raise ValueError("Previously processed lead")
     leads = []
     for review in reviews:
         slug = review["slug"]
@@ -92,12 +104,18 @@ def reviewed_record(candidate, review):
         raise ValueError("Future review")
     evidence = {"validation": ENGINE, "title": review["title"], "state": "Bihar",
                 "reviewed_on": checked, "documents_note": review.get("documents_note")}
-    reference = source_reference(review["source"], review["department"], "scheme_detail", evidence, last_seen=checked)
+    if review.get("locator"):
+        evidence["locator"] = review["locator"]
+    references = [source_reference(review["source"], review["department"], "scheme_detail",
+                                   evidence, last_seen=checked)]
+    for url in review.get("additional_sources", []):
+        references.append(source_reference(url, None, "scheme_detail",
+            {"validation": ENGINE, "reviewed_on": checked, "title": review["title"]}, last_seen=checked))
     # Preserve discovery attribution and the user-facing portal. Only reviewed fields become public facts.
     links = [r for r in candidate["source_references"] if r["url"] in (portal, DATASET)]
     if not any(r["url"] == portal and r["source_type"] == "scheme_portal" for r in links):
         raise ValueError("Missing original portal")
-    result = dict(candidate, classification="VERIFIED_SCHEME", government_level="state",
+    result = dict(candidate, classification="VERIFIED_SCHEME", government_level=review.get("government_level", "state"),
                   geographic_scope_known=True, applicable_states=["Bihar"],
                   applicable_districts=review.get("districts", []), category=review["category"],
                   ministry=review["department"], description=review["description"],
@@ -106,8 +124,14 @@ def reviewed_record(candidate, review):
                   required_document_details=[], application_steps=review["steps"],
                   application_channel=review["channel"], application_window=None, application_deadline=None,
                   official_information_url=review["source"], official_application_url=review["application"],
-                  last_verified_at=checked, freshness_at=checked, source_references=[reference, *links],
+                  last_verified_at=checked, freshness_at=checked, source_references=[*references, *links],
                   verification_method=None, analysis={"engine": ENGINE, "result": "source_reviewed"})
+    if review.get("display_name"):
+        # National renames keep the old Bihar listing searchable on the same ID.
+        from scripts.normalize_catalogue import name_key
+        result.update(canonical_name=review["display_name"], normalized_name=name_key(review["display_name"]),
+                      alternate_names=list(dict.fromkeys([candidate["canonical_name"],
+                                                         *candidate.get("alternate_names", [])])))
     result["content_hash"] = stable_content_hash(result)
     return result
 
@@ -122,7 +146,8 @@ def plan(reviews, existing):
             skipped[review["slug"]] = "missing_or_already_classified"
             continue
         row = reviewed_record(candidate, review)
-        if is_duplicate(row, verified + writes):
+        if any(is_duplicate(dict(row, canonical_name=name), verified + writes)
+               for name in (row["canonical_name"], review["name"])):
             skipped[review["slug"]] = "duplicate"
             continue
         writes.append(row)
@@ -148,8 +173,9 @@ def apply_reviews(db, reviews):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--batch", choices=("initial", "remaining"), default="initial")
     args = parser.parse_args()
-    reviews, leads = load_reviews()
+    reviews, leads = load_reviews(args.batch)
     writes, skipped = plan(reviews, leads)
     if skipped or len(writes) != len(reviews):
         raise ValueError("Review pack does not match directory")

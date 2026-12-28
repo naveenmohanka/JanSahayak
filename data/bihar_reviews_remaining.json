@@ -1,0 +1,1388 @@
+[
+  {
+    "slug": "avpay",
+    "title": "अन्तर्जातीय विवाह प्रोत्साहन अनुदान योजना",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Mukhyamantri%20Samajik%20Sahayata%20Evam%20Protsahan%20Chhatra%20Yojna/AVPAY.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar provides a marriage grant to a woman in an eligible inter-caste marriage.",
+    "benefits": [
+      "The department specifies a one-time payment of ₹1,00,000 to the woman."
+    ],
+    "eligibility": [
+      "The spouses must belong to different castes. At marriage, the bride must be at least 18 and the groom at least 21."
+    ],
+    "documents": [
+      "Prescribed inter-caste marriage grant application form"
+    ],
+    "steps": [
+      "Submit the prescribed form at the Right to Public Services (RTPS) counter at your block office. Confirm the current checklist there before submitting.",
+      "Ask the block office which proofs of marriage, age and caste it accepts and whether a filing time limit applies."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [],
+    "name": "Antarjatiye Vivah Protsahan Anudan Yojana",
+    "id": "DISC-9B4EC47B562B37B80468A185"
+  },
+  {
+    "slug": "mdvpay",
+    "title": "मुख्यमंत्री दिव्यांगजन विवाह प्रोत्साहन अनुदान योजना",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Mukhyamantri%20Samajik%20Sahayata%20Evam%20Protsahan%20Chhatra%20Yojna/MDVPAY.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Marriage assistance in Bihar for an eligible spouse with a disability.",
+    "benefits": [
+      "The state guidance specifies ₹1,00,000 per qualifying spouse. Both partners can qualify if both have disabilities."
+    ],
+    "eligibility": [
+      "The grant is for the partner with a disability. The minimum ages at marriage are 18 for the bride and 21 for the groom."
+    ],
+    "documents": [
+      "Prescribed disability marriage grant form"
+    ],
+    "steps": [
+      "Submit the prescribed form at the Right to Public Services (RTPS) counter at your block office. Confirm the current checklist there before submitting.",
+      "Confirm disability certification and any time limit with the block office."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [],
+    "name": "Mukhyamantri Divyangjan Vivah Protsahan Anudan Yojana",
+    "id": "DISC-6BA05D55DC754EEE27B4D622"
+  },
+  {
+    "slug": "bslws",
+    "title": "बिहार शताब्दी कुष्ठ कल्याण योजना",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Mukhyamantri%20Samajik%20Sahayata%20Evam%20Protsahan%20Chhatra%20Yojna/BSLWS.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar offers monthly assistance for people living with visible disability caused by leprosy.",
+    "benefits": [
+      "The scheme note lists ₹1,500 per month."
+    ],
+    "eligibility": [
+      "The department specifies Grade II visible disability due to leprosy. Confirm the certification process with the local office."
+    ],
+    "documents": [
+      "Prescribed welfare application form"
+    ],
+    "steps": [
+      "Submit the prescribed form at the Right to Public Services (RTPS) counter at your block office. Confirm the current checklist there before submitting."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [],
+    "name": "Bihar Shatabdi Leper Welfare Scheme",
+    "id": "DISC-2A85024021BBD40610B8E416"
+  },
+  {
+    "slug": "kaay",
+    "title": "कबीर अंत्येष्टि अनुदान योजना",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Mukhyamantri%20Samajik%20Sahayata%20Evam%20Protsahan%20Chhatra%20Yojna/KAAY.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar helps families below the poverty line meet funeral expenses after a death.",
+    "benefits": [
+      "The department lists a one-time grant of ₹3,000 for the deceased person’s dependant."
+    ],
+    "eligibility": [
+      "A death in a BPL household can qualify regardless of the deceased person’s age."
+    ],
+    "documents": [
+      "Prescribed funeral assistance form"
+    ],
+    "steps": [
+      "Contact the panchayat or municipal office promptly to identify the local disbursing officer.",
+      "Submit the prescribed form at the Right to Public Services (RTPS) counter at your block office. Confirm the current checklist there before submitting."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [
+      "https://esuvidha.bihar.gov.in/Download/KabirForm.pdf"
+    ],
+    "name": "Kabir Anthyesthi Anudan Yojana",
+    "id": "DISC-7ED431CC0B64B18A1874C2C3"
+  },
+  {
+    "slug": "oah",
+    "title": "वृद्धाश्रम (सहारा)",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Mukhyamantri%20Vrihad%20Sahayata%20Chhatra%20Yojana/Old%20Age%20Home%28%20SAHARA%29.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "The Sahara old age home programme provides residential care for older people in Bihar who lack support.",
+    "benefits": [
+      "Admitted residents receive shelter, meals, clothing and access to medical care."
+    ],
+    "eligibility": [
+      "Applicants must be at least 60. The note includes BPL households and people with income below ₹60,000. Confirm the income period and local availability with the district office."
+    ],
+    "documents": [
+      "Written request on plain paper"
+    ],
+    "steps": [
+      "Submit a written request to the District Social Security Cell. Ask about available homes and the supporting evidence needed.",
+      "A district committee considers admission. A place is subject to approval and availability."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [],
+    "name": "Old Age Home (Sahara)",
+    "id": "DISC-8525C4840BAE33BF083D8A43"
+  },
+  {
+    "slug": "cmdes",
+    "title": "मुख्यमंत्री दिव्यांगजन सशक्तिकरण योजना (सम्बल)",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Mukhyamantri%20Divayangjan%20Shashaktikaran%20Chatra%20Yojna/SAMBAL.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Sambal provides different forms of support for people with disabilities in Bihar.",
+    "benefits": [
+      "Components include assistive devices and prostheses, education and self-employment loans, scholarships and specialised services."
+    ],
+    "eligibility": [
+      "The age limit varies by component. For devices, the state note specifies age above five years. The self-employment loan age range is 18–60.",
+      "Special schools serve ages 6–18 and the listed adult shelters start at age 18. Check the specific component with the district office."
+    ],
+    "documents": [
+      "Prescribed form for the relevant component"
+    ],
+    "steps": [
+      "For assistive equipment, submit the form at the block office or District Social Security Cell.",
+      "For a scholarship or education or self-employment loan, apply at the District Social Security Cell. Ask which disability and financial records apply to that component."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [],
+    "name": "Chief Minister Divyangjan Empowerment Scheme (Sambal)",
+    "id": "DISC-7B21468995F61F3ADD9C118E"
+  },
+  {
+    "slug": "pybihar",
+    "title": "परवरिश योजना",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Mukhyamantri%20Bal%20Sanrankshan%20Chatra%20Yojna/PARWARIS.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Parwarish helps families and caregivers in Bihar support children in vulnerable situations.",
+    "benefits": [
+      "The scheme guidance provides for ₹1,000 in monthly support per eligible child."
+    ],
+    "eligibility": [
+      "The scheme covers children in the 0–18 age group who are orphaned or without support, or whose own or parental HIV/AIDS or Grade II leprosy-related disability meets the scheme criteria. The child protection office checks the individual circumstances."
+    ],
+    "documents": [
+      "Prescribed Parwarish form. Ask the child development office for the supporting papers for your situation."
+    ],
+    "steps": [
+      "Apply at an Anganwadi centre, the Integrated Child Development Services project office or the district child protection unit. The officials check the child’s circumstances."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [],
+    "name": "Parwarish Yojana",
+    "id": "DISC-BD2552B067AF612B4606456A"
+  },
+  {
+    "slug": "bsaidspky",
+    "title": "बिहार शताब्दी एड्स पीड़ित कल्याण योजना",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Mukhyamantri%20Samajik%20Sahayata%20Evam%20Protsahan%20Chhatra%20Yojna/BAPKY.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar provides subsistence assistance through the Bihar State AIDS Control Society.",
+    "benefits": [
+      "The published assistance is ₹1,500 per month by direct bank transfer."
+    ],
+    "eligibility": [
+      "The programme covers eligible adults receiving regular antiretroviral treatment. The state notice says above 18, while the scheme summary says 18 and above. Confirm the age boundary with the registered ART centre."
+    ],
+    "documents": [
+      "Identification and residence proof",
+      "Relevant copy of the ART centre card and a nationalised bank passbook copy",
+      "Affidavit and identity verification as directed by the centre"
+    ],
+    "steps": [
+      "Contact the data manager or care coordinator at your registered ART centre for the Bihar State AIDS Control Society application.",
+      "Submit records only through the official centre. Ask staff to confirm any required digital submission."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [
+      "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/1387_2_2025.pdf"
+    ],
+    "name": "Bihar Shatabdi AIDS Pirit Kalyan Yojana",
+    "id": "DISC-80FC4C6C0950D077ECB6E743"
+  },
+  {
+    "slug": "snpb",
+    "title": "पूरक पोषाहार कार्यक्रम",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Samekit%20Baal%20Vikas%20Chhtra%20Yojna/SNP.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "health",
+    "description": "Supplementary nutrition is provided through local Anganwadi centres in Bihar.",
+    "benefits": [
+      "Eligible children and mothers receive nutritional support through their centre."
+    ],
+    "eligibility": [
+      "Children aged six months to six years, pregnant women and nursing mothers enrolled at the local Anganwadi centre are covered."
+    ],
+    "documents": [],
+    "steps": [
+      "Contact the local Anganwadi worker to check enrolment in the household survey and beneficiary list.",
+      "Ask the centre about required records, local distribution arrangements and any missing registration."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "documents_note": "The state note describes enrolment by survey without listing individual attachments.",
+    "additional_sources": [],
+    "name": "Supplementary Nutrition Programme- Bihar",
+    "id": "DISC-FD041F13EAF5E919F396688E"
+  },
+  {
+    "slug": "sbvcydpsc",
+    "title": "आँगनबाड़ी बच्चों के लिए पोशाक योजना",
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/1005_2_2025.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "education",
+    "description": "Bihar supports clothing costs for preschool children attending Anganwadi centres.",
+    "benefits": [
+      "The state notification specifies ₹400 per enrolled child, paid to the guardian’s account."
+    ],
+    "eligibility": [
+      "The child must be aged 3–6 and enrolled in preschool education at an Anganwadi centre."
+    ],
+    "documents": [
+      "Identity or enrolment evidence under the notification. Ask for the permitted alternative if Aadhaar has not been assigned."
+    ],
+    "steps": [
+      "Ask the child’s Anganwadi centre to check the preschool enrolment, identity verification and guardian’s payment details. Confirm the current amount before relying on it."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [],
+    "name": "Samekit Baal Vikas Chhtra Yojana: Dress for Pre-school Children",
+    "id": "DISC-24BB7658813DD3F0E06FE20F"
+  },
+  {
+    "slug": "mkvy",
+    "title": "मुख्यमंत्री कन्या विवाह योजना",
+    "source": "https://esuvidha.bihar.gov.in/Download/MKVY%20%28Guidelines%29.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Marriage assistance for eligible low-income households in Bihar.",
+    "benefits": [
+      "The published application form lists ₹5,000 for the bride. Confirm the current sanction amount with the block office."
+    ],
+    "eligibility": [
+      "The state guidance covers BPL families or households earning up to ₹60,000. The bride must be at least 18 and the groom at least 21.",
+      "The marriage must be registered. The Bihar residence, date of marriage, dowry and remarriage conditions are checked by the office."
+    ],
+    "documents": [
+      "Income and residence certificates",
+      "Marriage registration certificate and the required no-dowry declaration"
+    ],
+    "steps": [
+      "Submit the prescribed form at the Right to Public Services (RTPS) counter at your block office. Confirm the current checklist there before submitting."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [
+      "https://patnahighcourt.bihar.gov.in/bslsa/pdf/ActsRules/109.pdf",
+      "https://serviceonline.bihar.gov.in/getServiceDesc.html?grievDefined=0&serviceId=8930002&state=10&tempId=2959&templStatus=243"
+    ],
+    "name": "Mukhyamantri Kanya Vivah Yojana",
+    "id": "DISC-506108A468861F3FE386627A"
+  },
+  {
+    "slug": "amptmsy",
+    "title": "अल्पसंख्यक मुस्लिम परित्यक्ता / तलाकशुदा महिला सहायता योजना",
+    "source": "https://ekalyan.bihar.gov.in/mptpy/",
+    "department": "Minority Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar supports Muslim women who have been deserted or divorced.",
+    "benefits": [
+      "The portal lists a once-in-a-lifetime payment of ₹25,000."
+    ],
+    "eligibility": [
+      "Applicants must qualify under the deserted or divorced Muslim women category. Widowhood alone does not qualify. The district office checks the circumstances and evidence.",
+      "The cited guideline specifies ages 18–50 and annual income under ₹4 lakh. Desertion generally requires two years without support. The notice also addresses a spouse unable to support the family because of a qualifying disability. Divorce claims require lack of livelihood support."
+    ],
+    "documents": [
+      "Aadhaar number for official verification. Confirm the documents required to establish desertion or divorce with the district office.",
+      "Age proof and income certificate from the Circle Officer",
+      "Declaration witnessed by two unrelated local witnesses, an approved status certificate or recommendation, and a recent self-attested photo",
+      "Civil Surgeon’s certificate for the applicable spouse disability case"
+    ],
+    "steps": [
+      "Check the latest Minority Welfare Department notice for the application method. The e-Kalyan service provides the official scheme information and login for registered users.",
+      "Submit the required evidence for scrutiny by the District Minority Welfare Officer."
+    ],
+    "channel": "online",
+    "application": "https://ekalyan.bihar.gov.in/mptpy/",
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [
+      "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/705_2_2018.pdf"
+    ],
+    "name": "Alpsankhyak Muslim Parityaqta/Talaqshuda Mahila Sahayata Yojana",
+    "id": "DISC-3796724725B107536BC253F4"
+  },
+  {
+    "slug": "bsakad",
+    "title": "Bihar Gazette S.O. 61 of 2024, paragraph 6(1) • Accidental death",
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/66_2_2024.pdf",
+    "department": "Labour Resources Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar Shatabdi support for unorganised workers and artisans. This entry covers accidental death under the 2024 amendment.",
+    "benefits": [
+      "The grant for qualifying dependants is ₹2,00,000."
+    ],
+    "eligibility": [
+      "The deceased must have been a Bihar unorganised worker or artisan aged 18–65 at death. The labour officer determines eligible dependants.",
+      "The death must meet the notification’s accident definition. An accidental death grant already paid by Disaster Management excludes this claim.",
+      "Paragraph 4 excludes certain government-funded insurance coverage. The Hindi and English texts disagree on construction board membership. Ask the Labour Enforcement Officer to confirm eligibility before relying on this guidance.",
+      "The notice excludes self-inflicted injuries, suicide, intoxication-related accidents and death or disability while committing a crime."
+    ],
+    "documents": [
+      "Death certificate, age proof and a residence certificate for the deceased or dependant",
+      "Occupation certificate from the specified local representative, category declaration and self-attested bank details",
+      "Family list issued by the Circle Officer",
+      "Police intimation for the accident, or a certificate from a permitted local representative if reporting to police is not legally required",
+      "Government medical post-mortem report or, if medically impossible, an inquest report or panchanama"
+    ],
+    "steps": [
+      "Request Form 1 at the block or labour office. Submit within two years of death.",
+      "Submit the form and evidence to the Labour Enforcement Officer, Block Development Officer, Labour Superintendent or District Magistrate. If the form is unavailable, the notice permits an application on plain paper with the evidence."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "S.O. 61, paragraphs 4, 6(1), 7. Form 1",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/"
+    ],
+    "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Accidental Death",
+    "id": "DISC-580823EE98C9DCD91BFCD32A"
+  },
+  {
+    "slug": "bsaknd",
+    "title": "Bihar Gazette S.O. 61 of 2024, paragraph 6(2) • Natural death",
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/66_2_2024.pdf",
+    "department": "Labour Resources Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar Shatabdi support for unorganised workers and artisans. This entry covers natural death under the 2024 amendment.",
+    "benefits": [
+      "Eligible dependants can receive a ₹50,000 grant."
+    ],
+    "eligibility": [
+      "The deceased must have been a Bihar unorganised worker or artisan aged 18–65 at death. The labour officer determines eligible dependants.",
+      "The worker must have died from natural causes. The officer checks family relationships and priority under the rules.",
+      "Paragraph 4 excludes certain government-funded insurance coverage. The Hindi and English texts disagree on construction board membership. Ask the Labour Enforcement Officer to confirm eligibility before relying on this guidance."
+    ],
+    "documents": [
+      "Death certificate, age proof and a residence certificate for the deceased or dependant",
+      "Occupation certificate from the specified local representative, category declaration and self-attested bank details",
+      "Family list issued by the Circle Officer"
+    ],
+    "steps": [
+      "Request Form 1 at the block or labour office. Submit within two years of death.",
+      "Submit the form and evidence to the Labour Enforcement Officer, Block Development Officer, Labour Superintendent or District Magistrate. If the form is unavailable, the notice permits an application on plain paper with the evidence."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "S.O. 61, paragraphs 4, 6(2), 7. Form 1",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/"
+    ],
+    "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Natural Death",
+    "id": "DISC-1F5F1B03D7D2DC27142E3F26"
+  },
+  {
+    "slug": "bsaktpd",
+    "title": "Bihar Gazette S.O. 61 of 2024, paragraph 6(3) • Permanent total disability",
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/66_2_2024.pdf",
+    "department": "Labour Resources Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar Shatabdi support for unorganised workers and artisans. This entry covers permanent total disability under the 2024 amendment.",
+    "benefits": [
+      "The scheme provides a ₹1,00,000 grant for a qualifying total permanent disability."
+    ],
+    "eligibility": [
+      "Bihar unorganised workers and artisans aged 18–65 on the application date can be considered.",
+      "The disability must be certified as permanent and total under the scheme. The labour office assesses the accident evidence.",
+      "Paragraph 4 excludes certain government-funded insurance coverage. The Hindi and English texts disagree on construction board membership. Ask the Labour Enforcement Officer to confirm eligibility before relying on this guidance."
+    ],
+    "documents": [
+      "Age proof and residence certificate",
+      "Occupation certificate from the specified local representative, category declaration and self-attested bank details",
+      "Self-attested photo showing the disability",
+      "Disability certificate from a government orthopaedic surgeon",
+      "Police intimation for the accident, or a certificate from a permitted local representative if reporting to police is not legally required"
+    ],
+    "steps": [
+      "Request Form 2 at the block or labour office. Submit within five years of the event.",
+      "Submit the form and evidence to the Labour Enforcement Officer, Block Development Officer, Labour Superintendent or District Magistrate. If the form is unavailable, the notice permits an application on plain paper with the evidence."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "S.O. 61, paragraphs 4, 6(3), 7. Form 2",
+    "additional_sources": [],
+    "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Total Permanent Disability",
+    "id": "DISC-BC96855903B37497E8B72D03"
+  },
+  {
+    "slug": "bsakppd",
+    "title": "Bihar Gazette S.O. 61 of 2024, paragraph 6(4) • Permanent partial disability",
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/66_2_2024.pdf",
+    "department": "Labour Resources Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar Shatabdi support for unorganised workers and artisans. This entry covers permanent partial disability under the 2024 amendment.",
+    "benefits": [
+      "The scheme provides a ₹50,000 grant for a qualifying partial permanent disability."
+    ],
+    "eligibility": [
+      "Bihar unorganised workers and artisans aged 18–65 on the application date can be considered.",
+      "Permanent partial disability must be medically certified. The labour office assesses the accident evidence and applicable category.",
+      "Paragraph 4 excludes certain government-funded insurance coverage. The Hindi and English texts disagree on construction board membership. Ask the Labour Enforcement Officer to confirm eligibility before relying on this guidance."
+    ],
+    "documents": [
+      "Age proof and residence certificate",
+      "Occupation certificate from the specified local representative, category declaration and self-attested bank details",
+      "Self-attested photo showing the disability",
+      "Disability certificate from a government orthopaedic surgeon",
+      "Police intimation for the accident, or a certificate from a permitted local representative if reporting to police is not legally required"
+    ],
+    "steps": [
+      "Request Form 2 at the block or labour office. Submit within five years of the event.",
+      "Submit the form and evidence to the Labour Enforcement Officer, Block Development Officer, Labour Superintendent or District Magistrate. If the form is unavailable, the notice permits an application on plain paper with the evidence."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "S.O. 61, paragraphs 4, 6(4), 7. Form 2",
+    "additional_sources": [],
+    "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Permanent Partial Disability",
+    "id": "DISC-147E3FCFBB4CA69DBDF6283C"
+  },
+  {
+    "slug": "bsakai",
+    "title": "Bihar Gazette S.O. 61 of 2024, paragraph 6(6) • Hospitalisation after an accidental injury",
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/66_2_2024.pdf",
+    "department": "Labour Resources Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar Shatabdi support for unorganised workers and artisans. This entry covers hospitalisation after an accidental injury under the 2024 amendment.",
+    "benefits": [
+      "The notified assistance is ₹10,000 for medical and related expenses."
+    ],
+    "eligibility": [
+      "Bihar unorganised workers and artisans aged 18–65 on the application date can be considered.",
+      "The accident must result in at least five days in hospital.",
+      "Paragraph 4 excludes certain government-funded insurance coverage. The Hindi and English texts disagree on construction board membership. Ask the Labour Enforcement Officer to confirm eligibility before relying on this guidance.",
+      "The notice excludes self-inflicted injuries, suicide, intoxication-related accidents and death or disability while committing a crime."
+    ],
+    "documents": [
+      "Age proof and residence certificate",
+      "Occupation certificate from the specified local representative, category declaration and self-attested bank details",
+      "Police intimation for the accident, or a certificate from a permitted local representative if reporting to police is not legally required",
+      "Medical certificate from the treating government doctor, state hospital or recognised hospital",
+      "Self-attested photo documenting injury and hospitalisation"
+    ],
+    "steps": [
+      "Request Form 4 at the block or labour office. The filing period is one year. Confirm the applicable start date with the labour office.",
+      "Submit the form and evidence to the Labour Enforcement Officer, Block Development Officer, Labour Superintendent or District Magistrate. If the form is unavailable, the notice permits an application on plain paper with the evidence."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "S.O. 61, paragraphs 4, 6(6), 7. Form 4",
+    "additional_sources": [
+      "https://biharone.bihar.gov.in/medical-assistance-in-the-cases-of-hospitalization-after-injury-under-bihar-shatabdi-unorganized-sector-workers-and-artisans-social-security"
+    ],
+    "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Accidental Injuries",
+    "id": "DISC-5078EA185EC9EC70B55FC15F"
+  },
+  {
+    "slug": "bsakmaid",
+    "title": "Bihar Gazette S.O. 61 of 2024, paragraph 6(7) • Medical assistance for a listed incurable disease",
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/66_2_2024.pdf",
+    "department": "Labour Resources Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar Shatabdi support for unorganised workers and artisans. This entry covers medical assistance for a listed incurable disease under the 2024 amendment.",
+    "benefits": [
+      "Schedule I sets the amount by condition, ranging from ₹15,000 to ₹60,000."
+    ],
+    "eligibility": [
+      "Bihar unorganised workers and artisans aged 18–65 on the application date can be considered.",
+      "The illness must be listed in Schedule I and present when applying. This component excludes people covered by Ayushman Bharat.",
+      "Paragraph 4 excludes certain government-funded insurance coverage. The Hindi and English texts disagree on construction board membership. Ask the Labour Enforcement Officer to confirm eligibility before relying on this guidance."
+    ],
+    "documents": [
+      "Age proof and residence certificate",
+      "Occupation certificate from the specified local representative, category declaration and self-attested bank details",
+      "Current disease certificate from a treating government doctor, state hospital or recognised hospital"
+    ],
+    "steps": [
+      "Request Form 5 at the block or labour office. Ask the labour office to confirm the applicable Schedule I entry.",
+      "Submit the form and evidence to the Labour Enforcement Officer, Block Development Officer, Labour Superintendent or District Magistrate. If the form is unavailable, the notice permits an application on plain paper with the evidence."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "S.O. 61, paragraphs 4, 6(7), 7. Form 5",
+    "additional_sources": [
+      "https://biharone.bihar.gov.in/medical-assistance-in-the-case-of-incurable-disease-under-bihar-shatabdi-unorganized-sector-workers-and-artisans-social-security-scheme"
+    ],
+    "name": "Bihar Shatabdi Asangathit Karyakshetra Kamagaar Evan Shilpakar Samajik Suraksha Yojana: Medical Assistance for Incurable Diseases",
+    "id": "DISC-67B9FAB5916A825C35AF01F1"
+  },
+  {
+    "slug": "dasbbocwwb",
+    "title": "Death Benefit",
+    "source": "https://bocw.bihar.gov.in/WebLink/NotificationDoc/00001412_Doc.pdf",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "Financial protection for dependants of a registered Bihar construction worker after the worker dies.",
+    "benefits": [
+      "The published provisions give ₹2 lakh for natural death and ₹4 lakh for accidental death. A separate disaster award can reduce the accidental death grant."
+    ],
+    "eligibility": [
+      "The worker must have been registered. The board checks the claimant’s status as nominee or dependant and any disaster compensation."
+    ],
+    "documents": [
+      "Death certificate",
+      "For an accident, police and post-mortem records as applicable",
+      "The district’s general checklist includes identity, bank details, a photo, age and work proof. Confirm which items apply."
+    ],
+    "steps": [
+      "Use the Bihar construction workers board portal or contact your district labour office with your worker registration. Disclose any disaster compensation and ask the board to confirm the amount.",
+      "Check the current conditions and attachments for Death Benefit before making a claim."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "reviewed_on": "2026-12-27",
+    "locator": "Death Benefit, 2017 and 2019 amendments",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/",
+      "https://bocwboard.bihar.gov.in/faq",
+      "https://bocwboard.bihar.gov.in/"
+    ],
+    "name": "Death Assistance Scheme (BBOCWWB)",
+    "id": "DISC-97F0EB50412BCE1A948F0C19"
+  },
+  {
+    "slug": "fambbocwwb",
+    "title": "Financial Assistance for Marriage",
+    "source": "https://bocw.bihar.gov.in/WebLink/NotificationDoc/00001412_Doc.pdf",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "Bihar supports eligible marriages in families of registered construction workers.",
+    "benefits": [
+      "The notified assistance is ₹50,000 for an eligible marriage."
+    ],
+    "eligibility": [
+      "The notice requires three continuous years of membership. It covers up to two adult daughters or a registered woman worker’s own marriage. The worker’s remarriage is excluded."
+    ],
+    "documents": [
+      "The district’s general checklist includes identity, bank details, a photo, age and work proof. Confirm which items apply."
+    ],
+    "steps": [
+      "Use the Bihar construction workers board portal or contact your district labour office with your worker registration. Confirm the marriage proof and filing period with the board.",
+      "Check the current conditions and attachments for Financial Assistance for Marriage before making a claim."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "reviewed_on": "2026-12-27",
+    "locator": "2017 financial assistance for marriage, item (viii)",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/",
+      "https://bocwboard.bihar.gov.in/faq",
+      "https://bocwboard.bihar.gov.in/"
+    ],
+    "name": "Financial Assistance for Marriage (BBOCWWB)",
+    "id": "DISC-0D9C217D57B06CC3C38D5E2C"
+  },
+  {
+    "slug": "gpbbbocwwb",
+    "title": "Grant for Purchase of Bicycle",
+    "source": "https://bocw.bihar.gov.in/WebLink/NotificationDoc/00001412_Doc.pdf",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "A one-time bicycle reimbursement for eligible registered construction workers in Bihar.",
+    "benefits": [
+      "The amended notification covers the lower of the receipt amount and ₹3,500 after district approval."
+    ],
+    "eligibility": [
+      "The worker must qualify under the board’s membership rules and must not have claimed the bicycle benefit before."
+    ],
+    "documents": [
+      "Bicycle purchase receipt",
+      "The district’s general checklist includes identity, bank details, a photo, age and work proof. Confirm which items apply."
+    ],
+    "steps": [
+      "Use the Bihar construction workers board portal or contact your district labour office with your worker registration. Check membership requirements before buying. Submit the purchase receipt for district approval.",
+      "Check the current conditions and attachments for Grant for Purchase of Bicycle before making a claim."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "reviewed_on": "2026-12-27",
+    "locator": "Amendment B(ii), notification 72 L.R.",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/",
+      "https://bocwboard.bihar.gov.in/faq",
+      "https://bocwboard.bihar.gov.in/"
+    ],
+    "name": "Grant for Purchase of Bicycle (BBOCWWB)",
+    "id": "DISC-C403270CDF3A067BC2B1AEE6"
+  },
+  {
+    "slug": "grhbbocwwb",
+    "title": "Grant for the Repair of House",
+    "source": "https://bocw.bihar.gov.in/WebLink/NotificationDoc/00001412_Doc.pdf",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "Bihar’s construction workers board helps members meet home repair costs.",
+    "benefits": [
+      "The board provides a one-time repair grant of ₹20,000."
+    ],
+    "eligibility": [
+      "Three years of continuous registration are required. An earlier payment for this benefit under the combined grant rules bars another claim."
+    ],
+    "documents": [
+      "The district’s general checklist includes identity, bank details, a photo, age and work proof. Confirm which items apply."
+    ],
+    "steps": [
+      "Use the Bihar construction workers board portal or contact your district labour office with your worker registration. Ask the office to check earlier grants and required housing records.",
+      "Check the current conditions and attachments for Grant for the Repair of House before making a claim."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "reviewed_on": "2026-12-27",
+    "locator": "2017 housing, item B(i)",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/",
+      "https://bocwboard.bihar.gov.in/faq",
+      "https://bocwboard.bihar.gov.in/"
+    ],
+    "name": "Grant for the Repair of House (BBOCWWB)",
+    "id": "DISC-8AD64DFCF6C5D20EA667186B"
+  },
+  {
+    "slug": "gptbbocwwb",
+    "title": "Grant for Purchase of Tools",
+    "source": "https://bocw.bihar.gov.in/WebLink/NotificationDoc/00001412_Doc.pdf",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "Trade-specific tools for construction workers trained through the Bihar board.",
+    "benefits": [
+      "The notification provides for tools worth up to ₹15,000. Confirm the supply mechanism before purchasing."
+    ],
+    "eligibility": [
+      "Registered construction workers must complete relevant skill training provided by the board."
+    ],
+    "documents": [
+      "The district’s general checklist includes identity, bank details, a photo, age and work proof. Confirm which items apply."
+    ],
+    "steps": [
+      "Use the Bihar construction workers board portal or contact your district labour office with your worker registration. Ask the board to confirm the approved training and how to receive tools for your trade.",
+      "Check the current conditions and attachments for Grant for Purchase of Tools before making a claim."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "reviewed_on": "2026-12-27",
+    "locator": "2017 tools provision, item B(iii)",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/",
+      "https://bocwboard.bihar.gov.in/faq",
+      "https://bocwboard.bihar.gov.in/"
+    ],
+    "name": "Grant for Purchase of Tools (BBOCWWB)",
+    "id": "DISC-3493B845449D22D72C478EBF"
+  },
+  {
+    "slug": "amapbbocwwb",
+    "title": "Annual Medical Assistance",
+    "source": "https://bocw.bihar.gov.in/WebLink/NotificationDoc/00001412_Doc.pdf",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "Annual medical support for members of the Bihar construction workers board.",
+    "benefits": [
+      "The amended provision specifies ₹3,000 by bank transfer once a year per eligible worker."
+    ],
+    "eligibility": [
+      "Registered construction worker membership is required. The board checks annual entitlement."
+    ],
+    "documents": [
+      "The district’s general checklist includes identity, bank details, a photo, age and work proof. Confirm which items apply."
+    ],
+    "steps": [
+      "Use the Bihar construction workers board portal or contact your district labour office with your worker registration. Check your registration, payment details and whether a separate application is needed this year.",
+      "Check the current conditions and attachments for Annual Medical Assistance before making a claim."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "reviewed_on": "2026-12-27",
+    "locator": "Annual Medical Assistance, amendment to paragraphs 3–5",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/",
+      "https://bocwboard.bihar.gov.in/faq",
+      "https://bocwboard.bihar.gov.in/"
+    ],
+    "name": "Annual Medical Assistance Scheme (BBOCWWB)",
+    "id": "DISC-219657857CFF77CF2029D0AF"
+  },
+  {
+    "slug": "pbsbbocwwb",
+    "title": "Paternity Benefit",
+    "source": "https://bocw.bihar.gov.in/WebLink/NotificationDoc/00001412_Doc.pdf",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "Support on childbirth for eligible male construction workers in Bihar.",
+    "benefits": [
+      "The notification specifies ₹6,000 per qualifying delivery."
+    ],
+    "eligibility": [
+      "The father must be registered with the board and his wife must not be registered with it. Only her first two deliveries are covered."
+    ],
+    "documents": [
+      "Form XXXIV(a)",
+      "Birth certificate or hospital certificate for the delivery",
+      "The district’s general checklist includes identity, bank details, a photo, age and work proof. Confirm which items apply."
+    ],
+    "steps": [
+      "Use the Bihar construction workers board portal or contact your district labour office with your worker registration. Obtain the prescribed form and confirm the submission route and time limit.",
+      "Check the current conditions and attachments for Paternity Benefit before making a claim."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "reviewed_on": "2026-12-27",
+    "locator": "2019 amendment, Rule 271(a)",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/",
+      "https://bocwboard.bihar.gov.in/faq",
+      "https://bocwboard.bihar.gov.in/"
+    ],
+    "name": "Paternity Benefit Scheme (BBOCWWB)",
+    "id": "DISC-48916F5F45A1AF437F599CF6"
+  },
+  {
+    "slug": "psbbocwwb",
+    "title": "Pension",
+    "source": "https://bocw.bihar.gov.in/WebLink/NotificationDoc/00001412_Doc.pdf",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "Retirement support for eligible Bihar construction workers.",
+    "benefits": [
+      "The board and district information describe a ₹1,000 monthly pension at age 60. The applicable route can depend on the age at registration."
+    ],
+    "eligibility": [
+      "The board’s amended pension rule specifies fund membership and at least five years of building work under the rule, with pension at age 60. Ask about other pension coverage and the Atal Pension route."
+    ],
+    "documents": [
+      "The district’s general checklist includes identity, bank details, a photo, age and work proof. Confirm which items apply."
+    ],
+    "steps": [
+      "Use the Bihar construction workers board portal or contact your district labour office with your worker registration. Get the board to review your work history, any other pension and the enrolment route.",
+      "Check the current conditions and attachments for Pension before making a claim."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "reviewed_on": "2026-12-27",
+    "locator": "2019 amendment to Rule 272 and S.O. 146, 2018",
+    "additional_sources": [
+      "https://lakhisarai.nic.in/hi/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%A7%E0%A4%A8-%E0%A4%8F%E0%A4%B5%E0%A4%82-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B5%E0%A4%BE%E0%A4%B8%E0%A5%80-%E0%A4%B6/",
+      "https://bocwboard.bihar.gov.in/faq",
+      "https://bocwboard.bihar.gov.in/"
+    ],
+    "name": "Pension Scheme (BBOCWWB)",
+    "id": "DISC-10D6698F69C03483D7BBB203"
+  },
+  {
+    "slug": "mmajeajcspy",
+    "title": "SC/ST Civil Services Incentive Scheme",
+    "source": "https://bcebconline.bihar.gov.in/cspy/EBCscholarship/Photo/GuidlinesScSt.pdf",
+    "department": "Scheduled Castes and Scheduled Tribes Welfare Department, Bihar",
+    "category": "education",
+    "description": "Bihar provides preparation assistance after qualifying preliminary competitive examinations.",
+    "benefits": [
+      "The guideline lists ₹1 lakh for UPSC civil services prelims and ₹50,000 for the BPSC combined prelims. Other listed exams have their own rates."
+    ],
+    "eligibility": [
+      "Permanent Bihar residents in a notified SC or ST category who pass a listed preliminary exam may apply. Government, public enterprise and covered publicly funded employment is excluded.",
+      "Usually paid once. A limited differential payment may apply after later clearing UPSC civil services prelims."
+    ],
+    "documents": [
+      "Photo, signature, admission card and self-attested result identifying the roll number",
+      "Caste certificate and personal active bank passbook or signed cancelled cheque",
+      "Prescribed magistrate affidavit covering employment and previous incentives"
+    ],
+    "steps": [
+      "Register on the department portal with an active email address and choose the relevant exam.",
+      "The usual limit is 45 days after publication of the preliminary result. Check the exam notice for changes and finalise the application online."
+    ],
+    "channel": "online",
+    "application": "https://scstonline.bihar.gov.in/Default.aspx",
+    "reviewed_on": "2026-12-27",
+    "locator": "SC/ST Civil Services Incentive Scheme",
+    "additional_sources": [],
+    "name": "Mukhyamantri Anusuchit Jati Ewam Anusuchit Janjati Civil Sewa Protsahan Yojana",
+    "id": "DISC-DFEFCB51B93E009A5338100E"
+  },
+  {
+    "slug": "mmapvcspy",
+    "title": "EBC Civil Services Incentive Scheme",
+    "source": "https://bcebconline.bihar.gov.in/cspy/EBCscholarship/Photo/ADV_BCEBC.pdf",
+    "department": "Backward Classes and Extremely Backward Classes Welfare Department, Bihar",
+    "category": "education",
+    "description": "Bihar supports preparation for mains and interviews after selected competitive examinations.",
+    "benefits": [
+      "Depending on the examination, the published incentive ranges from ₹30,000 to ₹1 lakh."
+    ],
+    "eligibility": [
+      "Permanent residents of Bihar in a notified extremely backward class must pass the preliminary stage of an eligible examination such as UPSC or BPSC. Verify the exam-specific requirements."
+    ],
+    "documents": [
+      "A bank account seeded for direct benefit transfer. Check the exam notice for the required certificates."
+    ],
+    "steps": [
+      "Choose the EBC section on the department’s civil services incentive portal. Check that the result and exam are listed.",
+      "Submit and finalise within 45 days of the preliminary result, subject to any revised notice."
+    ],
+    "channel": "online",
+    "application": "https://bcebconline.bihar.gov.in/cspy/EBCscholarship/index.aspx",
+    "reviewed_on": "2026-12-27",
+    "locator": "EBC Civil Services Incentive Scheme",
+    "additional_sources": [],
+    "name": "Chief Minister EBC Civil Seva Protsahan Yojana",
+    "id": "DISC-35D9881D9926F113A013A4FD"
+  },
+  {
+    "slug": "pppk",
+    "title": "Pre-examination training centre guidelines",
+    "source": "https://bcebconline.bihar.gov.in/PETCOnline/PETC/Downloads/PETC_Guidelines.pdf",
+    "department": "Backward Classes and Extremely Backward Classes Welfare Department, Bihar",
+    "category": "education",
+    "description": "Bihar provides competitive examination preparation for eligible BC and EBC students.",
+    "benefits": [
+      "Free coaching for notified competitive examinations including civil services and SSC."
+    ],
+    "eligibility": [
+      "Applicants must be permanent residents of Bihar from BC or EBC communities. The guidelines set a combined annual income ceiling of ₹3 lakh and require the age and education criteria of the chosen exam."
+    ],
+    "documents": [
+      "Prescribed training centre admission form. Confirm the certificates and current intake requirements with the centre."
+    ],
+    "steps": [
+      "Check the current intake with the relevant training centre. The guideline allows delivery to its director by registered or speed post or submission in person."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "Pre-examination training centre guidelines",
+    "additional_sources": [],
+    "name": "Prak Pariksha Prashikshan Kendra",
+    "id": "DISC-75F2A3B88177C55E268220B7"
+  },
+  {
+    "slug": "jnktkhs",
+    "title": "Jannayak Karpoori Thakur hostels",
+    "source": "https://bcebconline.bihar.gov.in/cay/Default.aspx",
+    "department": "Backward Classes and Extremely Backward Classes Welfare Department, Bihar",
+    "category": "education",
+    "description": "Jannayak Karpoori Thakur hostels offer residential support for students in Bihar.",
+    "benefits": [
+      "The department provides hostel accommodation and study facilities for selected students."
+    ],
+    "eligibility": [
+      "These hostels mainly serve EBC students. Interchange with BC applicants is subject to vacancies and the admission notice.",
+      "Students must attend a recognised institution in the district where they seek admission. Check the individual hostel’s restrictions and seat availability."
+    ],
+    "documents": [
+      "Class 10 date-of-birth certificate and marksheet, latest examination marksheet",
+      "Aadhaar, caste and residence certificates, bank details",
+      "Admission proof and the prescribed recommendation from the institution head",
+      "Photos and signature in the formats on the official form"
+    ],
+    "steps": [
+      "Check the district advertisement for the application period and available seats. Dates vary by hostel.",
+      "Choose the hostel admission option, complete the application, upload the documents and follow the district verification notice."
+    ],
+    "channel": "online",
+    "application": "https://bcebconline.bihar.gov.in/cay/BCEBC_MH_App/Default.aspx",
+    "reviewed_on": "2026-12-27",
+    "locator": "Jannayak Karpoori Thakur hostels",
+    "additional_sources": [
+      "https://bcebconline.bihar.gov.in/cay/BCEBC_MH_App/Registration.aspx"
+    ],
+    "name": "Jan-Nayak Karpoori Thakur Kalyan Hostel Scheme",
+    "id": "DISC-EF23C3FF260916241618C28A"
+  },
+  {
+    "slug": "apvkc",
+    "title": "Anya Pichhda Varg hostels",
+    "source": "https://bcebconline.bihar.gov.in/cay/Default.aspx",
+    "department": "Backward Classes and Extremely Backward Classes Welfare Department, Bihar",
+    "category": "education",
+    "description": "Anya Pichhda Varg hostels offer residential support for students in Bihar.",
+    "benefits": [
+      "Students can access accommodation and study facilities in selected districts."
+    ],
+    "eligibility": [
+      "The published allocation is 60% EBC and 40% OBC. Interchange may be allowed for vacant seats.",
+      "Students must attend a recognised institution in the district where they seek admission. Check the individual hostel’s restrictions and seat availability."
+    ],
+    "documents": [
+      "Class 10 date-of-birth certificate and marksheet, latest examination marksheet",
+      "Aadhaar, caste and residence certificates, bank details",
+      "Admission proof and the prescribed recommendation from the institution head",
+      "Photos and signature in the formats on the official form"
+    ],
+    "steps": [
+      "Check the district advertisement for the application period and available seats. Dates vary by hostel.",
+      "Choose the hostel admission option, complete the application, upload the documents and follow the district verification notice."
+    ],
+    "channel": "online",
+    "application": "https://bcebconline.bihar.gov.in/cay/BCEBC_MH_App/Default.aspx",
+    "reviewed_on": "2026-12-27",
+    "locator": "Anya Pichhda Varg hostels",
+    "additional_sources": [
+      "https://bcebconline.bihar.gov.in/cay/BCEBC_MH_App/Registration.aspx"
+    ],
+    "name": "Anya Pichhda Varg Kalyan Chhatravaas",
+    "id": "DISC-FB801E82D639C6963F423EA6"
+  },
+  {
+    "slug": "mmacy",
+    "title": "Minority hostel admission service",
+    "source": "https://minority.bihar.gov.in/MH_App/Default.aspx",
+    "department": "Minority Welfare Department, Bihar",
+    "category": "education",
+    "description": "Residential accommodation for minority students studying in Bihar.",
+    "benefits": [
+      "Access to a government minority hostel subject to available places. Confirm any separate hostel assistance with the district office."
+    ],
+    "eligibility": [
+      "Students must belong to a minority community and study at a recognised institution in the district where a hostel place is requested."
+    ],
+    "documents": [
+      "Matric date-of-birth certificate, Class 10 and latest examination marksheets",
+      "Aadhaar, current admission proof and a recommendation in the prescribed format from the institution head",
+      "Savings account details, requested photographs and scanned signature"
+    ],
+    "steps": [
+      "Check the vacancy list and intake dates on the department’s hostel portal.",
+      "Apply for the relevant district, upload the required files and contact the District Minority Welfare Officer for verification."
+    ],
+    "channel": "online",
+    "application": "https://minority.bihar.gov.in/MH_App/Default.aspx",
+    "reviewed_on": "2026-12-27",
+    "locator": "Minority hostel admission service",
+    "additional_sources": [],
+    "name": "Mukhyamantri Alpsankhyak Chhatravas Yojana",
+    "id": "DISC-124C662FBD570C9B026AD1C5"
+  },
+  {
+    "slug": "bsp",
+    "title": "Bihar Start-up Policy 2022, eligibility and section 12",
+    "source": "https://startup.bihar.gov.in/static/media/Bihar%20Start%20Up%20Policy%202022%20-%20English.819a44b43dd8fb4ddf0d.pdf",
+    "department": "Department of Industries, Bihar",
+    "category": "entrepreneurship",
+    "description": "Bihar offers seed financing for eligible innovative ventures under its start-up policy.",
+    "benefits": [
+      "Funding can reach ₹10 lakh as an interest-free loan repayable after ten years. The amount and release depend on assessment and milestones."
+    ],
+    "eligibility": [
+      "The policy covers qualifying private limited companies, registered partnerships and LLPs within ten years of registration. Annual turnover must never have exceeded ₹100 crore.",
+      "A Bihar registration and office, local tax applicability and an innovative or scalable business are required. Reconstructed or split businesses are excluded."
+    ],
+    "documents": [
+      "Registration or incorporation certificate and entity-specific formation records",
+      "For companies, the memorandum and articles, plus shareholding changes if relevant. Check the official seed fund list for the entity and loan stage."
+    ],
+    "steps": [
+      "Use Register New Startup on the official portal and complete the recognition process.",
+      "Review current funding criteria and provide the requested entity records for assessment. Check repayment terms before signing."
+    ],
+    "channel": "online",
+    "application": "https://startup.bihar.gov.in/",
+    "reviewed_on": "2026-12-27",
+    "locator": "Bihar Start-up Policy 2022, definition and seed funding",
+    "additional_sources": [
+      "https://startup.bihar.gov.in/docs/SeedFundDocumentList.pdf"
+    ],
+    "name": "Bihar Startup Policy",
+    "id": "DISC-BA86865ADB5D480440C97740"
+  },
+  {
+    "slug": "mnny",
+    "title": "Mukhyamantri Nijee Nalkup Yojana",
+    "source": "https://mwrd.bihar.gov.in/mnny/",
+    "department": "Minor Water Resources Department, Bihar",
+    "category": "agriculture",
+    "description": "Bihar subsidises private irrigation tube wells at approved sites.",
+    "benefits": [
+      "Assistance towards eligible boring and motor pump costs, subject to technical approval and the applicable subsidy schedule."
+    ],
+    "eligibility": [
+      "The cited implementation instructions specify at least 0.40 acre and priority for small and marginal farmers. Confirm any revision with the department.",
+      "The site must qualify for irrigation support. Over-exploited and critical groundwater blocks or panchayats are excluded."
+    ],
+    "documents": [
+      "Aadhaar and land possession certificate dated 1 January 2023 or later",
+      "Caste certificate from the competent authority and photos of the farmer and site"
+    ],
+    "steps": [
+      "Check site eligibility and whether new applications are being accepted. The portal also serves previously sanctioned claims.",
+      "For a new application, verify your mobile number and identity, enter land details, upload the documents and review before submitting. Follow the sanction and claim instructions separately."
+    ],
+    "channel": "online",
+    "application": "https://mwrd.bihar.gov.in/mnny/",
+    "reviewed_on": "2026-12-27",
+    "locator": "Mukhyamantri Nijee Nalkup Yojana",
+    "additional_sources": [
+      "https://mwrd.bihar.gov.in/mnny/HowtoApply.aspx",
+      "https://mwrd.bihar.gov.in/mnny/pdf_file/karyanwayananudeshfinal.pdf"
+    ],
+    "name": "Mukhyamantri Nijee Nalkup Yojana",
+    "id": "DISC-B077963787B75BA41A6124D1"
+  },
+  {
+    "slug": "mmscvy",
+    "title": "Mukhyamantri Samekit Chaur Vikas Yojana, 2026–27",
+    "source": "https://fisheries.bihar.gov.in/docs/Samekitchaur_2026_27.pdf",
+    "department": "Directorate of Fisheries, Bihar",
+    "category": "agriculture",
+    "description": "Integrated development of private chaur wetlands for fish cultivation alongside other agricultural activities in Bihar.",
+    "benefits": [
+      "For 2026–27 the order specifies 50% of eligible model costs for individuals, families or groups and 40% for the entrepreneur route."
+    ],
+    "eligibility": [
+      "The site must be eligible private chaur land in a targeted district. The model must meet drainage, flood safety and land-use conditions. Confirm the district target and site feasibility."
+    ],
+    "documents": [
+      "Prescribed declaration and consent form. Obtain the applicable land and model checklist from district fisheries staff."
+    ],
+    "steps": [
+      "Check the model and district allocation in the official order and register on the fisheries portal.",
+      "Choose the integrated chaur scheme and submit the prescribed documents for district assessment before starting work."
+    ],
+    "channel": "online",
+    "application": "https://fisheries.bihar.gov.in/Accordion.aspx",
+    "reviewed_on": "2026-12-27",
+    "locator": "Mukhyamantri Samekit Chaur Vikas Yojana, 2026–27",
+    "additional_sources": [],
+    "name": "Mukhyamantri Samekit Chaur Vikas Yojana",
+    "id": "DISC-193527B080E3E552164DD863"
+  },
+  {
+    "slug": "bdy",
+    "title": "Bhraman Darshan, 2026–27, section 4",
+    "source": "https://fisheries.bihar.gov.in/docs/BharmanDarshan_2026_27.pdf",
+    "department": "Directorate of Fisheries, Bihar",
+    "category": "agriculture",
+    "description": "Study visits to working fisheries sites in Bihar for practical exposure to production methods.",
+    "benefits": [
+      "Selected fish farmers can take part in a one-day group visit to learn about methods such as hatcheries, cage culture or biofloc."
+    ],
+    "eligibility": [
+      "The programme covers fish farmers across Bihar. Participation depends on district selection and available batches."
+    ],
+    "documents": [],
+    "steps": [
+      "Use the fisheries portal’s Bhraman Darshan option and ask the district fisheries office about current dates and documents.",
+      "The order specifies a ₹100 registration fee through the district office. Confirm the fee before paying. A registered participant who does not attend can forfeit it."
+    ],
+    "channel": "online",
+    "application": "https://fisheries.bihar.gov.in/Accordion.aspx",
+    "reviewed_on": "2026-12-27",
+    "locator": "Bhraman Darshan, 2026–27, section 4",
+    "additional_sources": [],
+    "documents_note": "The tour order does not give a complete applicant checklist.",
+    "name": "Bhraman - Darshan Yojana",
+    "id": "DISC-34A00F97FCDA2F3204B252A1"
+  },
+  {
+    "slug": "mmbpybb",
+    "title": "मुख्यमंत्री बालिका पोशाक योजना",
+    "source": "https://wcdc.bihar.gov.in/Document/Publication/MKUY.pdf",
+    "department": "Government of Bihar, Kanya Utthan programme",
+    "category": "education",
+    "description": "School uniform support for girls attending government schools in Bihar.",
+    "benefits": [
+      "The scheme booklet lists ₹1,000 per year by bank transfer for the middle-school component."
+    ],
+    "eligibility": [
+      "Girls attending classes 6–8 regularly in a government school. This component is distinct from the separate secondary school uniform benefit."
+    ],
+    "documents": [
+      "Student or guardian bank details for the transfer. Check the required school records locally."
+    ],
+    "steps": [
+      "Contact the school to verify class and regular attendance and check the pupil’s payment record.",
+      "Ask the school to confirm the current academic-year amount, cut-off and any additional documents."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "Scheme booklet, component 4",
+    "additional_sources": [],
+    "name": "Mukhya Mantri Balika Poshak Yojna",
+    "id": "DISC-A27A7C385D946C03DEFB18B6"
+  },
+  {
+    "slug": "mksybs",
+    "title": "मुख्यमंत्री किशोरी स्वास्थ्य कार्यक्रम",
+    "source": "https://wcdc.bihar.gov.in/Document/Publication/MKUY.pdf",
+    "department": "Government of Bihar, Kanya Utthan programme",
+    "category": "education",
+    "description": "Menstrual hygiene assistance through Bihar government schools.",
+    "benefits": [
+      "The booklet lists annual support of ₹300 towards sanitary napkins, paid by bank transfer."
+    ],
+    "eligibility": [
+      "Girls attending a government school regularly in classes 7–12."
+    ],
+    "documents": [
+      "Student or guardian bank details for the transfer. Check the required school records locally."
+    ],
+    "steps": [
+      "Contact the school to verify class and regular attendance and check the pupil’s payment record.",
+      "Ask the school to confirm the current academic-year amount, cut-off and any additional documents."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "Scheme booklet, component 6",
+    "additional_sources": [],
+    "name": "Mukhyamantri Kishori Swasthya Yojna",
+    "id": "DISC-CA3B3EA3C88A74D056F402AC"
+  },
+  {
+    "slug": "cmkuy",
+    "title": "मुख्यमंत्री कन्या उत्थान योजना",
+    "source": "https://wcdc.bihar.gov.in/Document/Publication/MKUY.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar’s umbrella programme supports girls from birth through education. Its components have separate conditions. Do not count them as an extra payment on top of this entry.",
+    "benefits": [
+      "The booklet covers support for birth registration, completion of immunisation and school needs. The amount depends on the stage."
+    ],
+    "eligibility": [
+      "Bihar girls can be considered at the relevant life stage. The booklet limits the programme to two daughters per family. Confirm component rules separately."
+    ],
+    "documents": [
+      "For the early childhood application, check birth registration, guardian identification and bank passbook requirements. Later stages have different checklists."
+    ],
+    "steps": [
+      "For early childhood support, contact an Anganwadi centre or RTPS counter. For immunisation, contact a primary health centre.",
+      "Use the school for uniform and health support. For an education incentive, follow the appropriate examination-year notice."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "locator": "Programme overview and components 1–6",
+    "additional_sources": [
+      "https://serviceonline.bihar.gov.in/resources/homePage/10/Document/Bihar_RTPS_SWD_Services.pdf",
+      "https://medhasoft.bihar.gov.in/Default.aspx"
+    ],
+    "name": "Chief Minister Kanya Utthan Yojana",
+    "id": "DISC-AB2A933162265C2B1F7B745E"
+  },
+  {
+    "slug": "cmbccay",
+    "title": "BC/EBC hostel grant",
+    "source": "https://bcebconline.bihar.gov.in/cay/Default.aspx",
+    "department": "BC and EBC Welfare Department, Bihar",
+    "category": "education",
+    "description": "Monthly living assistance for students in Bihar’s designated backward class and extremely backward class welfare hostels.",
+    "benefits": [
+      "The revised rate is ₹2,000 per eligible resident per month from 2025–26."
+    ],
+    "eligibility": [
+      "The student must reside and study in an eligible departmental hostel. Confirm admission and grant-list inclusion with the superintendent."
+    ],
+    "documents": [
+      "Hostel admission and student records. Confirm the separate grant checklist with the hostel."
+    ],
+    "steps": [
+      "After admission, check the Hostel Grant Scheme section of the departmental portal and ask the superintendent or District Welfare Officer to verify grant enrolment."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [
+      "https://state.bihar.gov.in/cache/1/Smart%20City/Cabinet%20Decisions/dd29012026.pdf",
+      "https://bcebconline.bihar.gov.in/cay/BCEBC_MH_App/Default.aspx"
+    ],
+    "name": "Chief Minister BC & EBC Chhatravas Anudan Yojana",
+    "id": "DISC-3A311DB35A2B66697B96D6E5"
+  },
+  {
+    "slug": "majeajcay",
+    "title": "SC/ST hostel grant effective 1 April 2026",
+    "source": "https://state.bihar.gov.in/scstwelfare/CitizenHome.html",
+    "department": "SC and ST Welfare Department, Bihar",
+    "category": "education",
+    "description": "Bihar provides living assistance for students in designated Dr Ambedkar welfare hostels.",
+    "benefits": [
+      "The department approved ₹2,000 per eligible hostel resident per month from 1 April 2026."
+    ],
+    "eligibility": [
+      "SC or ST students must be studying and living at a covered Dr Ambedkar welfare hostel."
+    ],
+    "documents": [],
+    "steps": [
+      "Choose the SC/ST hostel grant service on the official portal. Ask the hostel office to confirm enrolment and the current document checklist before submission."
+    ],
+    "channel": "online",
+    "application": "https://scstonline.bihar.gov.in/Default.aspx",
+    "reviewed_on": "2026-12-27",
+    "documents_note": "The rate notification does not specify a complete attachment list.",
+    "additional_sources": [],
+    "name": "Mukhyamantri Anusuchit Jati Evam Anusuchit Janjati Chhatrawas Anudan Yojana",
+    "id": "DISC-39126FF236FA87CE7882B598"
+  },
+  {
+    "slug": "mmppy",
+    "title": "मुख्यमंत्री प्रखण्ड परिवहन योजना",
+    "source": "https://state.bihar.gov.in/cache/16/Smart%20City/Mukhyamantri%20Gram%20Parivahan%20Yojana/8803-23-11-23.pdf",
+    "department": "Transport Department, Bihar",
+    "category": "transport",
+    "description": "Bihar supports bus purchases on notified routes from eligible blocks to district headquarters.",
+    "benefits": [
+      "The notified subsidy is ₹5 lakh per selected bus. A financed vehicle’s grant must go towards the loan. Sale restrictions apply for five years."
+    ],
+    "eligibility": [
+      "The applicant must be at least 18, hold a driving licence, reside in the block and not be in government service. District headquarters blocks are excluded.",
+      "Selection is subject to block quotas, category and merit. Verify the current route and round."
+    ],
+    "documents": [
+      "Category and residence certificates",
+      "Matriculation certificate, Aadhaar and driving licence"
+    ],
+    "steps": [
+      "Check the Transport Department notices for the current round and use the application link in the relevant notice. Keep the acknowledgement number.",
+      "Check the block ranking and route notice before purchase. A route notice alone does not open applications."
+    ],
+    "channel": "online",
+    "application": "https://betastate.bihar.gov.in/transport/DyPageView?PageTitleID=1351",
+    "reviewed_on": "2026-12-27",
+    "additional_sources": [],
+    "name": "Mukhyamantri Prakhand Parivahan Yojana",
+    "id": "DISC-8A142086CEE4CB874E307C9E"
+  },
+  {
+    "slug": "ignoapsb",
+    "title": "Pradhan Mantri Vridhavastha Pension Yojana",
+    "source": "https://serviceonline.bihar.gov.in/resources/homePage/10/Document/Bihar_RTPS_SWD_Services.pdf",
+    "department": "Social Welfare Department, Bihar • central social assistance",
+    "category": "social_security",
+    "description": "Pradhan Mantri Vridhavastha Pension Yojana is the current name of the national old age pension. This listing covers the Bihar application route.",
+    "benefits": [
+      "Monthly pension for approved beneficiaries. Confirm the combined central and Bihar payment with the block office."
+    ],
+    "eligibility": [
+      "The published minimum age is 60.",
+      "The central programme covers BPL households. The Bihar RTPS schedule lists three years of residence. Confirm current local requirements."
+    ],
+    "documents": [
+      "Age and residence proof, BPL record and bank details for verification"
+    ],
+    "steps": [
+      "Request the social security pension service at the block RTPS counter or Bihar ServicePlus. The form may still use the former Indira Gandhi name.",
+      "Choose the relevant pension and submit the evidence requested by the office."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "government_level": "central",
+    "additional_sources": [
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2323264&lang=1&reg=48",
+      "https://serviceonline.bihar.gov.in/getServiceDesc.html?serviceId=4710004",
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353296&lang=1&reg=3"
+    ],
+    "locator": "old age pension row under Social Security Pension Scheme",
+    "display_name": "Pradhan Mantri Vridhavastha Pension Yojana (Bihar)",
+    "name": "Indira Gandhi National Old Age Pension Scheme- Bihar",
+    "id": "DISC-9629356967AFC70F8450C04A"
+  },
+  {
+    "slug": "ignwpsb",
+    "title": "Pradhan Mantri Vidhawa Pension Yojana",
+    "source": "https://serviceonline.bihar.gov.in/resources/homePage/10/Document/Bihar_RTPS_SWD_Services.pdf",
+    "department": "Social Welfare Department, Bihar • central social assistance",
+    "category": "social_security",
+    "description": "Pradhan Mantri Vidhawa Pension Yojana is the current name of the national widow pension. This listing covers the Bihar application route.",
+    "benefits": [
+      "Monthly pension for approved beneficiaries. Confirm the combined central and Bihar payment with the block office."
+    ],
+    "eligibility": [
+      "Bihar’s RTPS schedule lists widows aged 40–79. Check the applicable pension category at age 80 or above.",
+      "The central programme covers BPL households. The Bihar RTPS schedule lists three years of residence. Confirm current local requirements."
+    ],
+    "documents": [
+      "Husband’s death certificate and supporting BPL record. Confirm age, residence and bank requirements."
+    ],
+    "steps": [
+      "Request the social security pension service at the block RTPS counter or Bihar ServicePlus. The form may still use the former Indira Gandhi name.",
+      "Choose the relevant pension and submit the evidence requested by the office."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "government_level": "central",
+    "additional_sources": [
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2323264&lang=1&reg=48",
+      "https://serviceonline.bihar.gov.in/getServiceDesc.html?serviceId=4710004",
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353296&lang=1&reg=3"
+    ],
+    "locator": "widow pension row under Social Security Pension Scheme",
+    "display_name": "Pradhan Mantri Vidhawa Pension Yojana (Bihar)",
+    "name": "Indira Gandhi National Widow Pension Scheme- Bihar",
+    "id": "DISC-D9370FDC26AE347D247D36D9"
+  },
+  {
+    "slug": "nfbsb",
+    "title": "Pradhan Mantri Parivar Labh Yojana",
+    "source": "https://patnahighcourt.bihar.gov.in/bslsa/pdf/ActsRules/109.pdf",
+    "department": "Social Welfare Department, Bihar • central social assistance",
+    "category": "social_security",
+    "description": "Bihar application route for the national family benefit, now called Pradhan Mantri Parivar Labh Yojana. This is distinct from Bihar’s state family benefit.",
+    "benefits": [
+      "The national programme specifies a one-off payment of ₹20,000 to the eligible household."
+    ],
+    "eligibility": [
+      "The primary earner of a below-poverty-line household must have died at age 18–59. Check proof of the family relationship with the block office."
+    ],
+    "documents": [
+      "Death and BPL certificates",
+      "Land-related or residence certificate as listed in the Bihar RTPS schedule"
+    ],
+    "steps": [
+      "Submit the prescribed family benefit form with evidence at the block RTPS counter. The Bihar form may still say National Family Benefit Scheme."
+    ],
+    "channel": "offline",
+    "application": null,
+    "reviewed_on": "2026-12-27",
+    "government_level": "central",
+    "additional_sources": [
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2323264&lang=1&reg=48",
+      "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2330727&lang=2&reg=3",
+      "https://serviceonline.bihar.gov.in/resources/homePage/10/Document/Bihar_RTPS_SWD_Services.pdf",
+      "https://serviceonline.bihar.gov.in/viewServiceApplicationForm.do?backButtonUrl=&serviceId=8920002&state=&tempId=2954&templStatus=243"
+    ],
+    "display_name": "Pradhan Mantri Parivar Labh Yojana (Bihar)",
+    "name": "National Family Benefit Scheme- Bihar",
+    "id": "DISC-8FA8516EBAC6140D31235EDD"
+  }
+]
