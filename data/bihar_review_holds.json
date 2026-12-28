@@ -80,8 +80,8 @@
     "slugs": [
       "mbyavyb"
     ],
-    "source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppFigSchemeState.aspx",
-    "note": "Fig form is for 2025–26. The dataset description refers to plantain."
+    "source": "https://horticulture.bihar.gov.in/MainSite/SanctionOrder.aspx",
+    "note": "Fig (Anjeer) scheme has multi-year approval through 2026–27. Located 2025–26 disbursement and earlier form, but no 2026–27 fresh intake and checklist; do not use banana claims."
   },
   {
     "status": "past_cycle",
@@ -124,12 +124,12 @@
     "note": "The insurance circular is for 2025–26. Confirm current premium, enrolment, species and insurer."
   },
   {
-    "status": "scope_unclear",
+    "status": "past_cycle",
     "slugs": [
       "mbydfvy"
     ],
-    "source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppClusterScheme.aspx",
-    "note": "Dragon fruit is covered in the current cluster programme. The separate state mission was not established for this cycle."
+    "source": "https://horticulture.bihar.gov.in/MainSite/Documents/SOP/2.3_2025-09-04.pdf",
+    "note": "Independent Dragon Fruit mission is confirmed. The 2026–27 SOP component pays second installment for the 2025–26 plantation; a later fresh intake was not found."
   },
   {
     "status": "scope_unclear",
@@ -150,14 +150,6 @@
     ],
     "source": "https://fisheries.bihar.gov.in/Accordion.aspx",
     "note": "Current fisheries headings differ from these older interventions. A pen project, renovation, plateau pond or targeted special package needs its own matching order."
-  },
-  {
-    "status": "scope_unclear",
-    "slugs": [
-      "igndpsb"
-    ],
-    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2323264&lang=1&reg=48",
-    "note": "Central disability pension rules changed in 2026. The Bihar RTPS schedule still describes earlier disability and age limits. Check implementation separately from the state disability pension."
   },
   {
     "status": "scope_unclear",
@@ -216,20 +208,12 @@
     "note": "The adolescent nutrition component requires current age and targeted district coverage. Do not reuse general Anganwadi eligibility."
   },
   {
-    "status": "more_evidence",
-    "slugs": [
-      "bcebcgrhs"
-    ],
-    "source": "https://betastate.bihar.gov.in/bcebcwelfare/DyPageView?PageTitleID=1144",
-    "note": "Need a current girls’ residential school admission circular, class coverage and checklist distinct from hostel admission."
-  },
-  {
-    "status": "more_evidence",
+    "status": "past_window",
     "slugs": [
       "bsaavy"
     ],
     "source": "https://minority.bihar.gov.in/schoolmis/Default.aspx",
-    "note": "The minority school site includes staffing notices. Need a current student intake, class criteria and admission route."
+    "note": "Latest 2026–27 admissions notices and school portal found. The 9th/11th round ended in November and the merit-list admission in December; a fresh intake has not been confirmed."
   },
   {
     "status": "more_evidence",
@@ -248,28 +232,12 @@
     "note": "Programme listing found. Need institutional recognition conditions and a current application route for madrasas."
   },
   {
-    "status": "more_evidence",
+    "status": "scope_unclear",
     "slugs": [
       "marry"
     ],
-    "source": "https://state.bihar.gov.in/cache/42/Schemes/MW-Rojgar-Wrin-Yojana.pdf",
-    "note": "Earlier minority employment loan rules need current application terms, approved limits and repayment instructions."
-  },
-  {
-    "status": "more_evidence",
-    "slugs": [
-      "mbcyb"
-    ],
-    "source": "https://betastate.bihar.gov.in/file_2/FileUpload/2024/Apr/18-Apr-2024/16/DyPage/93fe7fa2-969e-4b70-8f2a-22876dced70a.pdf",
-    "note": "Class 9 bicycle incentive is listed in a plan. Need current disbursement and attendance instructions."
-  },
-  {
-    "status": "more_evidence",
-    "slugs": [
-      "mbspy"
-    ],
-    "source": "https://medhasoft.bihar.gov.in/Default.aspx",
-    "note": "Multiple graduation cohorts use different notices. The original session-bound advertisement cannot establish the current qualifying dates."
+    "source": "https://betastate.bihar.gov.in/minoritywelfare/DyPageView?PageTitleID=1178",
+    "note": "7 December 2026 allocation identifies the earlier employment loan as the predecessor of Minority Udyami. Review as the same pathway; do not republish the obsolete loan or double count the Udyami lead."
   },
   {
     "status": "more_evidence",
@@ -311,21 +279,5 @@
     ],
     "source": "https://betastate.bihar.gov.in/minoritywelfare/DyPageView?PageTitleID=10012",
     "note": "Training age group confirmed. Need a verified course notice and government-linked application route before using a third-party login."
-  },
-  {
-    "status": "more_evidence",
-    "slugs": [
-      "mmvpy"
-    ],
-    "source": "https://minority.bihar.gov.in/mvpy/StudentRegistration.aspx",
-    "note": "Confirm applicable examination cohort, qualifying marks and payment rate for the minority student incentive."
-  },
-  {
-    "status": "more_evidence",
-    "slugs": [
-      "sjy"
-    ],
-    "source": "https://brlps.in/UplodFiles/Files/october%20%202024.pdf",
-    "note": "JEEViKA describes livelihood support. Need current participant selection and the latest assistance amount."
   }
 ]

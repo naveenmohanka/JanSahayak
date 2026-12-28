@@ -1,0 +1,212 @@
+[
+  {
+    "slug": "bcebcgrhs",
+    "name": "BC & EBC Girls Residential +2 High School",
+    "id": "DISC-F621890210DE8B15DE982E8A",
+    "title": "Bihar BC/EBC residential girls' school admission, 2027–28",
+    "source": "https://bcebconline.bihar.gov.in/schoolmis/SchoolMIS/Uploads/advertise/adv_bcebc_20271103_14731.pdf",
+    "department": "Backward Classes and Extremely Backward Classes Welfare Department, Bihar",
+    "category": "education",
+    "description": "Free residential education for eligible BC and EBC girls. The 2027–28 Class VI intake is open through 31 December 2026 under the revised official schedule.",
+    "benefits": [
+      "Free teaching, accommodation, entrance examination and admission at department residential schools.",
+      "The initial notice lists 1,560 possible Class VI seats and limited vacancies in Classes VII, VIII and IX."
+    ],
+    "eligibility": [
+      "Girls belonging to Bihar's BC or EBC categories whose parent or guardian earns no more than ₹3 lakh per year.",
+      "Age on 1 April 2027: 10–13 for Class VI, 11–14 for VII, 12–15 for VIII and 13–16 for IX. Selection is through the entrance examination.",
+      "Fresh applications are for Class VI only. For Classes VII–IX, only applicants registered by 29 November 2026 may finalize by 31 December 2026."
+    ],
+    "documents": [
+      "Caste certificate and income certificate",
+      "Residence proof and birth date proof; the current portal allows these at admission if not uploaded initially",
+      "Applicant photograph and signature",
+      "School leaving certificate for final date-of-birth verification at admission"
+    ],
+    "steps": [
+      "Open the department school admission portal and select the 2027–28 intake.",
+      "Register and submit the Class VI application by 31 December 2026. Previously registered VII–IX applicants may finalize by the same deadline.",
+      "Save the submitted application. The revised order schedules admit cards from 21 January 2027 and the examination on 31 January 2027."
+    ],
+    "additional_sources": [
+      "https://bcebconline.bihar.gov.in/schoolmis/SchoolMIS/Uploads/advertise/adv_bcebc_20271127_02_14731.pdf",
+      "https://bcebconline.bihar.gov.in/schoolmis/Default.aspx"
+    ],
+    "application": "https://bcebconline.bihar.gov.in/schoolmis/Default.aspx",
+    "channel": "online",
+    "reviewed_on": "2026-12-28",
+    "locator": "15 December 2026 extension, serial 839",
+    "application_window": {
+      "mode": "dated",
+      "opens_on": "2026-11-05",
+      "closes_on": "2026-12-31",
+      "verified_on": "2026-12-28",
+      "source_url": "https://bcebconline.bihar.gov.in/schoolmis/SchoolMIS/Uploads/advertise/adv_bcebc_20271127_02_14731.pdf"
+    }
+  },
+  {
+    "slug": "mbspy",
+    "name": "Mukhyamantri Balika (Snatak) Protsahan Yojana",
+    "id": "DISC-D5D5B6DE71B45969BD1312CA",
+    "title": "Mukhyamantri Balika (Snatak) Protsahan Yojana",
+    "source": "https://medhasoft.bihar.gov.in/MKUYSNATAK_2025/pms/MainDefault.aspx",
+    "department": "Education Department, Bihar",
+    "category": "education",
+    "description": "Graduation incentive under the Kanya Utthan programme. MedhaSoft currently lists the 2022–25 result cohort, including results published by 31 December 2025.",
+    "benefits": [
+      "Gazette resolution 367 of 13 February 2021 authorizes a one-time ₹50,000 grant from financial year 2021–22 for eligible women graduates; the official result-year instructions govern each application."
+    ],
+    "eligibility": [
+      "Women resident in Bihar who graduated or completed a recognized equivalent qualification from an eligible Bihar institution. Married and unmarried women are covered by the graduation resolution.",
+      "Current portal covers the 2022–25 result cohort. Verify your university record and the applicable qualifying dates; this does not confirm a new intake for 2026 results."
+    ],
+    "documents": [
+      "Scanned final-year graduation marksheet",
+      "Bihar residence certificate",
+      "Aadhaar for official identity authentication and a bank account seeded for DBT"
+    ],
+    "steps": [
+      "Open the official student registration page for your result year.",
+      "Check your university-provided record and register, then complete and finalize your application.",
+      "Use the portal status page. If an application is pending or rejected, follow the portal's correction instructions. Check the current closing date before filing."
+    ],
+    "additional_sources": [
+      "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/8_1_2021.pdf",
+      "https://medhasoft.bihar.gov.in/MKUYSNATAK_2025/pms/Apply.aspx",
+      "https://medhasoft.bihar.gov.in/Default.aspx"
+    ],
+    "application": "https://medhasoft.bihar.gov.in/MKUYSNATAK_2025/pms/Apply.aspx",
+    "channel": "online",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "slug": "mbcyb",
+    "name": "Mukhyamantri Balika Cycle Yojna",
+    "id": "DISC-F7F6B36DDD6AAEAF1FF2C74B",
+    "title": "Mukhyamantri Balak/Balika Cycle Yojna, Gazette 1061",
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/1061_2_2025.pdf",
+    "department": "Education Department, Bihar",
+    "category": "education",
+    "description": "Bihar's school bicycle incentive is administered for eligible Class IX students. The 2025 Gazette uses the combined boys' and girls' programme name.",
+    "benefits": [
+      "Monetary assistance for eligible students to purchase a bicycle. The 2023 Assembly proceedings describe ₹3,000 for girls; confirm the current amount with the school."
+    ],
+    "eligibility": [
+      "Eligible Class IX students in Bihar schools covered by the departmental programme. Ask the school to confirm current school type, attendance and sanctioned amount.",
+      "The 2025 Gazette specifies official Aadhaar identity verification with alternatives where Aadhaar is not yet assigned."
+    ],
+    "documents": [
+      "Aadhaar proof or authentication; if not yet assigned, Aadhaar enrolment slip with an identity document permitted by the Gazette",
+      "The school will confirm its current student-record and payment checklist"
+    ],
+    "steps": [
+      "Ask the Class IX school office to check your student record and inclusion in the bicycle benefit list.",
+      "Complete the school-directed identity verification and any current attendance or payment requirements. The scheme is administered through NIC."
+    ],
+    "additional_sources": [
+      "https://vidhansabha.bihar.gov.in/pdf/proceeding/17th_8th/13-03-2023.pdf"
+    ],
+    "application": null,
+    "channel": "offline",
+    "reviewed_on": "2026-12-28",
+    "display_name": "Mukhyamantri Balak/Balika Cycle Yojana"
+  },
+  {
+    "slug": "igndpsb",
+    "name": "Indira Gandhi National Disability Pension Scheme- Bihar",
+    "id": "DISC-41F6E19136E49559C236BC30",
+    "title": "Pradhan Mantri Divyangjan Pension Yojana (formerly IGNDPS)",
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353296&lang=1&reg=3",
+    "department": "Ministry of Rural Development / Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "The central disability pension under PM Samajik Sahayata Yojana has revised coverage. Bihar's local registration process may still use the old name or previous criteria.",
+    "benefits": [
+      "The December 2026 central announcement specifies central monthly assistance of ₹375 for ages 0–79 and ₹625 from age 80.",
+      "Bihar's combined pension amount and effective date for individual applications must be confirmed by the state office."
+    ],
+    "eligibility": [
+      "The central revision covers eligible BPL households and benchmark disability of at least 40%, and removes the former minimum age of 18. State implementation and the beneficiary ceiling still apply.",
+      "Ask Bihar's social welfare office to confirm that the revised eligibility applies to your case; the central programme and the Bihar State Disability Pension are separate routes."
+    ],
+    "documents": [
+      "Evidence of BPL status and certified disability; confirm accepted certificates and any other documents with the RTPS counter"
+    ],
+    "steps": [
+      "Contact the block RTPS or Social Welfare office and ask for the centrally sponsored disability pension, including its old IGNDPS name.",
+      "Check whether the December 2026 eligibility rules have been implemented locally before relying on them. Submit documents and bank details requested by the office."
+    ],
+    "additional_sources": [
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2323264&lang=1&reg=48",
+      "https://serviceonline.bihar.gov.in/resources/homePage/10/Document/Bihar_RTPS_SWD_Services.pdf"
+    ],
+    "application": null,
+    "channel": "offline",
+    "reviewed_on": "2026-12-28",
+    "government_level": "central",
+    "display_name": "Pradhan Mantri Divyangjan Pension Yojana (Bihar)"
+  },
+  {
+    "slug": "mmvpy",
+    "name": "Mukhyamantri Vidyarthi Protsahan Yojana",
+    "id": "DISC-05EBE9B30C31419E73910D43",
+    "title": "Mukhyamantri Vidyarthi Protsahan Yojana",
+    "source": "https://minority.bihar.gov.in/mvpy/StudentRegistration.aspx",
+    "department": "Minority Welfare Department, Bihar",
+    "category": "education",
+    "description": "Minority student education incentive. The published student-registration instructions cover the 2025–26 academic cohort; the department separately lists a 2026–27 matric incentive allocation.",
+    "benefits": [
+      "Financial incentive paid after official approval and document verification. Confirm the amount and examination-specific award with the department."
+    ],
+    "eligibility": [
+      "Resident minority students passing in first division under the published 2025–26 portal rules: BSEB Intermediate Muslim girls, BSMEB Moulvi minority girls, and BSMEB Fauquania minority boys or girls.",
+      "Institution registration must precede student registration. The department's matric award allocation uses a separate examination scope; do not assume this student form accepts matric or a later cohort."
+    ],
+    "documents": [
+      "Aadhaar and Bihar residence certificate",
+      "Examination registration card and relevant marksheet",
+      "Bank passbook or cancelled cheque for an Aadhaar-seeded DBT account"
+    ],
+    "steps": [
+      "Confirm your examination and academic year with the institution or Minority Welfare office.",
+      "Use the official student registration portal once the institution is registered. Complete and finalize only one form, then retain a copy.",
+      "Confirm that your intake is accepting applications, because the instructions do not establish a current closing date."
+    ],
+    "additional_sources": [
+      "https://betastate.bihar.gov.in/minoritywelfare/DyPageView?PageTitleID=1177"
+    ],
+    "application": "https://minority.bihar.gov.in/mvpy/StudentRegistration.aspx",
+    "channel": "online",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "slug": "sjy",
+    "name": "Satat Jeevikoparjan Yojana (SJY)",
+    "id": "DISC-75988AF7931E8F9AEA9C336F",
+    "title": "Satat Jeevikoparjan Yojana",
+    "source": "https://state.bihar.gov.in/cache/1/Media%20Gallery/Publications/SC-ST-welfare.pdf",
+    "department": "Rural Development Department / JEEViKA, Bihar",
+    "category": "employment",
+    "description": "Targeted livelihood assistance through JEEViKA and community institutions for extremely poor households in Bihar.",
+    "benefits": [
+      "Livelihood support for selected households can include asset assistance under a household livelihood plan, skills development, temporary subsistence support and mentoring.",
+      "Approved investment support varies by the assessed livelihood plan; confirm the current amount with JEEViKA."
+    ],
+    "eligibility": [
+      "Extremely poor households identified through community assessment, including affected traditional liquor or toddy livelihood families and other targeted poor families.",
+      "Selection requires village/community organization identification and programme verification. There is no confirmed general self-service intake."
+    ],
+    "documents": [],
+    "steps": [
+      "Contact the local JEEViKA village organization, community resource person or block project office to request assessment.",
+      "If selected, work with the community organization to prepare a livelihood plan and confirm current support and documentation."
+    ],
+    "additional_sources": [
+      "https://vidhansabha.bihar.gov.in/pdf/proceeding/18th%20Assembly/18th_1st/05.12.2025.pdf",
+      "https://cm.bihar.gov.in/users/viewnews.aspx?id=4271"
+    ],
+    "application": null,
+    "channel": "offline",
+    "reviewed_on": "2026-12-28",
+    "documents_note": "Official information describes household assessment; a complete individual checklist was not found."
+  }
+]

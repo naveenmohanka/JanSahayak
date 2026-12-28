@@ -19,11 +19,12 @@ def test_every_bihar_identity_has_exactly_one_disposition():
     matches = json.loads((DATA / 'bihar_identity_matches.json').read_text())
     holds = json.loads((DATA / 'bihar_review_holds.json').read_text(encoding='utf-8'))
     held = [s for group in holds for s in group['slugs']]
-    assert len(held) == 49
+    assert len(held) == 43
     assert all(h['source'].startswith('https://') and h['note'] for h in holds)
     initial, _ = load_reviews()
     additional, _ = load_reviews("remaining")
-    ids = list(matches) + held + [r['slug'] for r in initial + additional]
+    followup, _ = load_reviews("followup")
+    ids = list(matches) + held + [r['slug'] for r in initial + additional + followup]
     assert Counter(ids) == Counter(i['slug'] for i in directory['items'])
     assert len(ids) == len(set(ids)) == 112
 

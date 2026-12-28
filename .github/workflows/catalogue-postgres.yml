@@ -55,12 +55,21 @@ jobs:
               additional, pending = load_reviews("remaining")
               reviews += additional
               leads += pending
+              followup, extra = load_reviews("followup")
+              leads += extra
               assert sync(leads)["created"] == len(leads)
               with db.transaction():
                   published = apply_reviews(db, reviews)
                   assert published["database"]["updated"] == len(reviews)
               with db.transaction():
                   assert not apply_reviews(db, reviews)["selected"]
+              with db.transaction():
+                  published = apply_reviews(db, followup, refresh_documents=True)
+                  assert published["database"]["updated"] == len(followup) + 1
+                  assert published["document_followup"] == "updated"
+              with db.transaction():
+                  replay = apply_reviews(db, followup, refresh_documents=True)
+                  assert not replay["selected"] and replay["document_followup"] == "already_has_documents"
               assert sync(leads)["unchanged"] == len(leads)
               db.execute("RESET ROLE")
               db.execute("SET ROLE catalogue_reader")
