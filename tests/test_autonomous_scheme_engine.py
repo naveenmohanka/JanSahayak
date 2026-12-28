@@ -223,3 +223,24 @@ def test_oidc_claims_restrict_repository_workflow_and_branch():
     for key, value in [("repository_id", "1"), ("ref", "refs/heads/feature"),
                        ("workflow_ref", "other"), ("event_name", "pull_request")]:
         assert not authorized_claims({**good, key: value})
+
+
+def test_gujarati_scope_and_gujarati_dates_are_grounded():
+    facts, reason = validate_scope(["ગુજરાત"], "ગુજરાત ના રહેવાસી અરજી કરી શકે છે.")
+    assert reason == "validated" and facts["applicable_states"] == ["gujarat"]
+    assert validate_scope(["gujarat"], "મહારાષ્ટ્ર ના રહેવાસી અરજી કરી શકે છે.")[0] is None
+    doc = {**DOC, "text": TEXT + " અરજી શરૂ તારીખ ૦૧/૧૨/૨૦૨૬. અરજી કરવાની છેલ્લી તારીખ ૩૧/૦૧/૨૦૨૭."}
+    raw = {**RAW, "window": {"opens_on": "2026-12-01", "closes_on": "2027-01-31",
+           "opening_evidence": "અરજી શરૂ તારીખ ૦૧/૧૨/૨૦૨૬.", "closing_evidence": "અરજી કરવાની છેલ્લી તારીખ ૩૧/૦૧/૨૦૨૭."}}
+    facts, _ = validate(CANDIDATE, doc, raw, TODAY)
+    assert facts["application_deadline"] == "2027-01-31"
+    assert facts["application_window"]["opens_on"] == "2026-12-01"
+
+
+def test_hf_wrong_jurisdiction_rejected_even_if_quote_is_real():
+    candidate = dict(CANDIDATE, hf_import={"state_hint": "Gujarat"})
+    assert validate(candidate, DOC, RAW, TODAY) == (None, "hf_scope_mismatch")
+    candidate["hf_import"]["state_hint"] = "Bihar"
+    assert validate(candidate, DOC, RAW, TODAY)[1] == "validated"
+    candidate["hf_import"]["state_hint"] = "Central"
+    assert validate(candidate, DOC, RAW, TODAY) == (None, "hf_scope_mismatch")

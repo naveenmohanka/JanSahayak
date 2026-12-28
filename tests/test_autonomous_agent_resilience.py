@@ -275,3 +275,17 @@ def test_readiness_failure_still_writes_artifact(monkeypatch, tmp_path):
     assert report["stop_reason"] == "readiness_failed"
     assert report["readiness_failure"]["kind"] == "configuration"
     assert report["published"] == 0
+
+
+def test_readiness_get_retries_ambiguous_cold_start_only(monkeypatch):
+    calls = []
+    def ready(*args, **kwargs):
+        calls.append((args, kwargs))
+        if len(calls) == 1:
+            raise worker.AgentUnavailable("transport_unknown", "ready", 1)
+        return {"ready": True}
+    monkeypatch.setattr(worker, "agent_request", ready)
+    monkeypatch.setattr(worker.time, "sleep", lambda _: None)
+    worker.verify_access()
+    assert len(calls) == 2
+    assert all(call[1]["timeout"] == 50 for call in calls)
