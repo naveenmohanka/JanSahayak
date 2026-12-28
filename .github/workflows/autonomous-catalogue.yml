@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 9112dce6eb9b8ac3b4a45e7107910c26b0159268
+          ref: 50c679bd4d1f68bbfcec7e5bb1aaf57421a70377
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -39,10 +39,25 @@ jobs:
           if ! command -v pdftotext; then
             sudo apt-get update && sudo apt-get install -y poppler-utils
           fi
+      - name: Stage nationwide HF research backlog
+        if: github.event_name == 'push'
+        env:
+          CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+        run: |
+          set -o pipefail
+          test -n "$CATALOGUE_INGEST_URL"
+          .agent/bin/python -m scripts.hf_national_catalogue --apply | tee hf-national-report.json
+      - name: Save nationwide database import report
+        if: ${{ !cancelled() && hashFiles('hf-national-report.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hf-national-report
+          path: hf-national-report.json
+          retention-days: 30
       - name: Research and validate candidate batch
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
-          BATCH_LIMIT: ${{ inputs.limit || (github.event_name == 'push' && '10' || '100') }}
+          BATCH_LIMIT: ${{ inputs.limit || (github.event_name == 'push' && '30' || '100') }}
         run: |
           if [ -z "$CATALOGUE_INGEST_URL" ]; then
             echo "::error::Existing catalogue importer connection is missing"
