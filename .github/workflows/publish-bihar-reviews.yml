@@ -17,17 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 04ef46fd43e513c5da90d5a2bbb42444cc697dcd
+          ref: 3a09b35744cf1bd797e78a36189a3b8e11a3e9f2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install 'psycopg[binary]>=3.2,<4'
       - name: Validate pinned links and review pack offline
-        run: python -m scripts.publish_bihar_reviews
+        run: python -m scripts.publish_bihar_reviews --batch remaining
       - name: Update only the reviewed Bihar candidates
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
         run: |
           test -n "$CATALOGUE_INGEST_URL"
-          python -m scripts.publish_bihar_reviews --apply
+          python -m scripts.publish_bihar_reviews --batch remaining --apply
