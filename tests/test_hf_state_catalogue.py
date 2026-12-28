@@ -107,3 +107,17 @@ def test_verified_alias_prevents_autonomous_duplicate():
     assert is_duplicate(lead, writes)
     lead["applicable_states"] = ["Bihar"]
     assert not is_duplicate(lead, writes)
+
+
+def test_second_review_batch_preserves_first_batch():
+    reviews, leads = reviewed_leads()
+    first, pending = review_plan(reviews[:8], leads, "Gujarat")
+    assert len(first) == 8 and not pending
+    prior = {row["canonical_id"]: row for row in first}
+    existing = [prior.get(row["canonical_id"], row) for row in leads]
+    second, skipped = review_plan(reviews, existing, "Gujarat")
+    assert len(second) == 15
+    assert set(skipped) == {r["slug"] for r in reviews[:8]}
+    assert set(skipped.values()) == {"missing_or_already_classified"}
+    assert not prior.keys() & {row["canonical_id"] for row in second}
+    assert all(row["application_window"] is None for row in second)
