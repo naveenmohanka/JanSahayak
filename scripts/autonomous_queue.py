@@ -1,0 +1,151 @@
+"""Persistent daily budget and evidence-aware candidate scheduling."""
+import json
+from collections import Counter
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+from scripts.candidate_research import (candidate_urls, evidence_priority, diversify,
+    is_placeholder, new_evidence_urls)
+from scripts.agent_retry_policy import RETRYABLE
+
+ENGINE = "autonomous-v1"
+MAX_BATCH = 100
+MAX_DAILY = 500
+INDIA_TZ = ZoneInfo("Asia/Kolkata")
+
+
+def as_record(value):
+    return json.loads(value) if isinstance(value, str) else value
+
+
+def attempt_time(previous):
+    try:
+        attempted = datetime.fromisoformat(previous.get("last_attempt", ""))
+        return attempted if attempted.tzinfo else attempted.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def daily_budget(rows, now):
+    """Use persisted attempts across scheduled, push and manual batches.
+
+    A quota stop without a retry hint pauses research for the rest of the
+    Indian calendar day. Explicit provider wait hints also survive midnight.
+    """
+    day = now.astimezone(INDIA_TZ).date()
+    attempted_today = 0
+    provider_pause = False
+    for row in rows:
+        previous = row.get("analysis") or {}
+        if previous.get("engine") != ENGINE:
+            continue
+        attempted = attempt_time(previous)
+        if attempted is None or attempted > now:
+            continue
+        same_day = attempted.astimezone(INDIA_TZ).date() == day
+        attempted_today += int(same_day)
+        failure = (previous.get("diagnostics") or {}).get("provider_failure") or {}
+        if previous.get("result") != "provider_unavailable" or not failure.get("stop_batch"):
+            continue
+        retry_after = failure.get("retry_after_seconds")
+        if isinstance(retry_after, int) and retry_after > 0:
+            provider_pause |= (now - attempted).total_seconds() < retry_after
+        elif failure.get("kind") == "rate_limited":
+            provider_pause |= same_day
+    return attempted_today, provider_pause
+
+
+def select_queue(db, limit, diagnostics=None):
+    if not 1 <= limit <= MAX_BATCH:
+        raise ValueError("Invalid batch size")
+    rows = db.execute("""
+        SELECT record FROM jansahayak.normalized_schemes
+        WHERE canonical_id LIKE %s
+          AND classification IN ('DISCOVERY_CANDIDATE', 'NEEDS_REVIEW', 'VERIFIED_SCHEME')
+          AND (classification <> 'VERIFIED_SCHEME' OR record->'analysis'->>'engine' = %s)
+        ORDER BY coalesce(record->'analysis'->>'last_attempt', ''), canonical_id
+    """, ("DISC-%", ENGINE)).fetchall()
+    now = datetime.now(timezone.utc)
+    rows = [as_record(value) for (value,) in rows]
+    attempted_today, provider_pause = daily_budget(rows, now)
+    remaining = max(0, MAX_DAILY - attempted_today)
+    stats = Counter({"daily_cap": MAX_DAILY, "attempted_today": attempted_today,
+                     "daily_remaining": remaining, "requested_limit": limit})
+    limit = min(limit, remaining)
+    stats["effective_limit"] = 0 if provider_pause else limit
+    if provider_pause or not limit:
+        stats["budget_stop_reason"] = "provider_cooldown" if provider_pause else "daily_cap"
+        if diagnostics is not None:
+            diagnostics.update(stats)
+        return []
+    refresh, backlog = [], []
+    accelerated_ids = set()
+    for row in rows:
+        stats["records_examined"] += 1
+        previous = row.get("analysis") or {}
+        attempted = attempt_time(previous)
+        elapsed = (now - attempted).total_seconds() if attempted else float("inf")
+        verified = row["classification"] == "VERIFIED_SCHEME"
+        cooldown = (14 if verified else 7) * 86400
+        failure = (previous.get("diagnostics") or {}).get("provider_failure") or {}
+        if previous.get("result") == "provider_unavailable" and failure.get("kind") in RETRYABLE:
+            retry_after = failure.get("retry_after_seconds")
+            cooldown = max(86400, retry_after if isinstance(retry_after, int) else 0)
+        # The cap counts one persisted attempt per record per India day.
+        # Never accelerate a same-day attempt, a verified refresh, or a provider cooldown.
+        urls = None
+        if elapsed < cooldown:
+            if (not verified and attempted and attempted <= now
+                    and attempted.astimezone(INDIA_TZ).date() < now.astimezone(INDIA_TZ).date()):
+                urls = candidate_urls(row)
+                if new_evidence_urls(row, urls):
+                    accelerated_ids.add(row["canonical_id"])
+            if row["canonical_id"] not in accelerated_ids:
+                stats["cooldown"] += 1
+                continue
+        if not verified and is_placeholder(row):
+            stats["placeholder_title"] += 1
+            accelerated_ids.discard(row["canonical_id"])
+            continue
+        if not (urls if urls is not None else candidate_urls(row)):
+            stats["no_permitted_source"] += 1
+            continue
+        (refresh if verified else backlog).append(row)
+
+    def age(row):
+        previous = row.get("analysis") or {}
+        return previous.get("last_attempt") or "", row["canonical_id"]
+
+    def quality(row):
+        fields, detail = evidence_priority(row)
+        return -int(row["canonical_id"] in accelerated_ids), -fields, -detail, *age(row)
+
+    # Keep verified refreshes and older candidates progressing. Spend remaining
+    # capacity on candidates with more useful evidence signals and varied publishers.
+    refresh.sort(key=age)
+    reserved = min(len(refresh), max(1, limit // 4))
+    capacity = limit - reserved
+    oldest = sorted(backlog, key=age)[:capacity // 4]
+    old_ids = {row["canonical_id"] for row in oldest}
+    ranked = sorted((row for row in backlog if row["canonical_id"] not in old_ids), key=quality)
+    # Reserve a share of real source-ready research slots for the HF backlog.
+    # Existing cooldown, source approval, oldest and refresh quotas still apply.
+    hf_capacity = min(capacity - len(oldest), max(1, limit // 3))
+    hf_priority = diversify([row for row in ranked if row.get("hf_import")], hf_capacity)
+    hf_ids = {r["canonical_id"] for r in hf_priority}
+    priority = diversify([r for r in ranked if r["canonical_id"] not in hf_ids],
+                         capacity - len(oldest) - len(hf_priority))
+    chosen = refresh[:reserved] + hf_priority + priority + oldest
+    chosen += refresh[reserved:reserved + limit - len(chosen)]
+    stats.update({"refresh_due": len(refresh), "backlog_due": len(backlog),
+                  "selected_refresh": sum(row["classification"] == "VERIFIED_SCHEME" for row in chosen),
+                  "selected_priority": len(priority), "selected_oldest": len(oldest),
+                  "selected_hf_priority": len(hf_priority),
+                  "new_evidence_retry_due": len(accelerated_ids),
+                  "selected_new_evidence_retry": sum(row["canonical_id"] in accelerated_ids for row in chosen),
+                  "hf_source_ready": sum(bool(row.get("hf_import")) for row in backlog)})
+    if diagnostics is not None:
+        diagnostics.update(stats)
+    return chosen
+
+
