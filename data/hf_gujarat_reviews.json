@@ -769,13 +769,13 @@
       "slug": "svby",
       "id": "DISC-7815E11B89CE367BA6605AC9",
       "name": "Shri Vajpayee Bankable Yojana",
-      "source": "https://cottage.gujarat.gov.in/Eng/HomeGuj-5E25726C3B65-282472242566-282472242566-5E2572",
+      "source": "https://cms.neva.gov.in/NeVA/GJ/FileStructures/Notices/d27d4222-385a-424a-8db4-b0911ebf4e02.pdf#page=107",
       "title": "Shri Vajpayee Bankable Yojana",
       "department": "Gujarat Commissioner of Cottage and Rural Industries",
       "category": "Business & Entrepreneurship",
       "description": "Bank-linked self-employment support for eligible unemployed Gujarat residents starting an industry, service or trade activity.",
       "benefits": [
-        "The department's updated scheme page (listing May and June 2025 resolutions) specifies bank lending up to ₹25 lakh in industry, service and trade. This is a loan ceiling, not a guaranteed grant; bank sanction and applicable rules govern the amount.",
+        "The 2026 state assembly address confirms the loan ceiling increased from the earlier limit to ₹25 lakh. The implementing department's updated scheme page lists this ceiling for industry, service and trade. Bank sanction and scheme rules govern the award; it is not a guaranteed grant.",
         "The department lists loan subsidy rates of 25% in rural areas and 20% in urban areas for the general category, or 40% and 30% respectively for the listed priority groups. Confirm the category-specific subsidy cap with the district industries centre."
       ],
       "eligibility": [
@@ -791,13 +791,14 @@
       "channel": "online",
       "application": "https://blp.gujarat.gov.in/",
       "additional_sources": [
+        "https://cottage.gujarat.gov.in/Eng/HomeGuj-5E25726C3B65-282472242566-282472242566-5E2572",
         "https://wcd.gujarat.gov.in/uploads/pdf/NewsEventsEeyhar_Ql9pSdduECF5Snu-zT8ng7eyD.pdf#page=414"
       ],
       "aliases": [
         "Vajpayee Bankable Scheme"
       ],
       "reviewed_on": "2026-12-28",
-      "locator": "Historical PDF physical page 414 identifies the scheme; the implementing department page retrieved through its recent public search index lists the newer 2025 resolutions and ₹25 lakh loan ceiling. Older handbook and UMANG figures are not treated as current. Direct page open was unavailable in the review environment; the published application link is as listed by the department."
+      "locator": "2026 State Assembly address, physical page 107, cottage and village industries section confirms the revised loan ceiling and ongoing disbursements through January 2026. The implementing department's public indexed page lists 2025 resolutions, subsidy rates and eligibility, and BLP as the application portal. Earlier WCD handbook physical page 414 identifies the scheme only. The department page itself could not be directly opened in the review environment."
     },
     {
       "slug": "pmpy",
@@ -824,6 +825,7 @@
       "channel": "online",
       "application": "https://esamajkalyan.gujarat.gov.in/",
       "additional_sources": [
+        "https://cms.neva.gov.in/NeVA/GJ/FileStructures/Notices/d27d4222-385a-424a-8db4-b0911ebf4e02.pdf#page=113",
         "https://wcd.gujarat.gov.in/uploads/pdf/NewsEventsEeyhar_Ql9pSdduECF5Snu-zT8ng7eyD.pdf#page=74",
         "https://patan.nic.in/scheme/palak-mata-pita-yojana/"
       ],
@@ -831,7 +833,7 @@
         "Foster Parent Scheme"
       ],
       "reviewed_on": "2026-12-28",
-      "locator": "Anand district administration notice published 29 December 2025, updated September 2026, explicitly describes the statewide scheme, current assistance and application portal. Historical PDF physical page 74 used for identity only. Older Patan rules differ in detail, so do not infer a current income ceiling."
+      "locator": "Anand district administration notice published 29 December 2025, updated September 2026, explicitly describes the statewide scheme, assistance and application portal. 2026 state assembly address physical page 113 confirms ongoing assistance through December 2025. Historical PDF physical page 74 used for identity only. Older Patan rules differ in detail; do not infer a current income ceiling."
     }
   ]
 }
