@@ -140,8 +140,12 @@ def source_failure(error, url):
     else:
         kind = "source_unavailable"
     from urllib.parse import urlsplit
-    return {"kind": kind, "host": urlsplit(url).hostname, "http_status": status,
-            "exception": type(reason).__name__}
+    result = {"kind": kind, "host": urlsplit(url).hostname, "http_status": status,
+              "exception": type(reason).__name__}
+    from scripts.autonomous_research import SourceAccessError
+    if isinstance(reason, SourceAccessError):
+        result["policy_reason"] = reason.code
+    return result
 
 
 def analyze(candidate, today, fetch=None, model=None, diagnostics=None):

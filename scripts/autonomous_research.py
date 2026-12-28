@@ -5,6 +5,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request
 
 from scripts.candidate_research import title_in
+from scripts.source_access import automation_block_reason
 from scripts.pdf_evidence import MAX_PDF_BYTES, extract_pages, cached_pdf, remember_pdf, focused_text
 from scripts.enrich_catalogue import (
     _trusted_https, _open_official, _throttle, robots_allowed, USER_AGENT,
@@ -121,10 +122,29 @@ def html_document(html, final, candidate_name=""):
     return text, heading, links
 
 
+class SourceAccessError(PermissionError):
+    """Stable, non-sensitive diagnostic for a denied official-source request."""
+
+    def __init__(self, code):
+        self.code = code
+        super().__init__(code)
+
+
+def require_source_access(url, allowed_url=None):
+    # Keep every original gate and report exactly which one stopped the fetch.
+    if automation_block_reason(url):
+        raise SourceAccessError("explicit_policy_hold")
+    if allowed_url and not allowed_url(url):
+        raise SourceAccessError("unreviewed_source_scope")
+    if not _trusted_https(url):
+        raise SourceAccessError("untrusted_source_url")
+    if not robots_allowed(url):
+        raise SourceAccessError("robots_denied_or_unavailable")
+
+
 def read_official(url, allowed_url=None):
     """Policy-checked fetch shared by source discovery and verification."""
-    if (allowed_url and not allowed_url(url)) or not _trusted_https(url) or not robots_allowed(url):
-        raise PermissionError("Source not allowed")
+    require_source_access(url, allowed_url)
     host = urlsplit(url).hostname
     _throttle(host)
     req = Request(url, headers={"User-Agent": USER_AGENT,
@@ -143,8 +163,7 @@ def read_official(url, allowed_url=None):
 
 
 def pdf_document(url, allowed_url=None, *, discovery=False):
-    if (allowed_url and not allowed_url(url)) or not _trusted_https(url) or not robots_allowed(url):
-        raise PermissionError("Source not allowed")
+    require_source_access(url, allowed_url)
     pages = cached_pdf(url, discovery)
     if pages is not None:
         return url, pages
