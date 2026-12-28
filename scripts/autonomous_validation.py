@@ -4,6 +4,7 @@ import unicodedata
 from datetime import date, datetime
 from scripts.normalize_catalogue import name_key, is_government_url
 from scripts.enrich_catalogue import _trusted_https
+from scripts.mp_scheme_evidence import native_identity, state_scope
 
 FIELDS = {"description", "benefits", "eligibility", "documents", "application_steps"}
 CATEGORIES = {"agriculture", "education", "health", "social_security", "housing",
@@ -61,6 +62,9 @@ HINDI_NATIONWIDE = (
     "देश भर", "देशभर", "सभी राज्य", "सभी राज्यों", "पूरे भारत", "भारत भर",
     "संपूर्ण भारत", "सम्पूर्ण भारत", "समस्त भारत", "पूरे देश", "संपूर्ण देश", "सम्पूर्ण देश",
 )
+# Gujarati official evidence is common for Gujarat schemes; retain English keys.
+GUJARATI_STATE_NAMES = {"gujarat": ("ગુજરાત",)}
+GUJARATI_NATIONWIDE = ("સમગ્ર ભારત", "સમગ્ર ભારતમાં", "તમામ રાજ્યો", "આખા ભારત", "દેશભરમાં")
 HINDI_STATE_KEYS = {
     unicodedata.normalize("NFC", alias): state
     for state, names in HINDI_STATE_NAMES.items() for alias in names
@@ -73,7 +77,12 @@ def normalized(value):
 
 def state_key(value):
     key = unicodedata.normalize("NFC", value.casefold())
-    return "all" if key in HINDI_NATIONWIDE else HINDI_STATE_KEYS.get(key, key)
+    if key in HINDI_NATIONWIDE + GUJARATI_NATIONWIDE:
+        return "all"
+    for state, names in GUJARATI_STATE_NAMES.items():
+        if key in names:
+            return state
+    return HINDI_STATE_KEYS.get(key, key)
 
 
 def hindi_scope_contains(text, phrase):
@@ -83,10 +92,19 @@ def hindi_scope_contains(text, phrase):
                      + r"(?!" + word + ")", unicodedata.normalize("NFC", text)) is not None
 
 
+def gujarati_scope_contains(text, phrase):
+    # Combining marks and joined Gujarati letters are not word boundaries.
+    word = r"[\w\u0a80-\u0aff\u200c\u200d]"
+    return re.search(r"(?<!" + word + ")" + re.escape(unicodedata.normalize("NFC", phrase))
+                     + r"(?!" + word + ")", unicodedata.normalize("NFC", text)) is not None
+
+
 def state_in_scope(state, text):
     return state in STATES and (
         re.search(r"(?<!\w)" + re.escape(state) + r"(?!\w)", text)
         or any(hindi_scope_contains(text, alias) for alias in HINDI_STATE_NAMES[state])
+        or any(gujarati_scope_contains(text, alias + suffix)
+               for alias in GUJARATI_STATE_NAMES.get(state, ()) for suffix in ("", "ના", "ની", "નું", "માં"))
     )
 
 
@@ -115,6 +133,8 @@ def date_in_quote(value, evidence):
         day = date.fromisoformat(value)
     except (ValueError, TypeError):
         return None
+    # Normalize only Unicode decimal digits for date parsing, not quotation validation.
+    evidence = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in evidence)
     for raw in re.findall(r"\b(?:20\d{2}-\d{1,2}-\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]20\d{2}|\d{1,2}\s+[A-Za-z]+\s+20\d{2})\b", evidence):
         for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d %B %Y", "%d %b %Y"):
             try:
@@ -133,14 +153,14 @@ def application_window(raw, document, today):
     rolling = quote(raw.get("rolling_evidence"), document)
     closes = date_in_quote(raw.get("closes_on"), close)
     opens = date_in_quote(raw.get("opens_on"), opened)
-    if closes and re.search(r"last date|deadline|closing date|applications? clos|apply by|अंतिम तिथि|अन्तिम तिथि", close, re.I):
-        if not opened or not re.search(r"open|start|commenc|from|प्रारंभ|शुरू", opened, re.I):
+    if closes and re.search(r"last date|deadline|closing date|applications? clos|apply by|अंतिम तिथि|अन्तिम तिथि|છેલ્લી તારીખ|અંતિમ તારીખ|છેલ્લી તા\.", close, re.I):
+        if not opened or not re.search(r"open|start|commenc|from|प्रारंभ|शुरू|શરૂ|પ્રારંભ", opened, re.I):
             opens = None
         if opens and opens > closes:
             return None
         return {"mode": "dated", "opens_on": opens, "closes_on": closes,
                 "verified_on": today.isoformat(), "source_url": document["url"]}
-    if rolling and re.search(r"throughout the year|round the year|at any time|any point of time|rolling application|year.round|किसी भी समय|पूरे वर्ष", rolling, re.I):
+    if rolling and re.search(r"throughout the year|round the year|at any time|any point of time|rolling application|year.round|किसी भी समय|पूरे वर्ष|વર્ષ દરમ્યાન સતત|વર્ષ દરમિયાન સતત|સમગ્ર વર્ષ દરમિયાન", rolling, re.I):
         return {"mode": "rolling", "verified_on": today.isoformat(), "source_url": document["url"]}
     return None
 
@@ -162,8 +182,10 @@ def validate(candidate, document, raw, today):
     name = name_key(candidate["canonical_name"])
     identity = quote(raw.get("identity"), document)
     # A listing with a passing mention is insufficient; require identity in the page heading or beginning.
-    if (not name or not identity or not identity_matches(name, identity)
-            or not identity_matches(name, document["heading"] + " " + document["text"][:1200])):
+    normal_identity = bool(name and identity and identity_matches(name, identity)
+                           and identity_matches(name, document["heading"] + " " + document["text"][:1200]))
+    native_match = native_identity(candidate, document, identity)
+    if not (normal_identity or native_match):
         return None, "identity_not_grounded"
     raw_facts = raw.get("facts")
     facts = quoted_facts(raw_facts if isinstance(raw_facts, dict) else {}, document)
@@ -187,10 +209,22 @@ def validate(candidate, document, raw, today):
         if level != "central" or not (
             re.search(r"all india|across india|nationwide|all states|entire country", scope_text)
             or any(hindi_scope_contains(scope_text, phrase) for phrase in HINDI_NATIONWIDE)
+            or any(gujarati_scope_contains(scope_text, phrase) for phrase in GUJARATI_NATIONWIDE)
         ):
             return None, "scope_unknown"
     elif not all(state_in_scope(v, scope_text) for v in states):
-        return None, "scope_unknown"
+        if not (states == ["madhya pradesh"] and level == "state"
+                and not districts and state_scope(candidate, document, evidence)):
+            return None, "scope_unknown"
+    # A matching name alone cannot move an HF lead to the wrong jurisdiction.
+    meta = candidate.get("hf_import")
+    if meta:
+        from scripts.import_hf_bihar import dataset_scope
+        expected = dataset_scope(meta.get("state_hint", "Bihar"))
+        if (not expected or
+                (expected == "Central" and level != "central") or
+                (expected != "Central" and expected.casefold() not in states)):
+            return None, "hf_scope_mismatch"
     if not all(v.casefold() in scope_text for v in districts) or (level == "district" and not districts):
         return None, "scope_unknown"
     link = raw.get("application_url")

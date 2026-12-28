@@ -219,3 +219,18 @@ def test_run_reports_new_verifications_separately_from_refreshes(monkeypatch):
     assert report["newly_verified"] == report["verified_refreshes"] == 1
     assert report["published"] == 2
     assert report["queue_stats"]["records_examined"] == 2
+
+
+def test_queue_reserves_approved_hf_candidates_without_enabling_blocked_sources():
+    from scripts.hf_national_catalogue import national_leads
+    from tests.test_hf_national_catalogue import row as hf_row
+    candidates = national_leads([hf_row("ready", "Madhya Pradesh"), hf_row("blocked", "Gujarat")])
+    ready = next(r for r in candidates if r["hf_import"]["slug"] == "ready")
+    ready["hf_import"]["application_url_hint"] = "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=373"
+    records = [row(str(i), "a.gov.in", benefits=["more evidence"], application_steps=["steps"]) for i in range(15)]
+    stats = {}
+    selected = select_queue(FakeDB(records + candidates), 6, stats)
+    assert ready in selected and len(selected) == 6
+    assert stats["hf_source_ready"] == 1
+    assert stats["no_permitted_source"] == 1
+    assert stats["selected_hf_priority"] == 1

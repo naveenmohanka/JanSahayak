@@ -47,7 +47,12 @@ def approved_source(url, sources=None):
         return False
     try:
         parsed = urlsplit(url)
-        if parsed.query or parsed.fragment:
+        # Query URLs remain blocked by default. Only explicit, reviewed exact
+        # scheme-detail GET URLs may pass, never a general query pattern.
+        exact = entry.get("exact_urls")
+        if (parsed.fragment or (exact is not None and
+                (not isinstance(exact, list) or url not in exact)) or
+                (parsed.query and exact is None)):
             return False
         evidence = urlsplit(entry["evidence_url"])
         reviewed = date.fromisoformat(entry["reviewed_on"])
@@ -153,6 +158,18 @@ def build_records(rows, sources=None):
     return records, stats
 
 
+def dataset_scope(value):
+    """The dataset scope is a research hint, not verified geographic evidence."""
+    from scripts.autonomous_validation import STATES
+    key = (value or "").strip().casefold()
+    key = key.replace(" & ", " and ")
+    if key == "central":
+        return "Central"
+    if key in STATES:
+        return key.title()
+    return None
+
+
 def approved_candidate_source(metadata, url):
     state = metadata.get("state_hint", "Bihar")
     if state == "Bihar":
@@ -160,7 +177,12 @@ def approved_candidate_source(metadata, url):
     # Only explicitly configured states may have a source approval policy.
     if state == "Gujarat":
         return approved_source(url, load_policy(ROOT / "data/hf_gujarat_source_policy.json"))
-    return False
+    if dataset_scope(state) != state:
+        return False
+    policy = json.loads((ROOT / "data/hf_national_source_policy.json").read_text(encoding="utf-8"))
+    if policy.get("schema_version") != 1 or not isinstance(policy.get("scopes"), dict):
+        raise ValueError("Invalid national HF source policy")
+    return approved_source(url, policy["scopes"].get(state, {}))
 
 
 def compare_claims(metadata, document):

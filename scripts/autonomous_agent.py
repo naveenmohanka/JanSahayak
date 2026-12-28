@@ -104,7 +104,16 @@ def agent_request(stage, endpoint, data=None, timeout=90, diagnostics=None):
 
 
 def verify_access():
-    result = agent_request("ready", ENDPOINT.rsplit("/", 1)[0] + "/ready", timeout=25)
+    endpoint = ENDPOINT.rsplit("/", 1)[0] + "/ready"
+    try:
+        result = agent_request("ready", endpoint, timeout=50)
+    except AgentUnavailable as error:
+        # Readiness is a read-only HTTP GET, so a cold-start transport timeout
+        # can safely be retried once. Never retry ambiguous model POSTs.
+        if error.kind != "transport_unknown":
+            raise
+        time.sleep(3)
+        result = agent_request("ready", endpoint, timeout=50)
     if result.get("ready") is not True:
         raise AgentUnavailable("configuration", "ready", 1)
 
@@ -176,6 +185,11 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
         if not permitted_url(current.get("url")) or (hf_metadata and not approved_source(current.get("url"))):
             blocked_follow = True
             continue
+        from scripts.mp_scheme_evidence import official_title
+        native_title = official_title(candidate, current)
+        if native_title:
+            # Make the source's actual labelled title prominent to the model.
+            current = {**current, "heading": native_title}
         document = current
         if hf_metadata and diagnostics is not None:
             diagnostics["hf_claim_comparison"] = compare_claims(hf_metadata, current)

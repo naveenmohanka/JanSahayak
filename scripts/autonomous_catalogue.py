@@ -84,12 +84,20 @@ def select_queue(db, limit, diagnostics=None):
     oldest = sorted(backlog, key=age)[:capacity // 4]
     old_ids = {row["canonical_id"] for row in oldest}
     ranked = sorted((row for row in backlog if row["canonical_id"] not in old_ids), key=quality)
-    priority = diversify(ranked, capacity - len(oldest))
-    chosen = refresh[:reserved] + priority + oldest
+    # Reserve a share of real source-ready research slots for the HF backlog.
+    # Existing cooldown, source approval, oldest and refresh quotas still apply.
+    hf_capacity = min(capacity - len(oldest), max(1, limit // 3))
+    hf_priority = diversify([row for row in ranked if row.get("hf_import")], hf_capacity)
+    hf_ids = {r["canonical_id"] for r in hf_priority}
+    priority = diversify([r for r in ranked if r["canonical_id"] not in hf_ids],
+                         capacity - len(oldest) - len(hf_priority))
+    chosen = refresh[:reserved] + hf_priority + priority + oldest
     chosen += refresh[reserved:reserved + limit - len(chosen)]
     stats.update({"refresh_due": len(refresh), "backlog_due": len(backlog),
                   "selected_refresh": sum(row["classification"] == "VERIFIED_SCHEME" for row in chosen),
-                  "selected_priority": len(priority), "selected_oldest": len(oldest)})
+                  "selected_priority": len(priority), "selected_oldest": len(oldest),
+                  "selected_hf_priority": len(hf_priority),
+                  "hf_source_ready": sum(bool(row.get("hf_import")) for row in backlog)})
     if diagnostics is not None:
         diagnostics.update(stats)
     return chosen
@@ -108,10 +116,13 @@ def is_duplicate(row, existing):
     def keys(value):
         return {text_key(name) for name in [value["canonical_name"], *value.get("alternate_names", [])] if name}
 
+    from scripts.mp_scheme_evidence import approved_detail_id
     titles = keys(row)
+    mp_id = approved_detail_id(row.get("official_information_url"))
     return next((other["canonical_id"] for other in existing
                  if other["canonical_id"] != row["canonical_id"]
-                 and bool(keys(other) & titles)
+                 and (bool(keys(other) & titles) or
+                      (mp_id and mp_id == approved_detail_id(other.get("official_information_url"))))
                  and compatible_scope(row, other)), None)
 
 
