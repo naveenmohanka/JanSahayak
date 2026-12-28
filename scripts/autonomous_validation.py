@@ -65,6 +65,29 @@ HINDI_NATIONWIDE = (
 # Gujarati official evidence is common for Gujarat schemes; retain English keys.
 GUJARATI_STATE_NAMES = {"gujarat": ("ગુજરાત",)}
 GUJARATI_NATIONWIDE = ("સમગ્ર ભારત", "સમગ્ર ભારતમાં", "તમામ રાજ્યો", "આખા ભારત", "દેશભરમાં")
+REGIONAL_STATE_NAMES = {
+    "maharashtra": ("महाराष्ट्र",), "goa": ("गोंय", "गोवा"),
+    "tamil nadu": ("தமிழ்நாடு", "தமிழ் நாடு"), "kerala": ("കേരളം",),
+    "karnataka": ("ಕರ್ನಾಟಕ",), "andhra pradesh": ("ఆంధ్రప్రదేశ్", "ఆంధ్ర ప్రదేశ్"),
+    "telangana": ("తెలంగాణ",), "west bengal": ("পশ্চিমবঙ্গ", "পশ্চিম বঙ্গ"),
+    "odisha": ("ଓଡ଼ିଶା", "ଓଡିଶା"), "punjab": ("ਪੰਜਾਬ",), "assam": ("অসম",),
+    "tripura": ("ত্রিপুরা",), "manipur": ("মণিপুর",),
+}
+REGIONAL_KEYS = {unicodedata.normalize("NFC", alias): state
+                 for state, names in REGIONAL_STATE_NAMES.items() for alias in names}
+
+
+def regional_scope_contains(text, phrase):
+    # Unicode letters and marks are part of names; reject partial words.
+    text, phrase = unicodedata.normalize("NFC", text), unicodedata.normalize("NFC", phrase)
+    for match in re.finditer(re.escape(phrase), text):
+        before = text[match.start()-1] if match.start() else " "
+        after = text[match.end()] if match.end() < len(text) else " "
+        if all(unicodedata.category(c)[0] not in "LMN" and c not in "\u200c\u200d" for c in (before, after)):
+            return True
+    return False
+
+
 HINDI_STATE_KEYS = {
     unicodedata.normalize("NFC", alias): state
     for state, names in HINDI_STATE_NAMES.items() for alias in names
@@ -82,7 +105,7 @@ def state_key(value):
     for state, names in GUJARATI_STATE_NAMES.items():
         if key in names:
             return state
-    return HINDI_STATE_KEYS.get(key, key)
+    return HINDI_STATE_KEYS.get(key, REGIONAL_KEYS.get(key, key))
 
 
 def hindi_scope_contains(text, phrase):
@@ -105,6 +128,7 @@ def state_in_scope(state, text):
         or any(hindi_scope_contains(text, alias) for alias in HINDI_STATE_NAMES[state])
         or any(gujarati_scope_contains(text, alias + suffix)
                for alias in GUJARATI_STATE_NAMES.get(state, ()) for suffix in ("", "ના", "ની", "નું", "માં"))
+        or any(regional_scope_contains(text, alias) for alias in REGIONAL_STATE_NAMES.get(state, ()))
     )
 
 
@@ -175,7 +199,7 @@ def identity_matches(name, text):
                                   for i in range(len(target) - len(core) + 1))
 
 
-def validate(candidate, document, raw, today):
+def validate(candidate, document, raw, today, *, allow_partial=False):
     """Return only exact supported facts; incomplete candidates remain research records."""
     if not isinstance(raw, dict) or raw.get("kind") != "scheme":
         return None, "not_confirmed_scheme"
@@ -189,7 +213,7 @@ def validate(candidate, document, raw, today):
         return None, "identity_not_grounded"
     raw_facts = raw.get("facts")
     facts = quoted_facts(raw_facts if isinstance(raw_facts, dict) else {}, document)
-    if not all(facts.get(field) for field in ("description", "benefits", "eligibility", "application_steps")):
+    if not allow_partial and not all(facts.get(field) for field in ("description", "benefits", "eligibility", "application_steps")):
         return None, "insufficient_core_evidence"
     scope = raw.get("geography")
     if not isinstance(scope, dict):
@@ -234,10 +258,10 @@ def validate(candidate, document, raw, today):
     category = raw.get("category")
     category = category if category in CATEGORIES else "other"
     window = application_window(raw.get("window"), document, today)
-    return {"description": " ".join(facts["description"])[:2000],
-            "benefits": facts["benefits"], "eligibility_evidence": facts["eligibility"],
+    return {"description": " ".join(facts.get("description", []))[:2000],
+            "benefits": facts.get("benefits", []), "eligibility_evidence": facts.get("eligibility", []),
             "required_documents": facts.get("documents", []),
-            "application_steps": facts["application_steps"],
+            "application_steps": facts.get("application_steps", []),
             "government_level": level, "applicable_states": states,
             "applicable_districts": districts, "geographic_scope_known": True,
             "category": category, "official_information_url": document["url"],
