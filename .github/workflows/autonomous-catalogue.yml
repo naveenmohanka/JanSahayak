@@ -6,13 +6,20 @@ on:
         description: Maximum candidates to analyze (1-100)
         required: false
         default: '100'
+      find_sources:
+        description: Run the bounded official source finder before this batch
+        required: false
+        default: false
+        type: boolean
   push:
     branches: [main]
     paths: ['.github/workflows/autonomous-catalogue.yml']
   schedule:
     # Five sequential windows per day: 04:00, 08:00, 13:00, 18:00, 23:00 IST.
     # The persisted worker budget caps combined scheduled/manual/push attempts at 500/day.
-    - cron: '30 2,7,12,17,22 * * *'
+    # Run source discovery once per day at 04:00 IST, not in all five batches.
+    - cron: '30 22 * * *'
+    - cron: '30 2,7,12,17 * * *'
 
 permissions:
   contents: read
@@ -25,14 +32,14 @@ jobs:
   analyze:
     if: ${{ vars.AUTONOMOUS_CATALOGUE_ENABLED != 'false' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3ef702df5362f92ac93a441ea6ae75117b7ba7a5
+          ref: 008dd69901c2ab51fc4ff2af80dc8df21d7095f9
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -56,6 +63,56 @@ jobs:
           name: hf-national-report
           path: hf-national-report.json
           retention-days: 30
+      - name: Install optional discovery OCR
+        if: ${{ github.event_name == 'push' || github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          if ! command -v tesseract; then
+            sudo apt-get update && sudo apt-get install -y tesseract-ocr
+          fi
+      - name: Find permitted official scheme sources
+        id: find_sources
+        if: ${{ github.event_name == 'push' || github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+        run: |
+          test -n "$CATALOGUE_INGEST_URL"
+          .agent/bin/python -m scripts.official_source_finder --apply --out official-source-report.json
+      - name: Summarize source coverage
+        if: ${{ !cancelled() && steps.find_sources.outcome != 'skipped' }}
+        env:
+          DISCOVERY_OUTCOME: ${{ steps.find_sources.outcome }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          import os
+          from pathlib import Path
+          print("## Official source discovery")
+          print("- Scan result:", os.environ["DISCOVERY_OUTCOME"])
+          path = Path("official-source-report.json")
+          if path.is_file():
+              report = json.loads(path.read_text())
+              print("- Matched candidates:", report["matched_candidates"])
+              print("- Records updated with research links:", report["records_updated"])
+              print("- Newly verified by source finder:", report["new_verified"])
+              print("- Source-ready candidates by scope before scan:", report["already_source_ready_by_scope"])
+              for directory in report["directories"]:
+                  print("- Directory result:", directory)
+              print("- High-priority hosts needing source review:", report["priority_unreviewed_hosts"])
+          else:
+              print("No source report was generated; existing verified-source queue is retained.")
+          print("Discovery adds research links only. No scheme is published by this stage.")
+          PY
+      - name: Save official source coverage report
+        if: ${{ !cancelled() && hashFiles('official-source-report.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-source-report
+          path: official-source-report.json
+          retention-days: 30
       - name: Research and validate candidate batch
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
@@ -74,6 +131,15 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("autonomous-report.json").read_text())
           print("## Autonomous scheme intelligence")
+          processed = report.get("processed", 0)
+          approved = report.get("outcomes", {}).get("approved", 0)
+          verified = report.get("newly_verified", 0)
+          if processed:
+              print(f"- Approval rate: {approved}/{processed} ({approved / processed:.1%})")
+              print(f"- New publication yield: {verified}/{processed} ({verified / processed:.1%})")
+          else:
+              print("- Approval rate: not measured (no candidates processed)")
+          print(f"- Newly verified schemes: {verified}")
           for key, value in report.items():
               if key != "decisions":
                   print(f"- {key}: {value}")
