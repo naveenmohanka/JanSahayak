@@ -17,6 +17,8 @@ from scripts.normalize_catalogue import persist_records, stable_content_hash, so
 
 ENGINE = "autonomous-v1"
 MAX_BATCH = 100
+MAX_DAILY = 500
+INDIA_TZ = ZoneInfo("Asia/Kolkata")
 WORKERS = 1
 MAX_CONSECUTIVE_FAILURES = 3
 MAX_TOTAL_PROVIDER_FAILURES = 6
@@ -25,6 +27,43 @@ MAX_BATCH_RETRIES = 20
 
 def as_record(value):
     return json.loads(value) if isinstance(value, str) else value
+
+
+def attempt_time(previous):
+    try:
+        attempted = datetime.fromisoformat(previous.get("last_attempt", ""))
+        return attempted if attempted.tzinfo else attempted.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def daily_budget(rows, now):
+    """Use persisted attempts across scheduled, push and manual batches.
+
+    A quota stop without a retry hint pauses research for the rest of the
+    Indian calendar day. Explicit provider wait hints also survive midnight.
+    """
+    day = now.astimezone(INDIA_TZ).date()
+    attempted_today = 0
+    provider_pause = False
+    for row in rows:
+        previous = row.get("analysis") or {}
+        if previous.get("engine") != ENGINE:
+            continue
+        attempted = attempt_time(previous)
+        if attempted is None or attempted > now:
+            continue
+        same_day = attempted.astimezone(INDIA_TZ).date() == day
+        attempted_today += int(same_day)
+        failure = (previous.get("diagnostics") or {}).get("provider_failure") or {}
+        if previous.get("result") != "provider_unavailable" or not failure.get("stop_batch"):
+            continue
+        retry_after = failure.get("retry_after_seconds")
+        if isinstance(retry_after, int) and retry_after > 0:
+            provider_pause |= (now - attempted).total_seconds() < retry_after
+        elif failure.get("kind") == "rate_limited":
+            provider_pause |= same_day
+    return attempted_today, provider_pause
 
 
 def select_queue(db, limit, diagnostics=None):
@@ -38,19 +77,24 @@ def select_queue(db, limit, diagnostics=None):
         ORDER BY coalesce(record->'analysis'->>'last_attempt', ''), canonical_id
     """, ("DISC-%", ENGINE)).fetchall()
     now = datetime.now(timezone.utc)
+    rows = [as_record(value) for (value,) in rows]
+    attempted_today, provider_pause = daily_budget(rows, now)
+    remaining = max(0, MAX_DAILY - attempted_today)
+    stats = Counter({"daily_cap": MAX_DAILY, "attempted_today": attempted_today,
+                     "daily_remaining": remaining, "requested_limit": limit})
+    limit = min(limit, remaining)
+    stats["effective_limit"] = 0 if provider_pause else limit
+    if provider_pause or not limit:
+        stats["budget_stop_reason"] = "provider_cooldown" if provider_pause else "daily_cap"
+        if diagnostics is not None:
+            diagnostics.update(stats)
+        return []
     refresh, backlog = [], []
-    stats = Counter()
-    for (value,) in rows:
-        row = as_record(value)
+    for row in rows:
         stats["records_examined"] += 1
         previous = row.get("analysis") or {}
-        try:
-            attempted = datetime.fromisoformat(previous.get("last_attempt", ""))
-            if attempted.tzinfo is None:
-                attempted = attempted.replace(tzinfo=timezone.utc)
-            elapsed = (now - attempted).total_seconds()
-        except (TypeError, ValueError):
-            elapsed = float("inf")
+        attempted = attempt_time(previous)
+        elapsed = (now - attempted).total_seconds() if attempted else float("inf")
         verified = row["classification"] == "VERIFIED_SCHEME"
         cooldown = (14 if verified else 7) * 86400
         failure = (previous.get("diagnostics") or {}).get("provider_failure") or {}
@@ -196,7 +240,7 @@ def run(db, limit, time_budget):
     ).fetchall()]
     db.commit()
     start = time.monotonic()
-    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    today = datetime.now(INDIA_TZ).date()
     counts = Counter()
     transitions = Counter()
     records = []
@@ -204,7 +248,7 @@ def run(db, limit, time_budget):
     retries = 0
     recovered = 0
     failure_kinds = Counter()
-    stop_reason = None
+    stop_reason = queue_stats.get("budget_stop_reason")
     retry_budget = min(MAX_BATCH_RETRIES, max(3, limit // 5))
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for index in range(0, len(queue), WORKERS):
