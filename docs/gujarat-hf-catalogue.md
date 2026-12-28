@@ -39,3 +39,30 @@ variants are reviewed aliases, not separate verified benefits.
 Remaining work: independent verification of other distinct leads, conflict
 resolution and refreshed source evidence. This is not a claim that 636 schemes
 are verified, unique or currently accepting applications.
+
+## Second review batch (2026-12-28)
+
+15 additional reviewed catalogue records: eight construction-worker welfare
+programme entries, three education/insurance entries, and four distinct
+manufacturing MSME incentive components under the 2022 Aatmanirbhar Gujarat
+policy. Industrial components are not claimed as separate parent programmes.
+The first eight records are retained unchanged on re-publication.
+
+Evidence: the Gujarat BOCW Welfare Board's scheme sheets and official scheme
+index, government UMANG scheme detail (corroborated by the board index), the
+2025 CAG audit of construction-worker welfare (historical coverage, not current
+meal prices), MYSY and KCG official student instructions, the state assembly's
+2026 report, and the Industries Commissionerate's programme brochure and
+application forms. Draft SGST/EPF guidelines are explicitly provisional; the
+current final claim checklist and application window have not been verified.
+The Vidhyadeep accident-insurance amount uses the newer assembly report, not
+the previous state handbook's historical amount.
+
+A useful next research index is the Gujarat WCD-hosted cross-department scheme
+handbook (2023). It includes benefit, eligibility, documents and implementing
+office fields, but is a historical document and is not sufficient alone for
+current-scheme verification. No new automated portal fetches are authorized
+by this batch. In particular, no link to DD News is published because its
+hyperlink policy requires advance permission. Inaccessible source PDFs and
+unclear or inconsistent current rules are left pending instead of being
+published with guesses.
