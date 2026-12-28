@@ -9,6 +9,7 @@ from urllib.robotparser import RobotFileParser
 USER_AGENT = "JanSahayakCatalogue/1.0 (+public-scheme-discovery)"
 POLICY_HOLDS = {
     "myscheme.gov.in": "myScheme automated access requires written authorization",
+    "sje.gujarat.gov.in": "Gujarat SJE copyright policy requires prior permission; no automated acquisition",
     "dbtbharat.gov.in": "DBT Bharat reproduction permission not established; use an authorized export",
 }
 http_trace = ContextVar("source_http_trace", default=None)

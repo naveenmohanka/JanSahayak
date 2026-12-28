@@ -148,7 +148,8 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
         return None, reason, None
     hf_metadata = candidate.get("hf_import")
     if hf_metadata:
-        from scripts.import_hf_bihar import approved_source, compare_claims
+        from scripts.import_hf_bihar import approved_candidate_source, compare_claims
+        approved_source = lambda url: approved_candidate_source(hf_metadata, url)
         if not any(approved_source(url) for url in queue):
             return None, "source_policy_blocked", None
     fetch = fetch or (lambda url: research(url, candidate_name=name,

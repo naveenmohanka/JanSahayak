@@ -4,7 +4,7 @@ from app.schemas.scheme import Scheme
 from pydantic import ValidationError
 
 
-ENGINES = ("autonomous-v1", "bihar-reviewed-v1")
+ENGINES = ("autonomous-v1", "bihar-reviewed-v1", "state-reviewed-v1")
 
 
 def project(record):

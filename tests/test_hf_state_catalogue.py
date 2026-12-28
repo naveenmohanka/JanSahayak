@@ -1,0 +1,109 @@
+from datetime import date
+import pytest
+
+from app.schemas.normalized_catalogue import NormalizedSchemeResponse
+from app.services.autonomous_scheme_projection import project
+from app.services.normalized_catalogue import _with_lifecycle
+from scripts.autonomous_agent import analyze
+from scripts.candidate_research import candidate_urls
+from scripts.hf_state_catalogue import (state_rows, leads_for, stage_plan, load_pack,
+    reviewed_record, review_plan)
+from scripts.normalize_catalogue import retain_autonomous_result, stable_content_hash
+from scripts.import_hf_bihar import DATASET
+
+
+def row(slug="first", name="First Scheme", state="Gujarat"):
+    return {"slug": slug, "name": name, "state": state,
+            "official_url": "https://www.myscheme.gov.in/schemes/" + slug,
+            "apply_url": "https://wcd.gujarat.gov.in/initiativedetails?id=292",
+            "benefits": "Unverified promise", "documents_required": "Unverified document"}
+
+
+def reviewed_leads():
+    reviews = load_pack("Gujarat")
+    leads = leads_for([row(r["slug"], r["name"]) for r in reviews], "Gujarat")
+    return reviews, leads
+
+
+def test_scope_is_private_and_policy_blocks_network():
+    leads = leads_for([row(), row("second", state="Bihar"), row("third", state="Central")], "Gujarat")
+    assert len(leads) == 1
+    lead = leads[0]
+    assert lead["hf_import"]["state_hint"] == "Gujarat"
+    assert lead["classification"] == "NEEDS_REVIEW"
+    assert not lead["applicable_states"] and not lead["geographic_scope_known"]
+    assert not lead["benefits"] and not lead["required_documents"]
+    assert not candidate_urls(lead)
+    calls = []
+    assert analyze(lead, date.today(), fetch=lambda url: calls.append(url))[0] is None
+    assert not calls
+
+
+def test_source_approval_can_be_added_without_restaging(monkeypatch):
+    from scripts import import_hf_bihar
+    lead = leads_for([dict(row(), apply_url="https://example.gujarat.gov.in/schemes/test")], "Gujarat")[0]
+    policy = {"example.gujarat.gov.in": {"status": "approved",
+        "evidence_url": "https://example.gujarat.gov.in/policy",
+        "reviewed_on": "2020-01-01", "path_prefixes": ["/schemes/"]}}
+    monkeypatch.setattr(import_hf_bihar, "load_policy", lambda *args: policy)
+    assert candidate_urls(lead) == ["https://example.gujarat.gov.in/schemes/test"]
+    assert not import_hf_bihar.approved_candidate_source({"state_hint": "unknown"}, candidate_urls(lead)[0])
+
+
+def test_stage_deduplicates_and_preserves_existing_record():
+    leads = leads_for([row(), row("second")], "Gujarat")
+    kept, skips = stage_plan(leads, [], "Gujarat")
+    assert len(kept) == 1 and len(skips) == 1
+    existing = dict(kept[0], analysis={"result": "previous attempt"})
+    kept, skips = stage_plan(leads, [existing], "Gujarat")
+    assert not kept and "already_staged" in skips.values()
+    other = dict(existing, canonical_id="OTHER", classification="VERIFIED_SCHEME",
+                 geographic_scope_known=True, applicable_states=["Bihar"])
+    assert len(stage_plan(leads, [other], "Gujarat")[0]) == 1
+    other["applicable_states"] = ["Gujarat"]
+    assert not stage_plan(leads, [other], "Gujarat")[0]
+
+
+def test_pack_projects_only_source_reviewed_facts():
+    reviews, leads = reviewed_leads()
+    writes, skips = review_plan(reviews, leads, "Gujarat")
+    assert len(writes) == len(reviews) and not skips
+    assert all(row["last_verified_at"] == "2026-12-28" for row in writes)
+    for row in writes:
+        api = _with_lifecycle(NormalizedSchemeResponse.model_validate(row), date(2026, 12, 28))
+        legacy = project(row)
+        assert api.applicable_states == ["Gujarat"]
+        assert api.application_lifecycle.status == "UNVERIFIED"
+        assert row["official_information_url"] == str(legacy.official_source)
+        assert all(rule.evaluation_mode == "manual" for rule in legacy.eligibility_criteria)
+        assert "Unverified promise" not in api.model_dump_json() + legacy.model_dump_json()
+        assert "Unverified document" not in api.model_dump_json() + legacy.model_dump_json()
+        assert api.last_verified_at
+        assert row["content_hash"] == stable_content_hash(row)
+        stale = dict(next(r for r in leads if r["canonical_id"] == row["canonical_id"]))
+        retain_autonomous_result(stale, row)
+        assert stale == row
+    assert not review_plan(reviews, writes, "Gujarat")[0]
+
+
+def test_cross_state_or_insecure_evidence_fails():
+    reviews, leads = reviewed_leads()
+    lead = next(l for l in leads if l["canonical_id"] == reviews[0]["id"])
+    with pytest.raises(ValueError):
+        reviewed_record(lead, reviews[0], "Bihar")
+    for source in ("http://example.gov.in", DATASET, "https://myscheme.gov.in/schemes/first"):
+        with pytest.raises(ValueError):
+            reviewed_record(lead, dict(reviews[0], source=source), "Gujarat")
+    with pytest.raises(ValueError):
+        state_rows([row(), row()], "Gujarat")
+
+
+def test_verified_alias_prevents_autonomous_duplicate():
+    from scripts.autonomous_catalogue import is_duplicate
+    reviews, leads = reviewed_leads()
+    writes, _ = review_plan(reviews, leads, "Gujarat")
+    lead = {"canonical_id": "DISC-OTHER", "canonical_name": "Doodh Sanjeevani Yojana",
+            "applicable_states": ["Gujarat"]}
+    assert is_duplicate(lead, writes)
+    lead["applicable_states"] = ["Bihar"]
+    assert not is_duplicate(lead, writes)
