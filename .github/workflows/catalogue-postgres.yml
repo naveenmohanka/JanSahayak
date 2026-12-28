@@ -52,6 +52,9 @@ jobs:
               assert saved == [(prior,)]
               from scripts.publish_bihar_reviews import load_reviews, apply_reviews
               reviews, leads = load_reviews()
+              additional, pending = load_reviews("remaining")
+              reviews += additional
+              leads += pending
               assert sync(leads)["created"] == len(leads)
               with db.transaction():
                   published = apply_reviews(db, reviews)
