@@ -153,6 +153,16 @@ def build_records(rows, sources=None):
     return records, stats
 
 
+def approved_candidate_source(metadata, url):
+    state = metadata.get("state_hint", "Bihar")
+    if state == "Bihar":
+        return approved_source(url)
+    # Only explicitly configured states may have a source approval policy.
+    if state == "Gujarat":
+        return approved_source(url, load_policy(ROOT / "data/hf_gujarat_source_policy.json"))
+    return False
+
+
 def compare_claims(metadata, document):
     """Exact text support is a hint, never a verification decision."""
     text = " ".join(str(document.get("text") or "").casefold().split())

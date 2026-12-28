@@ -1,0 +1,258 @@
+{
+  "dataset": "https://huggingface.co/datasets/smartduketech/indian-government-schemes-2025",
+  "revision": "a1bbf7b20778f4e82ed35e09b187bf4fd86a1a29",
+  "sha256": "31605736a693fb638cbb722d8a36f95ee46ddd13ce7ecc970a401ee4c3fd739e",
+  "state": "Gujarat",
+  "reviews": [
+    {
+      "slug": "mmyg",
+      "id": "DISC-A38CA65A2C94BE9FBAEFBDB1",
+      "name": "Mukhyamantri Matrushakti Yojana",
+      "source": "https://wcd.gujarat.gov.in/initiativedetails?id=292",
+      "title": "Mukhyamantri Matrushakti Yojana",
+      "department": "Gujarat Women and Child Development Department",
+      "category": "health",
+      "description": "Gujarat maternal nutrition programme covering the first 1,000 days of the first child's life.",
+      "benefits": [
+        "Nutrition kit contains one litre of groundnut oil, one kilogram of tuver dal and two kilograms of chana."
+      ],
+      "eligibility": [
+        "First pregnancy, or a mother of her first child until that child reaches age two."
+      ],
+      "documents": [
+        "Aadhaar number and Health Department support ID for registration."
+      ],
+      "documents_note": null,
+      "steps": [
+        "Register with the official 1000 Days portal using the specified identifiers.",
+        "Receive the nutrition support through the nearest Anganwadi centre, subject to official confirmation."
+      ],
+      "channel": "online",
+      "application": "https://1000d.gujarat.gov.in/",
+      "aliases": [],
+      "additional_sources": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Official initiative detail: beneficiary criteria, benefits and implementation/application information"
+    },
+    {
+      "slug": "psgg",
+      "id": "DISC-B598DA4BF9B61A10924EACB6",
+      "name": "Poshan Sudha",
+      "source": "https://wcd.gujarat.gov.in/initiativedetails?id=294",
+      "title": "Poshan Sudha",
+      "department": "Gujarat Women and Child Development Department",
+      "category": "health",
+      "description": "Maternal nutrition assistance for registered beneficiaries in the scheme's covered tribal blocks of Gujarat.",
+      "benefits": [
+        "A full meal, iron and calcium supplementation, and nutrition education."
+      ],
+      "eligibility": [
+        "Pregnant or breastfeeding women registered at an Anganwadi in a covered tribal block. The state page describes expansion to 14 tribal districts; local coverage must be confirmed."
+      ],
+      "documents": [],
+      "documents_note": "The reviewed official page does not enumerate a complete document checklist. Check with the implementing office.",
+      "steps": [
+        "Ask the local Anganwadi whether the block is covered and confirm registration and service arrangements. The scheme page does not provide an independent online application procedure."
+      ],
+      "channel": "offline",
+      "application": null,
+      "aliases": [],
+      "additional_sources": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Official initiative detail: beneficiary criteria, benefits and implementation/application information"
+    },
+    {
+      "slug": "dssg",
+      "id": "DISC-31407C2F5A6E02B08D557792",
+      "name": "Doodh Sanjivani Scheme",
+      "source": "https://wcd.gujarat.gov.in/initiativedetails?id=237",
+      "title": "Doodh Sanjivani Scheme",
+      "department": "Gujarat Women and Child Development Department",
+      "category": "health",
+      "description": "Nutrition support at Anganwadis in designated tribal and developing blocks in Gujarat.",
+      "benefits": [
+        "Fortified milk: 100 ml for eligible children on five days each week; 200 ml for pregnant and breastfeeding mothers twice weekly, according to the scheme page."
+      ],
+      "eligibility": [
+        "Children aged six months to six years, pregnant women or breastfeeding mothers enrolled at an Anganwadi in a covered block. Confirm coverage locally; not every district or block is served."
+      ],
+      "documents": [],
+      "documents_note": "The reviewed official page does not enumerate a complete document checklist. Check with the implementing office.",
+      "steps": [
+        "Contact the Anganwadi or Child Development Project Officer to confirm enrolment and local coverage."
+      ],
+      "channel": "offline",
+      "application": null,
+      "aliases": [
+        "Doodh Sanjeevani Yojana"
+      ],
+      "additional_sources": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Official initiative detail: beneficiary criteria, benefits and implementation/application information"
+    },
+    {
+      "slug": "gspsg",
+      "id": "DISC-CB250CFD618941626C72574D",
+      "name": "Ganga Swarupa Pension Scheme",
+      "source": "https://wcd.gujarat.gov.in/initiativedetails?id=231",
+      "title": "Ganga Swarupa Pension Scheme",
+      "department": "Gujarat Women and Child Development Department",
+      "category": "pension",
+      "description": "Financial assistance for eligible widowed women in Gujarat.",
+      "benefits": [
+        "The department lists a monthly payment of ₹1,250 to the beneficiary's postal account."
+      ],
+      "eligibility": [
+        "Widowed woman aged 18 or older; annual income limit ₹1.20 lakh in rural areas or ₹1.50 lakh in urban areas."
+      ],
+      "documents": [
+        "Applicant photo",
+        "Ration card copy",
+        "School leaving certificate",
+        "Income certificate",
+        "Husband's death certificate",
+        "Voter ID or Aadhaar",
+        "Electricity bill",
+        "Birth certificate",
+        "Proof of widowhood"
+      ],
+      "documents_note": null,
+      "steps": [
+        "Complete the prescribed form with the listed supporting evidence.",
+        "Submit to the taluka Mamlatdar for official scrutiny and sanction."
+      ],
+      "channel": "offline",
+      "application": null,
+      "aliases": [],
+      "additional_sources": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Official initiative detail: beneficiary criteria, benefits and implementation/application information"
+    },
+    {
+      "slug": "gsrfas",
+      "id": "DISC-652FBD520BF88448BC2EF622",
+      "name": "Ganga Swarupa Punah Lagna Arthik Sahay Scheme",
+      "source": "https://wcd.gujarat.gov.in/initiativedetails?id=234",
+      "title": "Ganga Swarupa Punah Lagna Arthik Sahay Scheme",
+      "department": "Gujarat Women and Child Development Department",
+      "category": "women",
+      "description": "Remarriage assistance for eligible Ganga Swarupa beneficiaries.",
+      "benefits": [
+        "Total assistance described by the department: ₹50,000, divided into ₹25,000 paid to the beneficiary's savings account and ₹25,000 in national savings certificates."
+      ],
+      "eligibility": [
+        "Remarrying women aged 18–50 who receive Ganga Swarupa financial assistance."
+      ],
+      "documents": [],
+      "documents_note": "The reviewed official page does not enumerate a complete document checklist. Check with the implementing office.",
+      "steps": [
+        "Find the remarriage assistance form on the department's official application form list.",
+        "Contact the Women's Welfare office for the current supporting evidence and submission procedure."
+      ],
+      "channel": "offline",
+      "application": null,
+      "aliases": [],
+      "additional_sources": [
+        "https://wcd.gujarat.gov.in/applicationform"
+      ],
+      "reviewed_on": "2026-12-28",
+      "locator": "Official initiative detail: beneficiary criteria, benefits and implementation/application information"
+    },
+    {
+      "slug": "psg",
+      "id": "DISC-66D1D305F5984B3E22F8D622",
+      "name": "PURNA Scheme",
+      "source": "https://wcd.gujarat.gov.in/initiativedetails?id=275",
+      "title": "PURNA Scheme",
+      "department": "Gujarat Women and Child Development Department",
+      "category": "health",
+      "description": "Nutrition, health and life-skills services for adolescent girls in Gujarat.",
+      "benefits": [
+        "Supplementary nutrition, iron and folic acid supplementation, health checks and referral services, and support for education or vocational training."
+      ],
+      "eligibility": [
+        "Girls aged 15–18 enrolled at an Anganwadi, whether attending school or not; the department lists no income ceiling."
+      ],
+      "documents": [],
+      "documents_note": "The reviewed official page does not enumerate a complete document checklist. Check with the implementing office.",
+      "steps": [
+        "Confirm Anganwadi enrolment and service availability.",
+        "For further information contact the district programme officer or regional deputy director."
+      ],
+      "channel": "offline",
+      "application": null,
+      "aliases": [],
+      "additional_sources": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Official initiative detail: beneficiary criteria, benefits and implementation/application information"
+    },
+    {
+      "slug": "vdy",
+      "id": "DISC-C29F5D997E0B00D29E56AA83",
+      "name": "Vahli Dikri Yojana",
+      "source": "https://wcd.gujarat.gov.in/initiativedetails?id=328",
+      "title": "Vahali Dikari Scheme",
+      "department": "Gujarat Women and Child Development Department",
+      "category": "education",
+      "description": "Gujarat support for eligible girl children at education and adulthood milestones.",
+      "benefits": [
+        "The listed instalments are ₹4,000 at entry to class 1, ₹6,000 at entry to class 9 and ₹1 lakh at age 18 for higher education or marriage assistance."
+      ],
+      "eligibility": [
+        "Girl born on or after 2 August 2019; mother at least 18 years old at the birth; girl among the couple's first three children; combined annual parental income no more than ₹2 lakh."
+      ],
+      "documents": [],
+      "documents_note": "The reviewed official page does not enumerate a complete document checklist. Check with the implementing office.",
+      "steps": [
+        "Submit the prescribed application with required supporting evidence within one year of the child's birth.",
+        "Contact the Women's Welfare office for the current form and evidence requirements."
+      ],
+      "channel": "offline",
+      "application": null,
+      "aliases": [
+        "Vahali Dikari Scheme",
+        "Vahli Dikri Scheme"
+      ],
+      "additional_sources": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Official initiative detail: beneficiary criteria, benefits and implementation/application information"
+    },
+    {
+      "slug": "mssg",
+      "id": "DISC-5F0D03BF57BC1E22ECCA6EBA",
+      "name": "Mahila Swavlamban Scheme",
+      "source": "https://wcd.gujarat.gov.in/initiativedetails?id=233",
+      "title": "Mahila Swavlamban Scheme",
+      "department": "Gujarat Women and Child Development Department",
+      "category": "employment",
+      "description": "Support for income-generating activities by women in low-income households in Gujarat.",
+      "benefits": [
+        "Bank loan recommendation up to ₹2 lakh and business subsidy of 15% or ₹30,000, whichever is less, as described on the official initiative page."
+      ],
+      "eligibility": [
+        "Women from low-income rural or urban households undertaking an economic activity. Confirm current age and income criteria with the implementing corporation, as department descriptions are inconsistent."
+      ],
+      "documents": [
+        "Age proof",
+        "Aadhaar",
+        "Quotation",
+        "Experience certificate",
+        "Income certificate",
+        "Ration card copy"
+      ],
+      "documents_note": null,
+      "steps": [
+        "Submit the prescribed form with supporting details to the Gujarat Women Economic Development Corporation.",
+        "The corporation scrutinises the application for bankable loan assistance."
+      ],
+      "channel": "offline",
+      "application": null,
+      "aliases": [
+        "Mahila Swavalamban Scheme"
+      ],
+      "additional_sources": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Official initiative detail: beneficiary criteria, benefits and implementation/application information"
+    }
+  ]
+}

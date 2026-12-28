@@ -39,6 +39,11 @@ def candidate_urls(row):
                if isinstance(ref, dict) and ref.get("source_type") == "discovery_index"
                and isinstance(ref.get("url"), str)}
     values = [*details, preferred] if isinstance(preferred, str) and preferred in indexes else [preferred, *details]
+    metadata = row.get("hf_import")
+    if metadata:
+        from scripts.import_hf_bihar import approved_candidate_source
+        values.append(metadata.get("application_url_hint"))
+        values = [url for url in values if approved_candidate_source(metadata, url)]
     return list(dict.fromkeys(url for url in values if permitted_url(url)))
 
 

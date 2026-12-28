@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
 from scripts.candidate_research import candidate_urls, evidence_priority, diversify, is_placeholder
 from scripts.agent_retry_policy import RETRYABLE
-from scripts.normalize_catalogue import persist_records, stable_content_hash, source_reference, name_key
+from scripts.normalize_catalogue import persist_records, stable_content_hash, source_reference
 
 ENGINE = "autonomous-v1"
 MAX_BATCH = 100
@@ -103,9 +103,15 @@ def compatible_scope(left, right):
 
 
 def is_duplicate(row, existing):
+    from scripts.candidate_research import text_key
+
+    def keys(value):
+        return {text_key(name) for name in [value["canonical_name"], *value.get("alternate_names", [])] if name}
+
+    titles = keys(row)
     return next((other["canonical_id"] for other in existing
                  if other["canonical_id"] != row["canonical_id"]
-                 and name_key(other["canonical_name"]) == name_key(row["canonical_name"])
+                 and bool(keys(other) & titles)
                  and compatible_scope(row, other)), None)
 
 

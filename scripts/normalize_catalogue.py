@@ -473,7 +473,7 @@ def retain_autonomous_result(record, previous):
     if not isinstance(previous, dict) or record.get("analysis"):
         return
     analysis = previous.get("analysis") or {}
-    if (analysis.get("engine") == "bihar-reviewed-v1" and record.get("origin") == "discovery"
+    if (analysis.get("engine") in ("bihar-reviewed-v1", "state-reviewed-v1") and record.get("origin") == "discovery"
             and previous.get("classification") == "VERIFIED_SCHEME"
             and previous.get("canonical_id") == record.get("canonical_id")):
         # A stale staging replay must not replace independently reviewed facts.
