@@ -10,7 +10,9 @@ on:
     branches: [main]
     paths: ['.github/workflows/autonomous-catalogue.yml']
   schedule:
-    - cron: '30 3 * * *'
+    # Five sequential windows per day: 04:00, 08:00, 13:00, 18:00, 23:00 IST.
+    # The persisted worker budget caps combined scheduled/manual/push attempts at 500/day.
+    - cron: '30 2,7,12,17,22 * * *'
 
 permissions:
   contents: read
@@ -23,14 +25,14 @@ jobs:
   analyze:
     if: ${{ vars.AUTONOMOUS_CATALOGUE_ENABLED != 'false' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 50c679bd4d1f68bbfcec7e5bb1aaf57421a70377
+          ref: 3ef702df5362f92ac93a441ea6ae75117b7ba7a5
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -57,13 +59,13 @@ jobs:
       - name: Research and validate candidate batch
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
-          BATCH_LIMIT: ${{ inputs.limit || (github.event_name == 'push' && '30' || '100') }}
+          BATCH_LIMIT: ${{ inputs.limit || '100' }}
         run: |
           if [ -z "$CATALOGUE_INGEST_URL" ]; then
             echo "::error::Existing catalogue importer connection is missing"
             exit 1
           fi
-          .agent/bin/python -m scripts.autonomous_catalogue --limit "$BATCH_LIMIT" --time-budget 1100 --out autonomous-report.json
+          .agent/bin/python -m scripts.autonomous_catalogue --limit "$BATCH_LIMIT" --time-budget 1500 --out autonomous-report.json
       - name: Summarize autonomous outcomes
         if: ${{ !cancelled() && hashFiles('autonomous-report.json') != '' }}
         run: |
@@ -73,7 +75,8 @@ jobs:
           report = json.loads(Path("autonomous-report.json").read_text())
           print("## Autonomous scheme intelligence")
           for key, value in report.items():
-              print(f"- {key}: {value}")
+              if key != "decisions":
+                  print(f"- {key}: {value}")
           print("Only evidence-validated, independently approved records are published.")
           PY
       - uses: actions/upload-artifact@v4
