@@ -94,5 +94,26 @@ jobs:
                   assert school_id not in closed_ids
                   _, future_ids = page_ids(date(2026, 12, 27))
                   assert school_id not in future_ids
-              print("Verified records:", len(rows))
+              # Test the state importer with a restricted-role database transaction.
+              db.execute("RESET ROLE")
+              db.execute("SET ROLE catalogue_ingest")
+              from scripts.hf_state_catalogue import load_pack, leads_for, apply
+              gujarat_reviews = load_pack("Gujarat")
+              gujarat_leads = leads_for([
+                  {"slug": r["slug"], "name": r["name"], "state": "Gujarat",
+                   "official_url": "https://www.myscheme.gov.in/schemes/" + r["slug"]}
+                  for r in gujarat_reviews
+              ], "Gujarat")
+              with db.transaction():
+                  report = apply(db, gujarat_leads, gujarat_reviews, "Gujarat")
+                  assert report["staged"] == report["published"] == len(gujarat_reviews)
+              with db.transaction():
+                  replay = apply(db, gujarat_leads, gujarat_reviews, "Gujarat")
+                  assert replay["staged"] == replay["published"] == 0
+              db.execute("RESET ROLE")
+              db.execute("SET ROLE catalogue_reader")
+              guj = db.execute("SELECT record FROM jansahayak.normalized_schemes WHERE record->'analysis'->>'engine' = 'state-reviewed-v1'").fetchall()
+              assert len(guj) == len(gujarat_reviews)
+              assert all(r[0]["applicable_states"] == ["Gujarat"] for r in guj)
+              print("Verified records:", len(rows), "Gujarat reviewed:", len(guj))
           PY
