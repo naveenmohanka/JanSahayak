@@ -140,7 +140,7 @@ def _database_page(limit, offset, search, category, state, district, government_
                 confirmed = [key for key, window in checked.items()
                              if lifecycle(window, today).status in {"OPEN", "ONGOING", "CLOSING_SOON"}]
                 predicates.append("(canonical_id = ANY(%s) OR ("
-                    "record->'analysis'->>'engine' = 'autonomous-v1' AND "
+                    "record->'analysis'->>'engine' IN ('autonomous-v1', 'bihar-reviewed-v1') AND "
                     "record->'application_window'->>'verified_on' BETWEEN %s AND %s AND "
                     "coalesce(record->'application_window'->>'blocked_on','') < record->'application_window'->>'verified_on' AND "
                     "(record->'application_window'->>'mode' = 'rolling' OR "

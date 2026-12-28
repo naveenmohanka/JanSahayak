@@ -31,7 +31,7 @@ jobs:
             psql -v ON_ERROR_STOP=1 -f db/migrations/001_normalized_catalogue.sql
           done
           python3 -m venv .check
-          .check/bin/pip install 'psycopg[binary]>=3.2,<4'
+          .check/bin/pip install 'psycopg[binary]>=3.2,<4' 'pydantic==2.14.4'
           .check/bin/python -m scripts.normalize_catalogue --feed snapshot/directory.json --out preview.json
           .check/bin/python - <<'PY'
           import json, psycopg
@@ -74,5 +74,25 @@ jobs:
               db.execute("RESET ROLE")
               db.execute("SET ROLE catalogue_reader")
               assert db.execute("SELECT count(*) FROM jansahayak.normalized_schemes").fetchone()[0] == len(rows) + len(leads)
+              from contextlib import nullcontext
+              from datetime import date
+              from unittest.mock import patch
+              from app.services import normalized_catalogue
+              import os
+              school_id = "DISC-F621890210DE8B15DE982E8A"
+              with patch.dict(os.environ, {"CATALOGUE_DATABASE_URL": "local-ci-fixture"}), \
+                   patch("catalogue_tls.connect", lambda *args, **kwargs: nullcontext(db)):
+                  def page_ids(today):
+                      with patch.object(normalized_catalogue, "india_today", return_value=today):
+                          total, items = normalized_catalogue._database_page(
+                              100, 0, "Girls Residential", None, "Bihar", None,
+                              "state", "VERIFIED_SCHEME", "open")
+                          return total, {r.canonical_id: r.application_lifecycle.status for r in items}
+                  total, open_ids = page_ids(date(2026, 12, 28))
+                  assert total >= 1 and open_ids[school_id] == "CLOSING_SOON"
+                  _, closed_ids = page_ids(date(2027, 1, 1))
+                  assert school_id not in closed_ids
+                  _, future_ids = page_ids(date(2026, 12, 27))
+                  assert school_id not in future_ids
               print("Verified records:", len(rows))
           PY
