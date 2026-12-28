@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8bbbc4d0c52caa28f050b5802de74551c25245f0
+          ref: 1d483fd42acb513d5041f1c21031980114f2240c
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -38,8 +38,14 @@ jobs:
           report = json.load(open("state-catalogue-report.json"))
           print("## Gujarat scheme catalogue")
           for key, value in report.items():
-              if key != "possible_duplicate_slugs":
+              if key not in ("possible_duplicate_slugs", "coverage"):
                   print(f"- {key}: {value}")
+          coverage = report.get("coverage", {})
+          print(f"- All HF leads: {coverage.get('total')}")
+          print(f"- Coverage: {coverage.get('counts', {})}")
+          print(f"- Application-window evidence: {coverage.get('window_evidence', {})}")
+          print(f"- Verification engines: {coverage.get('verified_engines', {})}")
+          print("Per-lead gate results are in the state-catalogue-report artifact, not live AI verification.")
           print("Only independently reviewed records are verified. Unreviewed leads remain private candidate evidence.")
           PY
       - uses: actions/upload-artifact@v4
