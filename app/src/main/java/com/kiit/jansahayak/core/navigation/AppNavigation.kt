@@ -29,6 +29,7 @@ import com.kiit.jansahayak.features.eligibility.EligibilityStatus
 import com.kiit.jansahayak.features.home.HomeScreen
 import com.kiit.jansahayak.features.mitra.MitraScreen
 import com.kiit.jansahayak.features.profile.ProfileScreen
+import com.kiit.jansahayak.features.profile.AboutScreen
 import com.kiit.jansahayak.features.household.HouseholdProfileScreen
 import com.kiit.jansahayak.features.saved.SavedSchemesScreen
 import com.kiit.jansahayak.features.schemes.SchemeDetailScreen
@@ -64,7 +65,8 @@ fun AppNavigation() {
                 currentRoute == Routes.SCHEME_DETAIL || currentRoute == Routes.OFFICIAL_SCHEME_PORTAL ||
                 currentRoute == Routes.ELIGIBILITY ||
                 currentRoute == Routes.ELIGIBILITY_RESULTS || currentRoute == Routes.SAVED ||
-                currentRoute == Routes.PROFILE || currentRoute == Routes.HOUSEHOLD_PROFILE ||
+                currentRoute == Routes.PROFILE || currentRoute == Routes.ABOUT ||
+                currentRoute == Routes.HOUSEHOLD_PROFILE ||
                 currentRoute == Routes.LANGUAGE_SELECTION || currentRoute == Routes.GUEST_ONBOARDING)
                 HomeCream else CivicPaper)
             // Immersive bars can disappear, but physical display cutouts still need safe space.
@@ -145,6 +147,7 @@ fun AppNavigation() {
             composable(Routes.PROFILE) {
                 ProfileScreen(
                     onBack = { navController.popBackStack() },
+                    onAboutClick = { navController.navigate(Routes.ABOUT) { launchSingleTop = true } },
                     onHouseholdClick = {
                         navController.navigate(
                             Routes.householdProfile(
@@ -154,6 +157,13 @@ fun AppNavigation() {
                             )
                         )
                     }
+                )
+            }
+
+            composable(Routes.ABOUT) {
+                AboutScreen(
+                    selectedLanguage = profile.language,
+                    onBack = { navController.popBackStack() }
                 )
             }
 

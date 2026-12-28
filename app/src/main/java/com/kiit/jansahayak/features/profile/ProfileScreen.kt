@@ -27,6 +27,7 @@ internal enum class ProfileAction {
 @Composable
 fun ProfileScreen(
     onBack: () -> Unit,
+    onAboutClick: () -> Unit,
     onHouseholdClick: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
@@ -58,7 +59,7 @@ fun ProfileScreen(
         onAction = {
             viewModel.clearSaveFeedback()
             settingsError = false
-            activeAction = it
+            if (it == ProfileAction.ABOUT) onAboutClick() else activeAction = it
         }
     )
 

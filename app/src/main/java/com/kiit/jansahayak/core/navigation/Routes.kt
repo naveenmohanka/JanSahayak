@@ -20,6 +20,7 @@ object Routes {
     }
     const val SAVED = "saved"
     const val PROFILE = "profile"
+    const val ABOUT = "about"
 
     val mitraButtonRoutes = setOf(
         HOME,
