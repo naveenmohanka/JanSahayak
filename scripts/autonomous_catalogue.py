@@ -12,6 +12,7 @@ from pathlib import Path
 
 from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
 from scripts.candidate_research import source_fingerprints
+from scripts.evidence_gap_report import summarize_gaps
 from scripts.autonomous_queue import (ENGINE, MAX_BATCH, MAX_DAILY, INDIA_TZ,
     as_record, attempt_time, daily_budget, select_queue)
 from scripts.normalize_catalogue import persist_records, stable_content_hash, source_reference
@@ -195,6 +196,7 @@ def run(db, limit, time_budget):
     return {"engine": ENGINE, "queued": len(queue), "processed": len(records),
             "queue_stats": queue_stats,
             "outcomes": dict(counts), "published": counts["approved"],
+            "validation_gap_counts": summarize_gaps(records),
             "newly_verified": transitions["newly_verified"],
             "verified_refreshes": transitions["verified_refreshes"],
             "provider_failure_kinds": dict(failure_kinds), "provider_retries": retries,

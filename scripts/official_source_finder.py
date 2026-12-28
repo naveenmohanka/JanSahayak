@@ -15,7 +15,7 @@ from urllib.parse import urljoin, urlsplit
 
 from scripts.autonomous_research import DocumentParser, SourceAccessError, pdf_document, read_official
 from scripts.source_access import automation_block_reason
-from scripts.candidate_research import text_key
+from scripts.source_title_index import TitleIndex, contains_title
 from scripts.import_hf_bihar import approved_candidate_source
 from scripts.normalize_catalogue import persist_records, source_reference, stable_content_hash
 
@@ -23,12 +23,6 @@ CONFIG = Path(__file__).resolve().parents[1] / "data/official_source_directories
 MAX_DIRECTORIES = 12
 MAX_PDFS = 16
 MAX_MATCHES_PER_CANDIDATE = 3
-
-
-def contains_title(haystack, title):
-    """Only complete normalized titles, not similarity or generic substrings."""
-    key = text_key(title)
-    return len(key) >= 12 and len(key.split()) >= 3 and f" {key} " in f" {haystack} "
 
 
 def candidates_for_scope(records, scope):
@@ -42,16 +36,27 @@ def match_directory(seed, rows, read=read_official, read_pdf=None):
     allowed = lambda url: approved_candidate_source({"state_hint": scope}, url)
     if not allowed(index):
         raise SourceAccessError("unreviewed_source_scope")
+    titles = TitleIndex(rows)
+    matches = defaultdict(dict)
+    stats = Counter()
+    if seed.get("kind", "directory") == "pdf":
+        if not urlsplit(index).path.lower().endswith(".pdf"):
+            raise ValueError("Expected reviewed PDF seed")
+        final, pages = read_pdf(index, allowed)
+        if final != index:
+            raise ValueError("Unexpected PDF seed redirect")
+        stats["pdfs_read"] = 1
+        match_pdf_pages(index, index, pages, titles, matches)
+        return dict(matches), dict(stats)
+    if seed.get("kind", "directory") != "directory":
+        raise ValueError("Unknown source seed kind")
     final, mime, charset, body = read(index, allowed)
     if final != index or mime not in ("text/html", "application/xhtml+xml"):
         raise ValueError("Unexpected directory response")
     doc = DocumentParser()
     doc.feed(body.decode(charset, errors="replace"))
     doc.close()
-    titles = {r["canonical_id"]: [r["canonical_name"], *r.get("alternate_names", [])] for r in rows}
-    matches = defaultdict(dict)
     pdfs = set()
-    stats = Counter()
     for label, href, _ in doc.links:
         try:
             url = urljoin(index, href)
@@ -59,16 +64,14 @@ def match_directory(seed, rows, read=read_official, read_pdf=None):
             continue
         if url == index or urlsplit(url).hostname != urlsplit(index).hostname or not allowed(url):
             continue
-        label_key = text_key(label)
         is_pdf = urlsplit(url).path.lower().endswith(".pdf")
         if is_pdf:
             prefix = seed.get("pdf_path_prefix")
             if prefix and urlsplit(url).path.startswith(prefix):
                 pdfs.add(url)
         elif urlsplit(url).path != "/schemes/":
-            for identifier, names in titles.items():
-                if any(contains_title(label_key, name) for name in names):
-                    matches[identifier][url] = {"directory": index, "match": "exact_link_title"}
+            for identifier in titles.match(label):
+                matches[identifier][url] = {"directory": index, "match": "exact_link_title"}
     stats["pdf_links"] = len(pdfs)
     def read_one(url):
         try:
@@ -87,12 +90,15 @@ def match_directory(seed, rows, read=read_official, read_pdf=None):
                 stats["pdfs_failed"] += 1
                 continue
             stats["pdfs_read"] += 1
-            for number, page in enumerate(pages, 1):
-                key = text_key(page)
-                for identifier, names in titles.items():
-                    if url not in matches[identifier] and any(contains_title(key, name) for name in names):
-                        matches[identifier][url] = {"directory": index, "match": "exact_pdf_title", "page": number}
+            match_pdf_pages(index, url, pages, titles, matches)
     return {k: v for k, v in matches.items() if v}, dict(stats)
+
+
+def match_pdf_pages(index, url, pages, titles, matches):
+    for number, page in enumerate(pages, 1):
+        for identifier in titles.match(page):
+            matches[identifier].setdefault(url, {"directory": index,
+                "match": "exact_pdf_title", "page": number})
 
 
 def attach_matches(rows, matches):

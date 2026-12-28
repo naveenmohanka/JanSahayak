@@ -32,6 +32,13 @@ Output JSON: {"kind":"scheme|non_scheme|unknown","identity":"exact scheme name q
 Use ISO dates only when the explicit date is in the respective exact quote.
 A scheme launch date, fiscal year, website timestamp, or application link is NOT a deadline.
 Only explicit ongoing/any-time enrolment is rolling. Missing facts must be empty.
+Before returning, check the four core fields individually: purpose/description, concrete benefit,
+who can qualify, and the actual procedure for applying or accessing the benefit. Copy the full
+relevant clauses or sentences; do not use headings, vague labels or invented application instructions.
+For geographic evidence, quote the explicit jurisdiction, coverage, or applicant residence clause
+in context. A state name alone is not enough. A labelled jurisdiction field in a dedicated official
+scheme record can be evidence when it explicitly states the scheme's governing scope. If the same
+exact clause supports eligibility and geography, it may be quoted in both fields.
 Return English state keys even when the exact quoted jurisdiction is in an Indian language.
 Use ["all"] only when explicitly nationwide. A state publisher, office address or webpage footer alone is not scope.
 Application URL and follow_url must be exact links provided in the source; follow_url is
