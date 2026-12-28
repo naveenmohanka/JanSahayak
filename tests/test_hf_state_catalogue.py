@@ -115,9 +115,27 @@ def test_second_review_batch_preserves_first_batch():
     assert len(first) == 8 and not pending
     prior = {row["canonical_id"]: row for row in first}
     existing = [prior.get(row["canonical_id"], row) for row in leads]
-    second, skipped = review_plan(reviews, existing, "Gujarat")
+    second, skipped = review_plan(reviews[:23], existing, "Gujarat")
     assert len(second) == 15
     assert set(skipped) == {r["slug"] for r in reviews[:8]}
     assert set(skipped.values()) == {"missing_or_already_classified"}
     assert not prior.keys() & {row["canonical_id"] for row in second}
     assert all(row["application_window"] is None for row in second)
+
+def test_handbook_followup_preserves_verified_records_and_uses_current_sources():
+    reviews, leads = reviewed_leads()
+    initial, skipped = review_plan(reviews[:23], leads, "Gujarat")
+    assert len(initial) == 23 and not skipped
+    prior = {row["canonical_id"]: row for row in initial}
+    existing = [prior.get(row["canonical_id"], row) for row in leads]
+    writes, skips = review_plan(reviews, existing, "Gujarat")
+    assert {r["hf_import"]["slug"] for r in writes} == {"svby", "pmpy"}
+    assert len(skips) == 23 and all(v == "missing_or_already_classified" for v in skips.values())
+    for r in writes:
+        assert r["classification"] == "VERIFIED_SCHEME"
+        assert r["official_information_url"].startswith("https://")
+        assert not r["application_deadline"] and not r["application_window"]
+        assert not r["required_documents"]  # no unsupported checklist
+    vajpayee = next(r for r in writes if r["hf_import"]["slug"] == "svby")
+    assert "₹25 lakh" in " ".join(vajpayee["benefits"])
+    assert "₹8 lakh" not in " ".join(vajpayee["benefits"])
