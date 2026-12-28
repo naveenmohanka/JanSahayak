@@ -145,7 +145,7 @@ def source_failure(error, url):
 
 
 def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
-    """Bounded single-document recovery. Never combine separate scheme sources."""
+    """Bounded recovery; independently review tightly linked, grounded sources."""
     name = candidate["canonical_name"]
     initial = candidate.get("official_information_url")
     if not isinstance(initial, str) and not candidate_urls(candidate):
@@ -169,6 +169,7 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
     attempts = 0
     document, reason = None, "source_or_provider_unavailable"
     blocked_follow = False
+    partials = []
     while queue and attempts < MAX_SOURCE_ATTEMPTS:
         url = queue.pop(0)
         if url in seen or not permitted_url(url) or (hf_metadata and not approved_source(url)):
@@ -202,6 +203,25 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
             if not isinstance(verdict, dict) or verdict.get("approved") is not True:
                 return None, "independent_review_rejected", document
             return facts, "approved", document
+        # Only recover genuinely missing core facts. Each source independently
+        # passes the identity, geographic-scope and exact-quotation gates.
+        if reason == "insufficient_core_evidence":
+            partial, _ = validate(candidate, document, raw, today, allow_partial=True)
+            if partial:
+                from scripts.multi_source_evidence import combine
+                current_partial = (partial, document, raw)
+                for prior in partials:
+                    result = combine(name, prior, current_partial)
+                    if not result:
+                        continue
+                    merged, proposed, pack, evidence = result
+                    verdict = model("verify", name, pack, proposed)
+                    if isinstance(verdict, dict) and verdict.get("approved") is True:
+                        if diagnostics is not None:
+                            diagnostics["multi_source_recovery"] = True
+                        return merged, "approved", evidence
+                    return None, "independent_review_rejected", document
+                partials.append(current_partial)
         links = {link["url"]: link for link in document["links"]}
         follow = raw.get("follow_url") if isinstance(raw, dict) else None
         if isinstance(follow, str) and follow in links and follow != document["url"]:

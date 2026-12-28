@@ -103,6 +103,22 @@
         ],
         "note": "Copyright policy expressly permits accurate reproduction with attribution; public robots.txt permits these scheme-detail paths. Only exact pinned HF scheme URLs; no login or list scraping, third-party sources excluded. Each fetch still checks robots and TLS."
       }
+    },
+    "Goa": {
+      "education.goa.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://education.goa.gov.in/copyright-policy/",
+        "robots_url": "https://education.goa.gov.in/robots.txt",
+        "reviewed_on": "2026-12-28",
+        "path_prefixes": [
+          "/schemes/",
+          "/schemes-scholarships/",
+          "/wp-content/uploads/2024/11/",
+          "/wp-content/uploads/2025/06/CM-Vashistha-Guru-Puraskar-2025.pdf",
+          "/sites/default/files/2020-11/schemes-gssa.pdf",
+          "/sites/default/files/2021-10/State-Awards-to-Teachers-2021.pdf"
+        ]
+      }
     }
   }
 }
