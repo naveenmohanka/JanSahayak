@@ -1,13 +1,11 @@
 """Bounded official-source research; public pages and PDFs are untrusted data."""
 import re
-import subprocess
-import tempfile
 from html.parser import HTMLParser
-from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request
 
 from scripts.candidate_research import title_in
+from scripts.pdf_evidence import MAX_PDF_BYTES, extract_pages, cached_pdf, remember_pdf, focused_text
 from scripts.enrich_catalogue import (
     _trusted_https, _open_official, _throttle, robots_allowed, USER_AGENT,
 )
@@ -123,7 +121,8 @@ def html_document(html, final, candidate_name=""):
     return text, heading, links
 
 
-def research(url, candidate_name="", allowed_url=None):
+def read_official(url, allowed_url=None):
+    """Policy-checked fetch shared by source discovery and verification."""
     if (allowed_url and not allowed_url(url)) or not _trusted_https(url) or not robots_allowed(url):
         raise PermissionError("Source not allowed")
     host = urlsplit(url).hostname
@@ -134,28 +133,53 @@ def research(url, candidate_name="", allowed_url=None):
         final = response.geturl()
         if not _trusted_https(final) or urlsplit(final).hostname != host:
             raise ValueError("Unexpected source redirect")
-        body = response.read(MAX_BYTES + 1)
         mime = response.headers.get_content_type()
         charset = response.headers.get_content_charset() or "utf-8"
-    if len(body) > MAX_BYTES:
+        limit = MAX_PDF_BYTES if mime == "application/pdf" else MAX_BYTES
+        body = response.read(limit + 1)
+    if len(body) > limit:
         raise ValueError("Source too large")
-    links = []
-    if mime == "application/pdf":
-        if not body.startswith(b"%PDF"):
-            raise ValueError("Invalid PDF")
-        with tempfile.TemporaryDirectory() as path:
-            file = Path(path) / "source.pdf"
-            file.write_bytes(body)
-            result = subprocess.run(["pdftotext", "-f", "1", "-l", "12", str(file), "-"],
-                                    check=True, capture_output=True, timeout=12)
-        text = " ".join(result.stdout.decode("utf-8", errors="replace").split())
-        heading = text[:1200]
-    elif mime in ("text/html", "application/xhtml+xml"):
-        text, heading, links = html_document(body.decode(charset, errors="replace"),
-                                             final, candidate_name)
+    return final, mime, charset, body
+
+
+def pdf_document(url, allowed_url=None, *, discovery=False):
+    if (allowed_url and not allowed_url(url)) or not _trusted_https(url) or not robots_allowed(url):
+        raise PermissionError("Source not allowed")
+    pages = cached_pdf(url, discovery)
+    if pages is not None:
+        return url, pages
+    final, mime, charset, body = read_official(url, allowed_url)
+    if mime != "application/pdf":
+        raise ValueError("Expected PDF")
+    pages = extract_pages(body, discovery=discovery)
+    if final == url:
+        remember_pdf(url, pages, discovery)
+    return final, pages
+
+
+def research(url, candidate_name="", allowed_url=None):
+    if urlsplit(url).path.lower().endswith(".pdf"):
+        final, pages = pdf_document(url, allowed_url)
+        text, page = focused_text(pages, candidate_name, MAX_TEXT)
+        heading, links = text[:1200], []
     else:
-        raise ValueError("Unsupported source type")
+        final, mime, charset, body = read_official(url, allowed_url)
+        if mime == "application/pdf":
+            pages = extract_pages(body)
+            if final == url:
+                remember_pdf(url, pages)
+            text, page = focused_text(pages, candidate_name, MAX_TEXT)
+            heading, links = text[:1200], []
+        elif mime in ("text/html", "application/xhtml+xml"):
+            text, heading, links = html_document(body.decode(charset, errors="replace"),
+                                                 final, candidate_name)
+            page = None
+        else:
+            raise ValueError("Unsupported source type")
     if len(text) < 100:
         raise ValueError("No usable source text")
-    return {"url": final, "heading": heading, "text": text[:MAX_TEXT],
-            "links": list({item["url"]: item for item in links}.values())[:25]}
+    result = {"url": final, "heading": heading, "text": text[:MAX_TEXT],
+              "links": list({item["url"]: item for item in links}.values())[:25]}
+    if page is not None:
+        result["pdf_page"] = page
+    return result
