@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 from scripts.autonomous_catalogue import is_duplicate
 from scripts.bihar_remaining import batch_reviews, checked_pack
+from scripts.bihar_document_followup import DOC_ID, document_update
 from scripts.enrich_catalogue import _trusted_https
 from scripts.import_hf_bihar import DATASET, REVISION, ROOT, SHA256, build_records, scheme_portal_url
 from scripts.normalize_catalogue import normalize_text, persist_records, source_reference, stable_content_hash
@@ -35,10 +36,11 @@ def check_source(review):
     slug, source = review["slug"], review["source"]
     if not _trusted_https(source):
         raise ValueError("Insecure evidence")
-    if slug in checked_pack():
-        if review != checked_pack()[slug]:
-            raise ValueError("Review differs from approved source pack")
-        return
+    for batch in ("remaining", "followup"):
+        if slug in checked_pack(batch):
+            if review != checked_pack(batch)[slug]:
+                raise ValueError("Review differs from approved source pack")
+            return
     channel, application = "online", BOARD
     if slug in FORMS:
         valid = source == HORT + FORMS[slug]
@@ -55,9 +57,9 @@ def check_source(review):
 
 
 def load_reviews(batch="initial"):
-    if batch not in ("initial", "remaining"):
+    if batch not in ("initial", "remaining", "followup"):
         raise ValueError("Unknown review batch")
-    reviews = (batch_reviews() if batch == "remaining" else
+    reviews = (batch_reviews(batch) if batch != "initial" else
                json.loads((DATA / "bihar_reviews.json").read_text(encoding="utf-8")))
     directory = json.loads((DATA / "hf_bihar_directory.json").read_text(encoding="utf-8"))
     if (directory["dataset"], directory["revision"], directory["sha256"]) != (DATASET, REVISION, SHA256):
@@ -66,8 +68,10 @@ def load_reviews(batch="initial"):
     items = {item["slug"]: item for item in directory["items"]}
     if not reviews or any(len({r[k] for r in reviews}) != len(reviews) for k in ("slug", "id")):
         raise ValueError("Empty or duplicate reviews")
-    if batch == "remaining":
+    if batch != "initial":
         initial = {r["slug"] for r in json.loads((DATA / "bihar_reviews.json").read_text(encoding="utf-8"))}
+        if batch == "followup":
+            initial.update(checked_pack("remaining"))
         if initial.intersection(r["slug"] for r in reviews):
             raise ValueError("Previously processed lead")
     leads = []
@@ -126,6 +130,9 @@ def reviewed_record(candidate, review):
                   official_information_url=review["source"], official_application_url=review["application"],
                   last_verified_at=checked, freshness_at=checked, source_references=[*references, *links],
                   verification_method=None, analysis={"engine": ENGINE, "result": "source_reviewed"})
+    if review.get("application_window"):
+        result["application_window"] = dict(review["application_window"])
+        result["application_deadline"] = review["application_window"]["closes_on"]
     if review.get("display_name"):
         # National renames keep the old Bihar listing searchable on the same ID.
         from scripts.normalize_catalogue import name_key
@@ -154,7 +161,7 @@ def plan(reviews, existing):
     return writes, skipped
 
 
-def apply_reviews(db, reviews):
+def apply_reviews(db, reviews, refresh_documents=False):
     db.execute("SELECT pg_advisory_xact_lock(hashtext('jansahayak.normalized_schemes'))")
     existing = [r[0] for r in db.execute(
         """SELECT record FROM jansahayak.normalized_schemes
@@ -162,6 +169,12 @@ def apply_reviews(db, reviews):
         ([r["id"] for r in reviews],)).fetchall()]
     writes, skipped = plan(reviews, existing)
     report = {"selected": [r["hf_import"]["slug"] for r in writes], "skipped": skipped}
+    if refresh_documents:
+        old = next((r for r in existing if r["canonical_id"] == DOC_ID), None)
+        updated, status = document_update(old)
+        report["document_followup"] = status
+        if updated:
+            writes.append(updated)
     if writes:
         stats = {"input_sightings": len(writes), "possible_duplicate_groups": list(skipped.values()).count("duplicate")}
         report["database"] = persist_records(writes, [], stats, db)
@@ -173,7 +186,7 @@ def apply_reviews(db, reviews):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
-    parser.add_argument("--batch", choices=("initial", "remaining"), default="initial")
+    parser.add_argument("--batch", choices=("initial", "remaining", "followup"), default="initial")
     args = parser.parse_args()
     reviews, leads = load_reviews(args.batch)
     writes, skipped = plan(reviews, leads)
@@ -186,7 +199,7 @@ def main():
             with connect(os.environ["CATALOGUE_INGEST_URL"], timeout=10) as db:
                 if db.execute("SELECT current_user").fetchone()[0] != "catalogue_ingest":
                     raise RuntimeError("Unexpected database role")
-                report.update(apply_reviews(db, reviews))
+                report.update(apply_reviews(db, reviews, refresh_documents=args.batch == "followup"))
         except Exception as exc:
             raise SystemExit("Bihar review publication failed: " + safe_reason(exc)) from None
     print(json.dumps(report))
