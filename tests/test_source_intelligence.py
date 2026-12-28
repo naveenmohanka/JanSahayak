@@ -131,3 +131,47 @@ def test_corrupted_pdf_text_is_not_authoritative():
     url = "https://example.gov.in/scan.pdf"
     remember_pdf(url, ("OCR text",), discovery=True)
     assert cached_pdf(url) is None and cached_pdf(url, True) == ("OCR text",)
+
+
+def test_source_finder_permission_diagnostics_do_not_fetch_a_blocked_directory(monkeypatch):
+    from scripts import autonomous_research as research
+    calls = []
+    monkeypatch.setattr(research, "robots_allowed", lambda url: False)
+    monkeypatch.setattr(research, "_open_official", lambda *args, **kwargs: calls.append(args))
+    with pytest.raises(research.SourceAccessError, match="robots_denied_or_unavailable"):
+        research.read_official(INDEX, lambda url: True)
+    with pytest.raises(research.SourceAccessError, match="unreviewed_source_scope"):
+        research.read_official(INDEX, lambda url: False)
+    with pytest.raises(research.SourceAccessError, match="explicit_policy_hold"):
+        research.read_official("https://www.myscheme.gov.in/schemes/example")
+    assert not calls
+
+
+def test_discovery_report_distinguishes_policy_holds_from_reviewable_hosts(monkeypatch):
+    from scripts.autonomous_research import SourceAccessError
+    held = goa_row()
+    held["hf_import"]["application_url_hint"] = "https://www.myscheme.gov.in/schemes/example"
+    reviewable = deepcopy(held)
+    reviewable["canonical_id"] = "DISC-SECOND"
+    reviewable["hf_import"]["application_url_hint"] = "https://www.goa.gov.in/other-schemes"
+
+    def denied(*args, **kwargs):
+        raise SourceAccessError("robots_denied_or_unavailable")
+
+    monkeypatch.setattr(finder, "match_directory", denied)
+    report = finder.run(seeds=[SEED], dry_records=[held, reviewable])
+    assert report["directories"][0]["failure_reason"] == "robots_denied_or_unavailable"
+    assert report["explicit_policy_holds"] == [
+        {"scope": "Goa", "host": "www.myscheme.gov.in", "leads": 1}]
+    assert report["priority_unreviewed_hosts"] == [
+        {"scope": "Goa", "host": "www.goa.gov.in", "leads": 1}]
+    assert report["records_updated"] == report["new_verified"] == 0
+
+
+def test_worker_preserves_safe_source_policy_failure_reason():
+    from scripts.autonomous_agent import source_failure
+    from scripts.autonomous_research import SourceAccessError
+    result = source_failure(SourceAccessError("robots_denied_or_unavailable"), INDEX)
+    assert result["kind"] == "policy_blocked"
+    assert result["policy_reason"] == "robots_denied_or_unavailable"
+    assert result["host"] == "education.goa.gov.in"

@@ -13,7 +13,8 @@ from pathlib import Path
 import subprocess
 from urllib.parse import urljoin, urlsplit
 
-from scripts.autonomous_research import DocumentParser, pdf_document, read_official
+from scripts.autonomous_research import DocumentParser, SourceAccessError, pdf_document, read_official
+from scripts.source_access import automation_block_reason
 from scripts.candidate_research import text_key
 from scripts.import_hf_bihar import approved_candidate_source
 from scripts.normalize_catalogue import persist_records, source_reference, stable_content_hash
@@ -40,7 +41,7 @@ def match_directory(seed, rows, read=read_official, read_pdf=None):
     scope, index = seed["scope"], seed["url"]
     allowed = lambda url: approved_candidate_source({"state_hint": scope}, url)
     if not allowed(index):
-        raise PermissionError("Unreviewed directory")
+        raise SourceAccessError("unreviewed_source_scope")
     final, mime, charset, body = read(index, allowed)
     if final != index or mime not in ("text/html", "application/xhtml+xml"):
         raise ValueError("Unexpected directory response")
@@ -136,6 +137,7 @@ def run(db=None, seeds=None, dry_records=None):
     # Count blocked hosts without making network requests to them; prioritize the
     # next source permission reviews by how many leads each could unlock.
     blocked = Counter()
+    held = Counter()
     source_ready = Counter()
     from scripts.candidate_research import candidate_urls
     for row in rows:
@@ -152,12 +154,17 @@ def run(db=None, seeds=None, dry_records=None):
             except ValueError:
                 host = None
             if host:
-                blocked[(scope, host)] += 1
+                if automation_block_reason(hint):
+                    held[(scope, host)] += 1
+                else:
+                    blocked[(scope, host)] += 1
     combined = defaultdict(dict)
     report = {"directories": [], "matched_candidates": 0, "records_updated": 0, "new_verified": 0,
               "already_source_ready_by_scope": dict(source_ready),
               "priority_unreviewed_hosts": [{"scope": s, "host": h, "leads": n}
-                                            for (s,h),n in blocked.most_common(25)]}
+                                            for (s,h),n in blocked.most_common(25)],
+              "explicit_policy_holds": [{"scope": s, "host": h, "leads": n}
+                                        for (s,h),n in held.most_common(25)]}
     for seed in seeds:
         try:
             found, stats = match_directory(seed, candidates_for_scope(rows, seed["scope"]))
@@ -167,7 +174,10 @@ def run(db=None, seeds=None, dry_records=None):
                                           "matches": len(found), **stats})
         except (OSError, ValueError, EOFError, subprocess.SubprocessError) as error:
             report["directories"].append({"scope": seed["scope"], "url": seed["url"],
-                                          "matches": 0, "failure": type(error).__name__})
+                                          "matches": 0, "failure": type(error).__name__,
+                                          "failure_reason": error.code if isinstance(error, SourceAccessError)
+                                          else "policy_or_redirect_denied" if isinstance(error, PermissionError)
+                                          else "source_unavailable_or_invalid"})
     report["matched_candidates"] = len(combined)
     if db is not None:
         db.execute("SELECT pg_advisory_xact_lock(hashtext('jansahayak.normalized_schemes'))")
