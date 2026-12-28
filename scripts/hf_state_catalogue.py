@@ -8,7 +8,7 @@ from datetime import date
 from zoneinfo import ZoneInfo
 from datetime import datetime
 
-from scripts.candidate_research import text_key
+from scripts.candidate_research import candidate_urls, text_key, is_placeholder
 from scripts.enrich_catalogue import _trusted_https
 from scripts.import_hf_bihar import (ROOT, DATASET, REVISION, SHA256, build_records,
     load_csv, scheme_portal_url)
@@ -165,6 +165,49 @@ def review_plan(reviews, existing, state):
     return writes, skipped
 
 
+def coverage(leads, existing, state):
+    """Account for every pinned lead using the actual autonomous source gate.
+
+    This is a gate audit, not an AI or live application-status verification.
+    Application-window evidence is deliberately counted separately.
+    """
+    by_id = {r["canonical_id"]: r for r in existing}
+    index = defaultdict(set)
+    for row in existing:
+        if row["classification"] == "VERIFIED_SCHEME" and could_overlap(row, state):
+            for name in names(row):
+                index[name].add(row["canonical_id"])
+    counts = Counter()
+    pending = {}
+    windows = Counter()
+    engines = Counter()
+    for lead in leads:
+        slug, key = lead["hf_import"]["slug"], lead["canonical_id"]
+        row = by_id.get(key)
+        if row and row["classification"] == "VERIFIED_SCHEME":
+            counts["verified"] += 1
+            windows["evidence_present" if row.get("application_window") else "evidence_missing"] += 1
+            engines[(row.get("analysis") or {}).get("engine") or "other"] += 1
+            continue
+        matches = set().union(*(index[name] for name in names(row or lead))) - {key}
+        if matches:
+            reason = "possible_duplicate_of_verified"
+        elif row is None:
+            reason = "not_staged"
+        elif row["classification"] != "NEEDS_REVIEW":
+            reason = "other_classification"
+        elif is_placeholder(row):
+            reason = "placeholder_title"
+        elif not candidate_urls(row):
+            reason = "no_permitted_source"
+        else:
+            reason = "source_gate_passed"
+        counts[reason] += 1
+        pending[slug] = {"reason": reason, **({"matches": sorted(matches)} if matches else {})}
+    return {"total": len(leads), "counts": dict(counts), "window_evidence": dict(windows),
+            "verified_engines": dict(engines), "pending": pending}
+
+
 def apply(db, leads, reviews, state):
     if db.execute("SELECT current_user").fetchone()[0] != "catalogue_ingest":
         raise RuntimeError("Unexpected database role")
@@ -185,7 +228,7 @@ def apply(db, leads, reviews, state):
         if result["updated"] != len(writes) or result["created"]:
             raise RuntimeError("Unexpected review writes")
     report.update(published=len(writes), published_slugs=[r["hf_import"]["slug"] for r in writes],
-                  review_skips=skipped, possible_duplicate_slugs=[s for s, reason in skips.items() if reason == "possible_duplicate"])
+                  review_skips=skipped, coverage=coverage(leads, existing + staged + writes, state), possible_duplicate_slugs=[s for s, reason in skips.items() if reason == "possible_duplicate"])
     return report
 
 
@@ -208,7 +251,7 @@ def main():
         except Exception as exc:
             raise SystemExit("State catalogue publication failed: " + safe_reason(exc)) from None
     else:
-        report = {"state": args.state, "dataset_leads": len(leads), "validated_reviews": len(writes), "dry_run": True}
+        report = {"state": args.state, "dataset_leads": len(leads), "validated_reviews": len(writes), "dry_run": True, "coverage": coverage(leads, leads + writes, args.state)}
     print(json.dumps(report, ensure_ascii=False))
 
 

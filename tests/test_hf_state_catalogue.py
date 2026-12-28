@@ -7,7 +7,7 @@ from app.services.normalized_catalogue import _with_lifecycle
 from scripts.autonomous_agent import analyze
 from scripts.candidate_research import candidate_urls
 from scripts.hf_state_catalogue import (state_rows, leads_for, stage_plan, load_pack,
-    reviewed_record, review_plan)
+    reviewed_record, review_plan, coverage)
 from scripts.normalize_catalogue import retain_autonomous_result, stable_content_hash
 from scripts.import_hf_bihar import DATASET
 
@@ -147,7 +147,7 @@ def test_policy_batch_preserves_prior_records_and_keeps_component_identity():
     assert len(previous) == 25 and not skips
     previous_by_id = {r["canonical_id"]: r for r in previous}
     existing = [previous_by_id.get(r["canonical_id"], r) for r in leads]
-    writes, skips = review_plan(reviews, existing, "Gujarat")
+    writes, skips = review_plan(reviews[:52], existing, "Gujarat")
     assert len(writes) == 27 and len(skips) == 25
     assert set(skips.values()) == {"missing_or_already_classified"}
     assert not previous_by_id.keys() & {r["canonical_id"] for r in writes}
@@ -162,3 +162,37 @@ def test_policy_batch_preserves_prior_records_and_keeps_component_identity():
     assert by_slug["gtccs"]["benefits"] != by_slug["gtccsliu"]["benefits"]
     assert "₹150 crore" in by_slug["gtccsliu"]["benefits"][0]
     assert "₹2,500 crore" in by_slug["agsmepf"]["eligibility_evidence"][0]
+
+
+def test_education_batch_and_window_evidence_remain_separate():
+    reviews, leads = reviewed_leads()
+    before, skipped = review_plan(reviews[:52], leads, "Gujarat")
+    assert len(before) == 52 and not skipped
+    prior = {r["canonical_id"]: r for r in before}
+    existing = [prior.get(r["canonical_id"], r) for r in leads]
+    writes, skipped = review_plan(reviews, existing, "Gujarat")
+    assert len(writes) == 7 and len(skipped) == 52
+    assert all(r["application_window"] is None for r in writes)
+    assert all("esamajkalyan.gujarat.gov.in/" in r["official_information_url"] for r in writes)
+    foreign = next(r for r in writes if r["hf_import"]["slug"] == "fsls")
+    assert "Foreign Study Loan" in foreign["alternate_names"]
+    assert "Foreign Education Scheme" in foreign["alternate_names"]
+
+
+def test_coverage_discloses_all_source_gate_and_window_results(monkeypatch):
+    from scripts import hf_state_catalogue
+    leads = leads_for([row("a", "A Scheme"), row("b", "B Scheme"),
+                       row("c", "C Scheme"), row("d", "D Scheme"),
+                       row("e", "E Scheme")], "Gujarat")
+    verified = dict(leads[0], classification="VERIFIED_SCHEME",
+                    applicable_states=["Gujarat"], geographic_scope_known=True,
+                    alternate_names=["B Scheme"], analysis={"engine": "state-reviewed-v1"})
+    monkeypatch.setattr(hf_state_catalogue, "candidate_urls",
+                        lambda row: ["https://example.gov.in/scheme"] if row["hf_import"]["slug"] == "d" else [])
+    report = coverage(leads, [verified, *leads[1:4]], "Gujarat")
+    assert report["total"] == sum(report["counts"].values()) == 5
+    assert report["counts"] == {"verified": 1, "possible_duplicate_of_verified": 1,
+                                "no_permitted_source": 1, "source_gate_passed": 1, "not_staged": 1}
+    assert report["window_evidence"] == {"evidence_missing": 1}
+    assert report["verified_engines"] == {"state-reviewed-v1": 1}
+    assert report["pending"]["b"]["matches"] == [verified["canonical_id"]]
