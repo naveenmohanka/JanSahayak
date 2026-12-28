@@ -128,7 +128,7 @@ def test_handbook_followup_preserves_verified_records_and_uses_current_sources()
     assert len(initial) == 23 and not skipped
     prior = {row["canonical_id"]: row for row in initial}
     existing = [prior.get(row["canonical_id"], row) for row in leads]
-    writes, skips = review_plan(reviews, existing, "Gujarat")
+    writes, skips = review_plan(reviews[:25], existing, "Gujarat")
     assert {r["hf_import"]["slug"] for r in writes} == {"svby", "pmpy"}
     assert len(skips) == 23 and all(v == "missing_or_already_classified" for v in skips.values())
     for r in writes:
@@ -139,3 +139,26 @@ def test_handbook_followup_preserves_verified_records_and_uses_current_sources()
     vajpayee = next(r for r in writes if r["hf_import"]["slug"] == "svby")
     assert "₹25 lakh" in " ".join(vajpayee["benefits"])
     assert "₹8 lakh" not in " ".join(vajpayee["benefits"])
+
+
+def test_policy_batch_preserves_prior_records_and_keeps_component_identity():
+    reviews, leads = reviewed_leads()
+    previous, skips = review_plan(reviews[:25], leads, "Gujarat")
+    assert len(previous) == 25 and not skips
+    previous_by_id = {r["canonical_id"]: r for r in previous}
+    existing = [previous_by_id.get(r["canonical_id"], r) for r in leads]
+    writes, skips = review_plan(reviews, existing, "Gujarat")
+    assert len(writes) == 27 and len(skips) == 25
+    assert set(skips.values()) == {"missing_or_already_classified"}
+    assert not previous_by_id.keys() & {r["canonical_id"] for r in writes}
+    by_slug = {r["hf_import"]["slug"]: r for r in writes}
+    assert "gtpasjliu" not in by_slug  # repeat SHG benefit, not another scheme
+    assert all(r["classification"] == "VERIFIED_SCHEME" and
+               r["official_information_url"].startswith("https://") and
+               r["application_deadline"] is None and r["application_window"] is None
+               for r in writes)
+    assert all(r["required_documents"] for r in writes if r["hf_import"]["slug"].startswith("ag"))
+    assert all(not r["required_documents"] for r in writes if r["hf_import"]["slug"].startswith("gt"))
+    assert by_slug["gtccs"]["benefits"] != by_slug["gtccsliu"]["benefits"]
+    assert "₹150 crore" in by_slug["gtccsliu"]["benefits"][0]
+    assert "₹2,500 crore" in by_slug["agsmepf"]["eligibility_evidence"][0]

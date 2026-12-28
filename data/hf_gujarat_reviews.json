@@ -834,6 +834,1021 @@
       ],
       "reviewed_on": "2026-12-28",
       "locator": "Anand district administration notice published 29 December 2025, updated September 2026, explicitly describes the statewide scheme, assistance and application portal. 2026 state assembly address physical page 113 confirms ongoing assistance through December 2025. Historical PDF physical page 74 used for identity only. Older Patan rules differ in detail; do not infer a current income ceiling."
+    },
+    {
+      "slug": "agmsmecisss",
+      "id": "DISC-B22CD547C962BDC6FE13D488",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance for Interest Subsidy to Micro, Small and Medium Enterprise (Service Sector)",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=1",
+      "title": "Aatmanirbhar Gujarat MSMEs: Interest subsidy for service enterprises",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: Interest subsidy for service enterprises. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Interest subsidy on a qualifying new service-sector MSME's term loan. The official brochure lists the service-sector component; confirm the applicable rate and cap before applying."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "New service-sector MSME with qualifying term loan; the draft implementation guide excludes existing service enterprises."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "Loan sanction and first disbursement evidence",
+        "Term-loan statement",
+        "Project details"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Draft%20Capital%20and%20Interest%20Subsidy%20Guideline.pdf#page=1"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 1. Common sanction checklist; service sector eligibility is in draft guidance.",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmeasp",
+      "id": "DISC-E5A2177B8914FF4850C1BAB8",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance for Patent Registration",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=9",
+      "title": "Aatmanirbhar Gujarat MSMEs: Patent registration support",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: Patent registration support. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Partial support towards qualifying patent registration expenditure after patent publication or notification; the current checklist identifies eligible expense evidence but is not a rate schedule."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "Applicant holding the patent or applying for patent support under the resolution.",
+        "The official undertaking requires filing within one year after publication or notification."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "Patent application and acknowledgement",
+        "Publication or notification proof",
+        "Patent office and attorney payment evidence",
+        "CA-certified patent expenditure details",
+        "Relevant bank payments"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Application_Form_Merge.pdf#page=26"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 9. Checklist p.9, signed undertaking p.26.",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmesapc",
+      "id": "DISC-C40AF889CB29EDE808F8AEFD",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance for Power Connection Charges",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=12",
+      "title": "Aatmanirbhar Gujarat MSMEs: Power connection cost assistance",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: Power connection cost assistance. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Support towards eligible expenditure on an electricity connection under the 2022 MSME package."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "Eligible MSME with electricity connection and verifiable charges from its distribution licensee; confirm the eligible project and location."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "Relevant land paperwork",
+        "Distribution company estimate and payment receipts",
+        "Electricity connection and approved load certificates",
+        "Expenditure statement supported by distribution company records"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Application_Form_Merge.pdf#page=32"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 12. ",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmaqc",
+      "id": "DISC-59D492981F91DC86BC456449",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance for Quality Certification",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=5",
+      "title": "Aatmanirbhar Gujarat MSMEs: Quality certification assistance",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: Quality certification assistance. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Financial assistance for obtaining qualifying quality certification; verify the applicable reimbursement rate through the implementing authority."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "Manufacturing MSME obtaining qualifying certification through an approved certification body."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "Quality certificate and verification evidence",
+        "Recognized certification body proof",
+        "CA-certified certification expenditure",
+        "Invoices and payment evidence",
+        "Testing equipment documentation where applicable"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Application_Form_Merge.pdf#page=16"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 5. ",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmesmee",
+      "id": "DISC-146BDAA7793E1026B0C54905",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance for Raising Capital through SME Exchange",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=11",
+      "title": "Aatmanirbhar Gujarat MSMEs: SME exchange listing support",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: SME exchange listing support. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Financial assistance towards qualifying costs of raising equity through an SME exchange."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "Eligible MSME with exchange listing; prove MSME status on the listing date. Confirm the final conditions with the office."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "Exchange listing confirmation",
+        "Issue prospectus",
+        "CA-certified listing-related expenditure",
+        "Invoices and bank payment records",
+        "Audited financial statements"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Draft%20SME%20Exchange%20Guideline.pdf#page=1"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 11. ",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmercgt",
+      "id": "DISC-727A29046F0A3FB4463B6BA3",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance for Reimbursement of CGTMSE Fees",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=2",
+      "title": "Aatmanirbhar Gujarat MSMEs: CGTMSE fee reimbursement",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: CGTMSE fee reimbursement. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Draft implementation guidance describes reimbursement of the annual CGTMSE service charge for qualifying collateral-free term loans, proposed at 100% for five years; confirm the final entitlement."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "The draft defines eligible applicants as micro or small manufacturing enterprises with qualifying collateral-free term loans; service and trade activities are excluded."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "Lender certificate stating CGPAN and annual fees paid",
+        "Loan sanction and disbursement evidence"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=1",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Draft%20Capital%20and%20Interest%20Subsidy%20Guideline.pdf#page=3"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 2. CGTMSE-specific checklist and draft claim guidance.",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmeae",
+      "id": "DISC-4F5CB00C1E48B2EF7ED43DD9",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance for Saving in Consumption of Energy and Water",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=10",
+      "title": "Aatmanirbhar Gujarat MSMEs: Energy and water efficiency assistance",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: Energy and water efficiency assistance. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Financial assistance for qualifying energy or water conservation expenditure supported by an expert audit."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "Manufacturing MSME that has undertaken an audit by a recognized consultant or institution.",
+        "Official application undertaking specifies at least 10% savings against average monthly consumption over the preceding 12 months."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "Energy or water audit and recommendations",
+        "Consultant fee receipt",
+        "Equipment list and bills if applicable",
+        "Audited accounts"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Application_Form_Merge.pdf#page=29"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 10. ",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmeata",
+      "id": "DISC-146D17B3B87CFBCE6295945D",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance for Technology Acquisition",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=8",
+      "title": "Aatmanirbhar Gujarat MSMEs: Technology acquisition assistance",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: Technology acquisition assistance. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Financial assistance for eligible acquisition of technology by an MSME, subject to approval of the technology and expenditure."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "Eligible enterprise acquiring technology supported by a documented agreement and technical proposal."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "Technology acquisition agreement or MoU",
+        "Patent evidence if applicable",
+        "Technical proposal and expected outcomes",
+        "Provider report",
+        "Expenditure evidence and CA certificate",
+        "Finance plan"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Application_Form_Merge.pdf#page=22"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 8. ",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmeict",
+      "id": "DISC-00DA73D3916A83DC4286E189",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance in Implementation of Information and Communication Technology",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=7",
+      "title": "Aatmanirbhar Gujarat MSMEs: ICT implementation assistance",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: ICT implementation assistance. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Financial assistance towards implementation of qualifying information and communication technology systems."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "Manufacturing MSME undertaking an ICT project; support from other government programmes must be declared."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "ICT project report and expected benefits",
+        "CA-certified project expenditure",
+        "Bills and bank payment evidence",
+        "Recent audited accounts"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Application_Form_Merge.pdf#page=21"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 7. ",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmearmse",
+      "id": "DISC-CA45D740A29D20C81387E1FC",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Assistance in Rent to MSEs",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=13",
+      "title": "Aatmanirbhar Gujarat MSMEs: Rent support for micro and small enterprises",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: Rent support for micro and small enterprises. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Rental expense assistance for eligible micro and small enterprises occupying qualifying leased premises."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "Micro or small enterprise with a qualifying rental arrangement; official checklist calls for a declaration that the agreement is not between relatives."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "Rent or lease deed",
+        "Rent receipts and matching bank records",
+        "Landlord PAN",
+        "Property and approval paperwork",
+        "Electricity bill"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 13. ",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agmsmezed",
+      "id": "DISC-8CABD89A98A12EE5FEA6F690",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to MSMEs: Financial Support to MSMEs in ZED Certification",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/CHECKLIST_MERGE.pdf#page=6",
+      "title": "Aatmanirbhar Gujarat MSMEs: ZED certification support",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat MSMEs: ZED certification support. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Financial assistance towards qualifying Zero Defect Zero Effect certification expenditure."
+      ],
+      "eligibility": [
+        "Eligible registered enterprise operating in Gujarat under the 5 October 2022 MSME resolution; confirm applicable conditions with the competent authority.",
+        "Eligible registered MSME with qualifying ZED certificate and proof of expense; declare other government support."
+      ],
+      "documents": [
+        "Signed scheme application",
+        "Enterprise registration (Udyam or applicable industrial registration)",
+        "Constitution documents of the enterprise",
+        "Applicant or enterprise PAN, as applicable",
+        "ZED certificate",
+        "CA-certified cost statement",
+        "Bills and corresponding bank payment records",
+        "Audited annual accounts"
+      ],
+      "steps": [
+        "Obtain the component-specific prescribed application form and the latest checklist from the Industries Commissionerate or District Industries Centre.",
+        "Submit the signed application with the supporting evidence to the competent office; confirm whether the relevant service can be filed on the Investor Facilitation Portal."
+      ],
+      "channel": "offline",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=7",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Application_Form_Merge.pdf#page=18"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "2022 GR MIS-102022-1271(1)-I(CH); official brochure sec. 2.6 and checklist page 6. ",
+      "documents_note": "Key evidence items from the cited official checklist; the source includes further applicable enclosures."
+    },
+    {
+      "slug": "agslitsis",
+      "id": "DISC-C87F7AFA3F6203182ED480B9",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to Large Industries and Thrust Sector: Assistance of Interest Subsidy",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Large%20Industries%20and%20Thrust%20Sector%20%20%E2%80%93%20Guideline.pdf#page=19",
+      "title": "Aatmanirbhar Gujarat Large and thrust-sector: Term loan interest subsidy",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat Large and thrust-sector: Term loan interest subsidy. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "7% interest support on qualifying term loans; general-sector durations are 10, 8 or 6 years by taluka, thrust-sector durations 10, 10 or 8 years. Annual ceilings depend on eligible investment; the unit bears at least 2% interest."
+      ],
+      "eligibility": [
+        "Eligible large industrial project in Gujarat under GR MIS-102022-1271(2)-I; the final guideline identifies the operative period as 5 Oct 2022 to 4 Oct 2027.",
+        "Obtain scheme registration and applicable provisional/final eligibility certification.",
+        "Qualifying sanctioned term loan and repayment evidence."
+      ],
+      "documents": [
+        "Signed component claim form",
+        "Scheme registration and applicable eligibility certificates",
+        "Authorisation of signatory",
+        "Lender certificate and certified loan statement",
+        "Sales and purchase evidence",
+        "Asset insurance",
+        "Payroll information",
+        "PAN and bank details"
+      ],
+      "steps": [
+        "Register the qualifying project and secure the applicable provisional or final eligibility certificate through the Industries Commissionerate.",
+        "File the interest claim with the Annexure D evidence using the official filing route."
+      ],
+      "channel": "online",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Large%20Industries%20and%20Thrust%20Sector%20%20%E2%80%93%20Guideline.pdf#page=1",
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=9"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Approved guideline dated 25 July 2023, Annexure D p.19; brochure sec.3.2",
+      "documents_note": "Key evidence from the official guideline annexures; consult the cited complete checklist for all conditions."
+    },
+    {
+      "slug": "agslitepf",
+      "id": "DISC-2970FC8538128744B6A432D2",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to Large Industries and Thrust Sector: EPF Reimbursement",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Large%20Industries%20and%20Thrust%20Sector%20%20%E2%80%93%20Guideline.pdf#page=22",
+      "title": "Aatmanirbhar Gujarat Large and thrust-sector: Employer EPF reimbursement",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat Large and thrust-sector: Employer EPF reimbursement. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Ten-year reimbursement of qualifying employer EPF payments, limited per employee to the smaller of ₹1,800 per month or 12% of eligible wages and allowances."
+      ],
+      "eligibility": [
+        "Eligible large industrial project in Gujarat under GR MIS-102022-1271(2)-I; the final guideline identifies the operative period as 5 Oct 2022 to 4 Oct 2027.",
+        "Obtain scheme registration and applicable provisional/final eligibility certification.",
+        "Only qualifying new Gujarat-domiciled employees on direct payroll with a first-time UAN; expansion claims cover eligible incremental workers."
+      ],
+      "documents": [
+        "Signed component claim form",
+        "Scheme registration and applicable eligibility certificates",
+        "Authorisation of signatory",
+        "Proof of first-time UAN",
+        "Employment and attendance data",
+        "Payslips and salary payment records",
+        "Evidence of employer EPF remittance",
+        "Required affidavit"
+      ],
+      "steps": [
+        "Register the qualifying project and secure the applicable provisional or final eligibility certificate through the Industries Commissionerate.",
+        "Lodge periodic EPF claims using Annexure F after commercial production."
+      ],
+      "channel": "online",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Large%20Industries%20and%20Thrust%20Sector%20%20%E2%80%93%20Guideline.pdf#page=1",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Large%20Industries%20and%20Thrust%20Sector%20%20%E2%80%93%20Guideline.pdf#page=12",
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=9"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Approved guideline dated 25 July 2023, Annexure F p.22, eligibility p.12, brochure sec.3.4",
+      "documents_note": "Key evidence from the official guideline annexures; consult the cited complete checklist for all conditions."
+    },
+    {
+      "slug": "agslitsngr",
+      "id": "DISC-66EB13348DBB51429A039D9F",
+      "name": "Aatmanirbhar Gujarat Scheme for assistance to Large Industries and Thrust Sector: Net SGST Reimbursement",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Large%20Industries%20and%20Thrust%20Sector%20%20%E2%80%93%20Guideline.pdf#page=20",
+      "title": "Aatmanirbhar Gujarat Large and thrust-sector: Net SGST reimbursement",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat Large and thrust-sector: Net SGST reimbursement. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Reimbursement of 100%, 90% or 80% of eligible net SGST by taluka, over ten years; annual caps differ by general/thrust sector and eligible fixed investment."
+      ],
+      "eligibility": [
+        "Eligible large industrial project in Gujarat under GR MIS-102022-1271(2)-I; the final guideline identifies the operative period as 5 Oct 2022 to 4 Oct 2027.",
+        "Obtain scheme registration and applicable provisional/final eligibility certification.",
+        "Qualifying net SGST attributable to the approved project."
+      ],
+      "documents": [
+        "Signed component claim form",
+        "Scheme registration and applicable eligibility certificates",
+        "Authorisation of signatory",
+        "GST registration",
+        "Certified sales and purchase information",
+        "GST cash and credit ledger records",
+        "GSTR-3B",
+        "CA certificate and prescribed declarations",
+        "Applicable payroll records and audit report"
+      ],
+      "steps": [
+        "Register the qualifying project and secure the applicable provisional or final eligibility certificate through the Industries Commissionerate.",
+        "File the periodic net SGST claim with the prescribed Annexure E evidence."
+      ],
+      "channel": "online",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Large%20Industries%20and%20Thrust%20Sector%20%20%E2%80%93%20Guideline.pdf#page=1",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Large%20Industries%20and%20Thrust%20Sector%20%20%E2%80%93%20Guideline.pdf#page=9",
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=9"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Approved guideline dated 25 July 2023, Annexure E p.20, claim p.9, brochure sec.3.3",
+      "documents_note": "Key evidence from the official guideline annexures; consult the cited complete checklist for all conditions."
+    },
+    {
+      "slug": "agsmepf",
+      "id": "DISC-903AE1431A671BD0608148BB",
+      "name": "Aatmanirbhar Gujarat Scheme for Assistance to Mega Industries: EPF Reimbursement",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=25",
+      "title": "Aatmanirbhar Gujarat Mega industries: Employer EPF reimbursement",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat Mega industries: Employer EPF reimbursement. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Qualifying employer EPF payments reimbursed for ten years, capped at the lower of ₹1,800 monthly per worker or 12% of eligible wages and allowances."
+      ],
+      "eligibility": [
+        "Eligible thrust-sector mega industrial project in Gujarat with at least ₹2,500 crore in plant and machinery and at least 2,500 qualifying jobs under GR MIS-102022-1271(3)-I.",
+        "Final guideline states operative period 5 Oct 2022–4 Oct 2032; scheme registration and applicable eligibility certificate required.",
+        "New direct-payroll employees with first-time UAN; expansion claims limited to eligible additional employment."
+      ],
+      "documents": [
+        "Signed component claim form",
+        "Scheme registration and applicable eligibility certificates",
+        "Authorisation of signatory",
+        "Proof of first-time UAN",
+        "Employment and attendance data",
+        "Payslips and salary payment records",
+        "Evidence of employer EPF remittance",
+        "Required affidavit"
+      ],
+      "steps": [
+        "Register the qualifying project and secure the applicable provisional or final eligibility certificate through the Industries Commissionerate.",
+        "Submit periodic EPF claims with the evidence specified for the mega-industry EPF claim."
+      ],
+      "channel": "online",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=1",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=13",
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=11"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Approved guideline dated 25 July 2023, Annexure G p.25 and claim p.13, brochure sec.4.6",
+      "documents_note": "Key evidence from the official guideline annexures; consult the cited complete checklist for all conditions."
+    },
+    {
+      "slug": "agsmnsgst",
+      "id": "DISC-D4967E4DC52A27ED928BE3AE",
+      "name": "Aatmanirbhar Gujarat Scheme for Assistance to Mega Industries: Net SGST reimbursement",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=22",
+      "title": "Aatmanirbhar Gujarat Mega industries: Net SGST reimbursement",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat Mega industries: Net SGST reimbursement. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "100% of eligible net SGST for twenty years following commercial production, with an annual ceiling of 0.9% of eligible fixed investment."
+      ],
+      "eligibility": [
+        "Eligible thrust-sector mega industrial project in Gujarat with at least ₹2,500 crore in plant and machinery and at least 2,500 qualifying jobs under GR MIS-102022-1271(3)-I.",
+        "Final guideline states operative period 5 Oct 2022–4 Oct 2032; scheme registration and applicable eligibility certificate required.",
+        "Qualifying net SGST paid for the approved project."
+      ],
+      "documents": [
+        "Signed component claim form",
+        "Scheme registration and applicable eligibility certificates",
+        "Authorisation of signatory",
+        "GST registration",
+        "Certified sales and purchase information",
+        "GST cash and credit ledger records",
+        "GSTR-3B",
+        "CA certificate and prescribed declarations",
+        "Applicable payroll records and audit report"
+      ],
+      "steps": [
+        "Register the qualifying project and secure the applicable provisional or final eligibility certificate through the Industries Commissionerate.",
+        "File the periodic net SGST claim with Annexure E documents."
+      ],
+      "channel": "online",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=1",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=5",
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=11"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Approved guideline dated 25 July 2023, Annexure E p.22, benefit p.5, brochure sec.4.4",
+      "documents_note": "Key evidence from the official guideline annexures; consult the cited complete checklist for all conditions."
+    },
+    {
+      "slug": "agsmscg",
+      "id": "DISC-265B8F4D2649281F1F393E7E",
+      "name": "Aatmanirbhar Gujarat Scheme for Assistance to Mega Industries: Reimbursement of SGST Paid on Capital Goods",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=13",
+      "title": "Aatmanirbhar Gujarat Mega industries: SGST on capital goods reimbursement",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat Mega industries: SGST on capital goods reimbursement. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "100% of eligible input SGST paid on capital goods for which input tax credit is admissible, disbursed in 20 annual instalments beginning one year after commercial production."
+      ],
+      "eligibility": [
+        "Eligible thrust-sector mega industrial project in Gujarat with at least ₹2,500 crore in plant and machinery and at least 2,500 qualifying jobs under GR MIS-102022-1271(3)-I.",
+        "Final guideline states operative period 5 Oct 2022–4 Oct 2032; scheme registration and applicable eligibility certificate required.",
+        "Capital goods acquired and paid during the qualifying investment period; approved project and eligible input tax credit."
+      ],
+      "documents": [
+        "Signed component claim form",
+        "Scheme registration and applicable eligibility certificates",
+        "Authorisation of signatory",
+        "CA-certified input SGST statement for eligible goods",
+        "Asset expenditure statement",
+        "Project completion and investment evidence"
+      ],
+      "steps": [
+        "Register the qualifying project and secure the applicable provisional or final eligibility certificate through the Industries Commissionerate.",
+        "Submit the capital-goods SGST claim after commercial production using the approved guideline and applicable checklist."
+      ],
+      "channel": "online",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=1",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=19",
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=11"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Approved guideline dated 25 July 2023, Claim p.13; project eligibility checklist p.19, brochure sec.4.5",
+      "documents_note": "Key evidence from the official guideline annexures; consult the cited complete checklist for all conditions."
+    },
+    {
+      "slug": "agsmrsd",
+      "id": "DISC-B52660C2F62D34E8725D3107",
+      "name": "Aatmanirbhar Gujarat Scheme for Assistance to Mega Industries: Reimbursement of Stamp Duty and Registration Fees",
+      "source": "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=26",
+      "title": "Aatmanirbhar Gujarat Mega industries: Stamp duty and registration fee reimbursement",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Aatmanirbhar Gujarat Mega industries: Stamp duty and registration fee reimbursement. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "100% reimbursement of qualifying stamp duty and registration charges for eligible purchased or leased project land."
+      ],
+      "eligibility": [
+        "Eligible thrust-sector mega industrial project in Gujarat with at least ₹2,500 crore in plant and machinery and at least 2,500 qualifying jobs under GR MIS-102022-1271(3)-I.",
+        "Final guideline states operative period 5 Oct 2022–4 Oct 2032; scheme registration and applicable eligibility certificate required.",
+        "Project land must be properly converted for non-agricultural use."
+      ],
+      "documents": [
+        "Signed component claim form",
+        "Scheme registration and applicable eligibility certificates",
+        "Authorisation of signatory",
+        "Registered sale or lease instrument",
+        "Stamp duty and registration receipt",
+        "Index-2 land document",
+        "Certified project layout"
+      ],
+      "steps": [
+        "Register the qualifying project and secure the applicable provisional or final eligibility certificate through the Industries Commissionerate.",
+        "Submit the claim with Annexure H documents and applicable eligibility certification."
+      ],
+      "channel": "online",
+      "application": "https://ifp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=1",
+        "https://ic.gujarat.gov.in/documents/commondoc/2023/2.Aatmanirbhar%20Gujarat%20Scheme%20for%20assistance%20to%20Mega%20Industries%20Guideline.pdf#page=14",
+        "https://ic.gujarat.gov.in/documents/aatmanirbhar-gujarat/pdf/pdf.pdf#page=12"
+      ],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Approved guideline dated 25 July 2023, Annexure H p.26, claim p.14, brochure sec.4.7",
+      "documents_note": "Key evidence from the official guideline annexures; consult the cited complete checklist for all conditions."
+    },
+    {
+      "slug": "gtccs",
+      "id": "DISC-16091A21B520ED9BB70126F7",
+      "name": "Gujarat Textile Policy: Capital Subsidy",
+      "source": "https://gidc.gujarat.gov.in/Pages/Contents/PMMITRAParkGujarat",
+      "title": "Gujarat Textile Policy 2024: Capital subsidy",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Gujarat Textile Policy 2024: Capital subsidy. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "For category-1/PM MITRA Park projects, 35% of eligible fixed investment up to ₹100 crore for activity 1; 20% up to ₹50 crore for activity 2. Other taluka caps require the resolution."
+      ],
+      "eligibility": [
+        "Qualifying textile manufacturing activity in Gujarat under the 2024 policy; the GIDC table distinguishes activity 1 (garments, apparel, made-ups or technical textiles) and activity 2 (such as weaving, knitting, processing or qualifying MMF spinning)."
+      ],
+      "documents": [],
+      "steps": [
+        "Consult the Gujarat Textile Policy 2024 resolution and brochure linked from the GIDC policy summary.",
+        "Contact the Industries Commissionerate for the component-specific eligibility, prescribed forms and filing instructions; use the state Investor Facilitation Portal for relevant services."
+      ],
+      "channel": "offline",
+      "application": null,
+      "additional_sources": [],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "GIDC PM MITRA Park page, Incentives provided to textile units, Capital subsidy row; table applies to category-1 taluka and PM MITRA Park, not other talukas.",
+      "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
+    },
+    {
+      "slug": "gtccsliu",
+      "id": "DISC-2FD60AB051E59B1476BD673A",
+      "name": "Gujarat Textile Policy: Capital Subsidy (Fiscal Incentives to Labour Intensive Unit)",
+      "source": "https://gidc.gujarat.gov.in/Pages/Contents/PMMITRAParkGujarat",
+      "title": "Gujarat Textile Policy 2024: Capital subsidy for labour-intensive units",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Gujarat Textile Policy 2024: Capital subsidy for labour-intensive units. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "For category-1/PM MITRA Park projects, activity 1 receives 35% and activity 2 receives 25% of eligible fixed investment, each capped at ₹150 crore."
+      ],
+      "eligibility": [
+        "Qualifying textile manufacturing activity in Gujarat under the 2024 policy; the GIDC table distinguishes activity 1 (garments, apparel, made-ups or technical textiles) and activity 2 (such as weaving, knitting, processing or qualifying MMF spinning).",
+        "Must qualify as a labour-intensive unit under the 2024 policy."
+      ],
+      "documents": [],
+      "steps": [
+        "Consult the Gujarat Textile Policy 2024 resolution and brochure linked from the GIDC policy summary.",
+        "Contact the Industries Commissionerate for the component-specific eligibility, prescribed forms and filing instructions; use the state Investor Facilitation Portal for relevant services."
+      ],
+      "channel": "offline",
+      "application": null,
+      "additional_sources": [],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "GIDC PM MITRA Park page, Special incentives to labour-intensive units, Capital subsidy for labour-intensive units row; table applies to category-1 taluka and PM MITRA Park, not other talukas.",
+      "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
+    },
+    {
+      "slug": "gtcis",
+      "id": "DISC-FF2CD2C8659059CDC0A9FCC5",
+      "name": "Gujarat Textile Policy: Interest Subsidy",
+      "source": "https://gidc.gujarat.gov.in/Pages/Contents/PMMITRAParkGujarat",
+      "title": "Gujarat Textile Policy 2024: Interest subsidy",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Gujarat Textile Policy 2024: Interest subsidy. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "For category-1/PM MITRA Park projects, 7% on term loans for eight years (activity 1, annual ceiling 3% of eligible investment) or seven years (activity 2, ceiling 2%)."
+      ],
+      "eligibility": [
+        "Qualifying textile manufacturing activity in Gujarat under the 2024 policy; the GIDC table distinguishes activity 1 (garments, apparel, made-ups or technical textiles) and activity 2 (such as weaving, knitting, processing or qualifying MMF spinning).",
+        "Qualifying term loan for textile investment."
+      ],
+      "documents": [],
+      "steps": [
+        "Consult the Gujarat Textile Policy 2024 resolution and brochure linked from the GIDC policy summary.",
+        "Contact the Industries Commissionerate for the component-specific eligibility, prescribed forms and filing instructions; use the state Investor Facilitation Portal for relevant services."
+      ],
+      "channel": "offline",
+      "application": null,
+      "additional_sources": [],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "GIDC PM MITRA Park page, Incentives provided to textile units, Interest subsidy row; table applies to category-1 taluka and PM MITRA Park, not other talukas.",
+      "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
+    },
+    {
+      "slug": "gtcisliu",
+      "id": "DISC-D12E0C206B350980BEE6BA4C",
+      "name": "Gujarat Textile Policy: Interest Subsidy (Fiscal Incentives to Labour Intensive Unit)",
+      "source": "https://gidc.gujarat.gov.in/Pages/Contents/PMMITRAParkGujarat",
+      "title": "Gujarat Textile Policy 2024: Interest subsidy for labour-intensive units",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Gujarat Textile Policy 2024: Interest subsidy for labour-intensive units. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "For category-1/PM MITRA Park projects, 7% on term loans for eight years for either eligible activity, subject to annual cap of 3% of eligible investment."
+      ],
+      "eligibility": [
+        "Qualifying textile manufacturing activity in Gujarat under the 2024 policy; the GIDC table distinguishes activity 1 (garments, apparel, made-ups or technical textiles) and activity 2 (such as weaving, knitting, processing or qualifying MMF spinning).",
+        "Qualifying term loan for textile investment.",
+        "Must qualify as a labour-intensive unit under the 2024 policy."
+      ],
+      "documents": [],
+      "steps": [
+        "Consult the Gujarat Textile Policy 2024 resolution and brochure linked from the GIDC policy summary.",
+        "Contact the Industries Commissionerate for the component-specific eligibility, prescribed forms and filing instructions; use the state Investor Facilitation Portal for relevant services."
+      ],
+      "channel": "offline",
+      "application": null,
+      "additional_sources": [],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "GIDC PM MITRA Park page, Special incentives to labour-intensive units, Interest subsidy for labour-intensive units row; table applies to category-1 taluka and PM MITRA Park, not other talukas.",
+      "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
+    },
+    {
+      "slug": "gtppa",
+      "id": "DISC-D0F96D358EE51009043E00B1",
+      "name": "Gujarat Textile Policy: Payroll Assistance",
+      "source": "https://gidc.gujarat.gov.in/Pages/Contents/PMMITRAParkGujarat",
+      "title": "Gujarat Textile Policy 2024: Payroll assistance",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Gujarat Textile Policy 2024: Payroll assistance. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "In the published GIDC table, for five years: ₹5,000 per eligible female worker and ₹4,000 per male worker monthly in garment/apparel/made-ups; ₹3,000 and ₹2,000 respectively for technical textiles."
+      ],
+      "eligibility": [
+        "Qualifying textile manufacturing activity in Gujarat under the 2024 policy; the GIDC table distinguishes activity 1 (garments, apparel, made-ups or technical textiles) and activity 2 (such as weaving, knitting, processing or qualifying MMF spinning).",
+        "Eligible garment, apparel, made-ups or technical textile undertaking with qualifying employees."
+      ],
+      "documents": [],
+      "steps": [
+        "Consult the Gujarat Textile Policy 2024 resolution and brochure linked from the GIDC policy summary.",
+        "Contact the Industries Commissionerate for the component-specific eligibility, prescribed forms and filing instructions; use the state Investor Facilitation Portal for relevant services."
+      ],
+      "channel": "offline",
+      "application": null,
+      "additional_sources": [],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "GIDC PM MITRA Park page, Incentives provided to textile units, Payroll assistance row; table applies to category-1 taluka and PM MITRA Park, not other talukas.",
+      "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
+    },
+    {
+      "slug": "gtcpaliu",
+      "id": "DISC-0029DD26D1CD438BE8DA644F",
+      "name": "Gujarat Textile Policy: Payroll Assistance (Fiscal Incentives to Labour Intensive Unit)",
+      "source": "https://gidc.gujarat.gov.in/Pages/Contents/PMMITRAParkGujarat",
+      "title": "Gujarat Textile Policy 2024: Payroll assistance for labour-intensive units",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Gujarat Textile Policy 2024: Payroll assistance for labour-intensive units. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "In the GIDC table, for ten years: ₹5,000 per eligible female worker and ₹4,000 per male worker monthly in garment/apparel/made-ups; ₹3,000 and ₹2,000 respectively for technical textiles."
+      ],
+      "eligibility": [
+        "Qualifying textile manufacturing activity in Gujarat under the 2024 policy; the GIDC table distinguishes activity 1 (garments, apparel, made-ups or technical textiles) and activity 2 (such as weaving, knitting, processing or qualifying MMF spinning).",
+        "Eligible garment, apparel, made-ups or technical textile undertaking with qualifying employees.",
+        "Must qualify as a labour-intensive unit under the 2024 policy."
+      ],
+      "documents": [],
+      "steps": [
+        "Consult the Gujarat Textile Policy 2024 resolution and brochure linked from the GIDC policy summary.",
+        "Contact the Industries Commissionerate for the component-specific eligibility, prescribed forms and filing instructions; use the state Investor Facilitation Portal for relevant services."
+      ],
+      "channel": "offline",
+      "application": null,
+      "additional_sources": [],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "GIDC PM MITRA Park page, Special incentives to labour-intensive units, Payroll assistance for labour-intensive units row; table applies to category-1 taluka and PM MITRA Park, not other talukas.",
+      "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
+    },
+    {
+      "slug": "gtppts",
+      "id": "DISC-B34AFBDD742415BEBA44CE93",
+      "name": "Gujarat Textile Policy: Power Tariff Subsidy",
+      "source": "https://gidc.gujarat.gov.in/Pages/Contents/PMMITRAParkGujarat",
+      "title": "Gujarat Textile Policy 2024: Power tariff subsidy",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Gujarat Textile Policy 2024: Power tariff subsidy. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "For eligible activity 1 or 2 projects, the GIDC summary states ₹1 per kWh for qualifying grid or open-access renewable power for five years from commercial production."
+      ],
+      "eligibility": [
+        "Qualifying textile manufacturing activity in Gujarat under the 2024 policy; the GIDC table distinguishes activity 1 (garments, apparel, made-ups or technical textiles) and activity 2 (such as weaving, knitting, processing or qualifying MMF spinning)."
+      ],
+      "documents": [],
+      "steps": [
+        "Consult the Gujarat Textile Policy 2024 resolution and brochure linked from the GIDC policy summary.",
+        "Contact the Industries Commissionerate for the component-specific eligibility, prescribed forms and filing instructions; use the state Investor Facilitation Portal for relevant services."
+      ],
+      "channel": "offline",
+      "application": null,
+      "additional_sources": [],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "GIDC PM MITRA Park page, Incentives provided to textile units, Power tariff subsidy row; table applies to category-1 taluka and PM MITRA Park, not other talukas.",
+      "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
+    },
+    {
+      "slug": "gtcptsliu",
+      "id": "DISC-62B93C612D9153B92969B81F",
+      "name": "Gujarat Textile Policy: Power Tariff Subsidy (Fiscal Incentives to Labour Intensive Unit)",
+      "source": "https://gidc.gujarat.gov.in/Pages/Contents/PMMITRAParkGujarat",
+      "title": "Gujarat Textile Policy 2024: Power tariff subsidy for labour-intensive units",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Gujarat Textile Policy 2024: Power tariff subsidy for labour-intensive units. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "GIDC states ₹1 per kWh, capped at ₹15 crore annually for five years from commercial production, for eligible grid, open-access renewable or group captive renewable power."
+      ],
+      "eligibility": [
+        "Qualifying textile manufacturing activity in Gujarat under the 2024 policy; the GIDC table distinguishes activity 1 (garments, apparel, made-ups or technical textiles) and activity 2 (such as weaving, knitting, processing or qualifying MMF spinning).",
+        "Must qualify as a labour-intensive unit under the 2024 policy."
+      ],
+      "documents": [],
+      "steps": [
+        "Consult the Gujarat Textile Policy 2024 resolution and brochure linked from the GIDC policy summary.",
+        "Contact the Industries Commissionerate for the component-specific eligibility, prescribed forms and filing instructions; use the state Investor Facilitation Portal for relevant services."
+      ],
+      "channel": "offline",
+      "application": null,
+      "additional_sources": [],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "GIDC PM MITRA Park page, Special incentives to labour-intensive units, Power tariff subsidy for labour-intensive units row; table applies to category-1 taluka and PM MITRA Park, not other talukas.",
+      "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
+    },
+    {
+      "slug": "gtpasjw",
+      "id": "DISC-500FF8E6955703419B4B11B1",
+      "name": "Gujarat Textile Policy: Assistance to SHG for Job Work",
+      "source": "https://gidc.gujarat.gov.in/Pages/Contents/PMMITRAParkGujarat",
+      "title": "Gujarat Textile Policy 2024: self-help group job-work support",
+      "department": "Gujarat Industries Commissionerate",
+      "category": "business",
+      "description": "Gujarat Textile Policy 2024: self-help group job-work support. A distinct benefit component of the state industrial incentive policy; sanction depends on the applicable government resolution.",
+      "benefits": [
+        "Training assistance of ₹5,000 per member monthly for three months, plus payroll assistance at 25% of eligible job-work turnover capped at ₹5,000 per member monthly for five years, as described by GIDC."
+      ],
+      "eligibility": [
+        "Eligible self-help group engaged in textile job work under the 2024 policy. Confirm group size, workforce and contracting requirements in the government resolution."
+      ],
+      "documents": [],
+      "steps": [
+        "Review the 2024 policy resolution linked by GIDC.",
+        "Contact the implementing Industries Commissionerate to confirm the SHG job-work terms and application route."
+      ],
+      "channel": "offline",
+      "application": null,
+      "additional_sources": [],
+      "aliases": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "GIDC current Textile Policy 2024 summary, SHG job-work row; same benefit appears under regular and labour-intensive headings, so the duplicate HF SHG variant was not promoted.",
+      "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
     }
   ]
 }
