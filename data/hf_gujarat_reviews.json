@@ -764,6 +764,76 @@
       "aliases": [],
       "reviewed_on": "2026-12-28",
       "locator": "Official brochure section 2.5; draft SGST guideline Annexure F describes proposed EPF claim evidence"
+    },
+    {
+      "slug": "svby",
+      "id": "DISC-7815E11B89CE367BA6605AC9",
+      "name": "Shri Vajpayee Bankable Yojana",
+      "source": "https://cms.neva.gov.in/NeVA/GJ/FileStructures/Notices/d27d4222-385a-424a-8db4-b0911ebf4e02.pdf#page=107",
+      "title": "Shri Vajpayee Bankable Yojana",
+      "department": "Gujarat Commissioner of Cottage and Rural Industries",
+      "category": "Business & Entrepreneurship",
+      "description": "Bank-linked self-employment support for eligible unemployed Gujarat residents starting an industry, service or trade activity.",
+      "benefits": [
+        "The 2026 state assembly address confirms the loan ceiling increased from the earlier limit to ₹25 lakh. The implementing department's updated scheme page lists this ceiling for industry, service and trade. Bank sanction and scheme rules govern the award; it is not a guaranteed grant.",
+        "The department lists loan subsidy rates of 25% in rural areas and 20% in urban areas for the general category, or 40% and 30% respectively for the listed priority groups. Confirm the category-specific subsidy cap with the district industries centre."
+      ],
+      "eligibility": [
+        "Age 18–65 years; intended for unemployed people in rural and urban Gujarat, including persons with disabilities.",
+        "Class 4 passed OR qualifying trade training (three months private or one month government-recognized), one year of relevant trade experience, or hereditary artisan status. The department lists no income ceiling."
+      ],
+      "documents": [],
+      "documents_note": "The current scheme page does not give a complete filing checklist. Confirm the current identity, qualification/training and project documents on BLP or at the District Industries Centre before applying.",
+      "steps": [
+        "Use the official Bankable Scheme Portal to submit an application when the portal permits it.",
+        "Contact the District Industries Centre for the correct trade, document checklist, subsidy cap and current application status."
+      ],
+      "channel": "online",
+      "application": "https://blp.gujarat.gov.in/",
+      "additional_sources": [
+        "https://cottage.gujarat.gov.in/Eng/HomeGuj-5E25726C3B65-282472242566-282472242566-5E2572",
+        "https://wcd.gujarat.gov.in/uploads/pdf/NewsEventsEeyhar_Ql9pSdduECF5Snu-zT8ng7eyD.pdf#page=414"
+      ],
+      "aliases": [
+        "Vajpayee Bankable Scheme"
+      ],
+      "reviewed_on": "2026-12-28",
+      "locator": "2026 State Assembly address, physical page 107, cottage and village industries section confirms the revised loan ceiling and ongoing disbursements through January 2026. The implementing department's public indexed page lists 2025 resolutions, subsidy rates and eligibility, and BLP as the application portal. Earlier WCD handbook physical page 414 identifies the scheme only. The department page itself could not be directly opened in the review environment."
+    },
+    {
+      "slug": "pmpy",
+      "id": "DISC-2742B7A3383F9B67EC7529A4",
+      "name": "Palak Mata-Pita Yojana",
+      "source": "https://anand.nic.in/%E0%AA%86%E0%AA%A3%E0%AA%82%E0%AA%A6-%E0%AA%9C%E0%AA%BF%E0%AA%B2%E0%AB%8D%E0%AA%B2%E0%AA%BE%E0%AA%AE%E0%AA%BE%E0%AA%82-%E0%AB%AF%E0%AB%AF%E0%AB%AE-%E0%AA%9C%E0%AB%87%E0%AA%9F%E0%AA%B2%E0%AA%BE-2/",
+      "title": "Palak Mata-Pita Yojana",
+      "department": "Gujarat Social Justice and Empowerment Department",
+      "category": "Social welfare & Empowerment",
+      "description": "Foster-care financial support for eligible orphaned children in Gujarat who live with relatives or foster parents.",
+      "benefits": [
+        "The district administration's December 2025 notice describes ₹3,000 per child per month by direct benefit transfer for education and maintenance."
+      ],
+      "eligibility": [
+        "Children aged 0–18 in Gujarat who have lost both parents, or have lost one parent and the surviving parent has remarried and the child is being raised by eligible close relatives; confirm current rules with the district child protection unit.",
+        "The child is cared for and educated by the relative or foster caregiver."
+      ],
+      "documents": [],
+      "documents_note": "The current district notice does not provide a complete mandatory document list; obtain it from e-Samaj Kalyan or the district child protection unit. Do not rely on older income limits or document lists without confirmation.",
+      "steps": [
+        "Obtain the scheme form or apply online at Gujarat e-Samaj Kalyan.",
+        "Contact the District Child Protection Unit for current eligibility, documentation and application processing."
+      ],
+      "channel": "online",
+      "application": "https://esamajkalyan.gujarat.gov.in/",
+      "additional_sources": [
+        "https://cms.neva.gov.in/NeVA/GJ/FileStructures/Notices/d27d4222-385a-424a-8db4-b0911ebf4e02.pdf#page=113",
+        "https://wcd.gujarat.gov.in/uploads/pdf/NewsEventsEeyhar_Ql9pSdduECF5Snu-zT8ng7eyD.pdf#page=74",
+        "https://patan.nic.in/scheme/palak-mata-pita-yojana/"
+      ],
+      "aliases": [
+        "Foster Parent Scheme"
+      ],
+      "reviewed_on": "2026-12-28",
+      "locator": "Anand district administration notice published 29 December 2025, updated September 2026, explicitly describes the statewide scheme, assistance and application portal. 2026 state assembly address physical page 113 confirms ongoing assistance through December 2025. Historical PDF physical page 74 used for identity only. Older Patan rules differ in detail; do not infer a current income ceiling."
     }
   ]
 }

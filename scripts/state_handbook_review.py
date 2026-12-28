@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import sys
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import date
@@ -106,6 +107,33 @@ def read_pdf(path):
     return pages, hashlib.sha256(data).hexdigest()
 
 
+def read_legacy_pdf(path, interpreter=sys.executable):
+    """Run the optional PyMuPDF layout parser under resource/time/output limits."""
+    source = Path(path)
+    with source.open("rb") as stream:
+        data = stream.read(MAX_PDF + 1)
+    if len(data) > MAX_PDF or not data.startswith(b"%PDF-"):
+        raise ValueError("Invalid or oversized PDF")
+    limiter = shutil.which("prlimit")
+    if not limiter:
+        raise RuntimeError("Bounded layout extractor unavailable")
+    with tempfile.TemporaryDirectory(prefix="state-layout-") as temp:
+        local, destination = Path(temp) / "source.pdf", Path(temp) / "layout.json"
+        local.write_bytes(data)
+        subprocess.run([limiter, "--as=1610612736", "--cpu=180", f"--fsize={MAX_TEXT}",
+                        "--", interpreter, str(Path(__file__).with_name("legacy_handbook_layout.py")),
+                        str(local), str(destination)], check=True, timeout=240,
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+        payload = destination.read_bytes()
+    result = json.loads(payload)
+    digest = hashlib.sha256(data).hexdigest()
+    if (len(payload) >= MAX_TEXT or result["pdf_sha256"] != digest
+            or not 0 < result["pages"] <= MAX_PAGES
+            or len(result["entries"]) > result["pages"] * 2):
+        raise ValueError("Invalid layout result")
+    return result
+
+
 def read_export(path):
     """Accept an authorized structured export with stable source record identifiers."""
     with Path(path).open("rb") as stream:
@@ -193,8 +221,22 @@ def match_sections(entries, rows, reviews):
                 aliases[text_key(title)].add(review["slug"])
     keys = [(phonetic(name), slug) for name, slugs in aliases.items() for slug in slugs]
     matched = []
+    legacy_index = None
+    if any(e.get("font_encoding") == "legacy_glyphs_unverified" for e in entries):
+        from scripts.handbook_title_matching import build_index, shortlist as legacy_shortlist
+        legacy_index = build_index(rows, reviews)
     for entry in entries:
         title = entry["title"]
+        if entry.get("font_encoding") == "legacy_glyphs_unverified":
+            hits = legacy_shortlist(title, *legacy_index)
+            # Rank only. Even a unique high score may be a different variant.
+            strong = bool(hits and hits[0]["method"] == "phonetic" and hits[0]["score"] >= .86
+                          and (len(hits) == 1 or hits[0]["score"] - hits[1]["score"] >= .06))
+            matched.append({**entry, "matches": hits, "match_kind":
+                            "strong_title_suggestion" if strong else
+                            "title_shortlist" if hits else "unmatched",
+                            "status": "needs_current_official_evidence"})
+            continue
         exact = sorted(aliases.get(text_key(title), ()))
         scores = {}
         p = phonetic(title)
@@ -252,10 +294,14 @@ def main():
     input_group = parser.add_mutually_exclusive_group()
     input_group.add_argument("--pdf", help="Local lawfully obtained official handbook PDF")
     input_group.add_argument("--export", help="Local authorized government JSON export")
+    parser.add_argument("--legacy-layout", action="store_true", help="Use optional Gujarati layout parser")
+    parser.add_argument("--layout-python", default=sys.executable, help="Python with PyMuPDF installed")
     parser.add_argument("--source-url")
     parser.add_argument("--source-date", type=date.fromisoformat)
     parser.add_argument("--out", required=True, help="Private queue JSON; do not publish as catalogue")
     args = parser.parse_args()
+    if args.legacy_layout and not args.pdf:
+        parser.error("--legacy-layout requires --pdf")
     input_path = args.pdf or args.export
     if bool(input_path) != bool(args.source_url) or bool(input_path) != bool(args.source_date):
         parser.error("Local PDF/export, source URL and source date must be supplied together")
@@ -267,7 +313,13 @@ def main():
             parser.error("Source URL is untrusted or on policy hold")
         if args.source_date > date.today():
             parser.error("Source date is in the future")
-        if args.pdf:
+        if args.pdf and args.legacy_layout:
+            result = read_legacy_pdf(args.pdf, args.layout_python)
+            raw_entries, digest = result["entries"], result["pdf_sha256"]
+            details = {"format": "legacy_layout_pdf", "pages": result["pages"],
+                       "nonempty_text_pages": result["nonempty_text_pages"],
+                       "table_errors": result["table_errors"]}
+        elif args.pdf:
             pages, digest = read_pdf(args.pdf)
             raw_entries = sections(pages)
             details = {"format": "pdf", "pages": len(pages),
@@ -279,7 +331,15 @@ def main():
         document = {"url": args.source_url, "date": str(args.source_date), "sha256": digest,
                     **details, "status": "historical_or_unverified_context_only"}
     report = build_queue(rows, reviews, entries)
-    report.update(state=args.state, dataset=DATASET, revision=REVISION, dataset_sha256=SHA256,
+    report.update(
+        match_kinds=dict(Counter(e["match_kind"] for e in entries)),
+        historical_scope_hints=dict(Counter(e.get("historical_scope_hint", "unknown") for e in entries)),
+        field_coverage=dict(Counter(k for e in entries for k in e["fields"])),
+        historical_sections_with_core_fields=sum({"eligibility", "benefits", "documents", "application"}.issubset(e["fields"]) for e in entries),
+        unique_pending_shortlist_slugs=len({m["slug"] for e in entries for m in e["matches"]} - {r["slug"] for r in reviews}),
+        unique_pending_strong_suggestions=len({e["matches"][0]["slug"] for e in entries
+                                   if e["match_kind"] == "strong_title_suggestion"} - {r["slug"] for r in reviews}),
+        state=args.state, dataset=DATASET, revision=REVISION, dataset_sha256=SHA256,
                   document=document, evidence_sections=entries,
                   document_status=("not_supplied" if not document else
                                    "parsed" if entries else "no_detected_sections"))
