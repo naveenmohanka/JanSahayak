@@ -1849,6 +1849,248 @@
       "reviewed_on": "2026-12-28",
       "locator": "GIDC current Textile Policy 2024 summary, SHG job-work row; same benefit appears under regular and labour-intensive headings, so the duplicate HF SHG variant was not promoted.",
       "documents_note": "A complete current document checklist was not present in the reviewed evidence; obtain it from the implementing authority."
+    },
+    {
+      "slug": "fbs",
+      "id": "DISC-B1C6ECEC966D080460413BDC",
+      "name": "Food Bill Assistance",
+      "source": "https://esamajkalyan.gujarat.gov.in/Index.aspx/HelpManual/HelpManual/index.aspx?ServiceID=OF6HD42czOQPbT7J29MmhQ%3D%3D",
+      "title": "Bhojan Bill Sahay",
+      "department": "Gujarat Unreserved Education and Economical Development Corporation",
+      "category": "education",
+      "description": "Meal expense support for eligible unreserved students in Gujarat.",
+      "benefits": [
+        "₹1,500 each month for up to ten months through bank transfer."
+      ],
+      "eligibility": [
+        "Unreserved category; annual family income at most ₹6 lakh.",
+        "Eligible undergraduate medical, dental, technical or paramedical courses with hostel accommodation; also eligible girls in classes 9–12 at community-trust hostels."
+      ],
+      "documents": [
+        "Hostel fee receipt; where meals are included together with other charges, a hostel certificate identifying the meal cost."
+      ],
+      "documents_note": null,
+      "steps": [
+        "Select Bhojan Bill Sahay on the government e-Samaj Kalyan directory.",
+        "Check the live application window and submit the applicable hostel evidence."
+      ],
+      "channel": "online",
+      "application": "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D",
+      "aliases": [
+        "Bhojan Bill Sahay"
+      ],
+      "additional_sources": [
+        "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D"
+      ],
+      "reviewed_on": "2026-12-28",
+      "locator": "Public scheme details and GUEEDC application-status directory, indexed in the preceding month; application window not independently confirmed as of review date."
+    },
+    {
+      "slug": "chsjgne",
+      "id": "DISC-60DF52C4BBB849BC314540EE",
+      "name": "Coaching Help Scheme for JEE-GUJCET-NEET Exams",
+      "source": "https://esamajkalyan.gujarat.gov.in/Index.aspx/HelpManual/index.aspx?ServiceID=O5%2FGOl3PxgQDWmh3yJkyJg%3D%3D",
+      "title": "Coaching Sahay Scheme",
+      "department": "Gujarat Unreserved Education and Economical Development Corporation",
+      "category": "education",
+      "description": "Financial support to Gujarat unreserved students preparing for medical or engineering entrance examinations.",
+      "benefits": [
+        "One examination coaching reimbursement, limited to the lesser of ₹20,000 and actual fee."
+      ],
+      "eligibility": [
+        "Unreserved category; annual family income no more than ₹6 lakh.",
+        "Coaching for NEET, JEE or GUJCET."
+      ],
+      "documents": [],
+      "documents_note": "Confirm the current checklist with the official service.",
+      "steps": [
+        "Select Coaching Sahay Scheme in the official directory.",
+        "Check current intake and application requirements before submitting."
+      ],
+      "channel": "online",
+      "application": "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D",
+      "aliases": [
+        "Coaching Sahay Scheme (GUEEDC)"
+      ],
+      "additional_sources": [
+        "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D"
+      ],
+      "reviewed_on": "2026-12-28",
+      "locator": "Public scheme details and GUEEDC application-status directory, indexed in the preceding month; application window not independently confirmed as of review date."
+    },
+    {
+      "slug": "ltcpg",
+      "id": "DISC-78C320E82386C45F9A301373",
+      "name": "Loan for Training of Commercial Pilot (GUEEDC)",
+      "source": "https://esamajkalyan.gujarat.gov.in/index.aspx?ServiceID=eWGKtq6tiEpklz69OtaSlg%3D%3D",
+      "title": "Commercial pilot Loan scheme",
+      "department": "Gujarat Unreserved Education and Economical Development Corporation",
+      "category": "education",
+      "description": "Training finance for Gujarat unreserved candidates admitted to recognised commercial pilot training.",
+      "benefits": [
+        "Loan of up to ₹25 lakh."
+      ],
+      "eligibility": [
+        "Unreserved students with at least 60% in class 12.",
+        "Meet the admission criteria of a recognised pilot-training institution."
+      ],
+      "documents": [
+        "Evidence of annual course fees and complete course fee schedule."
+      ],
+      "documents_note": null,
+      "steps": [
+        "Select Commercial pilot Loan scheme in the official directory.",
+        "Check the intake, complete the online form and provide the requested supporting documents."
+      ],
+      "channel": "online",
+      "application": "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D",
+      "aliases": [
+        "Commercial pilot Loan scheme (GUEEDC)"
+      ],
+      "additional_sources": [
+        "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D"
+      ],
+      "reviewed_on": "2026-12-28",
+      "locator": "Public scheme details and GUEEDC application-status directory, indexed in the preceding month; application window not independently confirmed as of review date."
+    },
+    {
+      "slug": "fsls",
+      "id": "DISC-CDB0D8C19B05EC134408C0BD",
+      "name": "Foreign Study Loan Scheme (GUEEDC)",
+      "source": "https://esamajkalyan.gujarat.gov.in/Index.aspx/HelpManual/index.aspx?ServiceID=O5RQyZ1x2GA6PMg9KffU9A%3D%3D",
+      "title": "Student Foreign Study Loan",
+      "department": "Gujarat Unreserved Education and Economical Development Corporation",
+      "category": "education",
+      "description": "Concessional study-abroad loan for Gujarat unreserved students; the posted scheme rules describe year-round applications, subject to the live portal and budget.",
+      "benefits": [
+        "Loan up to ₹15 lakh at 4% annual simple interest."
+      ],
+      "eligibility": [
+        "Unreserved applicant permanently resident in Gujarat for at least 15 years; at least 60% aggregate class 12 marks.",
+        "Annual family income below ₹10 lakh.",
+        "Eligible diploma, undergraduate, postgraduate or doctoral study abroad of at least one academic year or two semesters."
+      ],
+      "documents": [
+        "University admission or course confirmation; fee schedule; passport and visa; bank details; required property/collateral and undertaking documents."
+      ],
+      "documents_note": null,
+      "steps": [
+        "Use Student Foreign Study Loan in the official directory and submit scanned documents.",
+        "If provisionally approved, provide the required supporting papers to the district manager within 30 days."
+      ],
+      "channel": "online",
+      "application": "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D",
+      "aliases": [
+        "Foreign Education Scheme",
+        "Foreign Study Loan",
+        "Student Foreign Study Loan (GUEEDC)"
+      ],
+      "additional_sources": [
+        "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D",
+        "https://www.esamajkalyan.gujarat.gov.in/index.aspx?ServiceID=O5RQyZ1x2GA6PMg9KffU9A%3D%3D"
+      ],
+      "reviewed_on": "2026-12-28",
+      "locator": "Foreign study loan conditions explicitly describe ongoing year-round portal availability, but the indexed snapshot is not a live confirmation. Do not mark confirmed open without fresh evidence."
+    },
+    {
+      "slug": "essg",
+      "id": "DISC-A68EB28F209F6AEF41B0388C",
+      "name": "Educational Study Scheme",
+      "source": "https://www.esamajkalyan.gujarat.gov.in/index.aspx?ServiceID=FXXfhlGC1sinljKs8BN6zQ%3D%3D",
+      "title": "Educational Study Loan",
+      "department": "Gujarat Unreserved Education and Economical Development Corporation",
+      "category": "education",
+      "description": "GUEEDC study finance for eligible professional higher education in India.",
+      "benefits": [
+        "Loan limited to actual tuition or ₹10 lakh, whichever is lower; annual simple interest of 4%."
+      ],
+      "eligibility": [
+        "Unreserved Gujarat resident of at least 15 years; at least 60% in class 12 and annual family income not exceeding ₹6 lakh.",
+        "Eligible self-financed professional courses including medical, technical and nursing degrees, plus specified postgraduate institutions."
+      ],
+      "documents": [
+        "Proof of admission and applicable loan security documents."
+      ],
+      "documents_note": null,
+      "steps": [
+        "Select Educational Study Loan on e-Samaj Kalyan.",
+        "Follow the official documentation guidance and check the current intake."
+      ],
+      "channel": "online",
+      "application": "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D",
+      "aliases": [
+        "Educational Study Loan (GUEEDC)"
+      ],
+      "additional_sources": [
+        "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D",
+        "https://gueedc.gujarat.gov.in/education-scheme.html"
+      ],
+      "reviewed_on": "2026-12-28",
+      "locator": "Public scheme details and GUEEDC application-status directory, indexed in the preceding month; application window not independently confirmed as of review date."
+    },
+    {
+      "slug": "tafce",
+      "id": "DISC-8B0EF19761224CD8DBD1BBF4",
+      "name": "Training Assistance for Competitive Examinations",
+      "source": "https://esamajkalyan.gujarat.gov.in/Index.aspx/HelpManual/index.aspx?ServiceID=R01c+IB9KHjmHU964d0LIQ%3D%3D",
+      "title": "Competitive Exam Sahay",
+      "department": "Gujarat Unreserved Education and Economical Development Corporation",
+      "category": "education",
+      "description": "Coaching assistance for Gujarat unreserved applicants preparing for competitive government recruitment examinations.",
+      "benefits": [
+        "Up to ₹20,000 or the actual coaching fee, whichever is less, once per trainee."
+      ],
+      "eligibility": [
+        "Unreserved category, at least 60% in class 12 and annual family income at most ₹6 lakh.",
+        "Meet the education and age requirements of the recruitment examination; take at least 90 days of training at a qualifying coaching institution."
+      ],
+      "documents": [
+        "Dated admission letter from the coaching institution and supporting documents requested by the portal."
+      ],
+      "documents_note": null,
+      "steps": [
+        "Submit the online Competitive Exam Sahay form with scanned evidence.",
+        "Submit the printout and uploaded papers to the district office within 30 days of coaching commencement."
+      ],
+      "channel": "online",
+      "application": "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D",
+      "aliases": [
+        "Competitive Exam Sahay (GUEEDC)"
+      ],
+      "additional_sources": [
+        "https://esamajkalyan.gujarat.gov.in/index.aspx?HodID=ifU15XBnALM5xkQSOKg0PQ%3D%3D"
+      ],
+      "reviewed_on": "2026-12-28",
+      "locator": "Public scheme details and GUEEDC application-status directory, indexed in the preceding month; application window not independently confirmed as of review date."
+    },
+    {
+      "slug": "lfs-sebc",
+      "id": "DISC-1A8B0F260921750A2C6BAB30",
+      "name": "Loan For Foreign Study (S.E.B.C.)",
+      "source": "https://esamajkalyan.gujarat.gov.in/Index.aspx/index.aspx?ServiceID=PEwi%2FuTynrH3XQkd5KlDcQ%3D%3D",
+      "title": "Loan For Foreign Study (S.E.B.C.)",
+      "department": "Gujarat Director Developing Caste Welfare",
+      "category": "education",
+      "description": "Foreign higher education assistance administered under Gujarat developing caste welfare; separate from the unreserved corporation loan.",
+      "benefits": [
+        "Foreign study loan up to ₹15 lakh."
+      ],
+      "eligibility": [
+        "Socially and educationally backward applicants; at least 60% in class 12, with 50% threshold for specified NT/DNT and more backward groups.",
+        "Eligible higher education abroad lasting at least one academic year or two semesters."
+      ],
+      "documents": [],
+      "documents_note": "Confirm the current checklist with the official service.",
+      "steps": [
+        "Complete the relevant foreign-study loan application on e-Samaj Kalyan, if intake is open.",
+        "Upload required evidence, submit online, and deliver two printed sets to the applicable district office."
+      ],
+      "channel": "online",
+      "application": "https://esamajkalyan.gujarat.gov.in/",
+      "aliases": [],
+      "additional_sources": [],
+      "reviewed_on": "2026-12-28",
+      "locator": "Official SEBC foreign study scheme detail; no current application deadline or open status confirmed."
     }
   ]
 }
