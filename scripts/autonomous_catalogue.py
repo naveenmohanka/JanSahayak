@@ -217,6 +217,25 @@ def apply_result(candidate, facts, reason, document, reviewed, today, now, diagn
             if ref:
                 existing = [item for item in record.get("source_references", []) if item["url"] != ref["url"]]
                 record["source_references"] = existing + [ref]
+            if document.get("pdf_page") and ref:
+                ref["evidence"]["pdf_page"] = document["pdf_page"]
+            # Store evidence URLs for each merged field; the main official link stays
+            # the original source, and supplementary links remain separately visible.
+            for item in document.get("verified_sources", []):
+                url = item["url"]
+                if url == document["url"]:
+                    if item.get("pdf_page") and ref:
+                        ref["evidence"]["pdf_page"] = item["pdf_page"]
+                    continue
+                fields = {field: facts.get(field) for field, source in
+                          facts.get("field_source_urls", {}).items() if source == url}
+                supplement = source_reference(url, "Official supplemental scheme source", "scheme_detail",
+                    {"validation": ENGINE, "fields": fields, "pdf_page": item.get("pdf_page")},
+                    last_seen=today.isoformat())
+                if supplement:
+                    record["source_references"] = [x for x in record["source_references"] if x["url"] != url] + [supplement]
+            if facts.get("field_source_urls") and ref:
+                ref["evidence"]["field_source_urls"] = facts["field_source_urls"]
             reviewed.append(record)
     elif (candidate["classification"] != "VERIFIED_SCHEME"
           and reason not in ("source_or_provider_unavailable", "provider_unavailable", "agent_request_rejected")):
