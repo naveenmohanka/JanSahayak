@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 008dd69901c2ab51fc4ff2af80dc8df21d7095f9
+          ref: f21f2bcf61b386bc802bca5e2864b99ede6a318d
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -71,6 +71,26 @@ jobs:
           if ! command -v tesseract; then
             sudo apt-get update && sudo apt-get install -y tesseract-ocr
           fi
+      - name: Preflight Goa state portal robots policy (no content fetch)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          set -o pipefail
+          .agent/bin/python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          from scripts.source_access import check_robots
+          # Same-host copyright and hyperlinking policies reviewed 2026-12-28:
+          # https://www.goa.gov.in/copyright/ and https://www.goa.gov.in/terms/
+          # This only checks robots for one known directory. It NEVER enables
+          # the source or requests scheme content. Approve scope separately.
+          url = "https://www.goa.gov.in/government/schemes/"
+          try:
+              check_robots(url)
+          except (OSError, ValueError) as error:
+              print(f"Goa state portal preflight: blocked or unavailable ({type(error).__name__}); source remains unapproved.")
+          else:
+              print("Goa state portal preflight: robots gate passed for directory; source remains unapproved pending scoped review.")
+          PY
       - name: Find permitted official scheme sources
         id: find_sources
         if: ${{ github.event_name == 'push' || github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
@@ -102,6 +122,7 @@ jobs:
               for directory in report["directories"]:
                   print("- Directory result:", directory)
               print("- High-priority hosts needing source review:", report["priority_unreviewed_hosts"])
+              print("- Explicit policy holds:", report.get("explicit_policy_holds", []))
           else:
               print("No source report was generated; existing verified-source queue is retained.")
           print("Discovery adds research links only. No scheme is published by this stage.")
