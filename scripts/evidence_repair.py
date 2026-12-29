@@ -1,11 +1,11 @@
 """Bounded evidence-guided extraction. Every result uses the original gates."""
 import json
 
-from scripts.autonomous_validation import validate
+from scripts.autonomous_validation import validate, quote
 from scripts.evidence_gap_report import evidence_gap
 from scripts.evidence_hints import evidence_hints
 
-EXTRACTION_REVISION = "evidence-guided-v3"
+EXTRACTION_REVISION = "evidence-guided-v4"
 MAX_REPAIRS = 8
 REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 
@@ -56,13 +56,17 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
     if (diagnostics is None or diagnostics.get("_repair_allowance", 0) <= 0
             or diagnostics.get("repair_attempted") or not promising_gap(gap, hints)):
         return raw, facts, reason
+    scope = raw.get("geography") if isinstance(raw, dict) else None
+    scope_quote = quote(scope.get("evidence"), document) if isinstance(scope, dict) else None
     retry_doc = model_document(document, name, hints, {
         "reason": gap["reason"], "missing_core": gap["missing_core"],
         "scope_quote_grounded": gap["scope_quote_grounded"],
+        "previous_grounded_scope_quote": scope_quote if reason == "scope_unknown" else None,
+        "expected_scope_hint": (candidate.get("hf_import") or {}).get("state_hint"),
         "instruction": (
             "Re-extract the complete record using exact source quotations. "
             "For geography, provide level central, state or district, a nonempty states "
-            "list, and districts for district scope. Use only explicit scheme jurisdiction "
+            "list, and districts for district scope. Fill states with explicitly named states in the grounded scope quote when supported. For explicit nationwide scope use central and [all]. A dataset hint alone is never evidence. Use only explicit scheme jurisdiction "
             "in the source; leave unknown if unsupported."
             if reason == "scope_unknown" else
             "Re-extract complete record using only exact source quotations."
