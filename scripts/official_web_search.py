@@ -2,7 +2,7 @@
 import json
 import os
 from datetime import datetime
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
@@ -11,7 +11,7 @@ from scripts.import_hf_bihar import approved_candidate_source
 from scripts.source_access import automation_block_reason
 
 MAX_QUERIES = 25
-ENDPOINT = "https://api.search.brave.com/res/v1/web/search"
+ENDPOINT = "https://api.tavily.com/search"
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -20,13 +20,15 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def search_web(query, key):
-    url = ENDPOINT + "?" + urlencode({"q": query, "count": 5, "result_filter": "web"})
-    request = Request(url, headers={"Accept": "application/json", "X-Subscription-Token": key})
+    body = json.dumps({"query": query, "search_depth": "basic", "max_results": 5,
+                       "include_answer": False, "include_raw_content": False}).encode()
+    request = Request(ENDPOINT, data=body, method="POST",
+                      headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
     with build_opener(NoRedirect()).open(request, timeout=15) as response:
         raw = response.read(512001)
     if len(raw) > 512000:
         raise ValueError("Search response too large")
-    return json.loads(raw).get("web", {}).get("results", [])[:5]
+    return json.loads(raw).get("results", [])[:5]
 
 
 def eligible_results(row, results):
@@ -45,7 +47,7 @@ def eligible_results(row, results):
 
 
 def discover(rows, *, key=None, today=None, search=search_web):
-    key = key if key is not None else os.getenv("BRAVE_SEARCH_API_KEY", "")
+    key = key if key is not None else os.getenv("TAVILY_API_KEY", "")
     report = {"enabled": bool(key), "queries": 0, "failures": 0,
               "reviewed_matches": 0, "unreviewed_matches": 0, "review_suggestions": []}
     if not key:
