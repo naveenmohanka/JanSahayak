@@ -20,7 +20,12 @@ internal data class AssistantVoiceUi(
     val error: String?,
     val toggle: () -> Unit,
     val startHandsFree: () -> Unit,
-    val disable: () -> Unit
+    val disable: () -> Unit,
+    val level: () -> Float = { 0f },
+    val options: List<MitraVoice> = emptyList(),
+    val selected: String? = null,
+    val preview: (String?) -> Unit = {},
+    val interrupt: () -> Unit = {}
 ) {
     val enabled get() = mode != AssistantVoiceMode.OFF
     val handsFree get() = mode == AssistantVoiceMode.HANDS_FREE
@@ -45,6 +50,8 @@ internal fun rememberAssistantVoice(vm: MitraAssistantViewModel, state: Assistan
     var nextTurn by remember { mutableStateOf(false) }
     var permissionMode by remember { mutableStateOf<AssistantVoiceMode?>(null) }
     val language = if (hi) "hi-IN" else "en-IN"
+    var level by remember { mutableFloatStateOf(0f) }
+    var ready by remember { mutableStateOf(false) }
     val controller = remember(context, vm) {
         MitraVoiceController(context, onResult = { text ->
             listening = false
@@ -65,7 +72,8 @@ internal fun rememberAssistantVoice(vm: MitraAssistantViewModel, state: Assistan
             resumeAfterSpeech = false
             nextTurn = false
             if (mode == AssistantVoiceMode.HANDS_FREE) mode = AssistantVoiceMode.PAUSED
-        }, onListeningChanged = { listening = it }, onSpeakingChanged = { active ->
+        }, onLevel = { level = it }, onVoices = { ready = it },
+        onListeningChanged = { listening = it }, onSpeakingChanged = { active ->
             speaking = active
             if (!active && resumeAfterSpeech) {
                 resumeAfterSpeech = false
@@ -97,6 +105,7 @@ internal fun rememberAssistantVoice(vm: MitraAssistantViewModel, state: Assistan
     }
     fun listen(target: AssistantVoiceMode) {
         mode = target
+        level = 0f
         error = null
         nextTurn = false
         resumeAfterSpeech = false
@@ -137,7 +146,8 @@ internal fun rememberAssistantVoice(vm: MitraAssistantViewModel, state: Assistan
     var seen by remember { mutableIntStateOf(state.messages.size) }
     LaunchedEffect(state.messages.size) {
         if (state.messages.size < seen) stop()
-        if (state.messages.size > seen && mode != AssistantVoiceMode.OFF &&
+        if (state.messages.size > seen &&
+            (mode == AssistantVoiceMode.HANDS_FREE || mode == AssistantVoiceMode.MANUAL) &&
             state.messages.lastOrNull()?.role == "assistant" &&
             lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             val review = state.draft.nextField() == "review"
@@ -161,6 +171,27 @@ internal fun rememberAssistantVoice(vm: MitraAssistantViewModel, state: Assistan
     }
     // Switching language ends a running session; restart explicitly with the new language.
     LaunchedEffect(language) { stop() }
+    val options = remember(controller, ready, language) {
+        controller.voices.rankedFor(java.util.Locale.forLanguageTag(language))
+    }
+    var selected by remember(controller, language) { mutableStateOf(controller.speech.preferred(language)) }
     return AssistantVoiceUi(mode, listening, speaking, error, ::toggle,
-        { start(AssistantVoiceMode.HANDS_FREE) }, { stop() })
+        { if (speaking) stop(); start(AssistantVoiceMode.HANDS_FREE) }, { stop(); error = null },
+        level = { level }, options = options, selected = selected,
+        preview = { id ->
+            if (mode == AssistantVoiceMode.OFF && !listening && !state.busy) {
+                selected = id
+                controller.speech.choose(language, id)
+                error = null
+                speaking = true
+                controller.speak(if (hi) "नमस्ते! मैं मित्र हूँ। बताइए, मैं आपकी क्या मदद करूँ?"
+                    else "Hi, I'm Mitra. Tell me, what can I help you with today?", language)
+            }
+        },
+        interrupt = {
+            if (mode == AssistantVoiceMode.HANDS_FREE && speaking && !state.busy) {
+                stop()
+                start(AssistantVoiceMode.HANDS_FREE)
+            }
+        })
 }

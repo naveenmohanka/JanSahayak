@@ -38,6 +38,16 @@ internal fun MitraAssistantScreen(
         return
     }
     val voice = rememberAssistantVoice(vm, state, hi)
+    var localGuide by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var setup by remember { mutableStateOf(false) }
+    localGuide?.let { events ->
+        MitraLocalGuide(hi, events, { localGuide = null }, { question ->
+            vm.setInput(question)
+            localGuide = null
+        })
+        return
+    }
+    if (setup) LiveSetup(hi, voice) { setup = false }
     val list = rememberLazyListState()
     val hasResults = !state.results.isNullOrEmpty()
     val canAct = !state.busy && !voice.listening && !voice.speaking
@@ -54,14 +64,19 @@ internal fun MitraAssistantScreen(
             MitraHeader(language, { if (language != it) { voice.disable(); language = it } }, onBack)
             AssistantQuickActions(hi, !state.busy,
                 { voice.disable(); workspace = true },
-                { onSchemeChat(null) },
+                { voice.disable(); onSchemeChat(null) },
                 { voice.disable(); vm.reset() })
             LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth().testTag("mitra_assistant_chat"),
                 contentPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { MitraPrivacyNotice(hi, handsFreeAvailable = true) }
                 if (state.messages.isEmpty() && state.draft.nextField() != "review") item {
-                    AssistantWelcome(hi, !state.busy, voice.toggle,
+                    if (canAct && !voice.handsFree && state.input.isBlank() && state.draft.nextField() == "issue") {
+                        LocalGuideButtons(hi) { events -> voice.disable(); localGuide = events }
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    AssistantWelcome(hi, canAct && !voice.handsFree && state.input.isBlank(),
+                        { voice.disable(); setup = true },
                         showExamples = canAct && !voice.handsFree && state.input.isBlank() &&
                             state.draft.nextField() == "issue", onExample = vm::setInput)
                 }
@@ -119,7 +134,8 @@ internal fun MitraAssistantScreen(
                     }
                 }
             }
-            AssistantComposer(state, hi, voice, vm::setInput, { vm.send(hi) })
+            if (voice.handsFree) LiveControls(hi, voice, state.busy)
+            else AssistantComposer(state, hi, voice, vm::setInput, { vm.send(hi) })
         }
     }
 }

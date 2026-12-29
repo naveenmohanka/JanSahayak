@@ -90,6 +90,8 @@ class PublicCatalogueTest {
             }
         }
         val repository = RemoteCatalogueRepository(api, cache) { 100_000L }
+        assertEquals(CatalogueSource.UNAVAILABLE, repository.offlineCatalogue().source)
+        assertEquals(0, calls)
         assertEquals(CatalogueSource.UNAVAILABLE, repository.getCatalogue().source)
         assertTrue(repository.getCatalogue().schemes.isEmpty())
         available = true
@@ -100,9 +102,17 @@ class PublicCatalogueTest {
         assertNotNull(stored)
         available = false
         val reopened = RemoteCatalogueRepository(api, cache) { 1_100_000L }
+        val diskOnly = reopened.offlineCatalogue()
+        assertEquals(online.schemes, diskOnly.schemes)
+        assertEquals(online.fetchedAtMillis, diskOnly.fetchedAtMillis)
+        assertEquals(CatalogueSource.CACHED, diskOnly.source)
+        assertEquals(3, calls)
         val offline = reopened.getCatalogue(forceRefresh = true)
         assertEquals(CatalogueSource.CACHED, offline.source)
         assertEquals(online.schemes, offline.schemes)
+        assertEquals(4, calls)
+        stored = CachedCatalogue(50L, publicDto().copy(totalSchemes = -1))
+        assertEquals(CatalogueSource.UNAVAILABLE, reopened.offlineCatalogue().source)
         assertEquals(4, calls)
     }
 }

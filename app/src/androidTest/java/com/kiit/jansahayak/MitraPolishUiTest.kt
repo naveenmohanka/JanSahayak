@@ -11,6 +11,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.kiit.jansahayak.features.mitra.LiveSetup
+import com.kiit.jansahayak.features.mitra.LiveControls
 import com.kiit.jansahayak.features.mitra.AssistantComposer
 import com.kiit.jansahayak.features.mitra.AssistantQuickActions
 import com.kiit.jansahayak.features.mitra.AssistantState
@@ -107,8 +109,30 @@ class MitraPolishUiTest {
             assertEquals("I need a scholarship", draft)
             assertEquals(0, voiceCalls)
         }
-        compose.onNodeWithText("Start with voice").performClick()
+        compose.onNodeWithText("Mitra Live").performClick()
         compose.runOnIdle { assertEquals(1, voiceCalls) }
+    }
+
+    @Test fun livePreviewDoesNotStartRecordingAndTalkNowInterruptsSpeech() {
+        var previews = 0
+        var interruptions = 0
+        val running = mutableStateOf(false)
+        compose.setContent {
+            JanSahayakTheme {
+                val idle = AssistantVoiceUi(AssistantVoiceMode.OFF, false, false, null,
+                    {}, { running.value = true }, {}, preview = { previews++ }, interrupt = { interruptions++ })
+                if (running.value) LiveControls(false, idle.copy(mode = AssistantVoiceMode.HANDS_FREE, speaking = true), false)
+                else LiveSetup(false, idle) {}
+            }
+        }
+        compose.onNodeWithText("Auto").performClick()
+        compose.runOnIdle {
+            assertEquals(1, previews)
+            assertEquals(false, running.value)
+        }
+        compose.onNodeWithTag("live_start").performClick()
+        compose.onNodeWithText("Talk now").performClick()
+        compose.runOnIdle { assertEquals(1, interruptions) }
     }
 
     @Test fun workspaceTabsShowSelectedSectionAndBackCallback() {

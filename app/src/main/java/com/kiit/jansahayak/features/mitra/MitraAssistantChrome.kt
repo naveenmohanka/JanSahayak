@@ -80,7 +80,7 @@ internal fun AssistantWelcome(
                 ) {
                     CivicIcon("mic", CivicDeep, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (hi) "बोलकर शुरू करें" else "Start with voice")
+                    Text(if (hi) "मित्र लाइव" else "Mitra Live")
                 }
             }
         }
