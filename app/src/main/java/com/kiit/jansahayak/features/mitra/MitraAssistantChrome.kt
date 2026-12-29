@@ -33,7 +33,7 @@ internal fun AssistantQuickActions(
             enabled, Modifier.weight(1f), family)
         AssistantAction(if (hi) "योजना चैट" else "Scheme chat", "schemes", "mitra_scheme_chat",
             enabled, Modifier.weight(1f), scheme)
-        AssistantAction(if (hi) "नई चैट" else "New chat", "refresh", "mitra_new_chat",
+        AssistantAction(if (hi) "नई चैट" else "New chat", "new_chat", "mitra_new_chat",
             enabled, Modifier.weight(1f), reset)
     }
 }
@@ -80,7 +80,7 @@ internal fun AssistantWelcome(
                 ) {
                     CivicIcon("mic", CivicDeep, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (hi) "बोलकर शुरू करें" else "Start with voice")
+                    Text(if (hi) "मित्र लाइव" else "Mitra Live")
                 }
             }
         }

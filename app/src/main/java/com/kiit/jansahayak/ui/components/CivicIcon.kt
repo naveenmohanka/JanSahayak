@@ -63,6 +63,24 @@ fun CivicIcon(name: String, color: Color, modifier: Modifier = Modifier) {
                     }
                     line(3f,21f,15f,9f)
                 }
+                "new_chat" -> {
+                    path {
+                        moveTo(7f, 3f)
+                        lineTo(17f, 3f)
+                        cubicTo(19.2f, 3f, 21f, 4.8f, 21f, 7f)
+                        lineTo(21f, 14f)
+                        cubicTo(21f, 16.2f, 19.2f, 18f, 17f, 18f)
+                        lineTo(10f, 18f)
+                        lineTo(4f, 21.5f)
+                        lineTo(4f, 16.7f)
+                        cubicTo(3.3f, 16f, 3f, 15f, 3f, 14f)
+                        lineTo(3f, 7f)
+                        cubicTo(3f, 4.8f, 4.8f, 3f, 7f, 3f)
+                        close()
+                    }
+                    line(8.5f, 10.5f, 15.5f, 10.5f)
+                    line(12f, 7f, 12f, 14f)
+                }
                 "refresh" -> {
                     drawArc(color, startAngle = -40f, sweepAngle = 290f, useCenter = false,
                         topLeft = Offset(4f,4f), size = Size(16f,16f), style = stroke)

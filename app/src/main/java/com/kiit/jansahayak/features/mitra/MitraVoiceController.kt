@@ -11,13 +11,14 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import java.util.Locale
 
 class MitraVoiceController(
     context: Context,
     private val onResult: (String) -> Unit,
     private val onError: (String) -> Unit,
     private val onListeningChanged: (Boolean) -> Unit = {},
+    private val onLevel: (Float) -> Unit = {},
+    private val onVoices: (Boolean) -> Unit = {},
     private val onSpeakingChanged: (Boolean) -> Unit = {}
 ) : RecognitionListener, TextToSpeech.OnInitListener {
 
@@ -28,6 +29,10 @@ class MitraVoiceController(
     private var recognitionActive = false
     private var speechId = 0
     private var recognizer: SpeechRecognizer? = null
+    internal val speech = MitraSpeech(appContext)
+    internal var voices = emptyList<MitraVoice>()
+        private set
+    private var initFailed = false
     private var textToSpeech: TextToSpeech? =
         TextToSpeech(appContext, this)
 
@@ -73,13 +78,18 @@ class MitraVoiceController(
     }
 
     fun cancelListening() {
+        val active = recognitionActive
         recognitionActive = false
-        recognizer?.cancel()
+        if (active) recognizer?.cancel()
         onListeningChanged(false)
     }
 
     fun speak(text: String, languageTag: String) {
-        if (text.isBlank()) return
+        val spoken = speechText(text)
+        if (spoken.isBlank() || initFailed) {
+            onError("Voice unavailable. Please read the reply in the chat.")
+            return
+        }
 
         if (!ttsReady) {
             pendingSpeech = text to languageTag
@@ -88,19 +98,14 @@ class MitraVoiceController(
 
         pendingSpeech = null
 
-        val result = textToSpeech?.setLanguage(
-            Locale.forLanguageTag(languageTag)
-        )
-
-        if (result == TextToSpeech.LANG_MISSING_DATA ||
-            result == TextToSpeech.LANG_NOT_SUPPORTED
-        ) {
+        val engine = textToSpeech ?: return
+        if (!speech.configure(engine, languageTag)) {
             onError("Selected voice language is not supported on this device.")
             return
         }
 
-        val speakResult = textToSpeech?.speak(
-            text,
+        val speakResult = engine.speak(
+            spoken,
             TextToSpeech.QUEUE_FLUSH,
             null,
             (++speechId).toString()
@@ -134,10 +139,14 @@ class MitraVoiceController(
         ttsReady = status == TextToSpeech.SUCCESS
 
         if (!ttsReady) {
-            onError("Text-to-speech initialization failed.")
+            initFailed = true
+            if (pendingSpeech != null) onError("Text-to-speech initialization failed.")
+            pendingSpeech = null
             return
         }
 
+        voices = speech.load(textToSpeech ?: return)
+        onVoices(true)
         textToSpeech?.setOnUtteranceProgressListener(
             object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {
@@ -221,7 +230,9 @@ class MitraVoiceController(
         )
     }
 
-    override fun onRmsChanged(rmsdB: Float) {}
+    override fun onRmsChanged(rmsdB: Float) {
+        if (recognitionActive && !destroyed && rmsdB.isFinite()) onLevel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+    }
     override fun onBufferReceived(buffer: ByteArray?) {}
     override fun onPartialResults(partialResults: Bundle?) {}
     override fun onEvent(eventType: Int, params: Bundle?) {}

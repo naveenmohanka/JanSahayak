@@ -57,11 +57,24 @@ class RemoteCatalogueRepository(
     private val now: () -> Long = System::currentTimeMillis
 ) : SchemeRepository {
     private val mutex = Mutex()
+    private val disk = Mutex()
     private var memory: CachedCatalogue? = null
+
+    override suspend fun offlineCatalogue(): CatalogueSnapshot = withContext(Dispatchers.IO) {
+        try {
+            val local = disk.withLock { cache.read() } ?: return@withContext CatalogueSnapshot()
+            val schemes = local.response.validatedPublicSchemes() ?: return@withContext CatalogueSnapshot()
+            CatalogueSnapshot(schemes, CatalogueSource.CACHED, local.fetchedAtMillis)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            CatalogueSnapshot()
+        }
+    }
 
     override suspend fun getCatalogue(forceRefresh: Boolean): CatalogueSnapshot = mutex.withLock {
         val last = memory ?: try {
-            cache.read()
+            disk.withLock { cache.read() }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -80,7 +93,7 @@ class RemoteCatalogueRepository(
                 val entry = CachedCatalogue(now(), body)
                 memory = entry
                 try {
-                    cache.write(entry)
+                    disk.withLock { cache.write(entry) }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {

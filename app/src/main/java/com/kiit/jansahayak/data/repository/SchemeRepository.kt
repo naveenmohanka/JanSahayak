@@ -11,5 +11,7 @@ data class CatalogueSnapshot(
 )
 
 interface SchemeRepository {
+    /** Local public file only. Never contacts the API, even for an old or missing snapshot. */
+    suspend fun offlineCatalogue(): CatalogueSnapshot = CatalogueSnapshot()
     suspend fun getCatalogue(forceRefresh: Boolean = false): CatalogueSnapshot
 }

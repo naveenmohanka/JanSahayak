@@ -11,6 +11,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.kiit.jansahayak.features.mitra.LiveSetup
+import com.kiit.jansahayak.features.mitra.LiveControls
 import com.kiit.jansahayak.features.mitra.AssistantComposer
 import com.kiit.jansahayak.features.mitra.AssistantQuickActions
 import com.kiit.jansahayak.features.mitra.AssistantState
@@ -53,6 +55,8 @@ class MitraPolishUiTest {
         }
         assertCream("mitra_header")
         assertCream("workspace_header")
+        compose.onNodeWithText("ENG").assertIsSelected()
+        compose.onNodeWithText("EN").assertDoesNotExist()
         compose.onNodeWithText("हिन्दी").performClick()
         compose.onNodeWithText("मित्र").assertIsDisplayed()
         assertCream("mitra_header")
@@ -60,6 +64,8 @@ class MitraPolishUiTest {
         compose.onNodeWithContentDescription("वापस").performClick()
         compose.onNodeWithContentDescription("मित्र पर वापस").performClick()
         compose.runOnIdle { assertEquals(2, back) }
+        compose.onNodeWithText("ENG").performClick()
+        compose.onNodeWithText("Ask Mitra").assertIsDisplayed()
     }
 
     @Test fun compactActionsRetainCallbacksAndBusyState() {
@@ -74,6 +80,7 @@ class MitraPolishUiTest {
                 }
             }
         }
+        compose.onNodeWithTag("mitra_new_chat").assertTextEquals("New chat")
         listOf("mitra_family", "mitra_scheme_chat", "mitra_new_chat").forEach {
             compose.onNodeWithTag(it).assertIsDisplayed().performClick()
         }
@@ -84,6 +91,7 @@ class MitraPolishUiTest {
         }
         compose.onNodeWithTag("mitra_family").assertIsNotEnabled()
         compose.onNodeWithText("योजना चैट").assertIsDisplayed()
+        compose.onNodeWithTag("mitra_new_chat").assertTextEquals("नई चैट").assertIsNotEnabled()
     }
 
     @Test fun starterFillsDraftWithoutSending() {
@@ -101,8 +109,30 @@ class MitraPolishUiTest {
             assertEquals("I need a scholarship", draft)
             assertEquals(0, voiceCalls)
         }
-        compose.onNodeWithText("Start with voice").performClick()
+        compose.onNodeWithText("Mitra Live").performClick()
         compose.runOnIdle { assertEquals(1, voiceCalls) }
+    }
+
+    @Test fun livePreviewDoesNotStartRecordingAndTalkNowInterruptsSpeech() {
+        var previews = 0
+        var interruptions = 0
+        val running = mutableStateOf(false)
+        compose.setContent {
+            JanSahayakTheme {
+                val idle = AssistantVoiceUi(AssistantVoiceMode.OFF, false, false, null,
+                    {}, { running.value = true }, {}, preview = { previews++ }, interrupt = { interruptions++ })
+                if (running.value) LiveControls(false, idle.copy(mode = AssistantVoiceMode.HANDS_FREE, speaking = true), false)
+                else LiveSetup(false, idle) {}
+            }
+        }
+        compose.onNodeWithText("Auto").performClick()
+        compose.runOnIdle {
+            assertEquals(1, previews)
+            assertEquals(false, running.value)
+        }
+        compose.onNodeWithTag("live_start").performClick()
+        compose.onNodeWithText("Talk now").performClick()
+        compose.runOnIdle { assertEquals(1, interruptions) }
     }
 
     @Test fun workspaceTabsShowSelectedSectionAndBackCallback() {
