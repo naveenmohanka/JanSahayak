@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c09fbcbbe7226a49d2672c88cf09b61b023d88ad
+          ref: 79f138494ae0852c0e1ad0b6b1e671ff7d4666d9
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -71,7 +71,7 @@ jobs:
           path: hf-national-report.json
           retention-days: 30
       - name: Install optional discovery OCR
-        if: ${{ github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
+        if: ${{ github.event.schedule == '30 22 * * *' || inputs.find_sources == true || github.event_name == 'push' }}
         continue-on-error: true
         timeout-minutes: 3
         run: |
@@ -94,9 +94,9 @@ jobs:
           retention-days: 30
       - name: Find permitted official scheme sources
         id: find_sources
-        if: ${{ github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
+        if: ${{ github.event.schedule == '30 22 * * *' || inputs.find_sources == true || github.event_name == 'push' }}
         continue-on-error: true
-        timeout-minutes: 12
+        timeout-minutes: 18
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
         run: |
