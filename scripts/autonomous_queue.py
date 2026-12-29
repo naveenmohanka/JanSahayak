@@ -1,5 +1,6 @@
 """Persistent daily budget and evidence-aware candidate scheduling."""
 import json
+import os
 from collections import Counter
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -37,6 +38,14 @@ def daily_budget(rows, now):
     day = now.astimezone(INDIA_TZ).date()
     attempted_today = 0
     provider_pause = False
+    # An explicit provider cutover invalidates old provider-wide pauses only.
+    # Daily candidate attempts still count across the cutover.
+    cutover = None
+    raw_cutover = os.getenv("CATALOGUE_PROVIDER_CUTOVER")
+    if raw_cutover:
+        cutover = datetime.fromisoformat(raw_cutover)
+        if cutover.tzinfo is None:
+            raise ValueError("Provider cutover must include timezone")
     for row in rows:
         previous = row.get("analysis") or {}
         if previous.get("engine") != ENGINE:
@@ -46,6 +55,8 @@ def daily_budget(rows, now):
             continue
         same_day = attempted.astimezone(INDIA_TZ).date() == day
         attempted_today += int(same_day)
+        if cutover and attempted < cutover:
+            continue
         failure = (previous.get("diagnostics") or {}).get("provider_failure") or {}
         if previous.get("result") != "provider_unavailable" or not failure.get("stop_batch"):
             continue

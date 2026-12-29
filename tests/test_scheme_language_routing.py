@@ -42,3 +42,15 @@ class LanguageRoutingTests(TestCase):
             self.assertEqual(ready_routes(), [])
             with patch.dict("os.environ",{"SCHEME_AGENT_ENABLE_HELIUM":"true"}):
                 self.assertEqual(ready_routes(),[HELIUM])
+
+    def test_provider_cutover_preserves_budget_and_new_pauses(self):
+        from datetime import datetime, timezone
+        from scripts.autonomous_queue import daily_budget
+        now=datetime(2026,12,29,8,tzinfo=timezone.utc)
+        def row(hour):
+            return {"analysis":{"engine":"autonomous-v1","last_attempt":f"2026-12-29T0{hour}:00:00+00:00",
+                "result":"provider_unavailable","diagnostics":{"provider_failure":{
+                "kind":"rate_limited","stop_batch":True}}}}
+        with patch.dict("os.environ",{"CATALOGUE_PROVIDER_CUTOVER":"2026-12-29T06:43:05+00:00"}):
+            self.assertEqual(daily_budget([row(5)],now),(1,False))
+            self.assertEqual(daily_budget([row(5),row(7)],now),(2,True))
