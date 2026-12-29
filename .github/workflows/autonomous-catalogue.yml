@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 42635aa0ed38da831a2cfc9a1bed47d3e502f528
+          ref: 14e6179d05d1d9399c5eade3d43497698a6a10eb
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -54,7 +54,7 @@ jobs:
             sudo apt-get update && sudo apt-get install -y poppler-utils
           fi
       - name: Stage nationwide HF research backlog
-        if: github.event_name == 'push'
+        if: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, 'Enable Groq-only catalogue worker') }}
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
         run: |
@@ -69,7 +69,7 @@ jobs:
           path: hf-national-report.json
           retention-days: 30
       - name: Install optional discovery OCR
-        if: ${{ github.event_name == 'push' || github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
+        if: ${{ github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
         continue-on-error: true
         timeout-minutes: 3
         run: |
@@ -92,7 +92,7 @@ jobs:
           retention-days: 30
       - name: Find permitted official scheme sources
         id: find_sources
-        if: ${{ github.event_name == 'push' || github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
+        if: ${{ github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
         continue-on-error: true
         timeout-minutes: 12
         env:
@@ -136,7 +136,7 @@ jobs:
       - name: Research and validate candidate batch
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
-          BATCH_LIMIT: ${{ inputs.limit || '100' }}
+          BATCH_LIMIT: ${{ github.event_name == 'push' && '10' || inputs.limit || '100' }}
         run: |
           if [ -z "$CATALOGUE_INGEST_URL" ]; then
             echo "::error::Existing catalogue importer connection is missing"
