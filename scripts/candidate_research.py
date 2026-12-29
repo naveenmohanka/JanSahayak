@@ -129,7 +129,7 @@ def new_evidence_urls(row, urls):
         if not isinstance(evidence, dict):
             continue
         if (evidence.get("verification") == "research_lead_only"
-                and evidence.get("match") in ("exact_link_title", "exact_pdf_title", "exact_detail_title")
+                and evidence.get("match") in ("exact_link_title", "exact_pdf_title", "exact_detail_title", "search_title")
                 and isinstance(ref.get("url"), str)):
             exact.add(ref["url"])
     return {url for url in urls if url in exact and url_fingerprint(url) not in known}
