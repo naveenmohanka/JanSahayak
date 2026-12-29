@@ -135,7 +135,7 @@ def state_in_scope(state, text):
 
 
 def quote(value, document, limit=500):
-    if not isinstance(value, str) or not 8 <= len(value.strip()) <= limit:
+    if not isinstance(value, str) or len(value) > limit or len(value.strip()) < 8:
         return None
     return value.strip() if normalized(value) in normalized(document["text"]) else None
 

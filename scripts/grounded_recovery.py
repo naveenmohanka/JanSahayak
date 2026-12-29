@@ -1,6 +1,7 @@
 """Repair omitted fields using literal passages on the same official page."""
 import re
 
+from scripts.candidate_research import text_key
 from scripts.autonomous_validation import (
     STATES, normalized, quoted_facts, state_in_scope, state_key,
 )
@@ -27,25 +28,38 @@ ACTION = re.compile(r"(?:submit|apply|register|visit|fill|send|upload)\b|जम�
 def scope_passage(scope, eligibility):
     if not isinstance(scope, dict) or scope.get("districts") or scope.get("evidence"):
         return None
-    states = scope.get("states")
-    if (scope.get("level") != "state" or not isinstance(states, list)
-            or len(states) != 1 or not isinstance(states[0], str)):
+    states = scope.get("states", [])
+    level = scope.get("level")
+    if not isinstance(states, list) or level not in (None, "unknown", "state"):
         return None
-    state = state_key(states[0])
     text = normalized(" ".join(eligibility))
-    if state not in STATES or LOCAL.search(text):
+    if LOCAL.search(text):
         return None
-    if any(state_in_scope(other, text) for other in STATES - {state}):
+    locations = [state for state in STATES if state_in_scope(state, text)]
+    if len(locations) != 1:
+        return None
+    state = locations[0]
+    if states and (len(states) != 1 or not isinstance(states[0], str) or state_key(states[0]) != state):
         return None
     for clause in eligibility:
-        value = normalized(clause)
-        match = RESIDENCE.search(value)
-        if match and re.fullmatch(re.escape(state) + r"(?: state)?(?: and .+)?", match["place"].strip()):
-            return clause
-        match = HINDI.search(value)
+        value = normalized(clause).rstrip(".।")
+        # An omitted state requires a standalone residence requirement.
+        # Compound clauses still go to the model for disambiguation.
+        match = RESIDENCE.search(value) if states else RESIDENCE.fullmatch(value)
+        suffix = r"(?: state)?(?: and .+)?" if states else r"(?: state)?"
+        if match and re.fullmatch(re.escape(state) + suffix, match["place"].strip()):
+            return {"level": "state", "states": [state], "districts": [], "evidence": clause}
+        match = HINDI.search(value) if states else HINDI.fullmatch(value)
         if match and state_key(match["place"]) == state:
-            return clause
+            return {"level": "state", "states": [state], "districts": [], "evidence": clause}
     return None
+
+
+def full_sentence(clause, text):
+    # A quoted prefix could omit an exception or a second state.
+    clause = normalized(clause)
+    return (clause.endswith((".", "।")) and text.count(clause) == 1 and
+            (text.startswith(clause) or any(end + clause in text for end in (". ", "। ", ": "))))
 
 
 def labelled_steps(text):
@@ -63,7 +77,7 @@ def labelled_steps(text):
     return step
 
 
-def recover(raw, document):
+def recover(raw, document, name):
     """Return a proposal only. The caller revalidates and runs full review."""
     fields = raw.get("facts")
     if not isinstance(fields, dict):
@@ -74,7 +88,7 @@ def recover(raw, document):
     changed = []
     heading = document.get("heading", "").strip()
     if (not raw.get("identity") and len(heading.split()) >= 3
-            and heading in document["text"][:1200]):
+            and text_key(heading) == text_key(name) and heading in document["text"][:1200]):
         raw = {**raw, "identity": heading}
         changed.append("identity")
     if not fields.get("application_steps"):
@@ -82,8 +96,8 @@ def recover(raw, document):
         if step:
             raw = {**raw, "facts": {**fields, "application_steps": [step]}}
             changed.append("application_steps")
-    clause = scope_passage(raw.get("geography"), facts["eligibility"])
-    if clause:
-        raw = {**raw, "geography": {**raw["geography"], "evidence": clause}}
+    scope = scope_passage(raw.get("geography", {}), facts["eligibility"])
+    if scope and full_sentence(scope["evidence"], normalized(document["text"])):
+        raw = {**raw, "geography": scope}
         changed.append("geography")
     return raw, changed

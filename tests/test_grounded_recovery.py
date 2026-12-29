@@ -91,3 +91,13 @@ def test_hindi_vowel_signs_distinguish_different_titles():
     def model(stage, *args):
         return {**RAW, "identity": other} if stage == "extract" else {"approved": True}
     assert analyze({**ROW, "canonical_name": name}, NOW.date(), lambda _: doc, model, {})[1] == "identity_not_grounded"
+
+
+def test_missing_state_needs_complete_standalone_residence_sentence():
+    scope = {"level": "unknown", "states": [], "evidence": ""}
+    for clause in ["Applicants must reside in Bihar.", "आवेदक बिहार का मूल निवासी होना चाहिए।"]:
+        facts, reason, _, _ = run_case(clause, scope=scope)
+        assert reason == "approved" and facts["applicable_states"] == ["bihar"]
+    for clause in ["Applicants must reside in Bihar", "Applicants must reside in Bihar or Goa.",
+                   "Applicants must reside in Bihar and other states."]:
+        assert run_case(clause, scope=scope)[1] == "scope_unknown"

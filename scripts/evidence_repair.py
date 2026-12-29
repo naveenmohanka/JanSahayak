@@ -59,12 +59,8 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
     if diagnostics is not None and gap:
         diagnostics.setdefault("validation_gaps", []).append(gap)
     if reason in REPAIRABLE | {"identity_not_grounded"} and isinstance(raw, dict):
-        proposal, restored = recover(raw, document)
+        proposal, restored = recover(raw, document, name)
         if restored:
-            if "identity" in restored:
-                from scripts.candidate_research import text_key
-                if text_key(proposal["identity"]) != text_key(name):
-                    return raw, facts, reason
             repaired, result = validator(candidate, document, proposal, today)
             if repaired:
                 if diagnostics is not None:
