@@ -5,7 +5,7 @@ from scripts.autonomous_validation import validate, quote
 from scripts.evidence_gap_report import evidence_gap
 from scripts.evidence_hints import evidence_hints
 
-EXTRACTION_REVISION = "evidence-guided-v4"
+EXTRACTION_REVISION = "evidence-guided-v5"
 MAX_REPAIRS = 8
 REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 
@@ -61,6 +61,7 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
     retry_doc = model_document(document, name, hints, {
         "reason": gap["reason"], "missing_core": gap["missing_core"],
         "scope_quote_grounded": gap["scope_quote_grounded"],
+        "scope_issue": gap.get("scope_issue"),
         "previous_grounded_scope_quote": scope_quote if reason == "scope_unknown" else None,
         "expected_scope_hint": (candidate.get("hf_import") or {}).get("state_hint"),
         "instruction": (

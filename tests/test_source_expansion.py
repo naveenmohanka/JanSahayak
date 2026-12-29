@@ -94,7 +94,8 @@ class TestSourceExpansion(TestCase):
         self.assertEqual(summarize_gaps([{"analysis": {"diagnostics": {"validation_gaps": [gap]}}}]),
                          {"source_attempts_with_gap": 1, "reason:scope_unknown": 1,
                           "missing:benefits": 1, "missing:application_steps": 1,
-                          "scope_quote_absent_or_unsupported": 1})
+                          "scope_quote_absent_or_unsupported": 1,
+                          "scope_issue:missing_or_ungrounded_quote": 1})
 
     def test_preflight_rejects_unbounded_registries(self):
         with self.assertRaises(ValueError):
