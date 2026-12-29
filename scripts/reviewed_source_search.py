@@ -39,13 +39,16 @@ def search(rows, *, today=None, policy=None, read=research):
     today = today or datetime.now(ZoneInfo("Asia/Kolkata")).date()
     policy = policy if policy is not None else json.loads(POLICY.read_text(encoding="utf-8"))
     indexes = {}
-    for scope in {scope for scope, _ in reviewed_urls(policy)}:
+    urls = reviewed_urls(policy)
+    for scope in {scope for scope, _ in urls}:
         leads = [row for row in rows if (row.get("hf_import") or {}).get("state_hint") == scope
                  and row.get("classification") != "VERIFIED_SCHEME"]
-        indexes[scope] = TitleIndex(leads)
+        if leads:
+            indexes[scope] = TitleIndex(leads)
     matches = defaultdict(dict)
     stats = {"checked": 0, "failed": 0}
-    for scope, url in daily_slice(reviewed_urls(policy), today):
+    active = [(scope, url) for scope, url in urls if scope in indexes]
+    for scope, url in daily_slice(active, today):
         allowed = lambda target: approved_candidate_source({"state_hint": scope}, target)
         try:
             doc = read(url, allowed_url=allowed)

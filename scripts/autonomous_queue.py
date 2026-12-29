@@ -14,6 +14,7 @@ from scripts.evidence_repair import eligible_for_revision_retry
 ENGINE = "autonomous-v1"
 MAX_BATCH = 100
 MAX_DAILY = 500
+PRIMARY_HOURS_IST = (4, 8, 13, 18, 23)
 INDIA_TZ = ZoneInfo("Asia/Kolkata")
 
 
@@ -68,7 +69,7 @@ def daily_budget(rows, now):
     return attempted_today, provider_pause
 
 
-def select_queue(db, limit, diagnostics=None):
+def select_queue(db, limit, diagnostics=None, *, catch_up=False):
     if not 1 <= limit <= MAX_BATCH:
         raise ValueError("Invalid batch size")
     rows = db.execute("""
@@ -85,10 +86,21 @@ def select_queue(db, limit, diagnostics=None):
     remaining = max(0, MAX_DAILY - attempted_today)
     stats = Counter({"daily_cap": MAX_DAILY, "attempted_today": attempted_today,
                      "daily_remaining": remaining, "requested_limit": limit})
+    local = now.astimezone(INDIA_TZ)
+    stats["budget_date"] = local.date().isoformat()
     limit = min(limit, remaining)
+    if catch_up:
+        # Never borrow attempts from a later window. Count push and manual
+        # work too, including failures. Delayed dispatch uses the current IST day.
+        due = sum(hour <= local.hour for hour in PRIMARY_HOURS_IST) * MAX_BATCH
+        gap = max(0, min(MAX_DAILY, due) - attempted_today)
+        stats["catch_up_target"] = due
+        stats["catch_up_gap"] = gap
+        limit = min(limit, gap)
     stats["effective_limit"] = 0 if provider_pause else limit
     if provider_pause or not limit:
-        stats["budget_stop_reason"] = "provider_cooldown" if provider_pause else "daily_cap"
+        stats["budget_stop_reason"] = ("provider_cooldown" if provider_pause else
+                                       "daily_cap" if not remaining else "caught_up")
         if diagnostics is not None:
             diagnostics.update(stats)
         return []

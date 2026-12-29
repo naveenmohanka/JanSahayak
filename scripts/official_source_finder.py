@@ -7,6 +7,7 @@ import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import json
 import os
 from pathlib import Path
@@ -28,6 +29,17 @@ MAX_MATCHES_PER_CANDIDATE = 3
 def candidates_for_scope(records, scope):
     return [r for r in records if r.get("classification") in ("DISCOVERY_CANDIDATE", "NEEDS_REVIEW")
             and (r.get("hf_import") or {}).get("state_hint", "Bihar") == scope and r.get("hf_import")]
+
+
+def pdf_batch(links, limit, today):
+    """Rotate only reviewed links. A repeated scan on the same IST day is stable."""
+    links = sorted(links)
+    limit = max(0, min(MAX_PDFS, limit))
+    if not limit or not links:
+        return []
+    pages = (len(links) + limit - 1) // limit
+    start = (today.toordinal() % pages) * limit
+    return links[start:start + limit]
 
 
 def match_directory(seed, rows, read=read_official, read_pdf=None):
@@ -84,8 +96,10 @@ def match_directory(seed, rows, read=read_official, read_pdf=None):
 
     # CPU-bound OCR can overlap bounded fetches. The shared per-host throttle
     # remains active; only two documents are processed at a time.
+    batch = pdf_batch(pdfs, int(seed.get("max_pdfs", 0)), datetime.now(ZoneInfo("Asia/Kolkata")).date())
+    stats["pdfs_selected"] = len(batch)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        for url, pages in pool.map(read_one, sorted(pdfs)[:min(MAX_PDFS, int(seed.get("max_pdfs", 0)))]):
+        for url, pages in pool.map(read_one, batch):
             if pages is None:
                 stats["pdfs_failed"] += 1
                 continue
@@ -145,6 +159,7 @@ def run(db=None, seeds=None, dry_records=None):
     blocked = Counter()
     held = Counter()
     source_ready = Counter()
+    needs_link = []
     from scripts.candidate_research import candidate_urls
     for row in rows:
         if row.get("classification") == "VERIFIED_SCHEME" or not row.get("hf_import"):
@@ -154,6 +169,7 @@ def run(db=None, seeds=None, dry_records=None):
         if candidate_urls(row):
             source_ready[scope] += 1
         else:
+            needs_link.append(row)
             hint = metadata.get("application_url_hint") or ""
             try:
                 host = urlsplit(hint).hostname
@@ -192,7 +208,11 @@ def run(db=None, seeds=None, dry_records=None):
     report["reviewed_detail_search"] = detail_stats
     if os.getenv("SCHEME_WEB_SEARCH_ENABLED") == "true":
         from scripts.official_web_search import discover
-        web_matches, web_report = discover(rows)
+        # Spend the existing daily allowance only where permitted links are
+        # still missing after both the directory scan and the detail search.
+        remaining = [r for r in needs_link if r["canonical_id"] not in combined]
+        web_matches, web_report = discover(remaining)
+        web_report["leads_without_permitted_link"] = len(remaining)
         for identifier, links in web_matches.items():
             combined[identifier].update(links)
         report["web_search"] = web_report

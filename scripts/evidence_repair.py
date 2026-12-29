@@ -3,9 +3,10 @@ import json
 
 from scripts.autonomous_validation import validate, quote
 from scripts.evidence_gap_report import evidence_gap
+from scripts.grounded_recovery import recover
 from scripts.evidence_hints import evidence_hints, scoped_geography_hints
 
-EXTRACTION_REVISION = "evidence-guided-v6"
+EXTRACTION_REVISION = "evidence-guided-v7"
 MAX_REPAIRS = 8
 REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 
@@ -57,6 +58,14 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
     gap = evidence_gap(reason, raw, document)
     if diagnostics is not None and gap:
         diagnostics.setdefault("validation_gaps", []).append(gap)
+    if reason in REPAIRABLE | {"identity_not_grounded"} and isinstance(raw, dict):
+        proposal, restored = recover(raw, document, name)
+        if restored:
+            repaired, result = validator(candidate, document, proposal, today)
+            if repaired:
+                if diagnostics is not None:
+                    diagnostics["restored_fields"] = restored
+                return proposal, repaired, result
     # At most one extra extraction per candidate, with a shared batch allowance.
     # Never retry unknown identities, non-schemes, rejected reviewers, or any
     # source that did not pass the original fetch/access/identity checks.

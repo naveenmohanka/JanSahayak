@@ -12,6 +12,7 @@ from pathlib import Path
 
 from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
 from scripts.candidate_research import source_fingerprints
+from scripts.catalogue_duplicates import is_duplicate, review_pairs
 from scripts.ai_route_state import route_summary
 from scripts.evidence_gap_report import summarize_gaps
 from scripts.evidence_repair import EXTRACTION_REVISION, MAX_REPAIRS, repair_summary
@@ -39,29 +40,6 @@ def transient_pause(stop_reason, failures, pauses, remaining_seconds):
         return 0
     wait = max(waits)
     return wait if wait <= MAX_TRANSIENT_PAUSE_SECONDS and remaining_seconds >= wait + 180 else 0
-
-
-def compatible_scope(left, right):
-    a = set(left.get("applicable_states") or [])
-    b = set(right.get("applicable_states") or [])
-    a, b = {v.casefold() for v in a}, {v.casefold() for v in b}
-    return not a or not b or "all" in a or "all" in b or bool(a & b)
-
-
-def is_duplicate(row, existing):
-    from scripts.candidate_research import text_key
-
-    def keys(value):
-        return {text_key(name) for name in [value["canonical_name"], *value.get("alternate_names", [])] if name}
-
-    from scripts.mp_scheme_evidence import approved_detail_id
-    titles = keys(row)
-    mp_id = approved_detail_id(row.get("official_information_url"))
-    return next((other["canonical_id"] for other in existing
-                 if other["canonical_id"] != row["canonical_id"]
-                 and (bool(keys(other) & titles) or
-                      (mp_id and mp_id == approved_detail_id(other.get("official_information_url"))))
-                 and compatible_scope(row, other)), None)
 
 
 def process(candidate, today, retry_allowance=None, repair_allowance=0):
@@ -152,15 +130,26 @@ def apply_result(candidate, facts, reason, document, reviewed, today, now, diagn
     return record
 
 
-def run(db, limit, time_budget):
+def run(db, limit, time_budget, *, catch_up=False):
     queue_stats = {}
-    queue = select_queue(db, limit, queue_stats)
+    if catch_up:
+        queue = select_queue(db, limit, queue_stats, catch_up=True)
+        db.commit()
+        if not queue:
+            return {"engine": ENGINE, "queued": 0, "processed": 0, "published": 0,
+                    "queue_stats": queue_stats, "decisions": [],
+                    "stop_reason": queue_stats.get("budget_stop_reason", "no_due_candidates")}
+        verify_access()
+    else:
+        queue = select_queue(db, limit, queue_stats)
     reviewed = [as_record(row[0]) for row in db.execute(
         "SELECT record FROM jansahayak.normalized_schemes WHERE classification='VERIFIED_SCHEME'"
     ).fetchall()]
     db.commit()
     start = time.monotonic()
+    audit = review_pairs(reviewed)
     today = datetime.now(INDIA_TZ).date()
+    budget_date = queue_stats.get("budget_date", today.isoformat())
     counts = Counter()
     transitions = Counter()
     records = []
@@ -173,6 +162,9 @@ def run(db, limit, time_budget):
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for index in range(0, len(queue), WORKERS):
             if stop_reason is not None:
+                break
+            if datetime.now(INDIA_TZ).date().isoformat() != budget_date:
+                stop_reason = "india_day_changed"
                 break
             if time.monotonic() - start >= time_budget:
                 stop_reason = "time_budget"
@@ -233,8 +225,11 @@ def run(db, limit, time_budget):
                     "outcomes": dict(counts), "stop_reason": stop_reason}}),
                     file=sys.stderr, flush=True)
     return {"engine": ENGINE, "queued": len(queue), "processed": len(records),
-            "queue_stats": queue_stats,
+            "queue_stats": queue_stats, "published_duplicate_review": audit,
             "outcomes": dict(counts), "published": counts["approved"],
+            "restored_fields": dict(Counter(
+                field for row in records
+                for field in row["analysis"].get("diagnostics", {}).get("restored_fields", []))),
             "validation_gap_counts": summarize_gaps(records), **repair_summary(records, repair_budget),
             "model_routes": route_summary(records),
             "newly_verified": transitions["newly_verified"],
@@ -250,10 +245,31 @@ def run(db, limit, time_budget):
                           for row in records]}
 
 
+def execute_batch(args):
+    if not args.catch_up:
+        verify_access()
+    from catalogue_tls import connect
+    with connect(os.environ["CATALOGUE_INGEST_URL"], timeout=10) as db:
+        if db.execute("SELECT current_user").fetchone()[0] != "catalogue_ingest":
+            raise SystemExit("Unexpected database role")
+        # Seed the private list even if this batch cannot reach every lead.
+        if not args.catch_up:
+            sync_pending(db)
+            db.commit()
+        report = run(db, args.limit, args.time_budget, catch_up=args.catch_up)
+        if args.catch_up and not report["processed"]:
+            return report
+        report["pending_list_synced"] = sync_pending(db)
+        report["hf_pending_total"] = pending_count(db)
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--time-budget", type=int, default=1100)
+    parser.add_argument("--catch-up", action="store_true",
+                        help="Only recover the shortfall for elapsed IST windows")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if not 1 <= args.limit <= MAX_BATCH or not 60 <= args.time_budget <= 1500:
@@ -261,23 +277,13 @@ def main():
     if not os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"):
         raise SystemExit("GitHub OIDC unavailable; refusing unauthenticated AI usage")
     try:
-        verify_access()
+        report = execute_batch(args)
     except AgentUnavailable as error:
         report = {"engine": ENGINE, "queued": 0, "processed": 0, "published": 0,
                   "stop_reason": "readiness_failed", "readiness_failure": error.diagnostic()}
         args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report))
         raise SystemExit("Catalogue agent readiness failed") from None
-    from catalogue_tls import connect
-    with connect(os.environ["CATALOGUE_INGEST_URL"], timeout=10) as db:
-        if db.execute("SELECT current_user").fetchone()[0] != "catalogue_ingest":
-            raise SystemExit("Unexpected database role")
-        # Seed the private list even if this batch cannot reach every lead.
-        sync_pending(db)
-        db.commit()
-        report = run(db, args.limit, args.time_budget)
-        report["pending_list_synced"] = sync_pending(db)
-        report["hf_pending_total"] = pending_count(db)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report))
 
