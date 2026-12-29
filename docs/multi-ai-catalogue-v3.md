@@ -85,3 +85,20 @@ Provider references:
 - https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/
 - https://developers.cloudflare.com/workers-ai/platform/pricing/
 - https://openrouter.ai/docs/guides/routing/model-variants/free
+
+## Language-aware extraction
+
+V3 prefers Groq for substantial English text and Gemini Helium for supported
+Indian scripts when Helium is enabled and tested. Devanagari is a script, so
+Hindi and Marathi may share the route. Mixed or uncertain text retains the
+existing priority. Other tested routes remain available for provider failure.
+Independent review retains its different-family preference and evidence gates.
+
+Helium is opt-in with SCHEME_AGENT_ENABLE_HELIUM=true, a confirmed free Gemini
+project and SCHEME_AGENT_TESTED_ROUTES including gemini_helium. For a local
+evaluation set SCHEME_AGENT_ENABLE_HELIUM=true and run the existing evaluator
+with --route gemini_helium --confirm-free. Confirm account-specific quota and
+billing first. The conservative initial RPM cap is 5. Existing route summaries
+include extraction script and elapsed time. These are operational measurements,
+not labelled accuracy scores. Regional quality still needs representative
+labelled evaluation before activation.

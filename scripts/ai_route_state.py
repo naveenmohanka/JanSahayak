@@ -7,8 +7,10 @@ ROUTE_HEADER = "X-Scheme-Agent-Route"
 COOLDOWN_HEADER = "X-Scheme-Agent-Cooldowns"
 FAMILY_HEADER = "X-Scheme-Agent-Extract-Families"
 ROUTES = ("gemini_hydrogen", "gemini_flash_lite", "groq_gpt_oss",
-          "cloudflare_gpt_oss", "openrouter_free")
+          "cloudflare_gpt_oss", "openrouter_free", "gemini_helium")
 FAMILIES = {"gemini", "gpt_oss", "qwen", "other"}
+SCRIPTS = {"english", "devanagari", "gujarati", "bengali", "tamil", "telugu", "kannada",
+           "malayalam", "odia", "gurmukhi", "mixed", "unknown"}
 KINDS = {"ok", "rate_limited", "transient", "configuration",
          "request_rejected", "invalid_response", "transport_unknown"}
 # Worker is a single sequential process. State is restored from committed candidates.
@@ -76,13 +78,15 @@ def observe_route(headers, stage, diagnostics):
     events = value.get("attempts")
     if not isinstance(events, list):
         return
-    for event in events[:5]:
+    for event in events[:len(ROUTES)]:
         if not isinstance(event, dict):
             continue
         route, family, kind, ms = (event.get(k) for k in ("route", "family", "kind", "elapsed_ms"))
         if route in ROUTES and family in FAMILIES and kind in KINDS and type(ms) is int and 0 <= ms <= 120000:
-            diagnostics.setdefault("route_events", []).append(
-                {"stage": stage, "route": route, "family": family, "kind": kind, "elapsed_ms": ms})
+            record = {"stage": stage, "route": route, "family": family, "kind": kind, "elapsed_ms": ms}
+            if value.get("script") in SCRIPTS:
+                record["script"] = value["script"]
+            diagnostics.setdefault("route_events", []).append(record)
 
 
 def route_summary(records):
@@ -98,6 +102,8 @@ def route_summary(records):
             counts["calls"] += 1
             counts[event["kind"]] += 1
             counts["elapsed_ms"] += event["elapsed_ms"]
+            if event.get("script") in SCRIPTS:
+                counts["script:" + event["script"] + ":" + event["kind"]] += 1
             if event["kind"] == "ok":
                 counts[event["stage"] + "_ok"] += 1
         # Count a publication once, by the final successful verification route.
