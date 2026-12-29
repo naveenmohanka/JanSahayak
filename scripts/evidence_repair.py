@@ -12,10 +12,12 @@ REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 
 def eligible_for_revision_retry(row, previous):
     """One re-evaluation per extraction revision for source-grounded gaps only."""
+    from scripts.structured_mp_evidence import revision_retry
     return (row.get("classification") != "VERIFIED_SCHEME"
             and previous.get("engine") == "autonomous-v1"
             and previous.get("result") in REPAIRABLE
-            and previous.get("extraction_revision") != EXTRACTION_REVISION)
+            and (previous.get("extraction_revision") != EXTRACTION_REVISION
+                 or revision_retry(row, previous)))
 
 
 def model_document(document, name, hints, feedback=None):

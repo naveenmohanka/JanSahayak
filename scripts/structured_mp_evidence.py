@@ -56,3 +56,15 @@ def structured_record(candidate, document):
                       "districts": [], "evidence": SCOPE},
         "category": "other", "application_url": None, "window": {},
     }
+
+def eligible_source(candidate):
+    from scripts.mp_scheme_evidence import approved_detail_id
+    meta = candidate.get("hf_import") or {}
+    return (meta.get("state_hint") == "Madhya Pradesh"
+            and bool(approved_detail_id(meta.get("application_url_hint"))))
+
+
+def revision_retry(candidate, previous):
+    return (eligible_source(candidate)
+            and previous.get("result") in ("scope_unknown", "insufficient_core_evidence")
+            and previous.get("structured_mp_revision") != "mp-labelled-v1")

@@ -87,6 +87,10 @@ def apply_result(candidate, facts, reason, document, reviewed, today, now, diagn
     record["analysis"] = {"engine": ENGINE, "last_attempt": now, "result": reason,
                           "source_url_fingerprints": source_fingerprints(candidate),
                           "extraction_revision": EXTRACTION_REVISION}
+    from scripts.structured_mp_evidence import eligible_source
+    if eligible_source(candidate) and reason not in (
+            "provider_unavailable", "source_or_provider_unavailable", "agent_request_rejected"):
+        record["analysis"]["structured_mp_revision"] = "mp-labelled-v1"
     if diagnostics:
         record["analysis"]["diagnostics"] = diagnostics
     if facts:
