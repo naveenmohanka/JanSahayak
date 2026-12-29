@@ -1,6 +1,7 @@
 """Explicit, read-only route smoke test using synthetic public scheme examples."""
 import argparse
 import json
+import sys
 import time
 from datetime import date
 
@@ -31,21 +32,29 @@ def payload(stage, document, claims=None):
                        "claims":claims}, ensure_ascii=False)
 
 
-def checked_invoke(route, system, encoded, stage):
+def checked_invoke(route, system, encoded, stage, case, step):
     # 5 RPM for Hydrogen; 15 RPM for Flash-Lite in the confirmed free project.
     # Deliberately wait before every call, including the first, and never retry 429.
     if route.id in {"gemini_hydrogen","gemini_flash_lite"}:
         time.sleep(15 if route.id == "gemini_hydrogen" else 5)
-    return invoke(route, system, encoded, stage, 55)
+    print(json.dumps({"route":route.id,"case":case,"step":step,"status":"starting"}),
+          file=sys.stderr,flush=True)
+    start=time.monotonic()
+    try:
+        return invoke(route, system, encoded, stage, 55)
+    except RouteFailure as error:
+        error.smoke_step = step
+        error.call_seconds = round(time.monotonic()-start,2)
+        raise
 
 
-def check(route, text):
+def check(route, text, case):
     doc={"url":URL,"heading":NAME,"text":NAME+". "+text,"links":[]}
     row={"canonical_name":NAME,"official_information_url":URL,"classification":"NEEDS_REVIEW"}
     encoded=payload("extract",doc)
     if not fits(route,EXTRACT,encoded,"extract"):
         return {"result":"payload_does_not_fit"}
-    raw=checked_invoke(route,EXTRACT,encoded,"extract")
+    raw=checked_invoke(route,EXTRACT,encoded,"extract",case,"extract")
     facts,reason=validate(row,doc,raw,date.today())
     if not facts:
         return {"result":reason}
@@ -53,9 +62,9 @@ def check(route, text):
     encoded=payload("verify",doc,proposed)
     if not fits(route,VERIFY,encoded,"verify"):
         return {"result":"payload_does_not_fit"}
-    good=checked_invoke(route,VERIFY,encoded,"verify").get("approved") is True
+    good=checked_invoke(route,VERIFY,encoded,"verify",case,"verify_supported").get("approved") is True
     bad={**proposed,"benefits":["The benefit provides a payment of 999999 rupees per month."]}
-    rejected=checked_invoke(route,VERIFY,payload("verify",doc,bad),"verify").get("approved") is False
+    rejected=checked_invoke(route,VERIFY,payload("verify",doc,bad),"verify",case,"verify_unsupported").get("approved") is False
     return {"result":"pass" if good and rejected else "failed_review",
             "supported_approved":good,"unsupported_rejected":rejected}
 
@@ -71,12 +80,14 @@ def main():
     start=time.monotonic()
     checks=[]
     try:
-        for text in EXAMPLES:
-            checks.append(check(routes[args.route],text))
+        for case, text in zip(("english","hindi"),EXAMPLES):
+            checks.append({"case":case,**check(routes[args.route],text,case)})
             if checks[-1]["result"]!="pass":
                 break
     except RouteFailure as error:
-        checks.append({"result":error.kind,"status":error.status,"retry_after":error.retry_after})
+        checks.append({"case":case,"step":getattr(error,"smoke_step","unknown"),
+                       "call_seconds":getattr(error,"call_seconds",None),
+                       "result":error.kind,"status":error.status,"retry_after":error.retry_after})
     passed=len(checks)==len(EXAMPLES) and all(item["result"]=="pass" for item in checks)
     print(json.dumps({"route":args.route,"smoke_passed":passed,"checks":checks,
                       "seconds":round(time.monotonic()-start,2)}))

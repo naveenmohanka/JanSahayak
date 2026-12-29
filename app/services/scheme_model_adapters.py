@@ -70,6 +70,10 @@ def parse(raw, stage):
 
 
 def gemini_call(route, system, encoded, stage, timeout):
+    # Use supported thinking levels explicitly. Hydrogen defaults to HIGH,
+    # which can exhaust latency/output budgets on routine JSON extraction.
+    # Review retains LOW reasoning and enough room for thinking plus its JSON verdict.
+    level = "MINIMAL" if route.id == "gemini_flash_lite" and stage == "extract" else "LOW"
     try:
         client = genai.Client(api_key=os.environ["SCHEME_GEMINI_API_KEY"], http_options=types.HttpOptions(
             timeout=int(timeout * 1000), retry_options=types.HttpRetryOptions(attempts=1)))
@@ -77,7 +81,9 @@ def gemini_call(route, system, encoded, stage, timeout):
             result = client.models.generate_content(
                 model=route.model, contents=encoded,
                 config=types.GenerateContentConfig(system_instruction=system, temperature=0.0,
-                    response_mime_type="application/json", max_output_tokens=6500 if stage == "extract" else 1024),
+                    response_mime_type="application/json",
+                    thinking_config=types.ThinkingConfig(thinking_level=level),
+                    max_output_tokens=6500 if stage == "extract" else 4096),
             )
             return parse(result.text or "", stage)
         finally:
