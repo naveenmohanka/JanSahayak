@@ -190,6 +190,12 @@ def run(db=None, seeds=None, dry_records=None):
     for identifier, links in detail_matches.items():
         combined[identifier].update(links)
     report["reviewed_detail_search"] = detail_stats
+    if os.getenv("SCHEME_WEB_SEARCH_ENABLED") == "true":
+        from scripts.official_web_search import discover
+        web_matches, web_report = discover(rows)
+        for identifier, links in web_matches.items():
+            combined[identifier].update(links)
+        report["web_search"] = web_report
     report["matched_candidates"] = len(combined)
     if db is not None:
         db.execute("SELECT pg_advisory_xact_lock(hashtext('jansahayak.normalized_schemes'))")
