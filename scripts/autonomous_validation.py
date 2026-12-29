@@ -2,7 +2,7 @@
 import re
 import unicodedata
 from datetime import date, datetime
-from scripts.normalize_catalogue import name_key, is_government_url
+from scripts.candidate_research import text_key
 from scripts.enrich_catalogue import _trusted_https
 from scripts.mp_scheme_evidence import native_identity, state_scope
 
@@ -99,7 +99,7 @@ def normalized(value):
 
 
 def state_key(value):
-    key = unicodedata.normalize("NFC", value.casefold())
+    key = unicodedata.normalize("NFC", normalized(value))
     if key in {"all", "all india", "pan india", "pan-india", "nationwide", "all states", "india"}:
         return "all"
     if key in HINDI_NATIONWIDE + GUJARATI_NATIONWIDE:
@@ -135,7 +135,7 @@ def state_in_scope(state, text):
 
 
 def quote(value, document, limit=500):
-    if not isinstance(value, str) or not 8 <= len(value) <= limit:
+    if not isinstance(value, str) or not 8 <= len(value.strip()) <= limit:
         return None
     return value.strip() if normalized(value) in normalized(document["text"]) else None
 
@@ -192,11 +192,11 @@ def application_window(raw, document, today):
 
 
 def identity_matches(name, text):
-    if name in name_key(text):
+    if f" {name} " in f" {text_key(text)} ":
         return True
     generic = {"scheme", "program", "programme", "yojana", "योजना"}
     core = [token for token in name.split() if token not in generic]
-    target = [token for token in name_key(text).split() if token not in generic]
+    target = [token for token in text_key(text).split() if token not in generic]
     return len(core) >= 3 and any(target[i:i + len(core)] == core
                                   for i in range(len(target) - len(core) + 1))
 
@@ -205,7 +205,7 @@ def validate(candidate, document, raw, today, *, allow_partial=False):
     """Return only exact supported facts; incomplete candidates remain research records."""
     if not isinstance(raw, dict) or raw.get("kind") != "scheme":
         return None, "not_confirmed_scheme"
-    name = name_key(candidate["canonical_name"])
+    name = text_key(candidate["canonical_name"])
     identity = quote(raw.get("identity"), document)
     # A listing with a passing mention is insufficient; require identity in the page heading or beginning.
     normal_identity = bool(name and identity and identity_matches(name, identity)
