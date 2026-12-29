@@ -21,25 +21,18 @@ A government directory might name a scholarship without saying who qualifies, wh
 
 ```mermaid
 flowchart TD
-    subgraph Collect["1 · COLLECT"]
-        A["Scheme leads"] --> B{"Permitted official<br/>source found?"}
-    end
-    subgraph Prove["2 · PROVE"]
-        C["AI extracts claims<br/>with exact quotes"] --> D{"Worker checks identity,<br/>scope and core fields"}
-        D -->|Pass| R{"Separate reviewer<br/>prompt approves?"}
-        R -->|Yes| U{"Possible duplicate?"}
-    end
-    subgraph Serve["3 · SERVE"]
-        DB[("Verified catalogue")] --> API["FastAPI"]
-        API --> APP["Android app and Mitra"]
-    end
-    H["Held, deferred or retried"]
-    B -->|Yes| C
-    B -->|No| H
+    A["Scheme leads<br/>Import names and source hints"] --> B{"Permitted official source?<br/>Check access and scope"}
+    B -->|Yes| C["AI extracts claims<br/>Capture facts with exact quotes"]
+    B -->|No| H["Hold or retry<br/>Keep unsupported leads private"]
+    C --> D{"Validate evidence<br/>Check identity, scope and fields"}
     D -->|Fail| H
+    D -->|Pass| R{"Review verdict<br/>Check claims against source"}
     R -->|No| H
+    R -->|Yes| U{"Possible duplicate?<br/>Compare names and scope"}
     U -->|Yes| H
-    U -->|No| DB
+    U -->|No| DB[("Verified catalogue<br/>Store facts and citations")]
+    DB --> API["FastAPI<br/>Serve reviewed records"]
+    API --> APP["Android and Mitra<br/>Show results and sources"]
     classDef src fill:#e7f0ff,stroke:#477bc2,color:#133466
     classDef check fill:#e2f5ed,stroke:#278367,color:#114536
     classDef hold fill:#fff1d9,stroke:#ba812b,color:#603700
@@ -97,32 +90,17 @@ At the [29 December 2026 import checkpoint](#import-and-identity):
 ### Two paths through one catalogue
 
 ```mermaid
-flowchart TD
-    subgraph ReadPath["READ / Android request"]
-        R1["<b>1 · Android app</b><br/>Compose screens and ViewModels<br/>Room, DataStore and offline catalogue"]
-        R2["<b>2 · FastAPI on Render</b><br/>Public catalogue and discovery routes<br/>Mitra interprets questions and guides users"]
-        R3["<b>3 · Matching and retrieval</b><br/>Filter by scope, lifecycle and topic<br/>Rank results or evaluate profile rules"]
-        R1 <-->|HTTPS / Retrofit| R2
-        R2 <-->|Service calls and results| R3
-    end
-
-    subgraph WritePath["WRITE / Scheduled research"]
-        W1["<b>1 · Source discovery</b><br/>Hugging Face leads and curated directories<br/>Official pages, guidelines and PDFs"]
-        W2["<b>2 · GitHub Actions worker</b><br/>Select due leads and fetch source text<br/>Call the internal AI API with GitHub OIDC"]
-        W3["<b>3 · Worker decision</b><br/>Check evidence, reviewer verdict and duplicates<br/>Record a reason or publish with source references"]
-        W1 -->|Permitted sources only| W2
-        W2 -->|Proposed claims and review verdict| W3
-    end
-
-    DB["<b>PostgreSQL · Catalogue storage</b><br/>Reviewed schemes / normalized records / source references<br/>Private backlog / previous versions / run history"]
-    R3 <-->|Catalogue reads| DB
-    W3 -->|Restricted database writer| DB
-
+flowchart LR
+    A["Android app<br/>Collect needs and show results"] <--> B["FastAPI on Render<br/>Serve catalogue and Mitra requests"]
+    B <--> C["Matching and retrieval<br/>Filter by location and rank schemes"]
+    C <--> DB[("PostgreSQL catalogue<br/>Store verified facts and sources")]
+    W["Scheduled research<br/>Fetch permitted official evidence"] --> V{"Evidence and review<br/>Validate claims before publishing"}
+    V -->|Approved| DB
     classDef read fill:#e7f0ff,stroke:#477bc2,color:#133466
     classDef write fill:#e2f5ed,stroke:#278367,color:#114536
     classDef db fill:#103338,stroke:#278367,color:#f5fffc
-    class R1,R2,R3 read
-    class W1,W2,W3 write
+    class A,B,C read
+    class W,V write
     class DB db
 ```
 
@@ -137,6 +115,21 @@ flowchart TD
 | Research API | [Authorization](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_agent_auth.py) · [Agent](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/scheme_agent.py) | Checks issuer, audience, repository, branch, workflow and event before model access |
 | Data | [Migration](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/db/migrations/001_normalized_catalogue.sql) · [Writer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/normalize_catalogue.py) · [Reader](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_catalogue.py) | Current records, previous versions, sources, aliases and review history |
 
+## Intelligence and automation
+
+JanSahayak combines source-grounded AI, deterministic checks and profile-based retrieval. The capabilities below describe the documented implementation and its boundaries.
+
+| Capability | Role in JanSahayak | Implementation |
+|---|---|---|
+| Agentic AI | A bounded worker coordinates source discovery, extraction, validation, review and publication. Failed proposals retain a reason for follow-up. | [Worker](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_agent.py) |
+| Multi-Agent Systems | Extraction and review use separate model calls. The router prefers a different model family for review when available; independent autonomous agents are not established. | [Model router](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_router.py) |
+| RAG-style grounding | The worker retrieves permitted official text and supplies it to the model for evidence-backed extraction and review. This is a source-grounded workflow. | [Source research](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_research.py) |
+| Multimodal AI | Mitra supports speech interaction and document text recognition through separate Android components. A unified multimodal model is not established. | [Voice](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraSpeech.kt) · [OCR](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/documents/LocalDocumentReader.kt) |
+| Semantic Search | Search ranks candidates using weighted terms and aliases, with optional vector similarity and reranking. | [Search](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/smart_search.py) · [Vectors](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/search_vectors.py) |
+| Automated Data Pipelines | Scheduled jobs stage leads, check evidence, publish approved records and retain pending work and versions. | [Catalogue supervisor](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_catalogue.py) |
+| Explainable AI | Results expose source evidence and available conditions. Missing facts and unverified dates remain unknown. | [Evidence validation](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_validation.py) |
+| Personalized Intelligence | Discovery uses location and need. Structured eligibility rules can assess a supplied profile where available; extracted text may require manual review. | [Recommendations](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_recommendation.py) |
+
 ## Scheme engine
 
 The [workflow](.github/workflows/autonomous-catalogue.yml) pins the worker to [backend revision `4fe0a90`](https://github.com/naveenmohanka/JanSahayak/commit/4fe0a90eab92540ba014a169c47ed13cdd698a9c). The stages below follow the nationwide Hugging Face import through the autonomous review path. Curated schemes and reviewed regional records can also enter the public catalogue.
@@ -145,51 +138,49 @@ The [workflow](.github/workflows/autonomous-catalogue.yml) pins the worker to [b
 
 ```mermaid
 flowchart TD
-    subgraph Steps["PROCESSING PATH"]
-        S1["<b>01 · Stage the Hugging Face snapshot</b><br/>Check CSV digest, slug, name and scope hint.<br/>Insert missing canonical IDs as NEEDS_REVIEW."]
-        S2["<b>02 · Find a permitted source</b><br/>Match the title against directories and PDFs.<br/>Screen optional search results by scope and URL."]
-        S3["<b>03 · Schedule a bounded attempt</b><br/>Mix first passes, retries and verified refreshes.<br/>Check provider readiness and remaining budget."]
-        S4["<b>04 · Fetch official evidence</b><br/>Check access, robots rules and redirects.<br/>Parse HTML or focus on relevant PDF pages."]
-        S5["<b>05 · Extract and classify</b><br/>Read labelled fields or request structured AI output.<br/>Capture kind, topic, identity, scope and quotes."]
-        S6["<b>06 · Validate every proposed field</b><br/>Match source text, scheme identity and geography.<br/>Require all four core fields before review."]
-        S7["<b>07 · Request a separate verdict</b><br/>Send the document and proposed facts for review.<br/>Require an explicit approval from the reviewer."]
-        S8["<b>08 · Check duplicates and persist</b><br/>Compare aliases, geographic scope and detail IDs.<br/>Retain source references and version changes."]
-        S9["<b>09 · Serve verified records</b><br/>Serve public records through FastAPI.<br/>Android validates responses and caches public data."]
-        S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
-    end
-
-    subgraph Controls["CONTROLS AND EXCEPTIONS"]
-        C1["<b>Repeat import</b><br/>Skip existing IDs. Keep HF claims<br/>and URLs as research hints only."]
-        C2["<b>No permitted URL</b><br/>Keep the lead private. No AI slot<br/>is spent on this record."]
-        C3["<b>Budget exhausted</b><br/>Defer work. The daily ceiling is<br/>500 attempts across all runs."]
-        C4["<b>Unavailable or blocked</b><br/>Try another permitted source<br/>within the three-attempt limit."]
-        C5["<b>Unconfirmed scheme</b><br/>A non-scheme or unknown kind<br/>cannot pass validation."]
-        C6["<b>Missing evidence</b><br/>Try a targeted repair or combine<br/>compatible, linked official pages."]
-        C7["<b>No positive verdict</b><br/>Hold rejected claims. Defer or retry<br/>temporary provider failures."]
-        C8["<b>Possible duplicate</b><br/>Hold the new record. Preserve prior<br/>facts if a verified refresh fails."]
-        C9["<b>Publication boundary</b><br/>Verification, application dates and<br/>personal eligibility are separate."]
-        C1 ~~~ C2 ~~~ C3 ~~~ C4 ~~~ C5 ~~~ C6 ~~~ C7 ~~~ C8 ~~~ C9
-    end
-
-    S1 -.-> C1
-    S2 -.-> C2
-    S3 -.-> C3
-    S4 -.-> C4
-    S5 -.-> C5
-    S6 -.-> C6
-    S7 -.-> C7
-    S8 -.-> C8
-    S9 -.-> C9
-
-    classDef read fill:#e7f0ff,stroke:#477bc2,color:#133466
-    classDef write fill:#e2f5ed,stroke:#278367,color:#114536
+    S1["01 · Stage HF snapshot<br/>Check digest and stable IDs<br/>Stage new leads for review"] --> S2["02 · Find permitted source<br/>Match titles in directories<br/>Screen URLs and scope"]
+    S2 --> S3["03 · Schedule attempt<br/>Balance new leads and retries<br/>Check daily budget"]
+    S3 --> S4["04 · Fetch official evidence<br/>Check access and redirects<br/>Read HTML or PDF text"]
+    S4 --> S5["05 · Extract and classify<br/>Capture topic and identity<br/>Collect facts with quotes"]
+    S5 --> S6["06 · Validate claims<br/>Match quotes to source text<br/>Check scope and core fields"]
+    S6 --> S7{"07 · Review<br/>Request an explicit verdict"}
+    S7 -->|Yes| S8{"08 · Check duplicates<br/>Compare names and scope"}
+    S8 -->|Clear| S9[("09 · Serve verified records<br/>Store sources and versions<br/>Expose public API results")]
+    S7 -->|No| H["Private pending queue<br/>Record why review failed"]
+    S8 -->|Possible duplicate| H
+    S1 -.-> C1["Repeat import<br/>Skip existing IDs<br/>Keep HF data as hints"]
+    S2 -.-> C2["No permitted URL<br/>Keep lead private<br/>Skip AI processing"]
+    S3 -.-> C3["Budget exhausted<br/>Defer remaining work<br/>Resume when eligible"]
+    S4 -.-> C4["Source blocked<br/>Try another permitted URL<br/>Stay within attempt limit"]
+    S5 -.-> C5["Unconfirmed scheme<br/>Hold non-scheme or unknown results"]
+    S6 -.-> C6["Missing evidence<br/>Try targeted repair<br/>Check linked official pages"]
+    S7 -.-> C7["No approval<br/>Hold rejected claims<br/>Retry temporary failures"]
+    S8 -.-> C8["Possible duplicate<br/>Hold the new record<br/>Preserve prior verified facts"]
+    S9 -.-> C9["Publication boundary<br/>Check dates and personal eligibility separately"]
+    classDef src fill:#e7f0ff,stroke:#477bc2,color:#133466
+    classDef check fill:#e2f5ed,stroke:#278367,color:#114536
+    classDef hold fill:#fff1d9,stroke:#ba812b,color:#603700
     classDef db fill:#103338,stroke:#278367,color:#f5fffc
-    classDef exception fill:#fff1d9,stroke:#ba812b,color:#603700
-    class S1,S2,S3,S4,S8,C9 write
-    class S5,S6,S7 read
+    class S1,S2,S3,S4 src
+    class S5,S6,S7,S8 check
     class S9 db
-    class C1,C2,C3,C4,C5,C6,C7,C8 exception
+    class H,C1,C2,C3,C4,C5,C6,C7,C8,C9 hold
 ```
+
+**Processing details and exceptions**
+
+| Stage | Processing | Control |
+|---|---|---|
+| 01 · Stage snapshot | Check CSV digest, slug, name and scope hint. Insert missing canonical IDs as `NEEDS_REVIEW`. | Skip existing IDs. Keep HF claims and URLs as research hints. |
+| 02 · Find source | Match titles against directories and PDFs. Screen optional search results by scope and URL. | Without a permitted URL, keep the lead private and spend no AI slot. |
+| 03 · Schedule | Mix first passes, retries and verified refreshes. Check provider readiness and remaining budget. | Defer work at the 500-attempt daily ceiling across runs. |
+| 04 · Fetch | Check access, robots rules and redirects. Parse HTML or relevant PDF pages. | Try another permitted source within the three-attempt limit. |
+| 05 · Extract | Read labelled fields or request structured AI output. Capture kind, topic, identity, scope and quotes. | A non-scheme or unknown kind cannot pass validation. |
+| 06 · Validate | Match source text, identity and geography. Require four core fields before review. | Try targeted repair or compatible linked official pages. |
+| 07 · Review | Send the document and proposed facts for a separate verdict. Require explicit approval. | Hold rejected claims. Defer or retry temporary provider failures. |
+| 08 · Persist | Compare aliases, geographic scope and detail IDs. Retain references and version changes. | Hold possible duplicates. Preserve prior facts if a verified refresh fails. |
+| 09 · Serve | Serve public records through FastAPI. Android validates responses and caches public data. | Verification, application dates and personal eligibility remain separate. |
+
 
 [01 Import](#import-and-identity) · [02–04 Research](#source-discovery-and-fetch) · [05–07 AI and validation](#extraction-and-verification) · [08 Storage](#publication-and-recovery) · [09 Delivery](#retrieval-and-android-delivery)
 
