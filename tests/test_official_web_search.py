@@ -34,3 +34,20 @@ def test_search_failure_stops_requests():
         raise OSError("unavailable")
     _, report = discover([lead()], key="test", search=fail)
     assert report["queries"] == 1 and report["failures"] == 1
+
+
+def test_title_variations_are_discovery_hints_only():
+    from scripts.official_web_search import title_match
+    assert title_match("National Rural Student Assistance Guidelines",
+                       "National Rural Student Assistance Scheme") == "search_title_overlap"
+    assert title_match("National Rural Student Support Guidelines",
+                       "National Rural Student Assistance Scheme") is None
+    assert title_match("Unrelated education programme", "Student Assistance Scheme") is None
+
+
+def test_overlap_does_not_approve_unreviewed_source():
+    result = [{"title": "National Rural Student Assistance Guidelines",
+               "url": "https://example.gov.in/guidelines"}]
+    row = {**lead(), "canonical_name": "National Rural Student Assistance Scheme"}
+    matches, report = discover([row], key="test", search=lambda *_: result)
+    assert not matches and report["unreviewed_matches"] == 1
