@@ -212,11 +212,14 @@ def robots_policy(origin):
     parser.set_url(robots_url)
     request = Request(robots_url, headers={"User-Agent": USER_AGENT})
     try:
-        with _open_official(request, timeout=5) as response:
+        with _open_official(request, timeout=15) as response:
             data = response.read(64 * 1024 + 1)
         if len(data) > 64 * 1024:
             return False
-        parser.parse(data.decode("utf-8", errors="replace").splitlines())
+        rules = data.decode("utf-8-sig", errors="strict")
+        if rules.lstrip().startswith("<"):
+            return False
+        parser.parse(rules.splitlines())
         return parser
     except HTTPError as exc:
         if exc.code == 404:
