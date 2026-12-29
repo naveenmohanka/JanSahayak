@@ -12,6 +12,7 @@ from pathlib import Path
 
 from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
 from scripts.candidate_research import source_fingerprints
+from scripts.catalogue_duplicates import is_duplicate, review_pairs
 from scripts.ai_route_state import route_summary
 from scripts.evidence_gap_report import summarize_gaps
 from scripts.evidence_repair import EXTRACTION_REVISION, MAX_REPAIRS, repair_summary
@@ -39,29 +40,6 @@ def transient_pause(stop_reason, failures, pauses, remaining_seconds):
         return 0
     wait = max(waits)
     return wait if wait <= MAX_TRANSIENT_PAUSE_SECONDS and remaining_seconds >= wait + 180 else 0
-
-
-def compatible_scope(left, right):
-    a = set(left.get("applicable_states") or [])
-    b = set(right.get("applicable_states") or [])
-    a, b = {v.casefold() for v in a}, {v.casefold() for v in b}
-    return not a or not b or "all" in a or "all" in b or bool(a & b)
-
-
-def is_duplicate(row, existing):
-    from scripts.candidate_research import text_key
-
-    def keys(value):
-        return {text_key(name) for name in [value["canonical_name"], *value.get("alternate_names", [])] if name}
-
-    from scripts.mp_scheme_evidence import approved_detail_id
-    titles = keys(row)
-    mp_id = approved_detail_id(row.get("official_information_url"))
-    return next((other["canonical_id"] for other in existing
-                 if other["canonical_id"] != row["canonical_id"]
-                 and (bool(keys(other) & titles) or
-                      (mp_id and mp_id == approved_detail_id(other.get("official_information_url"))))
-                 and compatible_scope(row, other)), None)
 
 
 def process(candidate, today, retry_allowance=None, repair_allowance=0):
@@ -160,6 +138,7 @@ def run(db, limit, time_budget):
     ).fetchall()]
     db.commit()
     start = time.monotonic()
+    audit = review_pairs(reviewed)
     today = datetime.now(INDIA_TZ).date()
     counts = Counter()
     transitions = Counter()
@@ -233,7 +212,7 @@ def run(db, limit, time_budget):
                     "outcomes": dict(counts), "stop_reason": stop_reason}}),
                     file=sys.stderr, flush=True)
     return {"engine": ENGINE, "queued": len(queue), "processed": len(records),
-            "queue_stats": queue_stats,
+            "queue_stats": queue_stats, "published_duplicate_review": audit,
             "outcomes": dict(counts), "published": counts["approved"],
             "validation_gap_counts": summarize_gaps(records), **repair_summary(records, repair_budget),
             "model_routes": route_summary(records),
