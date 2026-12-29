@@ -33,14 +33,14 @@ internal fun AssistantQuickActions(
             enabled, Modifier.weight(1f), family)
         AssistantAction(if (hi) "योजना चैट" else "Scheme chat", "schemes", "mitra_scheme_chat",
             enabled, Modifier.weight(1f), scheme)
-        AssistantAction(if (hi) "नई चैट" else "New chat", null, "mitra_new_chat",
+        AssistantAction(if (hi) "नई चैट" else "New chat", "new_chat", "mitra_new_chat",
             enabled, Modifier.weight(1f), reset)
     }
 }
 
 @Composable
 private fun AssistantAction(
-    label: String, icon: String?, tag: String, enabled: Boolean,
+    label: String, icon: String, tag: String, enabled: Boolean,
     modifier: Modifier, onClick: () -> Unit
 ) {
     Surface(
@@ -53,10 +53,8 @@ private fun AssistantAction(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (icon != null) {
-                CivicIcon(icon, if (enabled) CivicGreen else CivicMuted, Modifier.size(22.dp))
-                Spacer(Modifier.height(4.dp))
-            }
+            CivicIcon(icon, if (enabled) CivicGreen else CivicMuted, Modifier.size(22.dp))
+            Spacer(Modifier.height(4.dp))
             Text(label, style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center, color = if (enabled) CivicDeep else CivicMuted)
         }
