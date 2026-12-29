@@ -36,8 +36,8 @@ def payload(stage, document, claims=None):
 def checked_invoke(route, system, encoded, stage, case, step):
     # 5 RPM for Hydrogen; 15 RPM for Flash-Lite in the confirmed free project.
     # Deliberately wait before every call, including the first, and never retry 429.
-    if route.id in {"gemini_hydrogen","gemini_flash_lite"}:
-        time.sleep(15 if route.id == "gemini_hydrogen" else 5)
+    if route.id in {"gemini_hydrogen","gemini_flash_lite","gemini_helium"}:
+        time.sleep(15 if route.id in {"gemini_hydrogen","gemini_helium"} else 5)
     print(json.dumps({"route":route.id,"case":case,"step":step,"status":"starting"}),
           file=sys.stderr,flush=True)
     start=time.monotonic()

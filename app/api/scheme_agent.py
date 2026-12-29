@@ -16,6 +16,7 @@ from typing import Literal
 from app.services.scheme_agent_auth import authorize
 from app.services.scheme_model_config import ready_routes, v3_enabled
 from app.services.scheme_model_router import ModelRouter, RouterFailure
+from app.services.scheme_language_routing import prefer_language, detect_script
 from app.services.scheme_model_adapters import fits, invoke
 from scripts.ai_route_state import ROUTE_HEADER, COOLDOWN_HEADER, FAMILY_HEADER, compact, read_header
 
@@ -127,12 +128,16 @@ def route_v3(request, encoded, cooldowns, families):
     routes = [route for route in configured if fits(route, system, encoded, request.stage)]
     if configured and not routes:
         raise safe_error(422, "request_rejected", "No configured free route fits source payload")
+    if request.stage == "extract":
+        routes = prefer_language(routes, encoded)
     prior = read_header(families)
     prior = [v for v in prior[:5] if isinstance(v, str)] if isinstance(prior, list) else []
     try:
         result, metadata = MODEL_ROUTER.run(
             routes, lambda route, timeout: invoke(route, system, encoded, request.stage, timeout),
             stage=request.stage, incoming=read_header(cooldowns), extracted_families=prior)
+        if request.stage == "extract":
+            metadata["script"] = detect_script(encoded)
         return JSONResponse(result, headers={ROUTE_HEADER: compact(metadata)})
     except RouterFailure as error:
         failure = error.failure

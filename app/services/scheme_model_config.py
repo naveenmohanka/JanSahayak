@@ -14,6 +14,7 @@ GEMINI = (
     Route("gemini_hydrogen", "gemini", "gemini-4-hydrogen", "gemini"),
     Route("gemini_flash_lite", "gemini", "gemini-3.5-flash-lite", "gemini"),
 )
+HELIUM = Route("gemini_helium", "gemini", "gemini-helium", "gemini")
 GROQ = Route("groq_gpt_oss", "groq", "openai/gpt-oss-120b", "gpt_oss")
 CLOUDFLARE = Route("cloudflare_gpt_oss", "cloudflare", "@cf/openai/gpt-oss-120b", "gpt_oss")
 # A pinned, tested free model, not an uncontrolled random model router.
@@ -31,6 +32,8 @@ def configured_routes():
     routes = []
     if "gemini" in attested and os.getenv("SCHEME_GEMINI_API_KEY"):
         routes.extend(GEMINI)
+        if os.getenv("SCHEME_AGENT_ENABLE_HELIUM", "").lower() == "true":
+            routes.append(HELIUM)
     if "groq" in attested and os.getenv("GROQ_API_KEY"):
         routes.append(GROQ)
     account = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")

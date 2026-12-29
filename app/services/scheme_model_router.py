@@ -8,7 +8,7 @@ from scripts.ai_route_state import FAMILIES, clean_cooldowns, merge_cooldowns
 
 # Conservative rolling windows for the two confirmed Gemini free-model quotas.
 # Actual provider quotas remain authoritative (including shared/project limits).
-RPM_CAPS = {"gemini_hydrogen": 5, "gemini_flash_lite": 15}
+RPM_CAPS = {"gemini_hydrogen": 5, "gemini_flash_lite": 15, "gemini_helium": 5}
 RPM_WINDOW = 62
 
 @dataclass
