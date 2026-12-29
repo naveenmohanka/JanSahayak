@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
-from scripts.candidate_research import is_placeholder, permitted_url, title_in
+from scripts.candidate_research import is_placeholder, permitted_url, title_in, text_key
 from scripts.import_hf_bihar import approved_candidate_source
 from scripts.source_access import automation_block_reason
 
@@ -21,7 +21,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 def search_web(query, key):
     body = json.dumps({"query": query, "search_depth": "basic", "max_results": 5,
-                       "include_answer": False, "include_raw_content": False}).encode()
+                       "include_answer": False, "include_raw_content": False,
+                       "include_domains": ["gov.in", "nic.in"]}).encode()
     request = Request(ENDPOINT, data=body, method="POST",
                       headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
     with build_opener(NoRedirect()).open(request, timeout=15) as response:
@@ -29,6 +30,18 @@ def search_web(query, key):
     if len(raw) > 512000:
         raise ValueError("Search response too large")
     return json.loads(raw).get("results", [])[:5]
+
+
+def title_match(title, name):
+    """Title similarity is a discovery hint, never scheme evidence."""
+    if title_in(title, name):
+        return "search_title"
+    stop = {"the", "of", "for", "and", "in", "scheme", "yojana", "a", "an"}
+    wanted = set(text_key(name).split()) - stop
+    actual = set(text_key(title).split()) - stop
+    if len(wanted) >= 3 and len(wanted & actual) / len(wanted) >= 0.8:
+        return "search_title_overlap"
+    return None
 
 
 def eligible_results(row, results):
@@ -41,9 +54,11 @@ def eligible_results(row, results):
         parsed = urlsplit(url)
         if parsed.username or parsed.password or parsed.fragment:
             continue
-        if not any(title_in(result.get("title", ""), name) for name in names if name):
+        match = next((m for name in names if name
+                      if (m := title_match(result.get("title", ""), name))), None)
+        if not match:
             continue
-        yield url, approved_candidate_source(metadata, url)
+        yield url, approved_candidate_source(metadata, url), match
 
 
 def discover(rows, *, key=None, today=None, search=search_web):
@@ -66,11 +81,11 @@ def discover(rows, *, key=None, today=None, search=search_web):
         scope = row["hf_import"].get("state_hint", "")
         report["queries"] += 1
         try:
-            results = search(f'"{name}" {scope} government scheme', key)
-            for url, approved in eligible_results(row, results):
+            results = search(f'{name} {scope} government scheme', key)
+            for url, approved, match in eligible_results(row, results):
                 if approved:
                     matches.setdefault(row["canonical_id"], {})[url] = {
-                        "match": "search_title", "verification": "research_lead_only"}
+                        "match": match, "verification": "research_lead_only"}
                     report["reviewed_matches"] += 1
                 else:
                     report["unreviewed_matches"] += 1
