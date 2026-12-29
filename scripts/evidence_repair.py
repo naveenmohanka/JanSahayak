@@ -3,9 +3,9 @@ import json
 
 from scripts.autonomous_validation import validate, quote
 from scripts.evidence_gap_report import evidence_gap
-from scripts.evidence_hints import evidence_hints
+from scripts.evidence_hints import evidence_hints, scoped_geography_hints
 
-EXTRACTION_REVISION = "evidence-guided-v5"
+EXTRACTION_REVISION = "evidence-guided-v6"
 MAX_REPAIRS = 8
 REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 
@@ -42,7 +42,12 @@ def promising_gap(gap, hints):
 
 def extract_with_repair(candidate, document, today, model, diagnostics, validator=validate):
     name = candidate["canonical_name"]
-    hints = evidence_hints(document.get("text") or "")
+    text = document.get("text") or ""
+    hints = evidence_hints(text)
+    expected = (candidate.get("hf_import") or {}).get("state_hint")
+    scoped = scoped_geography_hints(text, expected)
+    if scoped:
+        hints["geography"] = scoped
     raw = model("extract", name, model_document(document, name, hints))
     facts, reason = validator(candidate, document, raw, today)
     if facts:
