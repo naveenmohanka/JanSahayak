@@ -1,0 +1,38 @@
+name: Tavily connectivity check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tavily-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check search connection
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          key = os.environ.get("TAVILY_API_KEY", "")
+          if not key:
+              raise SystemExit("TAVILY_API_KEY is not configured")
+          payload = json.dumps({"query": "National Scholarship Portal government India",
+                                "search_depth": "basic", "max_results": 3}).encode()
+          req = urllib.request.Request("https://api.tavily.com/search", data=payload,
+              headers={"Content-Type": "application/json", "Authorization": "Bearer " + key}, method="POST")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  raise ValueError("Redirect refused")
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as response:
+                  data = json.load(response)
+              print("Tavily connection OK; results:", len(data.get("results", [])))
+          except urllib.error.HTTPError as exc:
+              raise SystemExit("Tavily HTTP status: " + str(exc.code)) from None
+          except (OSError, ValueError):
+              raise SystemExit("Tavily connection failed") from None
+          PY
