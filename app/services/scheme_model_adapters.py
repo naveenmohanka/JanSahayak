@@ -8,6 +8,7 @@ from google.genai import errors, types
 
 from app.services.scheme_model_router import RouteFailure
 from app.services.scheme_quote_refs import mark_document, resolve_quotes
+from app.services.scheme_source_context import bounded_context
 from scripts.agent_retry_policy import provider_status, retry_after_seconds
 
 
@@ -53,7 +54,7 @@ def fits(route, system, encoded, stage):
     if route.provider != "groq":
         return True
     max_input = 5400 if stage == "extract" else 7200
-    return len((system + encoded).encode("utf-8")) <= max_input
+    return bounded_context(system, encoded, stage, max_input) is not None
 
 
 def parse(raw, stage):
@@ -116,6 +117,11 @@ def endpoint_and_key(route):
 def compatible_call(route, system, encoded, stage, timeout):
     url, key = endpoint_and_key(route)
     refs = {}
+    if route.provider == "groq":
+        context = bounded_context(system, encoded, stage, 5400 if stage == "extract" else 7200)
+        if context is None:
+            raise RouteFailure("request_rejected")
+        system, encoded = context
     if route.provider == "groq" and stage == "extract":
         system, encoded, refs = mark_document(system, encoded, 5400)
     max_output = 2400 if stage == "extract" else 600
