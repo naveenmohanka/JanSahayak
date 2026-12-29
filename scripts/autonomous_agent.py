@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
+from scripts.ai_route_state import request_headers, observe_route
 from scripts.autonomous_research import research
 from scripts.autonomous_validation import validate
 from scripts.evidence_repair import extract_with_repair
@@ -68,9 +69,11 @@ def agent_request(stage, endpoint, data=None, timeout=90, diagnostics=None):
             raise AgentUnavailable("oidc_unavailable", stage, attempt - 1,
                                    http_status=status) from None
         request = Request(endpoint, data=data, headers={
-            "Content-Type": "application/json", "Authorization": "Bearer " + token})
+            "Content-Type": "application/json", "Authorization": "Bearer " + token,
+            **request_headers(stage, diagnostics)})
         try:
             with urlopen(request, timeout=timeout) as response:
+                observe_route(getattr(response, "headers", None), stage, diagnostics)
                 result = json.load(response)
                 if not isinstance(result, dict):
                     raise ValueError("Expected agent JSON object")
@@ -79,6 +82,7 @@ def agent_request(stage, endpoint, data=None, timeout=90, diagnostics=None):
                 return result
         except HTTPError as error:
             headers = error.headers or {}
+            observe_route(headers, stage, diagnostics)
             kind = http_failure_kind(error.code, headers.get(ERROR_HEADER))
             wait = retry_after_seconds(headers.get("Retry-After"))
             failure = AgentUnavailable(kind, stage, attempt, error.code,

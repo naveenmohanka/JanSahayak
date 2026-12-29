@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from scripts.candidate_research import (candidate_urls, evidence_priority, diversify,
     is_placeholder, new_evidence_urls, core_evidence_count)
 from scripts.agent_retry_policy import RETRYABLE
+from scripts.ai_route_state import restore_cooldowns
 from scripts.evidence_repair import eligible_for_revision_retry
 
 ENGINE = "autonomous-v1"
@@ -68,6 +69,7 @@ def select_queue(db, limit, diagnostics=None):
     """, ("DISC-%", ENGINE)).fetchall()
     now = datetime.now(timezone.utc)
     rows = [as_record(value) for (value,) in rows]
+    restore_cooldowns(rows)
     attempted_today, provider_pause = daily_budget(rows, now)
     remaining = max(0, MAX_DAILY - attempted_today)
     stats = Counter({"daily_cap": MAX_DAILY, "attempted_today": attempted_today,

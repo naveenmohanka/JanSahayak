@@ -1,0 +1,106 @@
+"""Bounded five-route failover for authenticated, public-source catalogue calls."""
+import time
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+from scripts.ai_route_state import FAMILIES, clean_cooldowns, merge_cooldowns
+
+@dataclass
+class RouteFailure(Exception):
+    kind: str
+    status: int | None = None
+    retry_after: int | None = None
+    model_specific: bool = False
+
+
+class RouterFailure(Exception):
+    def __init__(self, failure, metadata):
+        self.failure = failure
+        self.metadata = metadata
+
+
+def next_midnight(now, zone):
+    local = datetime.fromtimestamp(now, zone)
+    day = local.date() + timedelta(days=1)
+    return int(datetime.combine(day, datetime.min.time(), zone).timestamp())
+
+
+def pause_until(failure, provider, now):
+    if failure.retry_after is not None:
+        return now + max(60, failure.retry_after)
+    if failure.kind == "rate_limited":
+        # Gemini RPD resets at midnight Pacific; Cloudflare neurons at UTC midnight.
+        # Unknown quota dimension/provider: conservatively allow a full 24h.
+        if provider == "gemini":
+            return next_midnight(now, ZoneInfo("America/Los_Angeles"))
+        if provider == "cloudflare":
+            return next_midnight(now, timezone.utc)
+        return now + 86400
+    return now + (43200 if failure.kind == "configuration" else 90)
+
+
+class ModelRouter:
+    def __init__(self):
+        self.cooldowns = {}
+
+    def run(self, routes, invoke, *, stage, incoming=None, extracted_families=(),
+            clock=time.time, monotonic=time.monotonic):
+        start = monotonic()
+        self.cooldowns = merge_cooldowns(self.cooldowns, incoming, now=int(clock()))
+        attempts = []
+        def meta():
+            return {"attempts": attempts, "cooldowns": clean_cooldowns(self.cooldowns, int(clock()))}
+
+        if not routes:
+            raise RouterFailure(RouteFailure("configuration"), meta())
+        if stage == "verify":
+            # Prefer a different known model family when available. The order
+            # stays stable within each group. Do not pretend an unknown model is
+            # an independent family, and retain the original reviewer prompt.
+            prior = set(extracted_families) & FAMILIES
+            routes = sorted(routes, key=lambda r: r.family in prior or r.family == "other")
+        last = None
+        for route in routes:
+            now = int(clock())
+            if self.cooldowns.get(route.id, 0) > now:
+                continue
+            remaining = 68 - (monotonic() - start)
+            if remaining < 10:
+                break
+            call_start = monotonic()
+            try:
+                result = invoke(route, min(55, remaining - 2))
+            except RouteFailure as failure:
+                last = failure
+                attempts.append({"route": route.id, "family": route.family,
+                                 "kind": failure.kind,
+                                 "elapsed_ms": min(120000, round((monotonic()-call_start)*1000))})
+                # Never replay an ambiguous transport failure, invalid model result
+                # or candidate-specific rejection. Fail closed rather than model-shop.
+                if failure.kind not in {"rate_limited", "transient", "configuration"}:
+                    raise RouterFailure(failure, meta()) from None
+                until = pause_until(failure, route.provider, int(clock()))
+                # A Gemini project-level or unknown 429 may affect both models.
+                affected = [route]
+                if failure.kind == "rate_limited" and not failure.model_specific:
+                    affected = [r for r in routes if r.provider == route.provider]
+                for affected_route in affected:
+                    self.cooldowns[affected_route.id] = max(
+                        self.cooldowns.get(affected_route.id, 0), until)
+                continue
+            attempts.append({"route": route.id, "family": route.family, "kind": "ok",
+                             "elapsed_ms": min(120000, round((monotonic()-call_start)*1000))})
+            # Model's claims/verdict are returned as-is; no fallbacks on approved:false.
+            return result, meta()
+
+        now = int(clock())
+        waits = [self.cooldowns[r.id]-now for r in routes if self.cooldowns.get(r.id, 0) > now]
+        if len(waits) == len(routes):
+            if attempts and all(event["kind"] == "configuration" for event in attempts):
+                raise RouterFailure(RouteFailure("configuration", last.status), meta())
+            kind = ("rate_limited" if not attempts or any(event["kind"] == "rate_limited"
+                    for event in attempts) else "transient")
+            raise RouterFailure(RouteFailure(kind, 429 if kind == "rate_limited" else 503,
+                                             max(1, min(waits))), meta())
+        raise RouterFailure(last or RouteFailure("transient", 503), meta())
