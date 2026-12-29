@@ -140,6 +140,21 @@
         ],
         "notes": "Website policy permits accurate reproduction with attribution, excluding third-party material. Exact public pages only."
       }
+    },
+    "Central": {
+      "www.ugc.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://www.ugc.gov.in/Home/WebsitePolicies",
+        "robots_url": "https://www.ugc.gov.in/robots.txt",
+        "reviewed_on": "2026-12-29",
+        "path_prefixes": [
+          "/pdfnews/"
+        ],
+        "exact_urls": [
+          "https://www.ugc.gov.in/pdfnews/4188867_BSR-Faculty-Fellowship-revised-guidelines.pdf"
+        ],
+        "notes": "UGC copyright policy permits accurate attributed reuse except third-party material. Runtime robots and source checks remain required."
+      }
     }
   }
 }
