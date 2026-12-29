@@ -4,42 +4,39 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavBackStackEntry
 
 private typealias ScreenTransition = AnimatedContentTransitionScope<NavBackStackEntry>
 
-// Short travel keeps text readable and Start/End respects the layout direction.
+private val dockRoutes = setOf(Routes.HOME, Routes.SCHEMES, Routes.SAVED, Routes.PROFILE)
+private val settle = CubicBezierEasing(.24f, .08f, .18f, 1f)
+private val forward = tween<IntOffset>(durationMillis = 370, easing = settle)
+private val back = tween<IntOffset>(durationMillis = 330, easing = settle)
+
+// Both layers share one timeline. The opaque front page covers the trailing page
+// throughout the move, so text never crossfades or exposes the NavHost background.
+private fun ScreenTransition.rearTravel(distance: Int, mitra: Boolean): Int = when {
+    mitra -> distance / 10
+    initialState.destination.route in dockRoutes && targetState.destination.route in dockRoutes ->
+        distance // Adjacent dock pages travel together, edge to edge.
+    else -> distance / 4 // Details move over the list and reveal it again on Back.
+}
+
 internal fun ScreenTransition.screenEnter(mitra: Boolean): EnterTransition =
-    fadeIn(tween(180, easing = LinearOutSlowInEasing)) +
-        slideIntoContainer(
-            if (mitra) SlideDirection.Up else SlideDirection.Start,
-            tween(if (mitra) 300 else 250, easing = LinearOutSlowInEasing)
-        ) { it / if (mitra) 10 else 12 }
+    slideIntoContainer(if (mitra) SlideDirection.Up else SlideDirection.Start, forward)
 
 internal fun ScreenTransition.screenExit(mitra: Boolean): ExitTransition =
-    fadeOut(tween(135)) + if (mitra) {
-        scaleOut(targetScale = .98f, animationSpec = tween(170))
-    } else {
-        slideOutOfContainer(SlideDirection.Start, tween(170)) { it / 24 }
+    slideOutOfContainer(if (mitra) SlideDirection.Up else SlideDirection.Start, forward) {
+        rearTravel(it, mitra)
     }
 
 internal fun ScreenTransition.screenReturn(mitra: Boolean): EnterTransition =
-    fadeIn(tween(175)) + if (mitra) {
-        scaleIn(initialScale = .98f, animationSpec = tween(220))
-    } else {
-        slideIntoContainer(SlideDirection.End, tween(215, easing = LinearOutSlowInEasing)) { it / 24 }
+    slideIntoContainer(if (mitra) SlideDirection.Down else SlideDirection.End, back) {
+        rearTravel(it, mitra)
     }
 
 internal fun ScreenTransition.screenDismiss(mitra: Boolean): ExitTransition =
-    fadeOut(tween(155)) +
-        slideOutOfContainer(
-            if (mitra) SlideDirection.Down else SlideDirection.End,
-            tween(205, easing = FastOutSlowInEasing)
-        ) { it / if (mitra) 10 else 12 }
+    slideOutOfContainer(if (mitra) SlideDirection.Down else SlideDirection.End, back)
