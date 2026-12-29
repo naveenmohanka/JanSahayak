@@ -10,7 +10,7 @@ JanSahayak helps people in India find government schemes, check the requirements
 [![Source](https://img.shields.io/badge/Source-Android-24292f?style=for-the-badge&logo=github)](https://github.com/naveenmohanka/JanSahayak/tree/feature/mitra-ui-polish)
 [![API health](https://img.shields.io/badge/Backend-Health-086331?style=for-the-badge)](https://jansahayak-backend-bxv9.onrender.com/health)
 
-[Try the app](#download) · [What changed](#whats-new) · [Scheme engine](#scheme-engine) · [Android files](#android-file-index) · [Backend files](docs/backend-files.md) · [Setup](#android-studio-setup) · [Team](#team)
+[Try the app](#download) · [What changed](#whats-new) · [Project architecture](#architecture) · [Scheme engine](#scheme-engine) · [Android files](#android-file-index) · [Backend files](docs/backend-files.md) · [Setup](#android-studio-setup) · [Team](#team)
 
 </div>
 
@@ -85,111 +85,214 @@ Availability depends on the source data, backend response and device permissions
 
 ## Architecture
 
-The Android app reads public information and asks for guidance. A separate worker collects evidence and writes catalogue decisions. The app never needs database credentials or model keys.
+**The engine checks schemes in advance. The app searches them on demand.** The scheme engine runs on a schedule, reads official documents and updates a searchable list called the **catalogue**. That way, a person looking for help can search without waiting for the app to read government websites.
+
+Imagine a student named Asha who wants help paying college fees. We’ll follow her search, then trace how a scholarship reaches the catalogue. Asha and the scholarship are examples.
 
 ```mermaid
 flowchart TD
-    A["Jetpack Compose screens"] --> B["ViewModels and repositories"]
-    B --> C["Local storage"]
-    B --> D["Retrofit over HTTPS"]
-    C --> E["Room and preferences"]
-    C --> F["Public catalogue and private memory"]
-    D --> G["FastAPI on Render"]
-    G --> H["Discovery and eligibility"]
-    G --> I["Mitra guidance"]
-    H --> J[("PostgreSQL catalogue")]
-    I --> K["Configured AI services"]
-    L["GitHub Actions worker"] -->|Authorized writes| J
-    L -->|OIDC| M["Internal scheme agent"]
-    M --> K
+    subgraph Research["In the background"]
+        S["Government pages and PDFs"] --> W["Scheme engine checks the evidence"]
+        W -->|Verified records| DB[("Scheme catalogue")]
+    end
+    subgraph Search["When Asha uses the app"]
+        U["Asha asks about college fees"] --> A["Android app and Mitra"]
+        A -->|Confirmed search| B["Backend finds relevant schemes"]
+        B --> R["Results and missing information"]
+        A -->|Offline search| L["Read the last saved copy"]
+    end
+    DB -->|Scheme details| B
+    classDef source fill:#e5f0ff,stroke:#315c91,color:#15365f
+    classDef saved fill:#e0f5e8,stroke:#25724e,color:#103f2c
+    class S,U source
+    class DB,L,R saved
 ```
+
+| Part | What it does for Asha |
+|---|---|
+| **Android app** | Shows screens, collects her answers, and opens information already saved on her phone. |
+| **Mitra** | Helps turn her question into a search she can review. It can also explain results and suggest next steps. |
+| **Backend** | Receives requests from the app. It checks location, topic, dates and available eligibility rules. |
+| **Catalogue** | Holds scheme details and references to the official sources that support them. |
+| **Scheme engine** | Looks for new evidence, checks claims and revisits older entries. It runs even when Asha’s phone is off. |
+
+### What happens when Asha asks Mitra?
+
+Asha opens **Life events → Starting college**. She can read local suggestions immediately if she has downloaded the catalogue. Choosing **Draft in Ask Mitra** puts a question in the text box. She decides when to send it.
+
+```mermaid
+sequenceDiagram
+    actor A as Asha
+    participant P as Android app
+    participant B as Backend
+    A->>P: Choose Starting college
+    P-->>A: Show saved matches and a draft
+    A->>P: Send the question
+    P->>B: Ask Mitra to interpret the message
+    B-->>P: Return the details understood so far
+    P-->>A: Ask for missing location details
+    A->>P: Supply details and confirm the search
+    P->>B: Find schemes for this need and location
+    B->>B: Check coverage, dates and eligibility rules
+    B-->>P: Return results and unanswered conditions
+    P-->>A: Show benefits, requirements and next steps
+```
+
+**If Mitra misses a detail,** the app can ask one question at a time. **If Asha loses internet access,** she can still search the saved public copy. A fresh personal search needs a connection.
+
+### Three ways to find a scheme
+
+| Asha wants to… | Where the app looks | What the result means |
+|---|---|---|
+| Read schemes without internet | **Offline mode** reads a copy saved from `GET /catalogue` | A topic match based on the last download. The saved time tells her how old the copy is. |
+| Browse by name, location or category | The full catalogue requests one page at a time from `GET /v2/schemes` | A listing that matches the current filters. |
+| Check which schemes may fit her situation | After confirmation, `POST /discover-schemes` sends her search details to the backend | Recommendations with the conditions that could be checked and the details still needed. |
+
+<details>
+<summary><strong>For developers</strong> · Follow a request from the screen to the database</summary>
+
+The arrows show who calls whom. On the phone, repositories manage data access. On the server, the public API handles app requests and a separate internal API handles the worker’s evidence checks.
+
+```mermaid
+flowchart TD
+    subgraph Phone["Android phone"]
+        UI["Compose screen"] --> VM["ViewModel"]
+        VM --> R["Repositories"]
+        R --> L["Local files and Room"]
+        R --> H["Retrofit client"]
+        VM -->|Mitra turns| H
+    end
+    subgraph Server["FastAPI on Render"]
+        H -->|HTTPS| API["Public API"]
+        API --> D["Discovery and eligibility"]
+        API --> M["Mitra service"]
+        I["Internal scheme agent"]
+    end
+    W["Scheduled GitHub Actions worker"] -->|Evidence checks| I
+    W -->|Write decisions| DB[("PostgreSQL")]
+    D -->|Read catalogue| DB
+    M --> AI["Configured AI providers"]
+    I --> AI
+```
+
+| Layer | Responsibility | Code |
+|---|---|---|
+| Android UI | Jetpack Compose draws the current chat, review and result screens. The ViewModel keeps the draft and handles confirmation. | [Screen](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantScreen.kt) · [ViewModel](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantViewModel.kt) |
+| Phone storage | Room stores household records and bookmarks. DataStore holds preferences. The public catalogue has its own file. Optional Mitra memory uses Android Keystore encryption. | [Room](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/local/JanSahayakDatabase.kt) · [Preferences](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/ProfilePreferencesRepository.kt) · [Public cache](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteCatalogueRepository.kt) · [Memory](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceStore.kt) |
+| Network | Retrofit sends supported requests over HTTPS to the hosted service. The app checks the response before showing results. | [Mitra calls](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/remote/api/MitraAssistantApi.kt) · [Discovery repository](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteSchemeDiscoveryRepository.kt) |
+| Backend | FastAPI on Render separates conversation turns, scheme discovery and catalogue browsing. | [API entry point](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/main.py) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/mitra.py) · [Catalogue routes](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/catalogue.py) |
+| Matching | Discovery checks the topic and geographic coverage. The recommendation service evaluates eligibility and local availability separately. | [Discovery](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_discovery.py) · [Recommendations](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_recommendation.py) · [Eligibility](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/eligibility_engine.py) |
+| Catalogue storage | The server reads reviewed data from PostgreSQL when configured and supports a bundled catalogue. The scheduled worker has a separate write role. | [Loader](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_catalogue.py) · [Projection](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/autonomous_scheme_projection.py) |
+
+Typed turns use `POST /mitra/interpret`. Live sends recognized speech as text after consent. The user still confirms the discovery request. Follow-up questions about results use `POST /mitra/guide`. Database credentials and model keys stay outside the Android app.
+
+</details>
 
 ## Scheme engine
 
-**How does a candidate reach the app?** The worker starts with a lead, finds permitted primary evidence, checks each claim and records the decision. Public catalogue verification and a citizen’s eligibility check are separate operations.
+**How does a scholarship get into the app?** Suppose a dataset lists a “College Fee Scholarship”. That name gives the engine something to investigate. Before publishing it, the engine needs official evidence of what the scheme offers, who it covers and how to apply.
 
-### 1. Find official evidence
+### 1. From a name to a verified record
 
-```mermaid
-flowchart TD
-    A["Nationwide Hugging Face import"] --> B["Stage missing leads privately"]
-    B --> C[("Normalized records")]
-    D["Reviewed government directories and PDFs"] --> E["Official source finder"]
-    F["Optional Tavily search"] --> E
-    E -->|Attach research links only| C
-    C --> G{"Permitted source available?"}
-    G -->|No| H["Hold for later research"]
-    G -->|Yes| I["Rank first passes, retries and refreshes"]
-    I --> J{"Budget and provider ready?"}
-    J -->|No| K["Defer to a later run"]
-    J -->|Yes| L["Fetch approved evidence"]
-    H -->|New evidence| E
-    classDef held fill:#fff2c7,stroke:#986b13,color:#493200
-    class H,K held
-```
-
-- **Import.** The [national importer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/hf_national_catalogue.py) stages missing records without overwriting earlier decisions. The [workflow](.github/workflows/autonomous-catalogue.yml) runs this step on qualifying workflow pushes. Scheduled batches use the persisted backlog.
-- **Research.** The [source finder](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_source_finder.py) matches official listings, titles and PDF pages. [Optional web search](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_web_search.py) supplies leads. Search snippets alone cannot publish a scheme. The [source policy](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/source_access.py) blocks automated myScheme access pending written authorization. A user can still open the portal manually.
-- **Selection.** The [queue](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_queue.py) reserves capacity for due refreshes, prioritizes source-ready first passes, then balances retries, richer evidence, older leads and different publishers. A lead without a permitted URL stays private and consumes no AI research slot.
-
-### 2. Validate and publish
+Follow the numbered steps to see a successful check. The yellow boxes explain why a new entry might wait.
 
 ```mermaid
 flowchart TD
-    A["Approved source document"] --> B{"Structured MP fields validate?"}
-    B -->|Yes| C["Candidate facts"]
-    B -->|No| D["AI extraction and bounded repair"]
-    D --> C
-    C --> E{"Identity, scope and quotes supported?"}
-    E -->|Missing core fields| F{"Compatible second source?"}
-    F -->|Yes| G["Combine independently checked facts"]
-    E -->|Yes| H["Separate verification call"]
-    G --> H
-    E -->|Other mismatch| R["Record reason and hold"]
-    F -->|No| R
-    H -->|Rejected| R
-    H -->|Approved| I{"Possible duplicate?"}
-    I -->|Yes| R
-    I -->|No| J["Write VERIFIED_SCHEME and evidence"]
-    J --> K["Count new verification or refresh"]
-    H -->|Provider unavailable| L["Retry within budget or defer"]
-    classDef ok fill:#def4e6,stroke:#216846,color:#113d2c
-    classDef held fill:#fff2c7,stroke:#986b13,color:#493200
-    class J,K ok
-    class R,L held
+    A["1. Save the name as a private lead"] --> B{"2. Can we use an official source?"}
+    B -->|Yes| C["3. Read the page or PDF"]
+    B -->|No| X["Keep it on the research list"]
+    C --> D{"4. Do the facts have evidence?"}
+    D -->|Yes| E{"5. Does a separate review agree?"}
+    D -->|Still incomplete| Y["Save the reason for review"]
+    E -->|No| Y
+    E -->|Yes| F{"6. Is this a possible duplicate?"}
+    F -->|Yes| Y
+    F -->|No| G["Save verified facts and source links"]
+    classDef wait fill:#fff2c7,stroke:#986b13,color:#493200
+    classDef verified fill:#def4e6,stroke:#216846,color:#113d2c
+    class X,Y wait
+    class G verified
 ```
 
-| Check | What the code requires |
+| Step | What happens to the example scholarship |
 |---|---|
-| Source identity | [Validation](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_validation.py) looks for a grounded scheme name, central, state or district scope and supporting text. A passing reference on a list page is insufficient. |
-| Core information | Description, benefits, eligibility and application steps need source-backed quotes. The worker can use [labelled Madhya Pradesh fields](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/structured_mp_evidence.py), [repair extraction](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/evidence_repair.py) or [combine compatible sources](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/multi_source_evidence.py). Missing documents and dates stay unknown. |
-| Review | The [agent](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_agent.py) asks for a separate verdict against the evidence, including for structured extraction. The [writer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_catalogue.py) checks duplicate identity and geographic overlap before approval. |
-| Unresolved cases | New candidates that fail evidence checks can enter `NEEDS_REVIEW`. Provider failures can defer work without changing classification. A failed refresh preserves the prior verified record. |
-| Private follow-up | [Pending verification](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/pending_verification.py) mirrors HF cases in `jansahayak.candidates` under `hf_verification_backlog` before and after processing. Verified entries become `resolved`. New evidence and cooldowns determine retry timing. |
+| **1. Collect** | A Hugging Face dataset supplies the name. The importer checks existing records before adding a private lead. |
+| **2. Find a source** | The engine looks for an official page or PDF it has permission to read. A search result can point to a page, but a snippet alone cannot verify the scholarship. |
+| **3. Read** | The engine looks for the exact scheme name and the state or district it covers. It can read labelled fields directly on supported pages or ask AI to extract passages. |
+| **4. Check the facts** | The worker checks the quoted text against the source. It needs a description, benefits, eligibility conditions and application steps. It leaves unsupported deadlines or document requirements unknown. |
+| **5. Review** | A separate verification request compares the proposed facts with the evidence. The reviewer can reject an unsupported claim even when all the fields are filled. |
+| **6. Check duplicates** | The worker compares names, aliases and geographic coverage with verified records. If the scholarship passes, it stores the facts with their source references. |
 
-### 3. Serve schemes and check eligibility
+### 2. What if the official page is incomplete?
+
+Suppose the scholarship page explains the benefit and who can apply, but leaves out **how to apply**. The engine can follow a relevant guidance link on the same official website. It checks that both pages describe the same scholarship and area before combining their evidence.
 
 ```mermaid
 flowchart TD
-    V[("Verified normalized records")] --> N["Filtered and paginated /v2/schemes"]
-    V --> P["Project supported records with known geography"]
-    P --> C["Combine with the reviewed catalogue"]
-    C --> A["GET /catalogue"]
-    A --> O["Validate and store a public snapshot"]
-    O --> L["Offline search and life events"]
-    C --> D["POST /discover-schemes"]
-    D --> E["Check scope, rules and missing data"]
-    E --> M["Personal results and Mitra follow-ups"]
-    N --> T["Details and application status"]
+    A["Missing application steps"] --> B{"Is there a related official page?"}
+    B -->|Yes| C{"Same scheme and area, with clear steps?"}
+    B -->|No| P["Keep the new lead private"]
+    C -->|No| P
+    C -->|Yes| D["Combine the quotes and both sources"]
+    D --> E["Send the complete evidence for review"]
+    P --> F["Revisit when new evidence is available"]
+    classDef wait fill:#fff2c7,stroke:#986b13,color:#493200
+    class P,F wait
 ```
 
-The [projection](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/autonomous_scheme_projection.py) accepts records from supported review engines with known coverage. The [catalogue loader](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_catalogue.py) combines these with reviewed entries, avoids duplicate IDs and supports bundled data. A new verification may not immediately appear in an older phone snapshot. Refresh it before comparing counts.
+| Situation | What the engine saves | What Asha sees |
+|---|---|---|
+| A new scheme passes all checks | A verified entry and its evidence | It can appear in relevant searches once the catalogue serves it. |
+| A new scheme lacks evidence or appears to be a duplicate | A private record with the reason | The lead stays off the public list. |
+| The AI service times out or reaches a quota | Retry information and a waiting period where applicable | Existing listings remain available. A new entry may take longer to appear. |
+| A previously verified scheme fails a refresh | The last successful verification and the latest attempt | Earlier details can remain visible. Application dates are checked separately. |
 
-The [application lifecycle](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/application_lifecycle.py) evaluates evidence separately. A known closing date moves a scheme to `RECENTLY_CLOSED` for 30 days after closing, then `ARCHIVED`. Missing or stale evidence can yield `UNVERIFIED`. A verified scheme may therefore have no confirmed open window.
+### 3. Why can a verified scholarship still say “unknown”?
+
+**Verified** describes the information about a scheme. **Eligible** describes how a person meets its rules. **Open** describes when someone can apply. JanSahayak checks each question separately.
+
+| Question | Example answer | Why |
+|---|---|---|
+| Is the scholarship verified? | **Yes** | The official page and guidance document support its core details. |
+| Does Asha meet the rules? | **Unknown** | A required income value is missing, or a condition needs a person to review it. |
+| Can she apply today? | **Unconfirmed** | The source gives no reliable application dates. She should check the department’s portal. |
+
+After a confirmed closing date, a scheme remains **recently closed** for 30 days and then becomes **archived**. Personal discovery excludes upcoming, recently closed and archived schemes. Offline copies can be older than the server’s catalogue.
+
+<details>
+<summary><strong>For developers</strong> · How the worker selects, validates and stores records</summary>
+
+| Stage | Implementation |
+|---|---|
+| Import | The [national importer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/hf_national_catalogue.py) stages missing leads on qualifying workflow pushes. Scheduled batches use the persisted backlog. |
+| Research | The [source finder](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_source_finder.py) matches official directories and PDF pages. [Tavily search](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_web_search.py) is optional. The [source policy](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/source_access.py) blocks automated myScheme access pending written authorization. Users can still visit the portal manually. |
+| Selection | The [queue](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_queue.py) reserves some capacity for due refreshes. It balances first passes, retries, older leads and different publishers. Missing permitted URLs consume no AI research slot. |
+| Extraction | [Labelled Madhya Pradesh fields](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/structured_mp_evidence.py) can supply a structured record. Other paths support [bounded repair](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/evidence_repair.py) and [two-source recovery](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/multi_source_evidence.py). Each page must pass its own [identity, scope and quotation checks](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_validation.py). |
+| Decision | The [agent](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_agent.py) requests a separate verdict. The [writer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_catalogue.py) checks duplicates before marking a record `VERIFIED_SCHEME`. Unresolved leads can stay `DISCOVERY_CANDIDATE` or enter `NEEDS_REVIEW`. |
+| Follow-up | [Pending verification](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/pending_verification.py) mirrors Hugging Face records from `jansahayak.normalized_schemes` into the private `jansahayak.candidates` list under `hf_verification_backlog`. It records `pending` or `resolved` before and after each processing run. |
+| Delivery | The [projection](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/autonomous_scheme_projection.py) accepts verified records from supported review engines with known geography. The [loader](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_catalogue.py) merges them with reviewed schemes by ID. The [lifecycle rules](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/application_lifecycle.py) evaluate application dates at request time. |
+
+```mermaid
+flowchart TD
+    N[("Verified normalized records")] --> V["Filtered pages via /v2/schemes"]
+    N --> P["Select supported records with known coverage"]
+    P --> C["Merge with reviewed catalogue"]
+    C --> A["GET /catalogue"]
+    A --> L["Public copy on the phone"]
+    C --> D["POST /discover-schemes"]
+    D --> E["Personal checks and missing details"]
+```
+
+The public catalogue returns `UNKNOWN` for individual eligibility. Discovery can return `MET`, `NOT_MET` or `UNKNOWN`. The projection marks extracted eligibility text for manual review. A published quote by itself cannot establish that Asha meets the condition.
+
+</details>
+
+<details>
+<summary><strong>For developers</strong> · How the engine chooses an AI model</summary>
 
 ### Model routing
 
-The [internal API](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/scheme_agent.py) checks worker authorization and readiness. With V3 enabled, [route configuration](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_config.py) requires a configured provider, explicit free-tier selection and a tested route. The [language preference](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_language_routing.py) applies to extraction only. Available routes must also fit the payload.
+The [internal API](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/scheme_agent.py) uses a short-lived GitHub Actions identity token (OIDC) to check the worker’s identity. A readiness check runs before the batch starts. With V3 enabled, [route configuration](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_config.py) requires a configured provider, explicit free-tier selection and a tested route. The [language preference](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_language_routing.py) applies to extraction only. The selected model must be able to handle the document size.
 
 | Stage | Preference among eligible routes |
 |---|---|
@@ -200,16 +303,30 @@ The [internal API](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-
 
 The [router](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_router.py) tracks cooldowns and handles eligible failures. Cloudflare and a pinned OpenRouter free model are optional adapters. Enabled providers and quotas depend on deployment settings. Mitra conversations use their own service configuration.
 
+</details>
+
 ### Schedule and results
+
+**500 is the daily limit on attempts.** Each attempt can check a new lead or revisit an existing entry. Only some of those attempts add a new scheme.
 
 | Workflow setting | Meaning |
 |---|---|
 | Daily windows in India | 04:00, 08:00, 13:00, 18:00 and 23:00 IST. The 04:00 window also schedules source discovery. GitHub may delay starts. |
-| Batch | Up to 100 candidates per scheduled run, with a 1,500-second analysis budget. Manual limits range from 1 to 100. Qualifying workflow pushes request 10. |
+| Batch | Up to 100 candidates per scheduled run, with a 25-minute analysis budget. Manual limits range from 1 to 100. Qualifying workflow pushes request 10. |
 | Daily budget | Up to 500 attempts per Indian calendar day across scheduled, manual and push runs. Refreshes use capacity. Actual throughput depends on evidence, readiness, quotas and time. |
 | Reports | Open [Autonomous scheme intelligence](https://github.com/naveenmohanka/JanSahayak/actions/workflows/autonomous-catalogue.yml), select a run and inspect its summary or the `autonomous-catalogue-report` artifact. Check `stop_reason` when a batch ends early. |
 
-**How many new schemes were added?** Use `newly_verified`. The `published` counter includes approved refreshes. For example, with 40 processed, 8 newly verified and 2 approved refreshes, the approval rate is 10/40 = **25%** and the new publication yield is 8/40 = **20%**. With zero processed, neither rate is measurable. The private `hf_pending_total` is a backlog count.
+**Example run.** The engine processes 40 records. Eight become verified for the first time and two existing entries pass a refresh. The other 30 can include missing evidence, duplicates or interrupted checks.
+
+| What you want to know | Report field | Example |
+|---|---|---|
+| How many records did the engine process? | `processed` | 40 |
+| How many schemes became verified for the first time? | `newly_verified` | **8** |
+| How many existing entries passed another check? | `verified_refreshes` | 2 |
+| What share of attempts passed? | `published` divided by `processed` | 10 / 40 = **25%** |
+| What share added a new verified scheme? | `newly_verified` divided by `processed` | 8 / 40 = **20%** |
+
+If the engine processed zero records, neither rate is measurable. The private `hf_pending_total` counts outstanding Hugging Face leads across runs.
 
 [Worker workflow](.github/workflows/autonomous-catalogue.yml) · [Backend file index](docs/backend-files.md) · [Database design](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/postgres-catalogue.md) · [Evaluation guide](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/ai-accuracy-evaluation.md)
 
