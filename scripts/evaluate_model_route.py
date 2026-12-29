@@ -31,13 +31,21 @@ def payload(stage, document, claims=None):
                        "claims":claims}, ensure_ascii=False)
 
 
+def checked_invoke(route, system, encoded, stage):
+    # 5 RPM for Hydrogen; 15 RPM for Flash-Lite in the confirmed free project.
+    # Deliberately wait before every call, including the first, and never retry 429.
+    if route.id in {"gemini_hydrogen","gemini_flash_lite"}:
+        time.sleep(15 if route.id == "gemini_hydrogen" else 5)
+    return invoke(route, system, encoded, stage, 55)
+
+
 def check(route, text):
     doc={"url":URL,"heading":NAME,"text":NAME+". "+text,"links":[]}
     row={"canonical_name":NAME,"official_information_url":URL,"classification":"NEEDS_REVIEW"}
     encoded=payload("extract",doc)
     if not fits(route,EXTRACT,encoded,"extract"):
         return {"result":"payload_does_not_fit"}
-    raw=invoke(route,EXTRACT,encoded,"extract",55)
+    raw=checked_invoke(route,EXTRACT,encoded,"extract")
     facts,reason=validate(row,doc,raw,date.today())
     if not facts:
         return {"result":reason}
@@ -45,9 +53,9 @@ def check(route, text):
     encoded=payload("verify",doc,proposed)
     if not fits(route,VERIFY,encoded,"verify"):
         return {"result":"payload_does_not_fit"}
-    good=invoke(route,VERIFY,encoded,"verify",55).get("approved") is True
+    good=checked_invoke(route,VERIFY,encoded,"verify").get("approved") is True
     bad={**proposed,"benefits":["The benefit provides a payment of 999999 rupees per month."]}
-    rejected=invoke(route,VERIFY,payload("verify",doc,bad),"verify",55).get("approved") is False
+    rejected=checked_invoke(route,VERIFY,payload("verify",doc,bad),"verify").get("approved") is False
     return {"result":"pass" if good and rejected else "failed_review",
             "supported_approved":good,"unsupported_rejected":rejected}
 

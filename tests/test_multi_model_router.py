@@ -14,7 +14,7 @@ OPENROUTER = Route("openrouter_free", "openrouter", "qwen/example:free", "qwen")
 ROUTES = [*GEMINI, GROQ, CLOUDFLARE, OPENROUTER]
 NOW = 1798516800
 FREE_ENV = {"SCHEME_AGENT_V3_ENABLED":"true", "SCHEME_AGENT_FREE_PROVIDERS":"gemini,groq,cloudflare,openrouter",
-    "GEMINI_API_KEY":"test", "GROQ_API_KEY":"test", "CLOUDFLARE_AI_TOKEN":"test",
+    "SCHEME_GEMINI_API_KEY":"test", "GROQ_API_KEY":"test", "CLOUDFLARE_AI_TOKEN":"test",
     "CLOUDFLARE_ACCOUNT_ID":"a"*32, "OPENROUTER_API_KEY":"test",
     "SCHEME_OPENROUTER_MODEL":"qwen/example:free",
     "SCHEME_AGENT_TESTED_ROUTES":",".join(r.id for r in ROUTES)}
@@ -45,6 +45,18 @@ class RouterTests(TestCase):
         self.assertTrue(result["approved"])
         self.assertEqual(len(meta["cooldowns"]),4)
         self.assertEqual(len(meta["attempts"]),5)
+
+    def test_local_rpm_cap_switches_to_flash_before_provider_429(self):
+        for _ in range(5):
+            self.run_route()
+        self.calls.clear()
+        _, meta = self.run_route()
+        self.assertEqual(self.calls,[GEMINI[1].id])
+        self.assertEqual(meta["cooldowns"][GEMINI[0].id],NOW+62)
+        self.now += 63
+        self.calls.clear()
+        self.run_route()
+        self.assertEqual(self.calls,[GEMINI[0].id])
 
     def test_project_quota_skips_same_provider(self):
         _, meta = self.run_route({GEMINI[0].id:RouteFailure("rate_limited",429,600)})
@@ -148,6 +160,12 @@ class ConfigurationTests(TestCase):
             os.environ["SCHEME_AGENT_TESTED_ROUTES"]=GEMINI[0].id
             self.assertEqual(ready_routes(),[GEMINI[0]])
             self.assertEqual(configured_routes(),list(GEMINI))
+
+    def test_legacy_mitra_key_never_enables_v3_gemini(self):
+        with patch.dict(os.environ,FREE_ENV,clear=True):
+            del os.environ["SCHEME_GEMINI_API_KEY"]
+            os.environ["GEMINI_API_KEY"]="legacy-mitra-key"
+            self.assertFalse(any(route.provider=="gemini" for route in ready_routes()))
 
     def test_no_paid_or_random_openrouter_model(self):
         with patch.dict(os.environ,FREE_ENV,clear=True):
