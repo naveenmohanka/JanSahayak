@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1398" viewBox="0 0 1160 1398" role="img" aria-labelledby="title desc">
+<title id="title">How a lead earns a place in the catalogue</title>
+<desc id="desc">Read the numbered path down the left. The right column explains policy holds, evidence recovery, provider failures and publication safeguards.</desc>
+<rect x="1" y="1" width="1158" height="1396" rx="23" fill="#F6F8F4" stroke="#C6D8D3" stroke-width="1.6"/>
+<rect x="1" y="1" width="1158" height="106" rx="23" fill="#102F34" stroke="none" stroke-width="1.6"/>
+<rect x="1" y="72" width="1158" height="36" rx="0" fill="#102F34" stroke="none" stroke-width="1.6"/>
+<text x="38" y="36" fill="#4DDFAB" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="17" text-anchor="start">JANSAHAYAK    /    ENGINEERING    /    02</text>
+<text x="36" y="81" fill="#FFFFFF" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="36" text-anchor="start">How a lead earns a place in the catalogue</text>
+<rect x="931" y="38" width="32" height="32" rx="7" fill="#102F34" stroke="#4DDFAB" stroke-width="1.6"/>
+<path d="M965 54h32" fill="none" stroke="#4DDFAB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M997 54l18 -18l18 18l-18 18z" fill="none" stroke="#FFD071" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M1033 54h32" fill="none" stroke="#4DDFAB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="1083" cy="54" r="16" fill="#4DDFAB"/>
+<text x="38" y="151" fill="#006951" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="18" text-anchor="start">PROCESSING PATH</text>
+<text x="708" y="151" fill="#8B4B00" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="18" text-anchor="start">CONTROLS AND EXCEPTIONS</text>
+<rect x="36" y="172" width="622" height="110" rx="14" fill="#FFFFFF" stroke="#C6D8D3" stroke-width="1.6"/>
+<rect x="52" y="188" width="45" height="32" rx="8" fill="#DDF4EA" stroke="none" stroke-width="1.6"/>
+<text x="74" y="211" fill="#006951" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="19" text-anchor="middle">01</text>
+<text x="112" y="212" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="25" text-anchor="start">Stage the Hugging Face snapshot</text>
+<text x="112" y="241" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Check CSV digest, slug, name and scope hint.</text>
+<text x="112" y="267" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Insert missing canonical IDs as NEEDS_REVIEW.</text>
+<path d="M74 285V304" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M68 297l6 7l6 -7" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M660 227h42" fill="none" stroke="#A47341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="707" y="172" width="416" height="110" rx="14" fill="#FFF1D9" stroke="none" stroke-width="1.6"/>
+<text x="726" y="207" fill="#8B4B00" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="22" text-anchor="start">Repeat import</text>
+<text x="726" y="237" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Skip existing IDs. Keep HF claims</text>
+<text x="726" y="263" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">and URLs as research hints only.</text>
+<rect x="36" y="308" width="622" height="110" rx="14" fill="#FFFFFF" stroke="#C6D8D3" stroke-width="1.6"/>
+<rect x="52" y="324" width="45" height="32" rx="8" fill="#DDF4EA" stroke="none" stroke-width="1.6"/>
+<text x="74" y="347" fill="#006951" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="19" text-anchor="middle">02</text>
+<text x="112" y="348" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="25" text-anchor="start">Find a permitted source</text>
+<text x="112" y="377" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Match the title against directories and PDFs.</text>
+<text x="112" y="403" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Screen optional search results by scope and URL.</text>
+<path d="M74 421V440" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M68 433l6 7l6 -7" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M660 363h42" fill="none" stroke="#A47341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="707" y="308" width="416" height="110" rx="14" fill="#FFF1D9" stroke="none" stroke-width="1.6"/>
+<text x="726" y="343" fill="#8B4B00" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="22" text-anchor="start">No permitted URL</text>
+<text x="726" y="373" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Keep the lead private. No AI slot</text>
+<text x="726" y="399" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">is spent on this record.</text>
+<rect x="36" y="444" width="622" height="110" rx="14" fill="#FFFFFF" stroke="#C6D8D3" stroke-width="1.6"/>
+<rect x="52" y="460" width="45" height="32" rx="8" fill="#DDF4EA" stroke="none" stroke-width="1.6"/>
+<text x="74" y="483" fill="#006951" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="19" text-anchor="middle">03</text>
+<text x="112" y="484" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="25" text-anchor="start">Schedule a bounded attempt</text>
+<text x="112" y="513" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Mix first passes, retries and verified refreshes.</text>
+<text x="112" y="539" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Check provider readiness and remaining budget.</text>
+<path d="M74 557V576" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M68 569l6 7l6 -7" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M660 499h42" fill="none" stroke="#A47341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="707" y="444" width="416" height="110" rx="14" fill="#FFF1D9" stroke="none" stroke-width="1.6"/>
+<text x="726" y="479" fill="#8B4B00" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="22" text-anchor="start">Budget exhausted</text>
+<text x="726" y="509" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Defer work. The daily ceiling is</text>
+<text x="726" y="535" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">500 attempts across all runs.</text>
+<rect x="36" y="580" width="622" height="110" rx="14" fill="#FFFFFF" stroke="#C6D8D3" stroke-width="1.6"/>
+<rect x="52" y="596" width="45" height="32" rx="8" fill="#DDF4EA" stroke="none" stroke-width="1.6"/>
+<text x="74" y="619" fill="#006951" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="19" text-anchor="middle">04</text>
+<text x="112" y="620" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="25" text-anchor="start">Fetch official evidence</text>
+<text x="112" y="649" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Check access, robots rules and redirects.</text>
+<text x="112" y="675" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Parse HTML or focus on relevant PDF pages.</text>
+<path d="M74 693V712" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M68 705l6 7l6 -7" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M660 635h42" fill="none" stroke="#A47341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="707" y="580" width="416" height="110" rx="14" fill="#FFF1D9" stroke="none" stroke-width="1.6"/>
+<text x="726" y="615" fill="#8B4B00" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="22" text-anchor="start">Unavailable or blocked</text>
+<text x="726" y="645" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Try another permitted source</text>
+<text x="726" y="671" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">within the three-attempt limit.</text>
+<rect x="36" y="716" width="622" height="110" rx="14" fill="#FFFFFF" stroke="#C6D8D3" stroke-width="1.6"/>
+<rect x="52" y="732" width="45" height="32" rx="8" fill="#E5EEFF" stroke="none" stroke-width="1.6"/>
+<text x="74" y="755" fill="#24529A" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="19" text-anchor="middle">05</text>
+<text x="112" y="756" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="25" text-anchor="start">Extract and classify</text>
+<text x="112" y="785" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Read labelled fields or request structured AI output.</text>
+<text x="112" y="811" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Capture kind, topic, identity, scope and quotes.</text>
+<path d="M74 829V848" fill="none" stroke="#24529A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M68 841l6 7l6 -7" fill="none" stroke="#24529A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M660 771h42" fill="none" stroke="#A47341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="707" y="716" width="416" height="110" rx="14" fill="#FFF1D9" stroke="none" stroke-width="1.6"/>
+<text x="726" y="751" fill="#8B4B00" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="22" text-anchor="start">Unconfirmed scheme</text>
+<text x="726" y="781" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">A non-scheme or unknown kind</text>
+<text x="726" y="807" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">cannot pass validation.</text>
+<rect x="36" y="852" width="622" height="110" rx="14" fill="#FFFFFF" stroke="#C6D8D3" stroke-width="1.6"/>
+<rect x="52" y="868" width="45" height="32" rx="8" fill="#E5EEFF" stroke="none" stroke-width="1.6"/>
+<text x="74" y="891" fill="#24529A" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="19" text-anchor="middle">06</text>
+<text x="112" y="892" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="25" text-anchor="start">Validate every proposed field</text>
+<text x="112" y="921" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Match source text, scheme identity and geography.</text>
+<text x="112" y="947" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Require all four core fields before review.</text>
+<path d="M74 965V984" fill="none" stroke="#24529A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M68 977l6 7l6 -7" fill="none" stroke="#24529A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M660 907h42" fill="none" stroke="#A47341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="707" y="852" width="416" height="110" rx="14" fill="#FFF1D9" stroke="none" stroke-width="1.6"/>
+<text x="726" y="887" fill="#8B4B00" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="22" text-anchor="start">Missing evidence</text>
+<text x="726" y="917" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Try a targeted repair or combine</text>
+<text x="726" y="943" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">compatible, linked official pages.</text>
+<rect x="36" y="988" width="622" height="110" rx="14" fill="#FFFFFF" stroke="#C6D8D3" stroke-width="1.6"/>
+<rect x="52" y="1004" width="45" height="32" rx="8" fill="#E5EEFF" stroke="none" stroke-width="1.6"/>
+<text x="74" y="1027" fill="#24529A" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="19" text-anchor="middle">07</text>
+<text x="112" y="1028" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="25" text-anchor="start">Request a separate verdict</text>
+<text x="112" y="1057" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Send the document and proposed facts for review.</text>
+<text x="112" y="1083" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Require an explicit approval from the reviewer.</text>
+<path d="M74 1101V1120" fill="none" stroke="#24529A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M68 1113l6 7l6 -7" fill="none" stroke="#24529A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M660 1043h42" fill="none" stroke="#A47341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="707" y="988" width="416" height="110" rx="14" fill="#FFF1D9" stroke="none" stroke-width="1.6"/>
+<text x="726" y="1023" fill="#8B4B00" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="22" text-anchor="start">No positive verdict</text>
+<text x="726" y="1053" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Hold rejected claims. Defer or retry</text>
+<text x="726" y="1079" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">temporary provider failures.</text>
+<rect x="36" y="1124" width="622" height="110" rx="14" fill="#FFFFFF" stroke="#C6D8D3" stroke-width="1.6"/>
+<rect x="52" y="1140" width="45" height="32" rx="8" fill="#DDF4EA" stroke="none" stroke-width="1.6"/>
+<text x="74" y="1163" fill="#006951" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="19" text-anchor="middle">08</text>
+<text x="112" y="1164" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="25" text-anchor="start">Check duplicates and persist</text>
+<text x="112" y="1193" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Compare aliases, geographic scope and detail IDs.</text>
+<text x="112" y="1219" fill="#36575E" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Retain source references and version changes.</text>
+<path d="M74 1237V1256" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M68 1249l6 7l6 -7" fill="none" stroke="#006951" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M660 1179h42" fill="none" stroke="#A47341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="707" y="1124" width="416" height="110" rx="14" fill="#FFF1D9" stroke="none" stroke-width="1.6"/>
+<text x="726" y="1159" fill="#8B4B00" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="22" text-anchor="start">Possible duplicate</text>
+<text x="726" y="1189" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Hold the new record. Preserve prior</text>
+<text x="726" y="1215" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">facts if a verified refresh fails.</text>
+<rect x="36" y="1260" width="622" height="110" rx="14" fill="#102F34" stroke="#102F34" stroke-width="1.6"/>
+<rect x="52" y="1276" width="45" height="32" rx="8" fill="#C7F9E8" stroke="none" stroke-width="1.6"/>
+<text x="74" y="1299" fill="#006951" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" font-size="19" text-anchor="middle">09</text>
+<text x="112" y="1300" fill="#FFFFFF" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="25" text-anchor="start">Serve verified records</text>
+<text x="112" y="1329" fill="#D7F4EC" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Serve public records through FastAPI.</text>
+<text x="112" y="1355" fill="#D7F4EC" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Android validates responses and caches public data.</text>
+<path d="M660 1315h42" fill="none" stroke="#006951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="707" y="1260" width="416" height="110" rx="14" fill="#DCF2E6" stroke="none" stroke-width="1.6"/>
+<text x="726" y="1295" fill="#006951" font-family="Arial,Liberation Sans,sans-serif" font-weight="700" font-size="22" text-anchor="start">Publication boundary</text>
+<text x="726" y="1325" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">Verification, application dates and</text>
+<text x="726" y="1351" fill="#102F34" font-family="Arial,Liberation Sans,sans-serif" font-weight="400" font-size="20" text-anchor="start">personal eligibility are separate.</text>
+</svg>
