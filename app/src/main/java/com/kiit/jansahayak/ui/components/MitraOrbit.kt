@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 
 /** Keep the gradient, glow and glint cached while the parent layer turns. */
 internal fun Modifier.mitraOrbit(): Modifier = drawWithCache {
+    val center = Offset(size.width / 2f, size.height / 2f)
     val radius = size.minDimension / 2f - 1.dp.toPx()
     val rim = Stroke(2.5.dp.toPx())
     val halo = Stroke(6.dp.toPx())
