@@ -11,6 +11,11 @@ on:
         required: false
         default: false
         type: boolean
+      preflight_sources:
+        description: Recheck reviewed exact source paths against robots (no content or DB access)
+        required: false
+        default: false
+        type: boolean
   push:
     branches: [main]
     paths: ['.github/workflows/autonomous-catalogue.yml']
@@ -39,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f21f2bcf61b386bc802bca5e2864b99ede6a318d
+          ref: a2ab02538865f465ff14c7fe6d1772b0ee943308
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -71,26 +76,20 @@ jobs:
           if ! command -v tesseract; then
             sudo apt-get update && sudo apt-get install -y tesseract-ocr
           fi
-      - name: Preflight Goa state portal robots policy (no content fetch)
-        if: github.event_name == 'push'
+      - name: Preflight reviewed official source paths (no content fetch)
+        if: ${{ inputs.preflight_sources == true }}
         continue-on-error: true
-        timeout-minutes: 2
+        timeout-minutes: 3
         run: |
           set -o pipefail
-          .agent/bin/python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
-          from scripts.source_access import check_robots
-          # Same-host copyright and hyperlinking policies reviewed 2026-12-28:
-          # https://www.goa.gov.in/copyright/ and https://www.goa.gov.in/terms/
-          # This only checks robots for one known directory. It NEVER enables
-          # the source or requests scheme content. Approve scope separately.
-          url = "https://www.goa.gov.in/government/schemes/"
-          try:
-              check_robots(url)
-          except (OSError, ValueError) as error:
-              print(f"Goa state portal preflight: blocked or unavailable ({type(error).__name__}); source remains unapproved.")
-          else:
-              print("Goa state portal preflight: robots gate passed for directory; source remains unapproved pending scoped review.")
-          PY
+          .agent/bin/python -m scripts.source_policy_preflight --out source-preflight.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save source access review report
+        if: ${{ !cancelled() && hashFiles('source-preflight.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-preflight
+          path: source-preflight.json
+          retention-days: 30
       - name: Find permitted official scheme sources
         id: find_sources
         if: ${{ github.event_name == 'push' || github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
