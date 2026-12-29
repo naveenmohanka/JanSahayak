@@ -56,6 +56,8 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-demo"
             buildConfigField("String", "API_BASE_URL", "\"$debugApiBaseUrl\"")
         }
 
