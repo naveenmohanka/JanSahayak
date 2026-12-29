@@ -154,6 +154,19 @@
           "https://www.ugc.gov.in/pdfnews/4188867_BSR-Faculty-Fellowship-revised-guidelines.pdf"
         ],
         "notes": "UGC copyright policy permits accurate attributed reuse except third-party material. Runtime robots and source checks remain required."
+      },
+      "www.pmindia.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://www.pmindia.gov.in/en/website-policies/",
+        "robots_url": "https://www.pmindia.gov.in/robots.txt",
+        "reviewed_on": "2026-12-29",
+        "path_prefixes": [
+          "/en/news_updates/"
+        ],
+        "exact_urls": [
+          "https://www.pmindia.gov.in/en/news_updates/cabinet-approves-implementation-of-the-pradhan-mantri-awaas-yojana-gramin-pmay-g-during-fy-2024-25-to-2028-29/"
+        ],
+        "notes": "PMO copyright policy permits attributed accurate reuse except third-party material. Cabinet announcement is a supplementary source; verify current eligibility and application independently."
       }
     }
   }
