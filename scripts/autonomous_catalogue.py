@@ -150,7 +150,7 @@ def run(db, limit, time_budget):
     failure_kinds = Counter()
     stop_reason = queue_stats.get("budget_stop_reason")
     retry_budget = min(MAX_BATCH_RETRIES, max(3, limit // 5))
-    repair_budget = min(MAX_REPAIRS, max(1, limit // 12))
+    repair_budget = min(MAX_REPAIRS, max(1, (limit + 3) // 4))
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for index in range(0, len(queue), WORKERS):
             if stop_reason is not None:
