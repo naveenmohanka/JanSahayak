@@ -1,0 +1,113 @@
+[
+  {
+    "id": "BR-BSCC-001",
+    "name": "Bihar Student Credit Card Yojana (BSCC)",
+    "reason": "Education loans for Bihar students pursuing eligible higher education courses.",
+    "benefit": "Financing for approved general, professional or technical courses, subject to loan approval.",
+    "questions": [
+      "Are you a Bihar resident?",
+      "Have you been selected or enrolled for higher education at a recognised institution?"
+    ],
+    "review": "The FAQ describes Class 12 or equivalent from a recognised Bihar institution, age up to 25 at application and restrictions on other aid. Confirm current exceptions, course and institution with the authority.",
+    "docs": [
+      "Common application form",
+      "Class 10 and 12 certificates and marksheets",
+      "Proof of admission",
+      "Approved course structure and fee schedule",
+      "Proof of residence",
+      "Student and co-applicant PAN copies"
+    ],
+    "note": "The FAQ describes rolling registration. Current acceptance and fixed deadline unknown. Verify originals at the DRCC. Loan amount and terms require official confirmation.",
+    "steps": "Choose New Application Registration, complete verification, sign in and select BSCC. Follow the portal instructions for document verification.",
+    "source": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+    "checklist": "https://www.7nishchay-yuvaupmission.bihar.gov.in/resources/Process_Flow_for_BSCC.pdf",
+    "portal": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+    "checked": "2026-12-29"
+  },
+  {
+    "id": "BR-KYP-001",
+    "name": "Kushal Yuva Program (KYP)",
+    "reason": "Skills training for young people in Bihar entering the workforce.",
+    "benefit": "Training in basic computer use and communication in Hindi and English.",
+    "questions": [
+      "Have you passed Class 10 (matriculation)?",
+      "Are you a permanent resident of Bihar?"
+    ],
+    "review": "The FAQ describes ages 15–25, school and further-study restrictions, no employment or self-employment and limits on other aid. Confirm applicable relaxations with the authority.",
+    "docs": [
+      "Common application form",
+      "Aadhaar card",
+      "Class 10 pass certificate",
+      "Class 12 pass certificate if applicable",
+      "Residence certificate"
+    ],
+    "note": "The FAQ describes rolling registration. Current acceptance and fixed deadline unknown. Visit the DRCC with documents within 60 days of online application.",
+    "steps": "Choose New Application Registration, complete verification, sign in and select KYP. Follow the portal instructions for document verification.",
+    "source": "https://7nishchay-yuvaupmission.bihar.gov.in/faq",
+    "checklist": "https://www.7nishchay-yuvaupmission.bihar.gov.in/resources/Process_Flow_for_KYP.pdf",
+    "portal": "https://7nishchay-yuvaupmission.bihar.gov.in/",
+    "checked": "2026-12-29"
+  },
+  {
+    "id": "BR-MATRIC-001",
+    "name": "Mukhyamantri Balak Balika Protsahan Yojana (Matric)",
+    "reason": "Bihar education incentive for students who passed Class 10.",
+    "benefit": "Financial incentive after verification of examination and programme criteria.",
+    "questions": [
+      "Have you passed Class 10 (matriculation)?"
+    ],
+    "review": "Confirm the result year, listing and current programme requirements with the department.",
+    "docs": [
+      "Class 10 marksheet scan",
+      "Aadhaar scan, front and back"
+    ],
+    "note": "Benefit amount, current acceptance and closing date unknown. Check the Bihar residence declaration, result year, eligible list and any applicable division or declaration rules on MedhaSoft.",
+    "steps": "Find 10th Passed on MedhaSoft and use the registration link for your result year.",
+    "source": "https://medhasoft.bihar.gov.in/",
+    "checklist": "https://medhasoft.bihar.gov.in/Matric2627/Apply.aspx",
+    "portal": "https://medhasoft.bihar.gov.in/",
+    "checked": "2026-12-29"
+  },
+  {
+    "id": "BR-KANYA12-001",
+    "name": "Mukhyamantri Kanya Utthan Yojana — Balika Protsahan (+2)",
+    "reason": "Bihar education incentive for girls who passed intermediate examinations.",
+    "benefit": "Financial incentive after verification of examination and programme criteria.",
+    "questions": [
+      "Are you a girl who has passed the Intermediate (Class 12) examination?"
+    ],
+    "review": "Confirm the result year, listing and current programme requirements with the department.",
+    "docs": [
+      "Class 12 marksheet scan",
+      "Aadhaar scan, front and back"
+    ],
+    "note": "Benefit amount, current acceptance and closing date unknown. Confirm your cohort. The 2026 registration form asks for Bihar residence and unmarried status when results were declared.",
+    "steps": "Find Mukhyamantri Balika Protsahan (+2) on MedhaSoft and use the registration link for your result year.",
+    "source": "https://medhasoft.bihar.gov.in/",
+    "checklist": "https://medhasoft.bihar.gov.in/Inter2627/Apply.aspx",
+    "portal": "https://medhasoft.bihar.gov.in/",
+    "checked": "2026-12-29"
+  },
+  {
+    "id": "BR-MEDHA-001",
+    "name": "Mukhyamantri Medhavriti Yojana (SC/ST +2)",
+    "reason": "Bihar education incentive for SC/ST girls with a first or second division at intermediate level.",
+    "benefit": "Financial incentive after verification of examination and programme criteria.",
+    "questions": [
+      "Are you a girl who has passed the Intermediate (Class 12) examination?",
+      "Do you belong to a Scheduled Caste or Scheduled Tribe?",
+      "Did you receive a first or second division in Intermediate?"
+    ],
+    "review": "Confirm the result year, listing and current programme requirements with the department.",
+    "docs": [
+      "Class 12 marksheet scan",
+      "Aadhaar scan, front and back"
+    ],
+    "note": "Benefit amount, current acceptance and closing date unknown. Confirm your cohort and declarations. The 2026 directory links to a form labelled 2025. Current year requirements are unknown.",
+    "steps": "Find Medhavriti for SC/ST girls on MedhaSoft and use the registration link for your result year.",
+    "source": "https://medhasoft.bihar.gov.in/",
+    "checklist": "https://medhasoft.bihar.gov.in/InterSCST2026/Apply.aspx",
+    "portal": "https://medhasoft.bihar.gov.in/",
+    "checked": "2026-12-29"
+  }
+]

@@ -49,6 +49,9 @@ internal fun MitraAssistantScreen(
     }
     if (setup) LiveSetup(hi, voice) { setup = false }
     val list = rememberLazyListState()
+    val topics = remember(state.messages, state.draft.state) {
+        studentTopics(state.messages.lastOrNull { it.role == "user" }?.content.orEmpty(), state.draft.state)
+    }
     val hasResults = !state.results.isNullOrEmpty()
     val canAct = !state.busy && !voice.listening && !voice.speaking
     LaunchedEffect(state.messages.size, state.busy, state.error, state.draft.nextField()) {
@@ -85,6 +88,7 @@ internal fun MitraAssistantScreen(
                     LinearProgressIndicator(Modifier.fillMaxWidth(), color = CivicGreen)
                 }
                 state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
+                if (topics.isNotEmpty()) item { StudentGuide(hi, topics) }
                 if (hasResults) item {
                     GuideActions(state.results.orEmpty().size, hi, canAct,
                         { action, label -> vm.guide(hi, action, label) },

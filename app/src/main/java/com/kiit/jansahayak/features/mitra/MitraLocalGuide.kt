@@ -96,7 +96,7 @@ internal fun MitraLocalGuide(
                                 "Check current dates and requirements before applying.", color = CivicInk)
                         } else if (!loading) {
                             Text(if (hi) "इंटरनेट से जुड़कर पहले योजना सूची डाउनलोड करें।" else
-                                "Connect once to download the public catalogue.", color = CivicInk)
+                                "Bihar student guides are included. Connect to download the full catalogue.", color = CivicInk)
                         }
                         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                         if (failed) Text(if (hi) "नई सूची सेव नहीं हुई।" else "Couldn’t save an update.",
@@ -107,6 +107,7 @@ internal fun MitraLocalGuide(
                     }
                 }
             }
+            if (!events && query.isBlank()) item { StudentGuide(hi) }
             if (saved.schemes.isNotEmpty()) {
                 item {
                     OutlinedTextField(query, { query = it.take(150) }, singleLine = true,

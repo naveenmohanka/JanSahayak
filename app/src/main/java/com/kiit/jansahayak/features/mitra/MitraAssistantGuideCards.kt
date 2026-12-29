@@ -66,7 +66,7 @@ internal fun GuideCard(item: GuideItem, number: Int, hi: Boolean, enabled: Boole
 }
 
 @Composable
-private fun GuideLink(url: String, label: String, hi: Boolean) {
+internal fun GuideLink(url: String, label: String, hi: Boolean) {
     val uri = Uri.parse(url)
     val handler = LocalUriHandler.current
     var failed by remember(url) { mutableStateOf(false) }
