@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f639ded4b505a65221e006868fa64995a2f9ad6c
+          ref: c09fbcbbe7226a49d2672c88cf09b61b023d88ad
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
