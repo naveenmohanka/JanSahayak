@@ -181,7 +181,7 @@ def select_queue(db, limit, diagnostics=None):
                   "selected_revision_retry": len(revision_selected),
                   "new_evidence_retry_due": len(accelerated_ids),
                   "selected_new_evidence_retry": sum(row["canonical_id"] in accelerated_ids for row in chosen),
-                  "hf_source_ready": sum(bool(row.get("hf_import")) for row in backlog)})
+                  "hf_source_ready": sum(bool(row.get("hf_import")) for row in backlog) + sum(ready for ready, _ in hf_first)})
     if diagnostics is not None:
         diagnostics.update(stats)
     return chosen
