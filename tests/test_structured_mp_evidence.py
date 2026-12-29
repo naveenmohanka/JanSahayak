@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from scripts.structured_mp_evidence import structured_record
+from scripts.structured_mp_evidence import structured_record, revision_retry
 from scripts.autonomous_validation import validate
 
 URL = "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=2"
@@ -38,6 +38,16 @@ class StructuredMPTests(unittest.TestCase):
         self.assertEqual(reason, "validated")
         self.assertEqual(facts["applicable_states"], ["madhya pradesh"])
         self.assertEqual(facts["benefits"], ["प्रोत्साहन राशि रू 3000"])
+
+    def test_reviewed_failed_record_gets_one_revision_retry(self):
+        candidate, _ = fixture()
+        previous = {"result": "scope_unknown"}
+        self.assertTrue(revision_retry(candidate, previous))
+        previous["structured_mp_revision"] = "mp-labelled-v1"
+        self.assertFalse(revision_retry(candidate, previous))
+        previous.pop("structured_mp_revision")
+        previous["result"] = "provider_unavailable"
+        self.assertFalse(revision_retry(candidate, previous))
 
     def test_unreviewed_or_mismatched_source_is_not_used(self):
         candidate, document = fixture()
