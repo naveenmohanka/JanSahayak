@@ -111,7 +111,13 @@ def test_unauthorized_never_invokes_model(monkeypatch):
     assert err.value.status_code==403
 
 
-def test_v3_gemini_uses_dedicated_key_and_closes_client(monkeypatch):
+@pytest.mark.parametrize("route,stage,level,output",[
+    (GEMINI[0],"extract","LOW",6500),
+    (GEMINI[0],"verify","LOW",4096),
+    (GEMINI[1],"extract","MINIMAL",6500),
+    (GEMINI[1],"verify","LOW",4096),
+])
+def test_v3_gemini_uses_dedicated_key_and_closes_client(monkeypatch,route,stage,level,output):
     monkeypatch.setenv("GEMINI_API_KEY","legacy-key")
     monkeypatch.setenv("SCHEME_GEMINI_API_KEY","dedicated-key")
     calls=[]
@@ -121,11 +127,38 @@ def test_v3_gemini_uses_dedicated_key_and_closes_client(monkeypatch):
             assert kw["http_options"].retry_options.attempts==1
             self.models=self
         def generate_content(self, **kw):
-            assert kw["model"]==GEMINI[0].model
+            assert kw["model"]==route.model
+            assert kw["config"].thinking_config.thinking_level==level
+            assert kw["config"].max_output_tokens==output
+            assert kw["config"].response_mime_type=="application/json"
             calls.append("call")
             return SimpleNamespace(text='{"approved":true}')
         def close(self):
             calls.append("close")
     monkeypatch.setattr(adapters.genai,"Client",Client)
-    assert adapters.gemini_call(GEMINI[0],"system","{}","verify",20)=={"approved":True}
+    assert adapters.gemini_call(route,"system","{}",stage,20)=={"approved":True}
     assert calls==["call","close"]
+
+
+def test_smoke_reports_failed_stage_without_retry(monkeypatch,capsys):
+    from scripts import evaluate_model_route as evaluator
+
+    calls=[]
+    monkeypatch.setattr(evaluator,"configured_routes",lambda:[GEMINI[0]])
+    monkeypatch.setattr(evaluator.time,"sleep",lambda seconds:None)
+    monkeypatch.setattr(evaluator.sys,"argv",["evaluate_model_route","--route",
+                        "gemini_hydrogen","--confirm-free"])
+    def invoke(route,system,encoded,stage,timeout):
+        calls.append(stage)
+        raise RouteFailure("transient",504)
+    monkeypatch.setattr(evaluator,"invoke",invoke)
+    assert evaluator.main()==1
+    captured=capsys.readouterr()
+    report=json.loads(captured.out)
+    assert report["smoke_passed"] is False
+    assert report["checks"][0]["case"]=="english"
+    assert report["checks"][0]["step"]=="extract"
+    assert report["checks"][0]["status"]==504
+    assert report["checks"][0]["call_seconds"]>=0
+    assert json.loads(captured.err)["step"]=="extract"
+    assert calls==["extract"]

@@ -45,7 +45,14 @@ small free token budget, never silently truncate evidence.
    Repeat for `gemini_flash_lite`, `groq_gpt_oss`, `cloudflare_gpt_oss`,
    `openrouter_free`. Each smoke test uses at most six real requests and no DB
    writes. Gemini smoke tests pace calls conservatively according to the confirmed free
-   per-minute limits. A failed or rate-limited route must not be marked tested. A smoke
+   per-minute limits. Gemini 4 Hydrogen uses LOW thinking for extraction and
+   review; Flash-Lite uses MINIMAL extraction and LOW review. Both allow
+   4096 review-output tokens including thinking. These settings reduce
+   avoidable latency but cannot guarantee provider availability. The evaluator
+   reports the language, exact failed step and timed request without exposing
+   keys or source text. If a provider returns 503/504, stop rather than repeatedly
+   consuming quota; wait for recovery or test another confirmed free provider.
+   A failed or rate-limited route must not be marked tested. A smoke
    pass checks the API contract, not full real-world accuracy. Follow with a
    bounded labelled public-source comparison before enabling any route.
 4. Add only successfully evaluated route IDs to
