@@ -6,6 +6,11 @@ from zoneinfo import ZoneInfo
 
 from scripts.ai_route_state import FAMILIES, clean_cooldowns, merge_cooldowns
 
+# Conservative rolling windows for the two confirmed Gemini free-model quotas.
+# Actual provider quotas remain authoritative (including shared/project limits).
+RPM_CAPS = {"gemini_hydrogen": 5, "gemini_flash_lite": 15}
+RPM_WINDOW = 62
+
 @dataclass
 class RouteFailure(Exception):
     kind: str
@@ -43,6 +48,21 @@ def pause_until(failure, provider, now):
 class ModelRouter:
     def __init__(self):
         self.cooldowns = {}
+        self.call_times = {}
+
+    def reserve_rate_slot(self, route, now):
+        cap = RPM_CAPS.get(route.id)
+        if cap is None:
+            return True
+        recent = [stamp for stamp in self.call_times.get(route.id, [])
+                  if now - stamp < RPM_WINDOW]
+        self.call_times[route.id] = recent
+        if len(recent) >= cap:
+            self.cooldowns[route.id] = max(self.cooldowns.get(route.id, 0),
+                                            recent[0] + RPM_WINDOW)
+            return False
+        recent.append(now)
+        return True
 
     def run(self, routes, invoke, *, stage, incoming=None, extracted_families=(),
             clock=time.time, monotonic=time.monotonic):
@@ -68,6 +88,8 @@ class ModelRouter:
             remaining = 68 - (monotonic() - start)
             if remaining < 10:
                 break
+            if not self.reserve_rate_slot(route, now):
+                continue
             call_start = monotonic()
             try:
                 result = invoke(route, min(55, remaining - 2))

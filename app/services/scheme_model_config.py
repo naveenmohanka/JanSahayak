@@ -29,7 +29,7 @@ def configured_routes():
     # applicable terms permit this workload and that its credentials have no billing enabled.
     attested = {item.strip() for item in os.getenv("SCHEME_AGENT_FREE_PROVIDERS", "").split(",")}
     routes = []
-    if "gemini" in attested and os.getenv("GEMINI_API_KEY"):
+    if "gemini" in attested and os.getenv("SCHEME_GEMINI_API_KEY"):
         routes.extend(GEMINI)
     if "groq" in attested and os.getenv("GROQ_API_KEY"):
         routes.append(GROQ)

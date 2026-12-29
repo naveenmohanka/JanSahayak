@@ -71,7 +71,7 @@ def parse(raw, stage):
 
 def gemini_call(route, system, encoded, stage, timeout):
     try:
-        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(
+        client = genai.Client(api_key=os.environ["SCHEME_GEMINI_API_KEY"], http_options=types.HttpOptions(
             timeout=int(timeout * 1000), retry_options=types.HttpRetryOptions(attempts=1)))
         try:
             result = client.models.generate_content(

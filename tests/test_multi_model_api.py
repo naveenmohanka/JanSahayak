@@ -109,3 +109,23 @@ def test_unauthorized_never_invokes_model(monkeypatch):
     with pytest.raises(api.HTTPException) as err:
         api.analyze(request,"bad",None,None)
     assert err.value.status_code==403
+
+
+def test_v3_gemini_uses_dedicated_key_and_closes_client(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY","legacy-key")
+    monkeypatch.setenv("SCHEME_GEMINI_API_KEY","dedicated-key")
+    calls=[]
+    class Client:
+        def __init__(self, **kw):
+            assert kw["api_key"]=="dedicated-key"
+            assert kw["http_options"].retry_options.attempts==1
+            self.models=self
+        def generate_content(self, **kw):
+            assert kw["model"]==GEMINI[0].model
+            calls.append("call")
+            return SimpleNamespace(text='{"approved":true}')
+        def close(self):
+            calls.append("close")
+    monkeypatch.setattr(adapters.genai,"Client",Client)
+    assert adapters.gemini_call(GEMINI[0],"system","{}","verify",20)=={"approved":True}
+    assert calls==["call","close"]

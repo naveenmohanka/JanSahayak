@@ -17,7 +17,8 @@ Extract uses the fixed order. Independent review prefers a different known
 model family if available. A negative verdict, candidate rejection or ambiguous
 transport error is not retried with another model to seek a favorable verdict.
 All providers receive only public-source catalogue evidence, not Mitra profiles.
-The router respects Retry-After, checks model-specific Gemini quota evidence
+The router proactively observes conservative rolling 5/15 RPM caps for the two
+confirmed Gemini models, respects Retry-After, checks model-specific Gemini quota evidence
 before retrying another Gemini model, and pauses the entire Gemini provider when
 quota scope is unknown or shared. Cooldowns are passed in safe allowlisted
 metadata and checkpointed in the existing candidate records, preserving waits
@@ -34,7 +35,7 @@ small free token budget, never silently truncate evidence.
    Comma-separated IDs: `gemini,groq,cloudflare,openrouter`.
    Configure secrets via environment variables, never in source, workflow logs,
    AI prompts, or public chat:
-   - `GEMINI_API_KEY` (existing)
+   - `SCHEME_GEMINI_API_KEY` (dedicated to V3; leave existing `GEMINI_API_KEY` and Mitra settings unchanged)
    - `GROQ_API_KEY`
    - `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN` (Workers AI permission)
    - `OPENROUTER_API_KEY`, `SCHEME_OPENROUTER_MODEL` (exact `:free` model ID).
@@ -43,7 +44,8 @@ small free token budget, never silently truncate evidence.
    `python -m scripts.evaluate_model_route --route gemini_hydrogen --confirm-free`.
    Repeat for `gemini_flash_lite`, `groq_gpt_oss`, `cloudflare_gpt_oss`,
    `openrouter_free`. Each smoke test uses at most six real requests and no DB
-   writes. A failed or rate-limited route must not be marked tested. A smoke
+   writes. Gemini smoke tests pace calls conservatively according to the confirmed free
+   per-minute limits. A failed or rate-limited route must not be marked tested. A smoke
    pass checks the API contract, not full real-world accuracy. Follow with a
    bounded labelled public-source comparison before enabling any route.
 4. Add only successfully evaluated route IDs to
