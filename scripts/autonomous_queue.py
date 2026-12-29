@@ -92,7 +92,7 @@ def select_queue(db, limit, diagnostics=None):
         if diagnostics is not None:
             diagnostics.update(stats)
         return []
-    refresh, backlog, revision_due = [], [], []
+    refresh, backlog, revision_due, hf_first = [], [], [], []
     accelerated_ids = set()
     for row in rows:
         stats["records_examined"] += 1
@@ -124,7 +124,17 @@ def select_queue(db, limit, diagnostics=None):
             stats["placeholder_title"] += 1
             accelerated_ids.discard(row["canonical_id"])
             continue
-        if not (urls if urls is not None else candidate_urls(row)):
+        urls = urls if urls is not None else candidate_urls(row)
+        # Every HF lead gets one first pass, including leads with no permitted
+        # source. The agent records the missing-source reason without calling AI.
+        if (not verified and row.get("hf_import")
+                and previous.get("engine") != ENGINE):
+            hf_first.append((bool(urls), row))
+            if not urls:
+                stats["hf_first_without_source"] += 1
+                stats["no_permitted_source"] += 1
+            continue
+        if not urls:
             stats["no_permitted_source"] += 1
             continue
         (refresh if verified else revision_due if revision_retry else backlog).append(row)
@@ -142,6 +152,11 @@ def select_queue(db, limit, diagnostics=None):
     refresh.sort(key=age)
     reserved = min(len(refresh), max(1, limit // 4))
     capacity = limit - reserved
+    # Source-ready leads go first, then unsearched HF leads. No-source leads
+    # remain private and are recorded for later source discovery.
+    hf_first.sort(key=lambda item: (not item[0], item[1]["canonical_id"]))
+    first_selected = [row for _, row in hf_first[:capacity]]
+    capacity -= len(first_selected)
     # One-time next-day rechecks use a small share, without starving fresh leads.
     revision_selected = diversify(sorted(revision_due, key=quality),
                                   min(capacity, max(1, limit // 10)))
@@ -156,17 +171,18 @@ def select_queue(db, limit, diagnostics=None):
     hf_ids = {r["canonical_id"] for r in hf_priority}
     priority = diversify([r for r in ranked if r["canonical_id"] not in hf_ids],
                          capacity - len(oldest) - len(hf_priority))
-    chosen = refresh[:reserved] + revision_selected + hf_priority + priority + oldest
+    chosen = refresh[:reserved] + first_selected + revision_selected + hf_priority + priority + oldest
     chosen += refresh[reserved:reserved + limit - len(chosen)]
     stats.update({"refresh_due": len(refresh), "backlog_due": len(backlog),
                   "selected_refresh": sum(row["classification"] == "VERIFIED_SCHEME" for row in chosen),
                   "selected_priority": len(priority), "selected_oldest": len(oldest),
-                  "selected_hf_priority": len(hf_priority),
+                  "hf_first_due": len(hf_first), "selected_hf_first": len(first_selected),
+                  "selected_hf_priority": len(hf_priority) + sum(ready for ready, _ in hf_first[:len(first_selected)]),
                   "revision_retry_due": len(revision_due),
                   "selected_revision_retry": len(revision_selected),
                   "new_evidence_retry_due": len(accelerated_ids),
                   "selected_new_evidence_retry": sum(row["canonical_id"] in accelerated_ids for row in chosen),
-                  "hf_source_ready": sum(bool(row.get("hf_import")) for row in backlog)})
+                  "hf_source_ready": sum(bool(row.get("hf_import")) for row in backlog) + sum(ready for ready, _ in hf_first)})
     if diagnostics is not None:
         diagnostics.update(stats)
     return chosen

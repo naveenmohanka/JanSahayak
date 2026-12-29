@@ -18,6 +18,7 @@ from scripts.evidence_repair import EXTRACTION_REVISION, MAX_REPAIRS, repair_sum
 from scripts.autonomous_queue import (ENGINE, MAX_BATCH, MAX_DAILY, INDIA_TZ,
     as_record, attempt_time, daily_budget, select_queue)
 from scripts.normalize_catalogue import persist_records, stable_content_hash, source_reference
+from scripts.pending_verification import sync_pending, pending_count
 
 WORKERS = 1
 MAX_CONSECUTIVE_FAILURES = 3
@@ -241,7 +242,12 @@ def main():
     with connect(os.environ["CATALOGUE_INGEST_URL"], timeout=10) as db:
         if db.execute("SELECT current_user").fetchone()[0] != "catalogue_ingest":
             raise SystemExit("Unexpected database role")
+        # Seed the private list even if this batch cannot reach every lead.
+        sync_pending(db)
+        db.commit()
         report = run(db, args.limit, args.time_budget)
+        report["pending_list_synced"] = sync_pending(db)
+        report["hf_pending_total"] = pending_count(db)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report))
 

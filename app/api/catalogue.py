@@ -33,7 +33,7 @@ def list_normalized_schemes(
     district: Optional[str] = Query(default=None, max_length=100),
     government_level: Optional[str] = Query(default=None, pattern="^(central|state|union_territory|district|unknown)$"),
     classification: Optional[Classification] = None,
-    visibility: Literal["current", "open", "research"] = "research",
+    visibility: Literal["current", "open", "research"] = "current",
     mode: Literal["keyword", "smart"] = "keyword",
 ):
     if mode == "smart" and q and q.strip() and visibility in {"current", "open"} and classification in {None, "VERIFIED_SCHEME"}:
@@ -102,5 +102,6 @@ def evaluate_catalogue_scheme(canonical_id: str, profile: dict[str, Any] = Body(
     if scheme is None:
         raise HTTPException(status_code=404, detail="Scheme not found")
     return evaluate_scheme_eligibility(scheme, profile)
+
 
 

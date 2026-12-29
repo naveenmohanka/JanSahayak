@@ -27,11 +27,14 @@ jobs:
           sudo -u postgres createuser --superuser "$(whoami)"
           export PGDATABASE=postgres
           psql -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA jansahayak; CREATE ROLE catalogue_ingest; CREATE ROLE catalogue_reader; GRANT USAGE ON SCHEMA jansahayak TO catalogue_ingest, catalogue_reader;'
+          psql -v ON_ERROR_STOP=1 -f db/catalogue.sql
+          psql -v ON_ERROR_STOP=1 -c 'GRANT SELECT, INSERT, UPDATE ON jansahayak.candidates TO catalogue_ingest; ALTER TABLE jansahayak.candidates ENABLE ROW LEVEL SECURITY; CREATE POLICY ci_candidates_ingest ON jansahayak.candidates FOR ALL TO catalogue_ingest USING (true) WITH CHECK (true);'
           for pass in 1 2; do
             psql -v ON_ERROR_STOP=1 -f db/migrations/001_normalized_catalogue.sql
           done
           python3 -m venv .check
           .check/bin/pip install 'psycopg[binary]>=3.2,<4' 'pydantic==2.14.4'
+          HF_BACKLOG_TEST_DATABASE=postgresql:///postgres .check/bin/python -m unittest tests.test_hf_backlog_postgres
           .check/bin/python -m scripts.normalize_catalogue --feed snapshot/directory.json --out preview.json
           .check/bin/python - <<'PY'
           import json, psycopg
@@ -117,3 +120,4 @@ jobs:
               assert all(r[0]["applicable_states"] == ["Gujarat"] for r in guj)
               print("Verified records:", len(rows), "Gujarat reviewed:", len(guj))
           PY
+
