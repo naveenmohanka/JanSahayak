@@ -10,6 +10,7 @@ from urllib.error import HTTPError
 
 from scripts.autonomous_research import research
 from scripts.autonomous_validation import validate
+from scripts.evidence_gap_report import evidence_gap
 from scripts.source_access import automation_block_reason
 from scripts.candidate_research import candidate_urls, permitted_url
 from scripts.agent_retry_policy import (ERROR_HEADER, STATUS_HEADER, MAX_ATTEMPTS,
@@ -207,6 +208,8 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
             if not isinstance(verdict, dict) or verdict.get("approved") is not True:
                 return None, "independent_review_rejected", document
             return facts, "approved", document
+        if diagnostics is not None and (gap := evidence_gap(reason, raw, document)):
+            diagnostics.setdefault("validation_gaps", []).append(gap)
         # Only recover genuinely missing core facts. Each source independently
         # passes the identity, geographic-scope and exact-quotation gates.
         if reason == "insufficient_core_evidence":
