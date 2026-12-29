@@ -100,6 +100,8 @@ def normalized(value):
 
 def state_key(value):
     key = unicodedata.normalize("NFC", value.casefold())
+    if key in {"all", "all india", "pan india", "pan-india", "nationwide", "all states", "india"}:
+        return "all"
     if key in HINDI_NATIONWIDE + GUJARATI_NATIONWIDE:
         return "all"
     for state, names in GUJARATI_STATE_NAMES.items():
@@ -231,7 +233,7 @@ def validate(candidate, document, raw, today, *, allow_partial=False):
     states = list(dict.fromkeys(state_key(v) for v in states))
     if states == ["all"]:
         if level != "central" or not (
-            re.search(r"all india|across india|nationwide|all states|entire country", scope_text)
+            re.search(r"\b(?:all india|across india|throughout india|all over india|nationwide|all states|entire country|across the country|throughout the country)\b", scope_text)
             or any(hindi_scope_contains(scope_text, phrase) for phrase in HINDI_NATIONWIDE)
             or any(gujarati_scope_contains(scope_text, phrase) for phrase in GUJARATI_NATIONWIDE)
         ):
