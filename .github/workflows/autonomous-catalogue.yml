@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: df016c4fb1e772a289a55854c7e91ae404978d10
+          ref: c0cee0be5cca2ac91eec2797bb5705fdee386173
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -99,6 +99,8 @@ jobs:
         timeout-minutes: 18
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          SCHEME_WEB_SEARCH_ENABLED: ${{ (github.event.schedule == '30 22 * * *' || inputs.find_sources == true) && 'true' || 'false' }}
         run: |
           test -n "$CATALOGUE_INGEST_URL"
           .agent/bin/python -m scripts.official_source_finder --apply --out official-source-report.json
