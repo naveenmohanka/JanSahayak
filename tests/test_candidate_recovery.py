@@ -206,7 +206,7 @@ def test_run_reports_new_verifications_separately_from_refreshes(monkeypatch):
     def select(db, limit, diagnostics):
         diagnostics["records_examined"] = 2
         return [fresh, refresh]
-    def process(candidate, today, retry_allowance=None):
+    def process(candidate, today, retry_allowance=None, repair_allowance=0):
         # Different candidate name avoids duplicate identity in the fake refresh.
         return candidate, facts, "approved", DOC, {}
     class DB(FakeDB):
@@ -234,3 +234,4 @@ def test_queue_reserves_approved_hf_candidates_without_enabling_blocked_sources(
     assert stats["hf_source_ready"] == 1
     assert stats["no_permitted_source"] == 1
     assert stats["selected_hf_priority"] == 1
+

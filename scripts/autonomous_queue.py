@@ -5,8 +5,9 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 from scripts.candidate_research import (candidate_urls, evidence_priority, diversify,
-    is_placeholder, new_evidence_urls)
+    is_placeholder, new_evidence_urls, core_evidence_count)
 from scripts.agent_retry_policy import RETRYABLE
+from scripts.evidence_repair import eligible_for_revision_retry
 
 ENGINE = "autonomous-v1"
 MAX_BATCH = 100
@@ -78,7 +79,7 @@ def select_queue(db, limit, diagnostics=None):
         if diagnostics is not None:
             diagnostics.update(stats)
         return []
-    refresh, backlog = [], []
+    refresh, backlog, revision_due = [], [], []
     accelerated_ids = set()
     for row in rows:
         stats["records_examined"] += 1
@@ -94,13 +95,16 @@ def select_queue(db, limit, diagnostics=None):
         # The cap counts one persisted attempt per record per India day.
         # Never accelerate a same-day attempt, a verified refresh, or a provider cooldown.
         urls = None
+        revision_retry = False
         if elapsed < cooldown:
             if (not verified and attempted and attempted <= now
                     and attempted.astimezone(INDIA_TZ).date() < now.astimezone(INDIA_TZ).date()):
                 urls = candidate_urls(row)
                 if new_evidence_urls(row, urls):
                     accelerated_ids.add(row["canonical_id"])
-            if row["canonical_id"] not in accelerated_ids:
+                elif eligible_for_revision_retry(row, previous):
+                    revision_retry = True
+            if row["canonical_id"] not in accelerated_ids and not revision_retry:
                 stats["cooldown"] += 1
                 continue
         if not verified and is_placeholder(row):
@@ -110,7 +114,7 @@ def select_queue(db, limit, diagnostics=None):
         if not (urls if urls is not None else candidate_urls(row)):
             stats["no_permitted_source"] += 1
             continue
-        (refresh if verified else backlog).append(row)
+        (refresh if verified else revision_due if revision_retry else backlog).append(row)
 
     def age(row):
         previous = row.get("analysis") or {}
@@ -118,13 +122,17 @@ def select_queue(db, limit, diagnostics=None):
 
     def quality(row):
         fields, detail = evidence_priority(row)
-        return -int(row["canonical_id"] in accelerated_ids), -fields, -detail, *age(row)
+        return -int(row["canonical_id"] in accelerated_ids), -core_evidence_count(row), -fields, -detail, *age(row)
 
     # Keep verified refreshes and older candidates progressing. Spend remaining
     # capacity on candidates with more useful evidence signals and varied publishers.
     refresh.sort(key=age)
     reserved = min(len(refresh), max(1, limit // 4))
     capacity = limit - reserved
+    # One-time next-day rechecks use a small share, without starving fresh leads.
+    revision_selected = diversify(sorted(revision_due, key=quality),
+                                  min(capacity, max(1, limit // 10)))
+    capacity -= len(revision_selected)
     oldest = sorted(backlog, key=age)[:capacity // 4]
     old_ids = {row["canonical_id"] for row in oldest}
     ranked = sorted((row for row in backlog if row["canonical_id"] not in old_ids), key=quality)
@@ -135,17 +143,20 @@ def select_queue(db, limit, diagnostics=None):
     hf_ids = {r["canonical_id"] for r in hf_priority}
     priority = diversify([r for r in ranked if r["canonical_id"] not in hf_ids],
                          capacity - len(oldest) - len(hf_priority))
-    chosen = refresh[:reserved] + hf_priority + priority + oldest
+    chosen = refresh[:reserved] + revision_selected + hf_priority + priority + oldest
     chosen += refresh[reserved:reserved + limit - len(chosen)]
     stats.update({"refresh_due": len(refresh), "backlog_due": len(backlog),
                   "selected_refresh": sum(row["classification"] == "VERIFIED_SCHEME" for row in chosen),
                   "selected_priority": len(priority), "selected_oldest": len(oldest),
                   "selected_hf_priority": len(hf_priority),
+                  "revision_retry_due": len(revision_due),
+                  "selected_revision_retry": len(revision_selected),
                   "new_evidence_retry_due": len(accelerated_ids),
                   "selected_new_evidence_retry": sum(row["canonical_id"] in accelerated_ids for row in chosen),
                   "hf_source_ready": sum(bool(row.get("hf_import")) for row in backlog)})
     if diagnostics is not None:
         diagnostics.update(stats)
     return chosen
+
 
 
