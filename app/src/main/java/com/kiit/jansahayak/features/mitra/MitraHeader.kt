@@ -39,7 +39,7 @@ internal fun MitraHeader(language: String, onLanguageChange: (String) -> Unit, o
             }
             Surface(shape = RoundedCornerShape(24.dp), color = CivicMint) {
                 Row(Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MitraLanguageChip("EN", !hindi) { onLanguageChange("English") }
+                    MitraLanguageChip("ENG", !hindi) { onLanguageChange("English") }
                     MitraLanguageChip("हिन्दी", hindi) { onLanguageChange("Hindi") }
                 }
             }

@@ -53,6 +53,8 @@ class MitraPolishUiTest {
         }
         assertCream("mitra_header")
         assertCream("workspace_header")
+        compose.onNodeWithText("ENG").assertIsSelected()
+        compose.onNodeWithText("EN").assertDoesNotExist()
         compose.onNodeWithText("हिन्दी").performClick()
         compose.onNodeWithText("मित्र").assertIsDisplayed()
         assertCream("mitra_header")
@@ -60,6 +62,8 @@ class MitraPolishUiTest {
         compose.onNodeWithContentDescription("वापस").performClick()
         compose.onNodeWithContentDescription("मित्र पर वापस").performClick()
         compose.runOnIdle { assertEquals(2, back) }
+        compose.onNodeWithText("ENG").performClick()
+        compose.onNodeWithText("Ask Mitra").assertIsDisplayed()
     }
 
     @Test fun compactActionsRetainCallbacksAndBusyState() {
@@ -74,6 +78,7 @@ class MitraPolishUiTest {
                 }
             }
         }
+        compose.onNodeWithTag("mitra_new_chat").assertTextEquals("New chat")
         listOf("mitra_family", "mitra_scheme_chat", "mitra_new_chat").forEach {
             compose.onNodeWithTag(it).assertIsDisplayed().performClick()
         }
@@ -84,6 +89,7 @@ class MitraPolishUiTest {
         }
         compose.onNodeWithTag("mitra_family").assertIsNotEnabled()
         compose.onNodeWithText("योजना चैट").assertIsDisplayed()
+        compose.onNodeWithTag("mitra_new_chat").assertTextEquals("नई चैट").assertIsNotEnabled()
     }
 
     @Test fun starterFillsDraftWithoutSending() {
