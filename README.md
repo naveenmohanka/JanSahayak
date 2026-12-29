@@ -4,23 +4,18 @@
 
 ### Government scheme discovery, eligibility guidance & AI assistance
 
-An Android-first student project that helps people explore government schemes, understand eligibility requirements and prepare for applications with **Mitra**.
+JanSahayak helps people in India find government schemes, check the requirements and prepare an application in English or Hindi.
 
-[![Download APK](https://img.shields.io/badge/Download-Android%201.0.0-086331?style=for-the-badge&logo=android&logoColor=white)](https://github.com/naveenmohanka/JanSahayak/releases/latest)
-[![Source](https://img.shields.io/badge/Source-GitHub-24292f?style=for-the-badge&logo=github)](https://github.com/naveenmohanka/JanSahayak)
+[![Download APK](https://img.shields.io/badge/Download-Android%20APK-086331?style=for-the-badge&logo=android&logoColor=white)](https://github.com/naveenmohanka/JanSahayak/releases/latest)
+[![Source](https://img.shields.io/badge/Source-Android-24292f?style=for-the-badge&logo=github)](https://github.com/naveenmohanka/JanSahayak/tree/feature/mitra-ui-polish)
 [![API health](https://img.shields.io/badge/Backend-Health-086331?style=for-the-badge)](https://jansahayak-backend-bxv9.onrender.com/health)
 
-[Features](#features) · [Architecture](#architecture) · [Project structure](#project-structure) · [Android setup](#android-studio-setup) · [Backend setup](#backend-setup) · [Team](#team)
+[Try the app](#download) · [What changed](#whats-new) · [Scheme engine](#scheme-engine) · [Android files](#android-file-index) · [Backend files](docs/backend-files.md) · [Setup](#android-studio-setup) · [Team](#team)
 
 </div>
 
----
-
-## About
-
-JanSahayak brings scheme discovery, profile-based recommendations and application guidance into one mobile interface. The app combines a Kotlin/Jetpack Compose client with a FastAPI backend, a scheme catalogue and evidence-based review workflows.
-
-**Important** — JanSahayak is an independent student project. It is not a government portal and cannot approve applications. Eligibility results are guidance based on available information. Confirm requirements, dates and application status with the responsible government department.
+> [!IMPORTANT]
+> JanSahayak is an independent student project. A verified catalogue entry means the team found supporting evidence for the scheme. The responsible government department decides eligibility and approves applications. Confirm dates, documents and application links with that department.
 
 ## Download
 
@@ -29,6 +24,48 @@ Get the latest Android APK from the [GitHub Releases page](https://github.com/na
 [Download JanSahayak 1.0.0 APK](https://github.com/naveenmohanka/JanSahayak/releases/download/v1.0.0/JanSahayak-1.0.0.apk)
 
 The distributed APK is debug-signed for direct installation and testing. A production distribution needs a protected release signing key. Android may ask for permission to install an APK from your browser or file manager. Use the GitHub release link above and review the installer prompt.
+
+**Looking for Mitra Live?** Version 1.0.0 is a debug-signed test APK. The preview features below live on separate Android branches. Check the [release notes](https://github.com/naveenmohanka/JanSahayak/releases) for the contents of each APK.
+
+## What's new
+
+| Preview | Try it | Source |
+|---|---|---|
+| **Mitra Live** | Open a fresh Ask Mitra chat. Select a voice to hear a sample, then tap **Start Live**. Use **Talk now** to interrupt a reply, or pause and end the session. | [Live controls](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraLive.kt) · [Voice selection](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraSpeech.kt) |
+| **Life Event Assistant** | Choose starting college, having a baby, looking for work, starting a business, building a home or retirement. Browse local topic matches or draft an editable question. | [Topics and matching](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/LifeEvents.kt) |
+| **Offline Mode** | In a new chat, open **Offline mode**. Use **Update from internet** once if the catalogue is empty. Search the saved copy and expand a record to read available benefits, requirements and documents. | [Offline guide](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraLocalGuide.kt) · [Public snapshot](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteCatalogueRepository.kt) |
+| **Ask Mitra controls** | Switch between ENG and हिन्दी, open Family planner or Scheme chat, or use the New chat icon to start over. | [Chat header](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraHeader.kt) · [Actions](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantChrome.kt) |
+| **Motion** | Find the floating Mitra button by its animated ring. Screen transitions reverse on Back. | [Orbit](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-mitra-motion/app/src/main/java/com/kiit/jansahayak/ui/components/MitraOrbit.kt) · [Transitions](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-mitra-motion/app/src/main/java/com/kiit/jansahayak/core/navigation/ScreenMotion.kt) |
+| **Profile → About** | Read the app description and open the developers’ GitHub and LinkedIn profiles. | [Credits](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-about-developer-credits/app/src/main/java/com/kiit/jansahayak/features/profile/AboutScreen.kt) |
+| **Official information** | Open a scheme’s information page separately from an application link. The civic branch also includes a Bihar discovery view. | [Official links](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-civic-ui-refresh/app/src/main/java/com/kiit/jansahayak/features/schemes/OfficialSchemeInformationLink.kt) · [Bihar discovery](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-civic-ui-refresh/app/src/main/java/com/kiit/jansahayak/features/schemes/BiharDiscoveryScreen.kt) |
+
+### A student starting college
+
+Open **Ask Mitra → Life events → Starting college**. The app searches the phone’s public catalogue for topics such as tuition and scholarships. **Draft in Ask Mitra** fills the input without sending it. Edit and send the question, supply the requested location details, then review the draft before confirming the search.
+
+```mermaid
+flowchart TD
+    A["Ask Mitra"] --> B["Life events"]
+    A --> C["Offline mode"]
+    A --> D["Mitra Live"]
+    B --> E["Local topic matches"]
+    C --> E
+    E --> F["Read saved details"]
+    B --> G["Edit and send a draft"]
+    D --> H["Consent and mic permission"]
+    H --> I["Listen and send speech as text"]
+    I --> J["Speak the next question"]
+    J -->|More details needed| I
+    G --> K["Review the search"]
+    J -->|Draft ready| K
+    K -->|User confirms| L["Online discovery"]
+    classDef local fill:#def4e6,stroke:#216846,color:#113d2c
+    class E,F local
+```
+
+**Voice and privacy.** Auto prefers an installed voice for the selected language and Indian locale, then compares quality and latency. If no suitable installed voice works, Android can fall back to its language default. Speech quality varies by device. Live uses turn-taking and requires connectivity. Recognized turns are sent automatically after consent. Review, leaving the screen or moving the app to the background stops automatic listening.
+
+**Offline scope.** The guide reads the last validated public catalogue from disk, even after a restart. Its timestamp records the download time. It excludes archived records and does not assess personal eligibility. The full paginated catalogue, live guidance and updated application information require connectivity.
 
 ## Features
 
@@ -39,33 +76,142 @@ The distributed APK is debug-signed for direct installation and testing. A produ
 | Eligibility | Enter relevant details and review matching schemes and condition results. Missing evidence can remain unknown. |
 | Schemes for me | Request recommendations using a profile and review the returned matches. |
 | Ask Mitra | Ask questions in English or Hindi, type or use voice input, review the draft and explore guided follow-up actions. Hands-free mode requires consent. |
-| Family Planner | Plan for family members, review suggested schemes and track self-reported application steps in the dashboard. |
+| Family Planner | Plan for family members, review suggested schemes and track self-reported application steps in the family workspace. |
 | Private memory | Opt in to local encrypted Mitra memory, restore saved conversations or erase saved memory. |
 | Profile & household | Maintain local profile and household information and manage saved schemes. |
-| Document assistance | Review document checklists and, where supported, use local text recognition for suggestions that require confirmation. |
+| Document assistance | Review document checklists and, where supported, use local Latin and Devanagari text recognition for suggestions that require confirmation. |
 
 Availability depends on the source data, backend response and device permissions. Scheme listings are not a promise of an open application window.
 
 ## Architecture
 
+The Android app reads public information and asks for guidance. A separate worker collects evidence and writes catalogue decisions. The app never needs database credentials or model keys.
+
 ```mermaid
 flowchart TD
-    U[Android user] --> UI[Jetpack Compose screens]
-    UI --> VM[ViewModels and UI state]
-    VM --> R[Repositories]
-    R --> L[Room / DataStore / encrypted Mitra memory]
-    R --> API[Retrofit and OkHttp]
-    API --> F[FastAPI backend on Render]
-    F --> S[Catalogue, eligibility and search services]
-    F --> M[Mitra guidance and AI integration]
-    S --> DB[(PostgreSQL / Supabase catalogue)]
-    M --> DB
-    M --> G[Gemini when configured]
-    W[GitHub Actions scheduled workflows] --> E[Source collection and review]
-    E --> DB
+    A["Jetpack Compose screens"] --> B["ViewModels and repositories"]
+    B --> C["Local storage"]
+    B --> D["Retrofit over HTTPS"]
+    C --> E["Room and preferences"]
+    C --> F["Public catalogue and private memory"]
+    D --> G["FastAPI on Render"]
+    G --> H["Discovery and eligibility"]
+    G --> I["Mitra guidance"]
+    H --> J[("PostgreSQL catalogue")]
+    I --> K["Configured AI services"]
+    L["GitHub Actions worker"] -->|Authorized writes| J
+    L -->|OIDC| M["Internal scheme agent"]
+    M --> K
 ```
 
-The client sends requests to the backend over HTTPS. The backend reads catalogue data and evaluates available evidence. Scheduled workflows run collection and review jobs with bounded batches. Source access, provider limits and incomplete evidence can prevent a record from being published.
+## Scheme engine
+
+**How does a candidate reach the app?** The worker starts with a lead, finds permitted primary evidence, checks each claim and records the decision. Public catalogue verification and a citizen’s eligibility check are separate operations.
+
+### 1. Find official evidence
+
+```mermaid
+flowchart TD
+    A["Nationwide Hugging Face import"] --> B["Stage missing leads privately"]
+    B --> C[("Normalized records")]
+    D["Reviewed government directories and PDFs"] --> E["Official source finder"]
+    F["Optional Tavily search"] --> E
+    E -->|Attach research links only| C
+    C --> G{"Permitted source available?"}
+    G -->|No| H["Hold for later research"]
+    G -->|Yes| I["Rank first passes, retries and refreshes"]
+    I --> J{"Budget and provider ready?"}
+    J -->|No| K["Defer to a later run"]
+    J -->|Yes| L["Fetch approved evidence"]
+    H -->|New evidence| E
+    classDef held fill:#fff2c7,stroke:#986b13,color:#493200
+    class H,K held
+```
+
+- **Import.** The [national importer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/hf_national_catalogue.py) stages missing records without overwriting earlier decisions. The [workflow](.github/workflows/autonomous-catalogue.yml) runs this step on qualifying workflow pushes. Scheduled batches use the persisted backlog.
+- **Research.** The [source finder](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_source_finder.py) matches official listings, titles and PDF pages. [Optional web search](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_web_search.py) supplies leads. Search snippets alone cannot publish a scheme. The [source policy](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/source_access.py) blocks automated myScheme access pending written authorization. A user can still open the portal manually.
+- **Selection.** The [queue](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_queue.py) reserves capacity for due refreshes, prioritizes source-ready first passes, then balances retries, richer evidence, older leads and different publishers. A lead without a permitted URL stays private and consumes no AI research slot.
+
+### 2. Validate and publish
+
+```mermaid
+flowchart TD
+    A["Approved source document"] --> B{"Structured MP fields validate?"}
+    B -->|Yes| C["Candidate facts"]
+    B -->|No| D["AI extraction and bounded repair"]
+    D --> C
+    C --> E{"Identity, scope and quotes supported?"}
+    E -->|Missing core fields| F{"Compatible second source?"}
+    F -->|Yes| G["Combine independently checked facts"]
+    E -->|Yes| H["Separate verification call"]
+    G --> H
+    E -->|Other mismatch| R["Record reason and hold"]
+    F -->|No| R
+    H -->|Rejected| R
+    H -->|Approved| I{"Possible duplicate?"}
+    I -->|Yes| R
+    I -->|No| J["Write VERIFIED_SCHEME and evidence"]
+    J --> K["Count new verification or refresh"]
+    H -->|Provider unavailable| L["Retry within budget or defer"]
+    classDef ok fill:#def4e6,stroke:#216846,color:#113d2c
+    classDef held fill:#fff2c7,stroke:#986b13,color:#493200
+    class J,K ok
+    class R,L held
+```
+
+| Check | What the code requires |
+|---|---|
+| Source identity | [Validation](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_validation.py) looks for a grounded scheme name, central, state or district scope and supporting text. A passing reference on a list page is insufficient. |
+| Core information | Description, benefits, eligibility and application steps need source-backed quotes. The worker can use [labelled Madhya Pradesh fields](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/structured_mp_evidence.py), [repair extraction](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/evidence_repair.py) or [combine compatible sources](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/multi_source_evidence.py). Missing documents and dates stay unknown. |
+| Review | The [agent](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_agent.py) asks for a separate verdict against the evidence, including for structured extraction. The [writer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_catalogue.py) checks duplicate identity and geographic overlap before approval. |
+| Unresolved cases | New candidates that fail evidence checks can enter `NEEDS_REVIEW`. Provider failures can defer work without changing classification. A failed refresh preserves the prior verified record. |
+| Private follow-up | [Pending verification](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/pending_verification.py) mirrors HF cases in `jansahayak.candidates` under `hf_verification_backlog` before and after processing. Verified entries become `resolved`. New evidence and cooldowns determine retry timing. |
+
+### 3. Serve schemes and check eligibility
+
+```mermaid
+flowchart TD
+    V[("Verified normalized records")] --> N["Filtered and paginated /v2/schemes"]
+    V --> P["Project supported records with known geography"]
+    P --> C["Combine with the reviewed catalogue"]
+    C --> A["GET /catalogue"]
+    A --> O["Validate and store a public snapshot"]
+    O --> L["Offline search and life events"]
+    C --> D["POST /discover-schemes"]
+    D --> E["Check scope, rules and missing data"]
+    E --> M["Personal results and Mitra follow-ups"]
+    N --> T["Details and application status"]
+```
+
+The [projection](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/autonomous_scheme_projection.py) accepts records from supported review engines with known coverage. The [catalogue loader](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_catalogue.py) combines these with reviewed entries, avoids duplicate IDs and supports bundled data. A new verification may not immediately appear in an older phone snapshot. Refresh it before comparing counts.
+
+The [application lifecycle](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/application_lifecycle.py) evaluates evidence separately. A known closing date moves a scheme to `RECENTLY_CLOSED` for 30 days after closing, then `ARCHIVED`. Missing or stale evidence can yield `UNVERIFIED`. A verified scheme may therefore have no confirmed open window.
+
+### Model routing
+
+The [internal API](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/scheme_agent.py) checks worker authorization and readiness. With V3 enabled, [route configuration](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_config.py) requires a configured provider, explicit free-tier selection and a tested route. The [language preference](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_language_routing.py) applies to extraction only. Available routes must also fit the payload.
+
+| Stage | Preference among eligible routes |
+|---|---|
+| English extraction | Groq GPT-OSS 120B, then Gemini Hydrogen and Helium |
+| Supported regional scripts | Gemini Helium, Hydrogen and Flash Lite, then remaining routes |
+| Mixed or unknown text | Preserve configured order |
+| Verification | Prefer a different known model family when possible |
+
+The [router](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_router.py) tracks cooldowns and handles eligible failures. Cloudflare and a pinned OpenRouter free model are optional adapters. Enabled providers and quotas depend on deployment settings. Mitra conversations use their own service configuration.
+
+### Schedule and results
+
+| Workflow setting | Meaning |
+|---|---|
+| Daily windows in India | 04:00, 08:00, 13:00, 18:00 and 23:00 IST. The 04:00 window also schedules source discovery. GitHub may delay starts. |
+| Batch | Up to 100 candidates per scheduled run, with a 1,500-second analysis budget. Manual limits range from 1 to 100. Qualifying workflow pushes request 10. |
+| Daily budget | Up to 500 attempts per Indian calendar day across scheduled, manual and push runs. Refreshes use capacity. Actual throughput depends on evidence, readiness, quotas and time. |
+| Reports | Open [Autonomous scheme intelligence](https://github.com/naveenmohanka/JanSahayak/actions/workflows/autonomous-catalogue.yml), select a run and inspect its summary or the `autonomous-catalogue-report` artifact. Check `stop_reason` when a batch ends early. |
+
+**How many new schemes were added?** Use `newly_verified`. The `published` counter includes approved refreshes. For example, with 40 processed, 8 newly verified and 2 approved refreshes, the approval rate is 10/40 = **25%** and the new publication yield is 8/40 = **20%**. With zero processed, neither rate is measurable. The private `hf_pending_total` is a backlog count.
+
+[Worker workflow](.github/workflows/autonomous-catalogue.yml) · [Backend file index](docs/backend-files.md) · [Database design](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/postgres-catalogue.md) · [Evaluation guide](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/ai-accuracy-evaluation.md)
 
 ## Repository and branch layout
 
@@ -76,14 +222,17 @@ This repository maintains separate branches for documentation/automation, Androi
 | [main](https://github.com/naveenmohanka/JanSahayak/tree/main) | Project README, documentation and central GitHub Actions workflows. |
 | [release/v1.0.0](https://github.com/naveenmohanka/JanSahayak/tree/release/v1.0.0) | Android source used for the 1.0.0 APK. |
 | [v1.0.0](https://github.com/naveenmohanka/JanSahayak/tree/v1.0.0) | Immutable release source snapshot for version 1.0.0. |
-| [feature/mitra-ui-polish](https://github.com/naveenmohanka/JanSahayak/tree/feature/mitra-ui-polish) | Android UI development branch. |
+| [feature/android-civic-ui-refresh](https://github.com/naveenmohanka/JanSahayak/tree/feature/android-civic-ui-refresh) | Civic interface, official links and regional discovery. |
+| [feature/android-mitra-motion](https://github.com/naveenmohanka/JanSahayak/tree/feature/android-mitra-motion) | Animated assistant button and forward/back transitions. |
+| [feature/android-about-developer-credits](https://github.com/naveenmohanka/JanSahayak/tree/feature/android-about-developer-credits) | About screen and social links. |
+| [feature/mitra-ui-polish](https://github.com/naveenmohanka/JanSahayak/tree/feature/mitra-ui-polish) | Mitra Live, life events, offline mode and chat controls. |
 | [jan-sahayak-backend](https://github.com/naveenmohanka/JanSahayak/tree/jan-sahayak-backend) | FastAPI backend, catalogue services, scripts and Python tests. |
 
 The `main` file view contains the project documentation and workflows. The Android Studio project lives in the Android branch or release tag. The backend source lives in its own branch. See the [release runbook](docs/ci-cd.md) and [team credits](docs/contributors.md).
 
 ## Project structure
 
-### Android source · v1.0.0
+### Android Studio project
 
 ```text
 JanSahayak/
@@ -116,7 +265,7 @@ JanSahayak/
         └── androidTest/        # Instrumented and Compose UI tests
 ```
 
-Inside `features/`, `home/` owns the dashboard and search, `schemes/` the catalogue and details, `eligibility/` the assessment form, `mitra/` chat, voice and family workspace, `documents/` document review, and `profile/`, `household/` and `saved/` personal data screens. `onboarding/` contains language and guest onboarding screens.
+Inside `features/`, `home/` owns the home screen and search, `schemes/` the catalogue and details, `eligibility/` the assessment form, `mitra/` chat, voice and family workspace, `documents/` document review, and `profile/`, `household/` and `saved/` personal data screens. `onboarding/` contains language and guest onboarding screens.
 
 ### Backend · jan-sahayak-backend
 
@@ -137,15 +286,520 @@ Inside `features/`, `home/` owns the dashboard and search, `schemes/` the catalo
 └── .github/workflows/       # Automation in the relevant branch
 ```
 
-### How scheme ingestion works
+## Android file index
 
-1. Source collectors discover candidate records from supported sources.
-2. Normalization and evidence review check identity, geography, available facts and application windows.
-3. Approved records can be published to the catalogue through configured database access.
-4. The API serves catalogue pages and eligibility results to the app. Records with insufficient evidence can remain in review.
-5. Scheduled GitHub Actions run bounded jobs and produce reports for inspection. Workflow configuration controls pinned code revisions, permissions and limits.
+This map covers Git-tracked files from four Android development branches and the 1.0.0 release branch. It combines file paths for reference. Each branch is its own checkout. Local edits, Android Studio settings outside Git, generated builds and the unpublished `preview/android-ui` checkout are outside this map.
 
-See [autonomous scheme intelligence](.github/workflows/autonomous-catalogue.yml) and the [backend scripts](https://github.com/naveenmohanka/JanSahayak/tree/jan-sahayak-backend/scripts). The workflow pin can differ from the current backend branch tip. Source availability and AI provider budgets affect coverage.
+<!-- android-map:start -->
+
+**247 distinct paths** in 31 groups. Includes 193 Kotlin files across the indexed Android branches.
+
+| Key | Branch history | Indexed revision | Files |
+|---|---|---|---:|
+| Civic | [`feature/android-civic-ui-refresh`](https://github.com/naveenmohanka/JanSahayak/commits/feature/android-civic-ui-refresh) | [75662e6d](https://github.com/naveenmohanka/JanSahayak/tree/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68) | 228 |
+| Mitra | [`feature/mitra-ui-polish`](https://github.com/naveenmohanka/JanSahayak/commits/feature/mitra-ui-polish) | [5599d6e2](https://github.com/naveenmohanka/JanSahayak/tree/5599d6e21e6d50e8b32534a828043cf8572fef71) | 231 |
+| Motion | [`feature/android-mitra-motion`](https://github.com/naveenmohanka/JanSahayak/commits/feature/android-mitra-motion) | [d5b8e2a6](https://github.com/naveenmohanka/JanSahayak/tree/d5b8e2a62b3c2796744d4a7304a69e5b97217f05) | 232 |
+| Release | [`release/v1.0.0`](https://github.com/naveenmohanka/JanSahayak/commits/release/v1.0.0) | [6d2617d5](https://github.com/naveenmohanka/JanSahayak/tree/6d2617d565eb26b7dc53ecc261f79e6bda6aeade) | 228 |
+| About | [`feature/android-about-developer-credits`](https://github.com/naveenmohanka/JanSahayak/commits/feature/android-about-developer-credits) | [99a2a17d](https://github.com/naveenmohanka/JanSahayak/tree/99a2a17d944c1cfbfb3f3cf130b3132311660e0c) | 232 |
+
+Expand a group to browse the files. **All** means the same file content across every snapshot. Separate links open different versions. A missing branch label means the path is absent there. Paths under the app package start at `app/src/main/java/com/kiit/jansahayak/`. Other paths start at the project root.
+
+<details>
+<summary><strong>Android device tests</strong> · 23 files</summary>
+
+| File | Source |
+|---|---|
+| `app/src/androidTest/java/com/kiit/jansahayak/AboutScreenUiTest.kt` | [About](https://github.com/naveenmohanka/JanSahayak/blob/99a2a17d944c1cfbfb3f3cf130b3132311660e0c/app/src/androidTest/java/com/kiit/jansahayak/AboutScreenUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/CatalogueHeaderUiTest.kt` | [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/androidTest/java/com/kiit/jansahayak/CatalogueHeaderUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/CivicAuditUiTest.kt` | [Civic / Mitra / Motion / Release](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/CivicAuditUiTest.kt) · [About](https://github.com/naveenmohanka/JanSahayak/blob/99a2a17d944c1cfbfb3f3cf130b3132311660e0c/app/src/androidTest/java/com/kiit/jansahayak/CivicAuditUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/CivicDirectoryUiTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/CivicDirectoryUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/CivicHomeUiTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/CivicHomeUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/CivicMitraUiTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/CivicMitraUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/CivicOnboardingUiTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/CivicOnboardingUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/CivicRecommendationsUiTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/CivicRecommendationsUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/CivicSchemesUiTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/CivicSchemesUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/EligibilityResultsUiTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/EligibilityResultsUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/ExampleInstrumentedTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/ExampleInstrumentedTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/FarmerProfilePersistenceTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/FarmerProfilePersistenceTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/GuestOnboardingPersistenceTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/GuestOnboardingPersistenceTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/HomeNavigationTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/HomeNavigationTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/MitraMotionTest.kt` | [Motion](https://github.com/naveenmohanka/JanSahayak/blob/d5b8e2a62b3c2796744d4a7304a69e5b97217f05/app/src/androidTest/java/com/kiit/jansahayak/MitraMotionTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/MitraPolishUiTest.kt` | [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/androidTest/java/com/kiit/jansahayak/MitraPolishUiTest.kt) · [Release](https://github.com/naveenmohanka/JanSahayak/blob/6d2617d565eb26b7dc53ecc261f79e6bda6aeade/app/src/androidTest/java/com/kiit/jansahayak/MitraPolishUiTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/PhysicalDeviceApiConnectivityTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/PhysicalDeviceApiConnectivityTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/PrivacySettingsIntentTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/PrivacySettingsIntentTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/PublicCatalogueConnectivityTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/PublicCatalogueConnectivityTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/Stage2LiveConnectivityTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/Stage2LiveConnectivityTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/core/navigation/ScreenMotionTest.kt` | [Motion](https://github.com/naveenmohanka/JanSahayak/blob/d5b8e2a62b3c2796744d4a7304a69e5b97217f05/app/src/androidTest/java/com/kiit/jansahayak/core/navigation/ScreenMotionTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/data/local/HouseholdPersistenceTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/data/local/HouseholdPersistenceTest.kt) |
+| `app/src/androidTest/java/com/kiit/jansahayak/data/local/JanSahayakMigrationTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/androidTest/java/com/kiit/jansahayak/data/local/JanSahayakMigrationTest.kt) |
+
+</details>
+
+<details>
+<summary><strong>App entry points</strong> · 2 files</summary>
+
+| File | Source |
+|---|---|
+| `JanSahayakApplication.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/JanSahayakApplication.kt) |
+| `MainActivity.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/MainActivity.kt) |
+
+</details>
+
+<details>
+<summary><strong>Build, wrapper and project files</strong> · 12 files</summary>
+
+| File | Source |
+|---|---|
+| `.gitignore` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/.gitignore) |
+| `app/.gitignore` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/.gitignore) |
+| `app/build.gradle.kts` | [Civic / Mitra / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/build.gradle.kts) · [Release](https://github.com/naveenmohanka/JanSahayak/blob/6d2617d565eb26b7dc53ecc261f79e6bda6aeade/app/build.gradle.kts) |
+| `build.gradle.kts` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/build.gradle.kts) |
+| `gradle.properties` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/gradle.properties) |
+| `gradle/gradle-daemon-jvm.properties` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/gradle/gradle-daemon-jvm.properties) |
+| `gradle/libs.versions.toml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/gradle/libs.versions.toml) |
+| `gradle/wrapper/gradle-wrapper.jar` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/gradle/wrapper/gradle-wrapper.jar) |
+| `gradle/wrapper/gradle-wrapper.properties` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/gradle/wrapper/gradle-wrapper.properties) |
+| `gradlew` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/gradlew) |
+| `gradlew.bat` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/gradlew.bat) |
+| `settings.gradle.kts` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/settings.gradle.kts) |
+
+</details>
+
+<details>
+<summary><strong>Checks</strong> · 1 file</summary>
+
+| File | Source |
+|---|---|
+| `ci/check_android_file_size.py` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/ci/check_android_file_size.py) |
+
+</details>
+
+<details>
+<summary><strong>Documentation</strong> · 1 file</summary>
+
+| File | Source |
+|---|---|
+| `docs/stage2-integration.md` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/docs/stage2-integration.md) |
+
+</details>
+
+<details>
+<summary><strong>GitHub Actions</strong> · 6 files</summary>
+
+| File | Source |
+|---|---|
+| `.github/workflows/android-integration.yml` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/.github/workflows/android-integration.yml) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/.github/workflows/android-integration.yml) |
+| `.github/workflows/android-preview-release.yml` | [Release](https://github.com/naveenmohanka/JanSahayak/blob/6d2617d565eb26b7dc53ecc261f79e6bda6aeade/.github/workflows/android-preview-release.yml) |
+| `.github/workflows/android-runtime-tests.yml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/.github/workflows/android-runtime-tests.yml) |
+| `.github/workflows/android-source-size.yml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/.github/workflows/android-source-size.yml) |
+| `.github/workflows/android-v1-release.yml` | [Release](https://github.com/naveenmohanka/JanSahayak/blob/6d2617d565eb26b7dc53ecc261f79e6bda6aeade/.github/workflows/android-v1-release.yml) |
+| `.github/workflows/official-scheme-links.yml` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/.github/workflows/official-scheme-links.yml) |
+
+</details>
+
+<details>
+<summary><strong>JVM tests and fixtures</strong> · 20 files</summary>
+
+| File | Source |
+|---|---|
+| `app/src/test/java/com/kiit/jansahayak/ApplicationLifecycleTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/ApplicationLifecycleTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/DiscoverSchemesDtoTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/DiscoverSchemesDtoTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/DiscoveryRepositoryTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/DiscoveryRepositoryTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/DocumentMatchTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/DocumentMatchTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/DtoTestFixtures.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/DtoTestFixtures.kt) |
+| `app/src/test/java/com/kiit/jansahayak/EligibilityLanguageTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/EligibilityLanguageTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/ExampleUnitTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/ExampleUnitTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/FamilyMemberDraftTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/FamilyMemberDraftTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/MitraAssistantDraftTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/MitraAssistantDraftTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/MitraFeaturesTest.kt` | [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/test/java/com/kiit/jansahayak/MitraFeaturesTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/MitraGuideTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/MitraGuideTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/MitraHandsFreePolicyTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/MitraHandsFreePolicyTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/MitraVoiceDraftTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/MitraVoiceDraftTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/OfficialSchemeUrlsTest.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/OfficialSchemeUrlsTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/PublicCatalogueTest.kt` | [Civic / Motion / Release / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/PublicCatalogueTest.kt) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/test/java/com/kiit/jansahayak/PublicCatalogueTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/Stage2ContractTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/Stage2ContractTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/WorkspaceModelsTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/WorkspaceModelsTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/features/schemes/NormalizedEligibilityFormTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/features/schemes/NormalizedEligibilityFormTest.kt) |
+| `app/src/test/java/com/kiit/jansahayak/features/schemes/ProfileRecommendationsTest.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/java/com/kiit/jansahayak/features/schemes/ProfileRecommendationsTest.kt) |
+| `app/src/test/resources/stage2_discovery_fixture.json` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/test/resources/stage2_discovery_fixture.json) |
+
+</details>
+
+<details>
+<summary><strong>Manifests and keep rules</strong> · 3 files</summary>
+
+| File | Source |
+|---|---|
+| `app/src/debug/AndroidManifest.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/debug/AndroidManifest.xml) |
+| `app/src/main/AndroidManifest.xml` | [Civic / Motion / Release / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/AndroidManifest.xml) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/AndroidManifest.xml) |
+| `app/src/main/keepRules/rules.keep` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/keepRules/rules.keep) |
+
+</details>
+
+<details>
+<summary><strong>Resources</strong> · 28 files</summary>
+
+| File | Source |
+|---|---|
+| `app/src/main/res/drawable-nodpi/home_village_hero.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/drawable-nodpi/home_village_hero.webp) |
+| `app/src/main/res/drawable-nodpi/jansahayak_compact_logo.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/drawable-nodpi/jansahayak_compact_logo.webp) |
+| `app/src/main/res/drawable-nodpi/jansahayak_launcher_foreground.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/drawable-nodpi/jansahayak_launcher_foreground.webp) |
+| `app/src/main/res/drawable-nodpi/jansahayak_splash_logo.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/drawable-nodpi/jansahayak_splash_logo.webp) |
+| `app/src/main/res/drawable/ic_launcher_background.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/drawable/ic_launcher_background.xml) |
+| `app/src/main/res/drawable/ic_launcher_foreground.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/drawable/ic_launcher_foreground.xml) |
+| `app/src/main/res/drawable/ic_social_github.xml` | [About](https://github.com/naveenmohanka/JanSahayak/blob/99a2a17d944c1cfbfb3f3cf130b3132311660e0c/app/src/main/res/drawable/ic_social_github.xml) |
+| `app/src/main/res/drawable/ic_social_linkedin.xml` | [About](https://github.com/naveenmohanka/JanSahayak/blob/99a2a17d944c1cfbfb3f3cf130b3132311660e0c/app/src/main/res/drawable/ic_social_linkedin.xml) |
+| `app/src/main/res/drawable/jansahayak_brand_mark.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/drawable/jansahayak_brand_mark.xml) |
+| `app/src/main/res/mipmap-anydpi-v26/jansahayak_launcher.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-anydpi-v26/jansahayak_launcher.xml) |
+| `app/src/main/res/mipmap-anydpi/ic_launcher.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-anydpi/ic_launcher.xml) |
+| `app/src/main/res/mipmap-anydpi/ic_launcher_round.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml) |
+| `app/src/main/res/mipmap-hdpi/ic_launcher.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-hdpi/ic_launcher.webp) |
+| `app/src/main/res/mipmap-hdpi/ic_launcher_round.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp) |
+| `app/src/main/res/mipmap-mdpi/ic_launcher.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-mdpi/ic_launcher.webp) |
+| `app/src/main/res/mipmap-mdpi/ic_launcher_round.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp) |
+| `app/src/main/res/mipmap-xhdpi/ic_launcher.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-xhdpi/ic_launcher.webp) |
+| `app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp) |
+| `app/src/main/res/mipmap-xxhdpi/ic_launcher.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp) |
+| `app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp) |
+| `app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp) |
+| `app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp) |
+| `app/src/main/res/values/brand_colors.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/values/brand_colors.xml) |
+| `app/src/main/res/values/colors.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/values/colors.xml) |
+| `app/src/main/res/values/strings.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/values/strings.xml) |
+| `app/src/main/res/values/themes.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/values/themes.xml) |
+| `app/src/main/res/xml/backup_rules.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/xml/backup_rules.xml) |
+| `app/src/main/res/xml/data_extraction_rules.xml` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/res/xml/data_extraction_rules.xml) |
+
+</details>
+
+<details>
+<summary><strong>Room schema history</strong> · 2 files</summary>
+
+| File | Source |
+|---|---|
+| `app/schemas/com.kiit.jansahayak.data.local.JanSahayakDatabase/1.json` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/schemas/com.kiit.jansahayak.data.local.JanSahayakDatabase/1.json) |
+| `app/schemas/com.kiit.jansahayak.data.local.JanSahayakDatabase/2.json` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/schemas/com.kiit.jansahayak.data.local.JanSahayakDatabase/2.json) |
+
+</details>
+
+<details>
+<summary><strong>core / di</strong> · 1 file</summary>
+
+| File | Source |
+|---|---|
+| `core/di/AppContainer.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/core/di/AppContainer.kt) |
+
+</details>
+
+<details>
+<summary><strong>core / navigation</strong> · 4 files</summary>
+
+| File | Source |
+|---|---|
+| `core/navigation/AppNavigation.kt` | [Civic](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/core/navigation/AppNavigation.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/core/navigation/AppNavigation.kt) · [Motion](https://github.com/naveenmohanka/JanSahayak/blob/d5b8e2a62b3c2796744d4a7304a69e5b97217f05/app/src/main/java/com/kiit/jansahayak/core/navigation/AppNavigation.kt) · [About](https://github.com/naveenmohanka/JanSahayak/blob/99a2a17d944c1cfbfb3f3cf130b3132311660e0c/app/src/main/java/com/kiit/jansahayak/core/navigation/AppNavigation.kt) |
+| `core/navigation/EligibilitySchemeRoutes.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/core/navigation/EligibilitySchemeRoutes.kt) |
+| `core/navigation/Routes.kt` | [Civic / Mitra / Motion / Release](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/core/navigation/Routes.kt) · [About](https://github.com/naveenmohanka/JanSahayak/blob/99a2a17d944c1cfbfb3f3cf130b3132311660e0c/app/src/main/java/com/kiit/jansahayak/core/navigation/Routes.kt) |
+| `core/navigation/ScreenMotion.kt` | [Motion](https://github.com/naveenmohanka/JanSahayak/blob/d5b8e2a62b3c2796744d4a7304a69e5b97217f05/app/src/main/java/com/kiit/jansahayak/core/navigation/ScreenMotion.kt) |
+
+</details>
+
+<details>
+<summary><strong>data</strong> · 1 file</summary>
+
+| File | Source |
+|---|---|
+| `data/ProfileUiState.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/ProfileUiState.kt) |
+
+</details>
+
+<details>
+<summary><strong>data / local</strong> · 6 files</summary>
+
+| File | Source |
+|---|---|
+| `data/local/JanSahayakDatabase.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/local/JanSahayakDatabase.kt) |
+| `data/local/dao/HouseholdDao.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/local/dao/HouseholdDao.kt) |
+| `data/local/dao/SavedSchemesDao.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/local/dao/SavedSchemesDao.kt) |
+| `data/local/entity/FamilyMemberEntity.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/local/entity/FamilyMemberEntity.kt) |
+| `data/local/entity/HouseholdEntity.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/local/entity/HouseholdEntity.kt) |
+| `data/local/entity/SavedSchemeEntity.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/local/entity/SavedSchemeEntity.kt) |
+
+</details>
+
+<details>
+<summary><strong>data / mapper</strong> · 2 files</summary>
+
+| File | Source |
+|---|---|
+| `data/mapper/SchemeRecommendationMapper.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/mapper/SchemeRecommendationMapper.kt) |
+| `data/mapper/Stage2SchemeMapper.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/mapper/Stage2SchemeMapper.kt) |
+
+</details>
+
+<details>
+<summary><strong>data / model</strong> · 6 files</summary>
+
+| File | Source |
+|---|---|
+| `data/model/ApplicationLifecycle.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/model/ApplicationLifecycle.kt) |
+| `data/model/FamilyMember.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/model/FamilyMember.kt) |
+| `data/model/Household.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/model/Household.kt) |
+| `data/model/OfficialSchemeUrls.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/model/OfficialSchemeUrls.kt) |
+| `data/model/Scheme.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/model/Scheme.kt) |
+| `data/model/SchemeAssessmentDetails.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/model/SchemeAssessmentDetails.kt) |
+
+</details>
+
+<details>
+<summary><strong>data / remote</strong> · 17 files</summary>
+
+| File | Source |
+|---|---|
+| `data/remote/api/JanSahayakApi.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/api/JanSahayakApi.kt) |
+| `data/remote/api/MitraAssistantApi.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/api/MitraAssistantApi.kt) |
+| `data/remote/api/NormalizedCatalogueApi.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/api/NormalizedCatalogueApi.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/data/remote/api/NormalizedCatalogueApi.kt) |
+| `data/remote/api/SchemeCatalogueApi.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/api/SchemeCatalogueApi.kt) |
+| `data/remote/dto/ApplicationLifecycleDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/ApplicationLifecycleDto.kt) |
+| `data/remote/dto/BackendHealthDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/BackendHealthDto.kt) |
+| `data/remote/dto/BiharDiscoveryDto.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/BiharDiscoveryDto.kt) |
+| `data/remote/dto/DiscoverSchemesRequestDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/DiscoverSchemesRequestDto.kt) |
+| `data/remote/dto/DiscoverSchemesResponseDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/DiscoverSchemesResponseDto.kt) |
+| `data/remote/dto/FarmerProfileDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/FarmerProfileDto.kt) |
+| `data/remote/dto/MitraChatRequestDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/MitraChatRequestDto.kt) |
+| `data/remote/dto/MitraChatResponseDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/MitraChatResponseDto.kt) |
+| `data/remote/dto/NormalizedCatalogueDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/NormalizedCatalogueDto.kt) |
+| `data/remote/dto/ProfileRecommendationDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/ProfileRecommendationDto.kt) |
+| `data/remote/dto/SchemeCatalogueDto.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/SchemeCatalogueDto.kt) |
+| `data/remote/dto/Stage2SchemeDtos.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/dto/Stage2SchemeDtos.kt) |
+| `data/remote/network/RetrofitClient.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/remote/network/RetrofitClient.kt) |
+
+</details>
+
+<details>
+<summary><strong>data / repository</strong> · 9 files</summary>
+
+| File | Source |
+|---|---|
+| `data/repository/HouseholdRepository.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/repository/HouseholdRepository.kt) |
+| `data/repository/MitraRepository.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/repository/MitraRepository.kt) |
+| `data/repository/NormalizedCatalogueRepository.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/repository/NormalizedCatalogueRepository.kt) |
+| `data/repository/ProfilePreferencesRepository.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/repository/ProfilePreferencesRepository.kt) |
+| `data/repository/RemoteCatalogueRepository.kt` | [Civic / Motion / Release / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteCatalogueRepository.kt) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteCatalogueRepository.kt) |
+| `data/repository/RemoteSchemeDiscoveryRepository.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteSchemeDiscoveryRepository.kt) |
+| `data/repository/SavedSchemesRepository.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/repository/SavedSchemesRepository.kt) |
+| `data/repository/SchemeDiscoveryRepository.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/repository/SchemeDiscoveryRepository.kt) |
+| `data/repository/SchemeRepository.kt` | [Civic / Motion / Release / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/repository/SchemeRepository.kt) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/data/repository/SchemeRepository.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / dashboard</strong> · 4 files</summary>
+
+| File | Source |
+|---|---|
+| `features/dashboard/DashboardScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/dashboard/DashboardScreen.kt) |
+| `features/dashboard/components/HouseholdCard.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/dashboard/components/HouseholdCard.kt) |
+| `features/dashboard/components/StatCard.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/dashboard/components/StatCard.kt) |
+| `features/dashboard/viewmodel/DashboardViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/dashboard/viewmodel/DashboardViewModel.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / documents</strong> · 4 files</summary>
+
+| File | Source |
+|---|---|
+| `features/documents/DocumentAssistant.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/documents/DocumentAssistant.kt) |
+| `features/documents/DocumentMatch.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/documents/DocumentMatch.kt) |
+| `features/documents/DocumentReview.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/documents/DocumentReview.kt) |
+| `features/documents/LocalDocumentReader.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/documents/LocalDocumentReader.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / eligibility</strong> · 12 files</summary>
+
+| File | Source |
+|---|---|
+| `features/eligibility/EligibilityInputLabels.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/EligibilityInputLabels.kt) |
+| `features/eligibility/EligibilityResultUiState.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/EligibilityResultUiState.kt) |
+| `features/eligibility/EligibilityResultsScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/EligibilityResultsScreen.kt) |
+| `features/eligibility/EligibilityResultsViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/EligibilityResultsViewModel.kt) |
+| `features/eligibility/EligibilityScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/EligibilityScreen.kt) |
+| `features/eligibility/EligibilityUiState.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/EligibilityUiState.kt) |
+| `features/eligibility/EligibilityValidation.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/EligibilityValidation.kt) |
+| `features/eligibility/EligibilityViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/EligibilityViewModel.kt) |
+| `features/eligibility/components/DiscoveredSchemeCard.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/components/DiscoveredSchemeCard.kt) |
+| `features/eligibility/components/EligibilityFormSections.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/components/EligibilityFormSections.kt) |
+| `features/eligibility/components/FarmerProfileEditor.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/components/FarmerProfileEditor.kt) |
+| `features/eligibility/components/SchemeAssessmentSection.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/eligibility/components/SchemeAssessmentSection.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/eligibility/components/SchemeAssessmentSection.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / home</strong> · 8 files</summary>
+
+| File | Source |
+|---|---|
+| `features/home/HomeScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/home/HomeScreen.kt) |
+| `features/home/HomeUiState.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/home/HomeUiState.kt) |
+| `features/home/HomeViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/home/HomeViewModel.kt) |
+| `features/home/components/EligibilitySection.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/home/components/EligibilitySection.kt) |
+| `features/home/components/HomeBottomNavigation.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/home/components/HomeBottomNavigation.kt) |
+| `features/home/components/HomeHeader.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/home/components/HomeHeader.kt) |
+| `features/home/components/SearchSection.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/home/components/SearchSection.kt) |
+| `features/home/components/TrendingSection.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/home/components/TrendingSection.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / household</strong> · 3 files</summary>
+
+| File | Source |
+|---|---|
+| `features/household/HouseholdDialogComponents.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/household/HouseholdDialogComponents.kt) |
+| `features/household/HouseholdProfileScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/household/HouseholdProfileScreen.kt) |
+| `features/household/HouseholdViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/household/HouseholdViewModel.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / mitra</strong> · 31 files</summary>
+
+| File | Source |
+|---|---|
+| `features/mitra/LifeEvents.kt` | [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/LifeEvents.kt) |
+| `features/mitra/MitraAssistantChrome.kt` | [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantChrome.kt) · [Release](https://github.com/naveenmohanka/JanSahayak/blob/6d2617d565eb26b7dc53ecc261f79e6bda6aeade/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantChrome.kt) |
+| `features/mitra/MitraAssistantComposer.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantComposer.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantComposer.kt) |
+| `features/mitra/MitraAssistantGuide.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantGuide.kt) |
+| `features/mitra/MitraAssistantGuideCards.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantGuideCards.kt) |
+| `features/mitra/MitraAssistantModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantModel.kt) |
+| `features/mitra/MitraAssistantReview.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantReview.kt) |
+| `features/mitra/MitraAssistantScreen.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantScreen.kt) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantScreen.kt) · [Release](https://github.com/naveenmohanka/JanSahayak/blob/6d2617d565eb26b7dc53ecc261f79e6bda6aeade/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantScreen.kt) |
+| `features/mitra/MitraAssistantViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantViewModel.kt) |
+| `features/mitra/MitraAssistantVoice.kt` | [Civic / Motion / Release / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantVoice.kt) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantVoice.kt) |
+| `features/mitra/MitraChatArea.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraChatArea.kt) |
+| `features/mitra/MitraContent.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraContent.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraContent.kt) |
+| `features/mitra/MitraHeader.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraHeader.kt) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraHeader.kt) · [Release](https://github.com/naveenmohanka/JanSahayak/blob/6d2617d565eb26b7dc53ecc261f79e6bda6aeade/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraHeader.kt) |
+| `features/mitra/MitraInput.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraInput.kt) |
+| `features/mitra/MitraLive.kt` | [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraLive.kt) |
+| `features/mitra/MitraLocalGuide.kt` | [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraLocalGuide.kt) |
+| `features/mitra/MitraRequestMapper.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraRequestMapper.kt) |
+| `features/mitra/MitraSchemeSelector.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraSchemeSelector.kt) |
+| `features/mitra/MitraScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraScreen.kt) |
+| `features/mitra/MitraSpeech.kt` | [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraSpeech.kt) |
+| `features/mitra/MitraUiState.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraUiState.kt) |
+| `features/mitra/MitraViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraViewModel.kt) |
+| `features/mitra/MitraVoiceAndSuggestions.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraVoiceAndSuggestions.kt) |
+| `features/mitra/MitraVoiceController.kt` | [Civic / Motion / Release / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraVoiceController.kt) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraVoiceController.kt) |
+| `features/mitra/components/MitraSymbol.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/components/MitraSymbol.kt) |
+| `features/mitra/workspace/MitraWorkspace.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/MitraWorkspace.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/MitraWorkspace.kt) |
+| `features/mitra/workspace/WorkspaceCards.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceCards.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceCards.kt) |
+| `features/mitra/workspace/WorkspaceChrome.kt` | [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceChrome.kt) |
+| `features/mitra/workspace/WorkspaceModels.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceModels.kt) |
+| `features/mitra/workspace/WorkspaceStore.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceStore.kt) |
+| `features/mitra/workspace/WorkspaceVoice.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceVoice.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceVoice.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / onboarding</strong> · 4 files</summary>
+
+| File | Source |
+|---|---|
+| `features/onboarding/GuestOnboardingScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/onboarding/GuestOnboardingScreen.kt) |
+| `features/onboarding/LanguageSelectionScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/onboarding/LanguageSelectionScreen.kt) |
+| `features/onboarding/OnboardingComponents.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/onboarding/OnboardingComponents.kt) |
+| `features/onboarding/UserInformationScreen.k.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/onboarding/UserInformationScreen.k.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / profile</strong> · 5 files</summary>
+
+| File | Source |
+|---|---|
+| `features/profile/AboutScreen.kt` | [About](https://github.com/naveenmohanka/JanSahayak/blob/99a2a17d944c1cfbfb3f3cf130b3132311660e0c/app/src/main/java/com/kiit/jansahayak/features/profile/AboutScreen.kt) |
+| `features/profile/ProfileComponents.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/profile/ProfileComponents.kt) |
+| `features/profile/ProfileDialogs.kt` | [Civic / Mitra / Motion / Release](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/profile/ProfileDialogs.kt) · [About](https://github.com/naveenmohanka/JanSahayak/blob/99a2a17d944c1cfbfb3f3cf130b3132311660e0c/app/src/main/java/com/kiit/jansahayak/features/profile/ProfileDialogs.kt) |
+| `features/profile/ProfileScreen.kt` | [Civic / Mitra / Motion / Release](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/profile/ProfileScreen.kt) · [About](https://github.com/naveenmohanka/JanSahayak/blob/99a2a17d944c1cfbfb3f3cf130b3132311660e0c/app/src/main/java/com/kiit/jansahayak/features/profile/ProfileScreen.kt) |
+| `features/profile/ProfileViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/profile/ProfileViewModel.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / saved</strong> · 2 files</summary>
+
+| File | Source |
+|---|---|
+| `features/saved/SavedSchemesScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/saved/SavedSchemesScreen.kt) |
+| `features/saved/SavedViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/saved/SavedViewModel.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / schemes</strong> · 23 files</summary>
+
+| File | Source |
+|---|---|
+| `features/schemes/ApplicationLifecycleBadge.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/ApplicationLifecycleBadge.kt) |
+| `features/schemes/BiharDiscoveryScreen.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/BiharDiscoveryScreen.kt) |
+| `features/schemes/CivicDisplayLabels.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/CivicDisplayLabels.kt) |
+| `features/schemes/DailyDirectory.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/DailyDirectory.kt) |
+| `features/schemes/DailyDirectoryContent.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/DailyDirectoryContent.kt) |
+| `features/schemes/DailyDirectoryData.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/DailyDirectoryData.kt) |
+| `features/schemes/NormalizedBrowseComponents.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/NormalizedBrowseComponents.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/schemes/NormalizedBrowseComponents.kt) |
+| `features/schemes/NormalizedCatalogueScreen.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/NormalizedCatalogueScreen.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/schemes/NormalizedCatalogueScreen.kt) |
+| `features/schemes/NormalizedEligibilityForm.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/NormalizedEligibilityForm.kt) |
+| `features/schemes/NormalizedSchemeDetail.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/NormalizedSchemeDetail.kt) · [Mitra / Release](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/features/schemes/NormalizedSchemeDetail.kt) |
+| `features/schemes/OfficialPortalContent.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/OfficialPortalContent.kt) |
+| `features/schemes/OfficialSchemeInformationLink.kt` | [Civic / Motion / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/OfficialSchemeInformationLink.kt) |
+| `features/schemes/OfficialSchemePortalScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/OfficialSchemePortalScreen.kt) |
+| `features/schemes/ProfileRecommendationForm.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/ProfileRecommendationForm.kt) |
+| `features/schemes/ProfileRecommendationResults.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/ProfileRecommendationResults.kt) |
+| `features/schemes/ProfileRecommendationsScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/ProfileRecommendationsScreen.kt) |
+| `features/schemes/SchemeBrowseComponents.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/SchemeBrowseComponents.kt) |
+| `features/schemes/SchemeDetailComponents.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/SchemeDetailComponents.kt) |
+| `features/schemes/SchemeDetailScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/SchemeDetailScreen.kt) |
+| `features/schemes/SchemeDetailViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/SchemeDetailViewModel.kt) |
+| `features/schemes/SchemeResultItems.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/SchemeResultItems.kt) |
+| `features/schemes/SchemesScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/SchemesScreen.kt) |
+| `features/schemes/SchemesViewModel.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/schemes/SchemesViewModel.kt) |
+
+</details>
+
+<details>
+<summary><strong>features / splash</strong> · 1 file</summary>
+
+| File | Source |
+|---|---|
+| `features/splash/SplashScreen.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/features/splash/SplashScreen.kt) |
+
+</details>
+
+<details>
+<summary><strong>ui / components</strong> · 3 files</summary>
+
+| File | Source |
+|---|---|
+| `ui/components/CivicIcon.kt` | [Civic / Motion / Release / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/ui/components/CivicIcon.kt) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/5599d6e21e6d50e8b32534a828043cf8572fef71/app/src/main/java/com/kiit/jansahayak/ui/components/CivicIcon.kt) |
+| `ui/components/GlobalMitraButton.kt` | [Civic / Mitra / Release / About](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/ui/components/GlobalMitraButton.kt) · [Motion](https://github.com/naveenmohanka/JanSahayak/blob/d5b8e2a62b3c2796744d4a7304a69e5b97217f05/app/src/main/java/com/kiit/jansahayak/ui/components/GlobalMitraButton.kt) |
+| `ui/components/MitraOrbit.kt` | [Motion](https://github.com/naveenmohanka/JanSahayak/blob/d5b8e2a62b3c2796744d4a7304a69e5b97217f05/app/src/main/java/com/kiit/jansahayak/ui/components/MitraOrbit.kt) |
+
+</details>
+
+<details>
+<summary><strong>ui / theme</strong> · 3 files</summary>
+
+| File | Source |
+|---|---|
+| `ui/theme/Color.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/ui/theme/Color.kt) |
+| `ui/theme/Theme.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/ui/theme/Theme.kt) |
+| `ui/theme/Type.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/ui/theme/Type.kt) |
+
+</details>
+
+<!-- android-map:end -->
 
 ## Android Studio setup
 
@@ -154,6 +808,18 @@ See [autonomous scheme intelligence](.github/workflows/autonomous-catalogue.yml)
 - Android Studio with Kotlin/Gradle support and a compatible JDK. CI uses Java 25.
 - Android SDK platform 37 and platform tools. The app's minimum Android API is 26.
 - An Android device or emulator and internet access for Gradle dependencies and the hosted API.
+
+### Open the Mitra preview
+
+Use a separate folder to keep your current Android Studio checkout intact. This branch contains the Mitra preview. The motion and About changes have their own branches.
+
+```powershell
+git clone --branch feature/mitra-ui-polish --single-branch https://github.com/naveenmohanka/JanSahayak.git JanSahayak-Mitra
+cd JanSahayak-Mitra
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+```
+
+Open the folder containing `settings.gradle.kts`, sync Gradle and choose **Run app**. To test offline reading, refresh the catalogue while connected, close the app, switch on airplane mode and reopen **Ask Mitra → Offline mode**. Check that the saved time, search and expandable details remain available.
 
 ### Open the release source
 
@@ -209,7 +875,11 @@ Open [local API documentation](http://127.0.0.1:8000/docs) or [local health](htt
 | `CATALOGUE_INGEST_URL` | Restricted writer connection for authorized ingestion jobs. |
 | `GEMINI_API_KEY` | Provider credential for AI features that require Gemini. |
 | `MITRA_MODEL` | Model identifier for configured Mitra calls. |
-| `SCHEME_AGENT_MODEL` | Optional model override for the scheme agent. |
+| `SCHEME_AGENT_MODEL` | Model override for the single-provider scheme agent. |
+| `SCHEME_AGENT_V3_ENABLED` | Opt into the multi-provider catalogue router. |
+| `SCHEME_AGENT_FREE_PROVIDERS`, `SCHEME_AGENT_TESTED_ROUTES` | Restrict the router to explicitly selected providers and evaluated routes. |
+| `SCHEME_GEMINI_API_KEY`, `GROQ_API_KEY` | Optional catalogue provider credentials, held server-side. |
+| `TAVILY_API_KEY` | Optional search credential for the source discovery workflow. |
 
 Keep credentials in local environment variables or the deployment platform's secret store. Never commit database URLs, API keys, personal profiles or OTPs. Some features require a configured database or provider and may be unavailable in an unconfigured local environment. See [PostgreSQL notes](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/postgres-catalogue.md).
 
@@ -227,8 +897,10 @@ python -m pytest
 | GET | `/catalogue` | Public catalogue |
 | POST | `/discover-schemes` | Profile and need-based discovery |
 | GET | `/v2/schemes` | Paginated normalized catalogue |
-| GET | `/v2/schemes/{id}` | Scheme details |
-| POST | `/v2/schemes/{id}/eligibility` | Evaluate available eligibility evidence |
+| GET | `/v2/schemes/bihar-discovery` | Bihar discovery directory |
+| GET | `/v2/schemes/recommendation-fields` | Available recommendation fields |
+| GET | `/v2/schemes/{canonical_id}` | Scheme details |
+| POST | `/v2/schemes/{canonical_id}/eligibility` | Evaluate available eligibility evidence |
 | POST | `/v2/schemes/recommendations` | Profile recommendations |
 | POST | `/mitra/interpret` | Interpret a Mitra conversation turn |
 | POST | `/mitra/guide` | Guided follow-up actions |
@@ -249,13 +921,23 @@ Explore the [hosted OpenAPI documentation](https://jansahayak-backend-bxv9.onren
 
 Voice recognition may be processed by the device's speech provider. Search and assistant inputs may be sent to the backend or configured AI provider. Review text before sending and avoid entering Aadhaar numbers, bank details, passwords or OTPs. Private Mitra memory is opt-in and encrypted locally using Android Keystore. You can erase saved memory from the workspace.
 
+## Keeping this guide current
+
+When a feature changes, update [What's new](#whats-new) with the user action, branch and implementation link. Keep the engine diagrams and schedule aligned with the backend revision pinned in the workflow. Document tested behavior separately from release availability.
+
+The [source index workflow](.github/workflows/docs-index.yml) checks daily and can also run on demand. When a branch changes, download the **source-index-preview** artifact from the [workflow runs](https://github.com/naveenmohanka/JanSahayak/actions/workflows/docs-index.yml) to review the refreshed maps. The workflow has read-only repository access. A documentation PR publishes the changes.
+
+On `main`, run `python ci/update_docs.py` with Python 3.12 and internet access. Review the diff and include both indexes in the documentation PR. Use `python ci/update_docs.py --check` to detect drift. The generator reads GitHub metadata for six branches and changes only the marked Android section and [backend file index](docs/backend-files.md). Add new Android branches to `ANDROID` in [the generator](ci/update_docs.py).
+
+[Android changes](https://github.com/naveenmohanka/JanSahayak/commits/feature/mitra-ui-polish) · [Backend changes](https://github.com/naveenmohanka/JanSahayak/commits/jan-sahayak-backend) · [Project changes](https://github.com/naveenmohanka/JanSahayak/commits/main)
+
 ## Team
 
 | Contributor | Contributions |
 |---|---|
 | [Naveen Mohanka](https://github.com/naveenmohanka) | Project integration, Android and backend development |
 | [Mahi Jaiswal](https://github.com/MAHI-JAIS16) | FastAPI backend, scheme data and eligibility tests |
-| [Muskan](https://github.com/muskanohdar) | Android onboarding, UI, profile and local persistence |
+| [Muskan Ohdar](https://github.com/muskanohdar) | Android onboarding, UI, profile and local persistence |
 
 See [original contribution links](docs/contributors.md) and the [GitHub contributors graph](https://github.com/naveenmohanka/JanSahayak/graphs/contributors).
 

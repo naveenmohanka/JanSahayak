@@ -1,0 +1,48 @@
+name: Source index preview
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 5 * * *'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ci/update_docs.py'
+      - 'README.md'
+      - 'docs/backend-files.md'
+      - '.github/workflows/docs-index.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild source indexes from public Git metadata
+        id: refresh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python ci/update_docs.py
+          if git diff --quiet -- README.md docs/backend-files.md; then
+            echo "Both file maps are current." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Source changes found. Review the index preview before publishing a docs PR." >> "$GITHUB_STEP_SUMMARY"
+            git diff --stat -- README.md docs/backend-files.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.refresh.outputs.changed == 'true'
+        with:
+          name: source-index-preview
+          retention-days: 7
+          path: |
+            README.md
+            docs/backend-files.md
