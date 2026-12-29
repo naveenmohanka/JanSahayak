@@ -24,7 +24,13 @@ quota scope is unknown or shared. Cooldowns are passed in safe allowlisted
 metadata and checkpointed in the existing candidate records, preserving waits
 across jobs/restarts. Requests are sequential and bounded, with no SDK retries
 or OpenRouter paid fallback. Large documents may skip Groq's comparatively
-small free token budget, never silently truncate evidence.
+small free token budget, never silently truncate evidence. For Groq extraction
+from Devanagari sources, request-local sentence IDs allow the model to select
+exact source quotes without retyping Hindi characters. The adapter resolves only
+known IDs in factual-evidence fields to the original literal text. It never
+fuzzy-matches quotes, changes geography or application data, or bypasses the
+existing deterministic gates and independent reviewer. The original payload is
+retained when markers would exceed the conservative free input budget.
 
 ## Secure staged activation
 
@@ -50,7 +56,7 @@ small free token budget, never silently truncate evidence.
    4096 review-output tokens including thinking. These settings reduce
    avoidable latency but cannot guarantee provider availability. The evaluator
    reports the language, exact failed step and timed request without exposing
-   keys or source text. If a provider returns 503/504, stop rather than repeatedly
+   keys or source text. Evidence-gate failures also report missing core-field names. If a provider returns 503/504, stop rather than repeatedly
    consuming quota; wait for recovery or test another confirmed free provider.
    A failed or rate-limited route must not be marked tested. A smoke
    pass checks the API contract, not full real-world accuracy. Follow with a

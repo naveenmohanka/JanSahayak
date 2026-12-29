@@ -162,3 +162,37 @@ def test_smoke_reports_failed_stage_without_retry(monkeypatch,capsys):
     assert report["checks"][0]["call_seconds"]>=0
     assert json.loads(captured.err)["step"]=="extract"
     assert calls==["extract"]
+
+
+def test_groq_native_quote_references_resolve_to_exact_source(monkeypatch):
+    from scripts import evaluate_model_route as evaluator
+    from scripts.autonomous_validation import validate
+    from datetime import date
+
+    route=GROQ
+    monkeypatch.setenv("GROQ_API_KEY","not-real")
+    doc={"url":evaluator.URL,"heading":evaluator.NAME,
+         "text":evaluator.NAME+". "+evaluator.EXAMPLES[1],"links":[]}
+    row={"canonical_name":evaluator.NAME,"official_information_url":evaluator.URL}
+    encoded=evaluator.payload("extract",doc)
+    calls=[]
+    class Client:
+        def __init__(self,**kw): pass
+        def __enter__(self): return self
+        def __exit__(self,*args): pass
+        def post(self,url,**kw):
+            calls.append(kw["json"])
+            marked=json.loads(kw["json"]["messages"][1]["content"])["document"]["text"]
+            assert "[[Q3]] बिहार के निवासी विद्यालय में अध्ययनरत छात्र आवेदन कर सकते हैं।" in marked
+            raw={"kind":"scheme","identity":evaluator.NAME,
+                 "facts":{"description":["[[Q1]]"],"benefits":["[[Q2]]"],
+                          "eligibility":["[[Q3]]"],"application_steps":["[[Q4]]"]},
+                 "geography":{"level":"state","states":["Bihar"],"evidence":"[[Q3]]"},
+                 "category":"education"}
+            return httpx.Response(200,json={"choices":[{"message":{"content":json.dumps(raw)}}]})
+    monkeypatch.setattr(adapters.httpx,"Client",Client)
+    actual=adapters.compatible_call(route,evaluator.EXTRACT,encoded,"extract",20)
+    facts,reason=validate(row,doc,actual,date.today())
+    assert reason=="validated"
+    assert facts["eligibility_evidence"]==["बिहार के निवासी विद्यालय में अध्ययनरत छात्र आवेदन कर सकते हैं।"]
+    assert len(calls)==1
