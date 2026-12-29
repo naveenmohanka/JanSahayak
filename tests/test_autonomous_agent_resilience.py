@@ -196,7 +196,7 @@ def run_fake(monkeypatch, sequence):
     rows = [{**CANDIDATE, "canonical_id": f"DISC-{i}"} for i in range(len(sequence))]
     monkeypatch.setattr(engine, "select_queue", lambda db, limit, diagnostics: rows)
     outcomes = iter(sequence)
-    def process(row, today, retry_allowance=None):
+    def process(row, today, retry_allowance=None, repair_allowance=0):
         reason, diagnostics = next(outcomes)
         return row, None, reason, None, diagnostics
     class DB(FakeDB):
@@ -289,3 +289,4 @@ def test_readiness_get_retries_ambiguous_cold_start_only(monkeypatch):
     worker.verify_access()
     assert len(calls) == 2
     assert all(call[1]["timeout"] == 50 for call in calls)
+

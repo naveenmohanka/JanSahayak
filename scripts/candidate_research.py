@@ -50,13 +50,20 @@ def candidate_urls(row):
     return [url for url in urls if url in fresh] + [url for url in urls if url not in fresh]
 
 
+CORE_SIGNALS = ("description", "benefits", "eligibility_evidence", "application_steps")
+
+
+def core_evidence_count(row):
+    """Unverified scheduling hints only; never promote or establish eligibility."""
+    return sum(bool(row.get(field)) for field in CORE_SIGNALS)
+
+
 def evidence_priority(row):
     """Use metadata as scheduling signals only, never as proof of eligibility."""
     refs = row.get("source_references") or []
     detail = any(isinstance(ref, dict) and ref.get("source_type") == "scheme_detail"
                  and permitted_url(ref.get("url")) for ref in refs)
-    fields = ("description", "benefits", "eligibility_evidence", "application_steps",
-              "required_documents", "official_application_url")
+    fields = CORE_SIGNALS + ("required_documents", "official_application_url")
     return sum(bool(row.get(field)) for field in fields), int(detail)
 
 
@@ -126,3 +133,4 @@ def new_evidence_urls(row, urls):
                 and isinstance(ref.get("url"), str)):
             exact.add(ref["url"])
     return {url for url in urls if url in exact and url_fingerprint(url) not in known}
+

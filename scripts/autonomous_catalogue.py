@@ -13,6 +13,7 @@ from pathlib import Path
 from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
 from scripts.candidate_research import source_fingerprints
 from scripts.evidence_gap_report import summarize_gaps
+from scripts.evidence_repair import EXTRACTION_REVISION, MAX_REPAIRS, repair_summary
 from scripts.autonomous_queue import (ENGINE, MAX_BATCH, MAX_DAILY, INDIA_TZ,
     as_record, attempt_time, daily_budget, select_queue)
 from scripts.normalize_catalogue import persist_records, stable_content_hash, source_reference
@@ -46,8 +47,8 @@ def is_duplicate(row, existing):
                  and compatible_scope(row, other)), None)
 
 
-def process(candidate, today, retry_allowance=None):
-    diagnostics = {"_retry_allowance": retry_allowance}
+def process(candidate, today, retry_allowance=None, repair_allowance=0):
+    diagnostics = {"_retry_allowance": retry_allowance, "_repair_allowance": repair_allowance}
     try:
         facts, reason, document = analyze(candidate, today, diagnostics=diagnostics)
         return candidate, facts, reason, document, diagnostics
@@ -61,12 +62,14 @@ def process(candidate, today, retry_allowance=None):
         return candidate, None, "source_or_provider_unavailable", None, diagnostics
     finally:
         diagnostics.pop("_retry_allowance", None)
+        diagnostics.pop("_repair_allowance", None)
 
 
 def apply_result(candidate, facts, reason, document, reviewed, today, now, diagnostics=None):
     record = dict(candidate)
     record["analysis"] = {"engine": ENGINE, "last_attempt": now, "result": reason,
-                          "source_url_fingerprints": source_fingerprints(candidate)}
+                          "source_url_fingerprints": source_fingerprints(candidate),
+                          "extraction_revision": EXTRACTION_REVISION}
     if diagnostics:
         record["analysis"]["diagnostics"] = diagnostics
     if facts:
@@ -141,11 +144,11 @@ def run(db, limit, time_budget):
     transitions = Counter()
     records = []
     consecutive = 0
-    retries = 0
-    recovered = 0
+    retries = repairs = recovered = 0
     failure_kinds = Counter()
     stop_reason = queue_stats.get("budget_stop_reason")
     retry_budget = min(MAX_BATCH_RETRIES, max(3, limit // 5))
+    repair_budget = min(MAX_REPAIRS, max(1, limit // 12))
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for index in range(0, len(queue), WORKERS):
             if stop_reason is not None:
@@ -153,8 +156,12 @@ def run(db, limit, time_budget):
             if time.monotonic() - start >= time_budget:
                 stop_reason = "time_budget"
                 break
-            for candidate, facts, reason, doc, diagnostics in pool.map(lambda row: process(row, today, retry_budget - retries),
-                                                            queue[index:index + WORKERS]):
+            can_repair = (repairs < repair_budget and consecutive == 0
+                          and counts["provider_unavailable"] < 3 and retry_budget - retries >= 3
+                          and time_budget - (time.monotonic() - start) >= 180)
+            for candidate, facts, reason, doc, diagnostics in pool.map(
+                    lambda row: process(row, today, retry_budget - retries, int(can_repair)),
+                    queue[index:index + WORKERS]):
                 now = datetime.now(timezone.utc).isoformat()
                 record = apply_result(candidate, facts, reason, doc, reviewed, today, now, diagnostics)
                 records.append(record)
@@ -162,6 +169,7 @@ def run(db, limit, time_budget):
                 retries += sum(event.get("retry_scheduled") is True
                                for event in diagnostics.get("provider_events", []))
                 recovered += diagnostics.get("recovered_provider_calls", 0)
+                repairs += int(diagnostics.get("repair_attempted") is True)
                 failure = diagnostics.get("provider_failure", {})
                 if failure:
                     failure_kinds[failure["kind"]] += 1
@@ -196,7 +204,7 @@ def run(db, limit, time_budget):
     return {"engine": ENGINE, "queued": len(queue), "processed": len(records),
             "queue_stats": queue_stats,
             "outcomes": dict(counts), "published": counts["approved"],
-            "validation_gap_counts": summarize_gaps(records),
+            "validation_gap_counts": summarize_gaps(records), **repair_summary(records, repair_budget),
             "newly_verified": transitions["newly_verified"],
             "verified_refreshes": transitions["verified_refreshes"],
             "provider_failure_kinds": dict(failure_kinds), "provider_retries": retries,
@@ -238,3 +246,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

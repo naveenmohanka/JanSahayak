@@ -6,6 +6,7 @@ from unittest.mock import patch
 from scripts import autonomous_catalogue as engine
 from scripts import autonomous_queue as queue
 from scripts.candidate_research import candidate_urls, source_fingerprints
+from scripts.evidence_repair import EXTRACTION_REVISION
 
 NOW = datetime(2026, 12, 29, 10, tzinfo=timezone.utc)
 PRIMARY = "https://example.gov.in/scheme/one"
@@ -27,7 +28,8 @@ def attempted(stamp=NOW - timedelta(days=1), result="insufficient_core_evidence"
     candidate = row()
     return {**candidate, "source_references": [ref()], "analysis": {
         "engine": engine.ENGINE, "result": result, "last_attempt": stamp.isoformat(),
-        "source_url_fingerprints": source_fingerprints(candidate), **extra}}
+        "source_url_fingerprints": source_fingerprints(candidate),
+        "extraction_revision": EXTRACTION_REVISION, **extra}}
 
 
 class FakeDB:
@@ -110,3 +112,4 @@ class TestEvidenceRetry(TestCase):
         candidate = {**attempted(), "source_references": [ref(match="exact_pdf_title")]}
         self.assertEqual(self.selected([candidate])[0], [candidate])
         self.assertEqual(candidate_urls(candidate)[0], DETAIL)
+
