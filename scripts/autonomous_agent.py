@@ -200,7 +200,7 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
         if hf_metadata and diagnostics is not None:
             diagnostics["hf_claim_comparison"] = compare_claims(hf_metadata, current)
         blocked_follow = False
-        raw, facts, reason = extract_with_repair(candidate, document, today, model, diagnostics)
+        raw, facts, reason = extract_with_repair(candidate, document, today, model, diagnostics, validate)
         if facts:
             proposed = {**facts, "window_evidence": raw.get("window")}
             verdict = model("verify", name, document, proposed)

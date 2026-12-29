@@ -40,11 +40,11 @@ def promising_gap(gap, hints):
     return 0 < len(fields) <= 2 and all(hints.get(field) for field in fields)
 
 
-def extract_with_repair(candidate, document, today, model, diagnostics):
+def extract_with_repair(candidate, document, today, model, diagnostics, validator=validate):
     name = candidate["canonical_name"]
-    hints = evidence_hints(document["text"])
+    hints = evidence_hints(document.get("text") or "")
     raw = model("extract", name, model_document(document, name, hints))
-    facts, reason = validate(candidate, document, raw, today)
+    facts, reason = validator(candidate, document, raw, today)
     if facts:
         return raw, facts, reason
     gap = evidence_gap(reason, raw, document)
@@ -53,7 +53,7 @@ def extract_with_repair(candidate, document, today, model, diagnostics):
     # At most one extra extraction per candidate, with a shared batch allowance.
     # Never retry unknown identities, non-schemes, rejected reviewers, or any
     # source that did not pass the original fetch/access/identity checks.
-    if (diagnostics is None or not diagnostics.get("_repair_allowance")
+    if (diagnostics is None or diagnostics.get("_repair_allowance", 0) <= 0
             or diagnostics.get("repair_attempted") or not promising_gap(gap, hints)):
         return raw, facts, reason
     retry_doc = model_document(document, name, hints, {
@@ -66,7 +66,7 @@ def extract_with_repair(candidate, document, today, model, diagnostics):
     diagnostics["repair_attempted"] = True
     diagnostics["repair_reason"] = reason
     retry_raw = model("extract", name, retry_doc)
-    retry_facts, retry_reason = validate(candidate, document, retry_raw, today)
+    retry_facts, retry_reason = validator(candidate, document, retry_raw, today)
     diagnostics["repair_result"] = retry_reason
     if retry_facts:
         return retry_raw, retry_facts, retry_reason
