@@ -36,6 +36,8 @@ concurrency:
 jobs:
   analyze:
     if: ${{ vars.AUTONOMOUS_CATALOGUE_ENABLED != 'false' }}
+    env:
+      CATALOGUE_PROVIDER_CUTOVER: '2026-12-29T06:43:05+00:00'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     permissions:
@@ -44,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 14e6179d05d1d9399c5eade3d43497698a6a10eb
+          ref: c1f5944c0864872cb31cf44290d6e42ed227d090
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -54,7 +56,7 @@ jobs:
             sudo apt-get update && sudo apt-get install -y poppler-utils
           fi
       - name: Stage nationwide HF research backlog
-        if: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, 'Enable Groq-only catalogue worker') }}
+        if: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, 'Groq-only catalogue') }}
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
         run: |
