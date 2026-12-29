@@ -132,6 +132,7 @@ def select_queue(db, limit, diagnostics=None):
             hf_first.append((bool(urls), row))
             if not urls:
                 stats["hf_first_without_source"] += 1
+                stats["no_permitted_source"] += 1
             continue
         if not urls:
             stats["no_permitted_source"] += 1
@@ -176,7 +177,7 @@ def select_queue(db, limit, diagnostics=None):
                   "selected_refresh": sum(row["classification"] == "VERIFIED_SCHEME" for row in chosen),
                   "selected_priority": len(priority), "selected_oldest": len(oldest),
                   "hf_first_due": len(hf_first), "selected_hf_first": len(first_selected),
-                  "selected_hf_priority": len(hf_priority),
+                  "selected_hf_priority": len(hf_priority) + sum(ready for ready, _ in hf_first[:len(first_selected)]),
                   "revision_retry_due": len(revision_due),
                   "selected_revision_retry": len(revision_selected),
                   "new_evidence_retry_due": len(accelerated_ids),
