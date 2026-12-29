@@ -1,6 +1,5 @@
 package com.kiit.jansahayak.features.schemes
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -13,9 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kiit.jansahayak.data.remote.dto.NormalizedSchemeDto
@@ -41,40 +37,6 @@ internal fun FullCatalogueHero(hindi: Boolean, onClick: () -> Unit) {
                     CivicIcon("arrow", CivicDeep, Modifier.size(26.dp))
                 }
             }
-        }
-    }
-}
-
-@Composable
-internal fun CatalogueSearchActions(
-    hindi: Boolean, filtersOpen: Boolean, onSearch: () -> Unit,
-    onToggleFilters: () -> Unit, onClear: () -> Unit
-) {
-    Row(verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CatalogueModeButton(if (hindi) "खोजें" else "Search", !filtersOpen,
-            Modifier.weight(1f).testTag("catalogue_search"), onSearch)
-        CatalogueModeButton(if (hindi) "फ़िल्टर" else "Filters", filtersOpen,
-            Modifier.weight(1f).testTag("catalogue_filters"), onToggleFilters)
-        TextButton(onClick = onClear, modifier = Modifier.testTag("catalogue_clear")) {
-            Text(if (hindi) "हटाएँ" else "Clear")
-        }
-    }
-}
-
-@Composable
-private fun CatalogueModeButton(label: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val accessibleModifier = modifier.semantics { selected = active }
-    if (active) {
-        Button(onClick = onClick, modifier = accessibleModifier,
-            colors = ButtonDefaults.buttonColors(containerColor = CivicGreen, contentColor = Color.White)) {
-            Text(label)
-        }
-    } else {
-        OutlinedButton(onClick = onClick, modifier = accessibleModifier,
-            border = BorderStroke(1.dp, CivicGreen.copy(alpha = .45f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = CivicGreen)) {
-            Text(label)
         }
     }
 }
