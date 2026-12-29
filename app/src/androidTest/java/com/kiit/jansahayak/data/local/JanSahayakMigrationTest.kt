@@ -25,7 +25,7 @@ class JanSahayakMigrationTest {
         // Reconstruct the exact exported Room v1 schema using Android SQLite.
         // Room's MigrationTestHelper currently has an incompatible transitive
         // kotlinx.serialization dependency on the test runner.
-        createVersion1Database(context, databaseName).use { version1 ->
+        createDatabase(context, databaseName, 1).use { version1 ->
             version1.execSQL(
                 "INSERT INTO households (householdId, name, location) VALUES (?, ?, ?)",
                 arrayOf<Any?>("primary", "Test Family", "Supaul")
@@ -98,12 +98,44 @@ class JanSahayakMigrationTest {
         }
     }
 
-    private fun createVersion1Database(context: Context, name: String): SQLiteDatabase {
+    @Test
+    fun release100Room2_reopensWithoutLosingHouseholdOrSavedScheme() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "release-100-${UUID.randomUUID()}.db"
+        try {
+            createDatabase(context, name, 2).use { db ->
+                db.execSQL("INSERT INTO households (householdId,name,location) VALUES ('h','Demo','Patna')")
+                db.execSQL("INSERT INTO family_members (id,householdId,name,relationship,age) VALUES ('m','h','Test','Self',20)")
+                db.execSQL("INSERT INTO saved_schemes VALUES ('BR-BSCC-001','{}',123)")
+            }
+            val room = Room.databaseBuilder(context, JanSahayakDatabase::class.java, name)
+                .addMigrations(JanSahayakDatabase.MIGRATION_1_2).allowMainThreadQueries().build()
+            try {
+                val db = room.openHelper.writableDatabase
+                assertEquals(2, db.version)
+                db.query("SELECT location,age FROM households JOIN family_members USING(householdId)").use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals("Patna", it.getString(0))
+                    assertEquals(20, it.getInt(1))
+                }
+                db.query("SELECT schemeId,schemeJson,savedAt FROM saved_schemes").use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals("BR-BSCC-001", it.getString(0))
+                    assertEquals("{}", it.getString(1))
+                    assertEquals(123L, it.getLong(2))
+                }
+                assertFamilyMemberForeignKey(db)
+            } finally { room.close() }
+        } finally { context.deleteDatabase(name) }
+    }
+
+    private fun createDatabase(context: Context, name: String, version: Int): SQLiteDatabase {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
-        val schemaPath = "${JanSahayakDatabase::class.java.name}/1.json"
+        val schemaPath = "${JanSahayakDatabase::class.java.name}/$version.json"
         val exported = assets.open(schemaPath).bufferedReader().use { JSONObject(it.readText()) }
         val schema = exported.getJSONObject("database")
-        assertEquals(1, schema.getInt("version"))
+        assertEquals(version, schema.getInt("version"))
+        if (version == 2) assertEquals("499c1132bfcfa5f27379eb776b43d013", schema.getString("identityHash"))
         val path = context.getDatabasePath(name)
         check(path.parentFile?.let { it.isDirectory || it.mkdirs() } == true)
         val db = SQLiteDatabase.openOrCreateDatabase(path, null)
