@@ -2,410 +2,583 @@
 
 # JanSahayak
 
-### Government scheme discovery, eligibility guidance & AI assistance
+**Government scheme discovery for India, with an evidence trail from official source to Android screen.**
 
-JanSahayak helps people in India find government schemes, check the requirements and prepare an application in English or Hindi.
+[![Release](https://img.shields.io/badge/Android-v1.0.0-08634F?style=flat-square&logo=android&logoColor=white)](https://github.com/naveenmohanka/JanSahayak/releases/tag/v1.0.0)
+[![Backend](https://img.shields.io/badge/Backend-regression%20tests-24529A?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512671151)
+[![Catalogue](https://img.shields.io/badge/Engine-run%20history-16424B?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/naveenmohanka/JanSahayak/actions/workflows/autonomous-catalogue.yml)
+[![API](https://img.shields.io/badge/FastAPI-OpenAPI-08634F?style=flat-square&logo=fastapi&logoColor=white)](https://jansahayak-backend-bxv9.onrender.com/docs)
 
-[![Download APK](https://img.shields.io/badge/Download-Android%20APK-086331?style=for-the-badge&logo=android&logoColor=white)](https://github.com/naveenmohanka/JanSahayak/releases/latest)
-[![Source](https://img.shields.io/badge/Source-Android-24292f?style=for-the-badge&logo=github)](https://github.com/naveenmohanka/JanSahayak/tree/feature/mitra-ui-polish)
-[![API health](https://img.shields.io/badge/Backend-Health-086331?style=for-the-badge)](https://jansahayak-backend-bxv9.onrender.com/health)
-
-[Try the app](#download) · [What changed](#whats-new) · [Project architecture](#architecture) · [Scheme engine](#scheme-engine) · [Android files](#android-file-index) · [Backend files](docs/backend-files.md) · [Setup](#android-studio-setup) · [Team](#team)
+[System map](#architecture) · [Scheme engine](#scheme-engine) · [Decision trace](#decision-trace) · [Benchmarks](#evaluation) · [App demo](#features) · [Build](#android-studio-setup) · [Files](#android-file-index)
 
 </div>
 
-> [!IMPORTANT]
-> JanSahayak is an independent student project. A verified catalogue entry means the team found supporting evidence for the scheme. The responsible government department decides eligibility and approves applications. Confirm dates, documents and application links with that department.
+A government directory might name a scholarship without saying who qualifies, whether applications are open or where to apply. JanSahayak checks those claims against official evidence in the background. People can search by need and location, review eligibility conditions and ask **Mitra** for help in English or Hindi.
 
-## Download
+**Three independent decisions drive a result.** The catalogue worker verifies what the source says. The eligibility engine evaluates rules against a profile. The lifecycle engine checks dates. A scheme can be **verified**, **open** and still have **unknown personal eligibility**. [See the regression test](#decision-trace).
 
-Get the latest Android APK from the [GitHub Releases page](https://github.com/naveenmohanka/JanSahayak/releases/latest).
+| Evidence from recorded runs | Result | Scope |
+|---|---:|---|
+| [National import](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512945376/job/162462997066) | **4,693** | Candidate identities in the input snapshot |
+| [Multilingual retrieval](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512671170) | **18 / 18** | At least one relevant result in the top three on a small offline evaluation |
+| [Backend regression suite](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512671151) | **575 passed** | 3 skipped, plus 10 passing subtests |
 
-[Download JanSahayak 1.0.0 APK](https://github.com/naveenmohanka/JanSahayak/releases/download/v1.0.0/JanSahayak-1.0.0.apk)
+[Download test APK](https://github.com/naveenmohanka/JanSahayak/releases/download/v1.0.0/JanSahayak-1.0.0.apk) · [Mitra preview source](https://github.com/naveenmohanka/JanSahayak/tree/feature/mitra-ui-polish) · [API health](https://jansahayak-backend-bxv9.onrender.com/health)
 
-The distributed APK is debug-signed for direct installation and testing. A production distribution needs a protected release signing key. Android may ask for permission to install an APK from your browser or file manager. Use the GitHub release link above and review the installer prompt.
-
-**Looking for Mitra Live?** Version 1.0.0 is a debug-signed test APK. The preview features below live on separate Android branches. Check the [release notes](https://github.com/naveenmohanka/JanSahayak/releases) for the contents of each APK.
-
-## What's new
-
-| Preview | Try it | Source |
-|---|---|---|
-| **Mitra Live** | Open a fresh Ask Mitra chat. Select a voice to hear a sample, then tap **Start Live**. Use **Talk now** to interrupt a reply, or pause and end the session. | [Live controls](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraLive.kt) · [Voice selection](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraSpeech.kt) |
-| **Life Event Assistant** | Choose starting college, having a baby, looking for work, starting a business, building a home or retirement. Browse local topic matches or draft an editable question. | [Topics and matching](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/LifeEvents.kt) |
-| **Offline Mode** | In a new chat, open **Offline mode**. Use **Update from internet** once if the catalogue is empty. Search the saved copy and expand a record to read available benefits, requirements and documents. | [Offline guide](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraLocalGuide.kt) · [Public snapshot](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteCatalogueRepository.kt) |
-| **Ask Mitra controls** | Switch between ENG and हिन्दी, open Family planner or Scheme chat, or use the New chat icon to start over. | [Chat header](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraHeader.kt) · [Actions](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantChrome.kt) |
-| **Motion** | Find the floating Mitra button by its animated ring. Screen transitions reverse on Back. | [Orbit](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-mitra-motion/app/src/main/java/com/kiit/jansahayak/ui/components/MitraOrbit.kt) · [Transitions](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-mitra-motion/app/src/main/java/com/kiit/jansahayak/core/navigation/ScreenMotion.kt) |
-| **Profile → About** | Read the app description and open the developers’ GitHub and LinkedIn profiles. | [Credits](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-about-developer-credits/app/src/main/java/com/kiit/jansahayak/features/profile/AboutScreen.kt) |
-| **Official information** | Open a scheme’s information page separately from an application link. The civic branch also includes a Bihar discovery view. | [Official links](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-civic-ui-refresh/app/src/main/java/com/kiit/jansahayak/features/schemes/OfficialSchemeInformationLink.kt) · [Bihar discovery](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-civic-ui-refresh/app/src/main/java/com/kiit/jansahayak/features/schemes/BiharDiscoveryScreen.kt) |
-
-### A student starting college
-
-Open **Ask Mitra → Life events → Starting college**. The app searches the phone’s public catalogue for topics such as tuition and scholarships. **Draft in Ask Mitra** fills the input without sending it. Edit and send the question, supply the requested location details, then review the draft before confirming the search.
-
-```mermaid
-flowchart TD
-    A["Ask Mitra"] --> B["Life events"]
-    A --> C["Offline mode"]
-    A --> D["Mitra Live"]
-    B --> E["Local topic matches"]
-    C --> E
-    E --> F["Read saved details"]
-    B --> G["Edit and send a draft"]
-    D --> H["Consent and mic permission"]
-    H --> I["Listen and send speech as text"]
-    I --> J["Speak the next question"]
-    J -->|More details needed| I
-    G --> K["Review the search"]
-    J -->|Draft ready| K
-    K -->|User confirms| L["Online discovery"]
-    classDef local fill:#def4e6,stroke:#216846,color:#113d2c
-    class E,F local
-```
-
-**Voice and privacy.** Auto prefers an installed voice for the selected language and Indian locale, then compares quality and latency. If no suitable installed voice works, Android can fall back to its language default. Speech quality varies by device. Live uses turn-taking and requires connectivity. Recognized turns are sent automatically after consent. Review, leaving the screen or moving the app to the background stops automatic listening.
-
-**Offline scope.** The guide reads the last validated public catalogue from disk, even after a restart. Its timestamp records the download time. It excludes archived records and does not assess personal eligibility. The full paginated catalogue, live guidance and updated application information require connectivity.
-
-## Features
-
-| Area | What you can do |
-|---|---|
-| Home | Search for schemes, browse the catalogue and navigate to profile, saved schemes and Mitra. |
-| Scheme catalogue | Browse paginated records, search by name or need, filter by location and category, and inspect source and application status information when available. |
-| Eligibility | Enter relevant details and review matching schemes and condition results. Missing evidence can remain unknown. |
-| Schemes for me | Request recommendations using a profile and review the returned matches. |
-| Ask Mitra | Ask questions in English or Hindi, type or use voice input, review the draft and explore guided follow-up actions. Hands-free mode requires consent. |
-| Family Planner | Plan for family members, review suggested schemes and track self-reported application steps in the family workspace. |
-| Private memory | Opt in to local encrypted Mitra memory, restore saved conversations or erase saved memory. |
-| Profile & household | Maintain local profile and household information and manage saved schemes. |
-| Document assistance | Review document checklists and, where supported, use local Latin and Devanagari text recognition for suggestions that require confirmation. |
-
-Availability depends on the source data, backend response and device permissions. Scheme listings are not a promise of an open application window.
+> [!NOTE]
+> JanSahayak is an independent student project. The responsible department makes the final decision on each application. The published APK and Android preview branches have [different feature sets](#whats-new).
 
 ## Architecture
 
-**The engine checks schemes in advance. The app searches them on demand.** The scheme engine runs on a schedule, reads official documents and updates a searchable list called the **catalogue**. That way, a person looking for help can search without waiting for the app to read government websites.
+[![The phone reads public data through FastAPI. A scheduled worker collects evidence and writes versioned decisions to PostgreSQL.](docs/architecture/system.svg)](docs/architecture/system.svg)
 
-Imagine a student named Asha who wants help paying college fees. We’ll follow her search, then trace how a scholarship reaches the catalogue. Asha and the scholarship are examples.
+**Read path.** The app sends a search or personal assessment request to FastAPI over HTTPS. The server filters the existing catalogue and ranks results or evaluates the supplied profile. Offline mode reads a previously validated public copy directly from the phone.
 
-```mermaid
-flowchart TD
-    subgraph Research["In the background"]
-        S["Government pages and PDFs"] --> W["Scheme engine checks the evidence"]
-        W -->|Verified records| DB[("Scheme catalogue")]
-    end
-    subgraph Search["When Asha uses the app"]
-        U["Asha asks about college fees"] --> A["Android app and Mitra"]
-        A -->|Confirmed search| B["Backend finds relevant schemes"]
-        B --> R["Results and missing information"]
-        A -->|Offline search| L["Read the last saved copy"]
-    end
-    DB -->|Scheme details| B
-    classDef source fill:#e5f0ff,stroke:#315c91,color:#15365f
-    classDef saved fill:#e0f5e8,stroke:#25724e,color:#103f2c
-    class S,U source
-    class DB,L,R saved
-```
+**Write path.** A scheduled GitHub Actions worker collects documents and updates records. It calls a private research API on Render using a short-lived OpenID Connect token. The ingestion role writes the decisions. The phone never receives database passwords or AI provider keys.
 
-| Part | What it does for Asha |
-|---|---|
-| **Android app** | Shows screens, collects her answers, and opens information already saved on her phone. |
-| **Mitra** | Helps turn her question into a search she can review. It can also explain results and suggest next steps. |
-| **Backend** | Receives requests from the app. It checks location, topic, dates and available eligibility rules. |
-| **Catalogue** | Holds scheme details and references to the official sources that support them. |
-| **Scheme engine** | Looks for new evidence, checks claims and revisits older entries. It runs even when Asha’s phone is off. |
-
-### What happens when Asha asks Mitra?
-
-Asha opens **Life events → Starting college**. She can read local suggestions immediately if she has downloaded the catalogue. Choosing **Draft in Ask Mitra** puts a question in the text box. She decides when to send it.
-
-```mermaid
-sequenceDiagram
-    actor A as Asha
-    participant P as Android app
-    participant B as Backend
-    A->>P: Choose Starting college
-    P-->>A: Show saved matches and a draft
-    A->>P: Send the question
-    P->>B: Ask Mitra to interpret the message
-    B-->>P: Return the details understood so far
-    P-->>A: Ask for missing location details
-    A->>P: Supply details and confirm the search
-    P->>B: Find schemes for this need and location
-    B->>B: Check coverage, dates and eligibility rules
-    B-->>P: Return results and unanswered conditions
-    P-->>A: Show benefits, requirements and next steps
-```
-
-**If Mitra misses a detail,** the app can ask one question at a time. **If Asha loses internet access,** she can still search the saved public copy. A fresh personal search needs a connection.
-
-### Three ways to find a scheme
-
-| Asha wants to… | Where the app looks | What the result means |
+| Boundary | Implementation | Responsibility |
 |---|---|---|
-| Read schemes without internet | **Offline mode** reads a copy saved from `GET /catalogue` | A topic match based on the last download. The saved time tells her how old the copy is. |
-| Browse by name, location or category | The full catalogue requests one page at a time from `GET /v2/schemes` | A listing that matches the current filters. |
-| Check which schemes may fit her situation | After confirmation, `POST /discover-schemes` sends her search details to the backend | Recommendations with the conditions that could be checked and the details still needed. |
-
-<details>
-<summary><strong>For developers</strong> · Follow a request from the screen to the database</summary>
-
-The arrows show who calls whom. On the phone, repositories manage data access. On the server, the public API handles app requests and a separate internal API handles the worker’s evidence checks.
-
-```mermaid
-flowchart TD
-    subgraph Phone["Android phone"]
-        UI["Compose screen"] --> VM["ViewModel"]
-        VM --> R["Repositories"]
-        R --> L["Local files and Room"]
-        R --> H["Retrofit client"]
-        VM -->|Mitra turns| H
-    end
-    subgraph Server["FastAPI on Render"]
-        H -->|HTTPS| API["Public API"]
-        API --> D["Discovery and eligibility"]
-        API --> M["Mitra service"]
-        I["Internal scheme agent"]
-    end
-    W["Scheduled GitHub Actions worker"] -->|Evidence checks| I
-    W -->|Write decisions| DB[("PostgreSQL")]
-    D -->|Read catalogue| DB
-    M --> AI["Configured AI providers"]
-    I --> AI
-```
-
-| Layer | Responsibility | Code |
-|---|---|---|
-| Android UI | Jetpack Compose draws the current chat, review and result screens. The ViewModel keeps the draft and handles confirmation. | [Screen](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantScreen.kt) · [ViewModel](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantViewModel.kt) |
-| Phone storage | Room stores household records and bookmarks. DataStore holds preferences. The public catalogue has its own file. Optional Mitra memory uses Android Keystore encryption. | [Room](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/local/JanSahayakDatabase.kt) · [Preferences](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/ProfilePreferencesRepository.kt) · [Public cache](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteCatalogueRepository.kt) · [Memory](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceStore.kt) |
-| Network | Retrofit sends supported requests over HTTPS to the hosted service. The app checks the response before showing results. | [Mitra calls](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/remote/api/MitraAssistantApi.kt) · [Discovery repository](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteSchemeDiscoveryRepository.kt) |
-| Backend | FastAPI on Render separates conversation turns, scheme discovery and catalogue browsing. | [API entry point](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/main.py) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/mitra.py) · [Catalogue routes](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/catalogue.py) |
-| Matching | Discovery checks the topic and geographic coverage. The recommendation service evaluates eligibility and local availability separately. | [Discovery](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_discovery.py) · [Recommendations](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_recommendation.py) · [Eligibility](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/eligibility_engine.py) |
-| Catalogue storage | The server reads reviewed data from PostgreSQL when configured and supports a bundled catalogue. The scheduled worker has a separate write role. | [Loader](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_catalogue.py) · [Projection](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/autonomous_scheme_projection.py) |
-
-Typed turns use `POST /mitra/interpret`. Live sends recognized speech as text after consent. The user still confirms the discovery request. Follow-up questions about results use `POST /mitra/guide`. Database credentials and model keys stay outside the Android app.
-
-</details>
+| Android | [Compose](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/core/navigation/AppNavigation.kt) · [AppContainer](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/core/di/AppContainer.kt) · [Retrofit](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/remote/network/RetrofitClient.kt) | Screen state, requests, response validation and local storage |
+| Public API | [FastAPI](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/main.py) · [Catalogue](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/catalogue.py) · [Mitra](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/mitra.py) | Separate routes for browsing, profile matching and conversation |
+| Research API | [Authorization](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_agent_auth.py) · [Agent](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/scheme_agent.py) | Checks issuer, audience, repository, branch, workflow and event before model access |
+| Data | [Migration](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/db/migrations/001_normalized_catalogue.sql) · [Writer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/normalize_catalogue.py) · [Reader](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_catalogue.py) | Current records, previous versions, sources, aliases and review history |
 
 ## Scheme engine
 
-**How does a scholarship get into the app?** Suppose a dataset lists a “College Fee Scholarship”. That name gives the engine something to investigate. Before publishing it, the engine needs official evidence of what the scheme offers, who it covers and how to apply.
+The [workflow](.github/workflows/autonomous-catalogue.yml) pins the worker to [backend revision `4fe0a90`](https://github.com/naveenmohanka/JanSahayak/commit/4fe0a90eab92540ba014a169c47ed13cdd698a9c). The stages below follow the nationwide Hugging Face import through the autonomous review path. Curated schemes and reviewed regional records can also enter the public catalogue.
 
-### 1. From a name to a verified record
+[![Nine stages from a pinned CSV to Android with the policy, retry and recovery controls at each step.](docs/architecture/engine.svg)](docs/architecture/engine.svg)
 
-Follow the numbered steps to see a successful check. The yellow boxes explain why a new entry might wait.
+[01 Import](#import-and-identity) · [02–04 Research](#source-discovery-and-fetch) · [05–07 AI and validation](#extraction-and-verification) · [08 Storage](#publication-and-recovery) · [09 Delivery](#retrieval-and-android-delivery)
 
-```mermaid
-flowchart TD
-    A["1. Save the name as a private lead"] --> B{"2. Can we use an official source?"}
-    B -->|Yes| C["3. Read the page or PDF"]
-    B -->|No| X["Keep it on the research list"]
-    C --> D{"4. Do the facts have evidence?"}
-    D -->|Yes| E{"5. Does a separate review agree?"}
-    D -->|Still incomplete| Y["Save the reason for review"]
-    E -->|No| Y
-    E -->|Yes| F{"6. Is this a possible duplicate?"}
-    F -->|Yes| Y
-    F -->|No| G["Save verified facts and source links"]
-    classDef wait fill:#fff2c7,stroke:#986b13,color:#493200
-    classDef verified fill:#def4e6,stroke:#216846,color:#113d2c
-    class X,Y wait
-    class G verified
-```
+### Import and identity
 
-| Step | What happens to the example scholarship |
-|---|---|
-| **1. Collect** | A Hugging Face dataset supplies the name. The importer checks existing records before adding a private lead. |
-| **2. Find a source** | The engine looks for an official page or PDF it has permission to read. A search result can point to a page, but a snippet alone cannot verify the scholarship. |
-| **3. Read** | The engine looks for the exact scheme name and the state or district it covers. It can read labelled fields directly on supported pages or ask AI to extract passages. |
-| **4. Check the facts** | The worker checks the quoted text against the source. It needs a description, benefits, eligibility conditions and application steps. It leaves unsupported deadlines or document requirements unknown. |
-| **5. Review** | A separate verification request compares the proposed facts with the evidence. The reviewer can reject an unsupported claim even when all the fields are filled. |
-| **6. Check duplicates** | The worker compares names, aliases and geographic coverage with verified records. If the scholarship passes, it stores the facts with their source references. |
+The input is [SmartDuke Technologies’ *Indian Government Schemes 2025*](https://huggingface.co/datasets/smartduketech/indian-government-schemes-2025/tree/a1bbf7b20778f4e82ed35e09b187bf4fd86a1a29). The [importer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/import_hf_bihar.py) records the publisher’s CC BY 4.0 declaration, revision, file digest and attribution. It checks `Schemes.csv` against a pinned SHA-256 digest before processing rows.
 
-### 2. What if the official page is incomplete?
-
-Suppose the scholarship page explains the benefit and who can apply, but leaves out **how to apply**. The engine can follow a relevant guidance link on the same official website. It checks that both pages describe the same scholarship and area before combining their evidence.
-
-```mermaid
-flowchart TD
-    A["Missing application steps"] --> B{"Is there a related official page?"}
-    B -->|Yes| C{"Same scheme and area, with clear steps?"}
-    B -->|No| P["Keep the new lead private"]
-    C -->|No| P
-    C -->|Yes| D["Combine the quotes and both sources"]
-    D --> E["Send the complete evidence for review"]
-    P --> F["Revisit when new evidence is available"]
-    classDef wait fill:#fff2c7,stroke:#986b13,color:#493200
-    class P,F wait
-```
-
-| Situation | What the engine saves | What Asha sees |
+| Input | Transformation | Stored result |
 |---|---|---|
-| A new scheme passes all checks | A verified entry and its evidence | It can appear in relevant searches once the catalogue serves it. |
-| A new scheme lacks evidence or appears to be a duplicate | A private record with the reason | The lead stays off the public list. |
-| The AI service times out or reaches a quota | Retry information and a waiting period where applicable | Existing listings remain available. A new entry may take longer to appear. |
-| A previously verified scheme fails a refresh | The last successful verification and the latest attempt | Earlier details can remain visible. Application dates are checked separately. |
+| `slug`, `name`, `state` | Reject invalid or duplicate slugs, missing names and unsupported scope hints. Derive a stable ID from the source and slug. | `canonical_id`, `canonical_name`, `hf_import.state_hint` |
+| Original and application URLs | Preserve as hints for the source policy to evaluate. | `hf_import.original_url`, `hf_import.application_url_hint` |
+| Description, benefits, eligibility, documents and application process | Retain dataset claims separately from official evidence. | `hf_import.claims` |
+| Existing ID | Skip it during national staging, including previously attempted records. | Prior results and retry state survive re-import. |
 
-### 3. Why can a verified scholarship still say “unknown”?
+The [national staging job](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/hf_national_catalogue.py) inserts missing IDs as `NEEDS_REVIEW`. Confirmed geographic coverage, public benefits and application dates start empty. A state hint helps locate evidence. Only official text can establish coverage. The importer runs on qualifying workflow pushes. Scheduled reviews consume the stored backlog.
 
-**Verified** describes the information about a scheme. **Eligible** describes how a person meets its rules. **Open** describes when someone can apply. JanSahayak checks each question separately.
+**Import checkpoint · 29 December 2026.** In [run 52512945376](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512945376/job/162462997066), all 4,693 IDs were already present. Replaying the import inserted zero new leads and conferred zero approvals.
 
-| Question | Example answer | Why |
-|---|---|---|
-| Is the scholarship verified? | **Yes** | The official page and guidance document support its core details. |
-| Does Asha meet the rules? | **Unknown** | A required income value is missing, or a condition needs a person to review it. |
-| Can she apply today? | **Unconfirmed** | The source gives no reliable application dates. She should check the department’s portal. |
+| Snapshot state | Records | Next action |
+|---|---:|---|
+| Needs a permitted source | 4,469 | Continue official source discovery |
+| Passed the source URL check, awaiting verification | 70 | Schedule when due and within budget |
+| Previously verified | 154 | Recheck when due |
 
-After a confirmed closing date, a scheme remains **recently closed** for 30 days and then becomes **archived**. Personal discovery excludes upcoming, recently closed and archived schemes. Offline copies can be older than the server’s catalogue.
+**The largest constraint here was source coverage.** About 95.2% of the snapshot still needed a permitted source. More model capacity alone cannot advance those leads. The figures describe the import checkpoint. Current app counts also depend on other catalogue sources, filters and refresh time.
 
-<details>
-<summary><strong>For developers</strong> · How the worker selects, validates and stores records</summary>
+### Source discovery and fetch
 
-| Stage | Implementation |
-|---|---|
-| Import | The [national importer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/hf_national_catalogue.py) stages missing leads on qualifying workflow pushes. Scheduled batches use the persisted backlog. |
-| Research | The [source finder](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_source_finder.py) matches official directories and PDF pages. [Tavily search](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_web_search.py) is optional. The [source policy](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/source_access.py) blocks automated myScheme access pending written authorization. Users can still visit the portal manually. |
-| Selection | The [queue](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_queue.py) reserves some capacity for due refreshes. It balances first passes, retries, older leads and different publishers. Missing permitted URLs consume no AI research slot. |
-| Extraction | [Labelled Madhya Pradesh fields](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/structured_mp_evidence.py) can supply a structured record. Other paths support [bounded repair](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/evidence_repair.py) and [two-source recovery](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/multi_source_evidence.py). Each page must pass its own [identity, scope and quotation checks](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_validation.py). |
-| Decision | The [agent](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_agent.py) requests a separate verdict. The [writer](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_catalogue.py) checks duplicates before marking a record `VERIFIED_SCHEME`. Unresolved leads can stay `DISCOVERY_CANDIDATE` or enter `NEEDS_REVIEW`. |
-| Follow-up | [Pending verification](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/pending_verification.py) mirrors Hugging Face records from `jansahayak.normalized_schemes` into the private `jansahayak.candidates` list under `hf_verification_backlog`. It records `pending` or `resolved` before and after each processing run. |
-| Delivery | The [projection](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/autonomous_scheme_projection.py) accepts verified records from supported review engines with known geography. The [loader](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_catalogue.py) merges them with reviewed schemes by ID. The [lifecycle rules](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/application_lifecycle.py) evaluate application dates at request time. |
+`official_information_url` identifies a page about a scheme. `official_application_url` points to an application channel when the evidence supports one. A listing or an Apply button by itself cannot prove that enrolment is open.
 
 ```mermaid
 flowchart TD
-    N[("Verified normalized records")] --> V["Filtered pages via /v2/schemes"]
-    N --> P["Select supported records with known coverage"]
-    P --> C["Merge with reviewed catalogue"]
-    C --> A["GET /catalogue"]
-    A --> L["Public copy on the phone"]
-    C --> D["POST /discover-schemes"]
-    D --> E["Personal checks and missing details"]
+    H["HF name, aliases and state hint"] --> D["Match titles in reviewed directories and PDFs"]
+    H --> T["Optional Tavily title search"]
+    D --> U["Collect known detail URLs"]
+    T --> U
+    U --> P{"Approved for this scope?"}
+    P -->|No| X["Keep private for source review"]
+    P -->|Yes| Q["Select due records within the daily budget"]
+    Q --> G{"HTTPS, robots and redirect checks pass?"}
+    G -->|No| R["Try another permitted source or defer"]
+    G -->|Yes| M{"Response type"}
+    M -->|HTML| A["Extract heading, main text and ranked links"]
+    M -->|PDF| B["Find title and evidence pages"]
+    M -->|Other| R
+    A --> E["Document with final URL and source text"]
+    B --> E
+    classDef hold fill:#fff1d9,stroke:#99621a,color:#593400
+    classDef ok fill:#def4e6,stroke:#216846,color:#113d2c
+    class X,R hold
+    class E ok
 ```
 
-The public catalogue returns `UNKNOWN` for individual eligibility. Discovery can return `MET`, `NOT_MET` or `UNKNOWN`. The projection marks extracted eligibility text for manual review. A published quote by itself cannot establish that Asha meets the condition.
+1. **Find links.** The [source finder](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_source_finder.py) compares scheme titles with directory labels and PDF text. Optional [web search](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/official_web_search.py) rotates through up to 25 leads per invocation. A search hit can supply a research URL. Snippets cannot populate verified fields.
+2. **Check scope.** [Candidate selection](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/candidate_research.py) collects known detail references and URL hints. The worker applies [Bihar](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/data/hf_bihar_source_policy.json), [Gujarat](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/data/hf_gujarat_source_policy.json) or [national](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/data/hf_national_source_policy.json) policy. The [access policy](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/source_access.py) holds automated myScheme requests pending written permission. Users can open the portal manually.
+3. **Fetch safely.** [Research](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_research.py) checks the requested URL, robots policy, redirects and final URL. It reads at most 2 MB of HTML or 8 MB of PDF data. The agent tries up to **three source URLs per candidate**. It cannot invent a follow-up URL outside the page’s recorded links.
+4. **Build the document.** HTML extraction favours a substantial main section containing the title. [PDF parsing](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/pdf_evidence.py) examines up to 120 pages with `pdftotext` and preserves a page reference when available. Optional discovery OCR covers up to three damaged pages. Research rejects text shorter than 100 characters and retains at most 24,000 characters and 25 links before model-specific limits.
+5. **Compare the original claims.** The worker compares the HF claims with the fetched text after case and whitespace normalization. `text_present`, `not_exactly_matched` and `missing` are diagnostics. Official quotations drive the decision.
 
-</details>
+### Extraction and verification
 
-<details>
-<summary><strong>For developers</strong> · How the engine chooses an AI model</summary>
+The model proposes a **document kind** and a **topic**. The worker owns the **publication state**. For example, `kind=scheme` and `category=education` can still produce `NEEDS_REVIEW` if the source never states who qualifies.
+
+```mermaid
+flowchart TD
+    S["Fetched document and candidate name"] --> MP{"Supported labelled MP record?"}
+    MP -->|Valid structured fields| V["Validate against original text"]
+    MP -->|Absent or invalid| E["AI extract with evidence hints"]
+    E --> K{"kind = scheme?"}
+    K -->|No| H["Hold with a reason code"]
+    K -->|Yes| V
+    V -->|Unsupported identity| H
+    V -->|Repairable gap| R["Targeted re-extraction or linked evidence"]
+    R -->|Still incomplete| H
+    R -->|Revalidated| J["Separate verification request"]
+    V -->|Pass| J
+    J -->|Rejected| H
+    J -->|Service failure| T["Retry within budget or defer"]
+    J -->|Explicit approval| D{"Duplicate identity and scope?"}
+    D -->|Possible duplicate| H
+    D -->|Clear| P["Persist VERIFIED_SCHEME and citations"]
+    classDef ok fill:#def4e6,stroke:#216846,color:#113d2c
+    classDef hold fill:#fff1d9,stroke:#99621a,color:#593400
+    class P ok
+    class H,T hold
+```
+
+**Extraction contract.** The [internal API](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/scheme_agent.py) treats source text as untrusted data. Its extraction prompt requests JSON with exact quotations in the source language. The [validator](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_validation.py) checks the returned values against the original document. [Structured Madhya Pradesh extraction](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/structured_mp_evidence.py) can skip the first model call when validated labelled fields are available. It still requires a verification verdict.
+
+**Example model output.** This excerpt comes from the [synthetic student scheme fixture](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/tests/test_autonomous_scheme_engine.py). The worker compares the proposed evidence quotes against `document.text` before considering them for storage.
+
+```json
+{
+  "kind": "scheme",
+  "identity": "Example Student Assistance Scheme",
+  "category": "education",
+  "facts": {
+    "description": ["Financial assistance for college students."],
+    "benefits": ["Financial assistance for college students."],
+    "eligibility": ["Applicants must be enrolled in college."],
+    "documents": ["Identity proof and admission receipt required."],
+    "application_steps": ["Submit application through the official office."]
+  },
+  "geography": {
+    "level": "state",
+    "states": ["Bihar"],
+    "districts": [],
+    "evidence": "Eligible applicants are residents of Bihar."
+  }
+}
+```
+
+The extraction vocabulary is `scheme`, `non_scheme` or `unknown`. A positive classification still needs the checks below. For instance, the residency quote above supports Bihar. Changing the state array to Punjab while retaining the same quote fails the scope check.
+
+| Proposed field | What the worker checks | Failure or fallback |
+|---|---|---|
+| `kind` and `identity` | Accept `scheme` only. Check the quoted name against the candidate and the heading or opening text, with a supported native-title path. | `not_confirmed_scheme` or `identity_not_grounded` |
+| `facts` | Keep source-backed quotations of 8–500 characters after normalized matching. Require **description, benefits, eligibility and application steps**. | `insufficient_core_evidence` |
+| `geography` | Require explicit central, state or district evidence. Check the claimed locations against the quotation. A publisher’s location cannot establish jurisdiction. | `scope_unknown` |
+| `category` | Map to the accepted topic list, including agriculture, education, health and housing. | Unsupported topics fall back to `other`. |
+| Documents and URLs | Keep supported document text. Accept a trusted HTTPS application URL only if it is the source itself or appears among its links. | Empty document list or null link |
+| `window` | Match the date and its meaning in the same quotation. Validate date order. Rolling enrolment needs explicit wording. | Unknown dates stay unknown. A launch year cannot become a deadline. |
+
+**Recovery.** With a grounded identity and a recoverable gap, [repair](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/evidence_repair.py) can request a fresh extraction with specific feedback. For missing core fields, [two-source recovery](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/multi_source_evidence.py) requires a relevant link on the same host, matching identity and jurisdiction, compatible windows and a second source that actually fills a gap. Each page must support its own claims. The worker preserves the URL behind each supplied field.
+
+**Verdict.** The [agent](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_agent.py) submits the proposed facts and evidence to a separate reviewer prompt. Only an explicit `{"approved":true}` advances to duplicate checking. A negative verdict stops that proposal. A service outage follows the retry path.
 
 ### Model routing
 
-The [internal API](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/api/scheme_agent.py) uses a short-lived GitHub Actions identity token (OIDC) to check the worker’s identity. A readiness check runs before the batch starts. With V3 enabled, [route configuration](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_config.py) requires a configured provider, explicit free-tier selection and a tested route. The [language preference](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_language_routing.py) applies to extraction only. The selected model must be able to handle the document size.
+```mermaid
+sequenceDiagram
+    participant W as Actions worker
+    participant A as Internal API
+    participant R as Model router
+    participant M as Provider
+    W->>A: GET /ready with GitHub identity token
+    A-->>W: Authorization and readiness
+    W->>A: POST /analyze with stage extract
+    A->>R: Filter tested routes by input size and script
+    R->>M: Request structured claims
+    alt Eligible provider failure
+        M-->>R: Rate limit or transient failure
+        R->>R: Check cooldown and time budget
+        R->>M: Try another available route
+    end
+    M-->>R: Structured extraction
+    R-->>A: Claims and attempt history
+    A-->>W: Claims and route diagnostics
+    W->>W: Check quotations, scope and dates
+    W->>A: POST /analyze with stage verify
+    A->>R: Prefer a different known model family
+    R->>M: Review evidence and proposed claims
+    M-->>R: Reviewer verdict
+    R-->>A: Verdict and attempt history
+    A-->>W: Decision and retry metadata
+```
 
-| Stage | Preference among eligible routes |
+The diagram shows successful V3 extraction with an optional retry. If no suitable route remains, the worker records the failure. The [configuration](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_config.py) requires provider credentials, explicit free-tier selection and an evaluated route. The single-provider path remains available when V3 is off. Mitra chat has separate configuration.
+
+| Stage | Preference among available routes |
 |---|---|
 | English extraction | Groq GPT-OSS 120B, then Gemini Hydrogen and Helium |
-| Supported regional scripts | Gemini Helium, Hydrogen and Flash Lite, then remaining routes |
-| Mixed or unknown text | Preserve configured order |
-| Verification | Prefer a different known model family when possible |
+| Supported regional scripts | Gemini Helium, Hydrogen, then Flash Lite |
+| Mixed or uncertain script | Preserve the configured order |
+| Verification | Prefer a different known model family when one fits. A second call can use the same model. |
 
-The [router](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_router.py) tracks cooldowns and handles eligible failures. Cloudflare and a pinned OpenRouter free model are optional adapters. Enabled providers and quotas depend on deployment settings. Mitra conversations use their own service configuration.
+[Script detection](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_language_routing.py) distinguishes writing systems. Devanagari can represent multiple languages. For Groq extraction, [request-local quotation IDs](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_quote_refs.py) let the adapter recover exact Devanagari passages before validation. [Adapters](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_adapters.py) also support Cloudflare and a pinned OpenRouter free route when configured.
 
-</details>
+The [router](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_model_router.py) budgets 68 seconds per routing pass and at most 55 seconds per provider call. It skips cooling routes. A rate limit with no model-specific scope can pause multiple routes on that provider. Adding more model names cannot guarantee more independent quota.
+
+### Publication and recovery
+
+The [supervisor](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_catalogue.py) checks canonical names, aliases, compatible geographic scope and supported Madhya Pradesh detail IDs. It excludes the record itself from duplicate comparison.
+
+```mermaid
+stateDiagram-v2
+    [*] --> NEEDS_REVIEW : Stage new HF identity
+    NEEDS_REVIEW --> NEEDS_REVIEW : Missing evidence or possible duplicate
+    NEEDS_REVIEW --> VERIFIED_SCHEME : Validation, approval and deduplication pass
+    VERIFIED_SCHEME --> VERIFIED_SCHEME : Successful refresh updates evidence
+    VERIFIED_SCHEME --> VERIFIED_SCHEME : Failed refresh keeps prior facts
+```
+
+**PostgreSQL write contract**
+
+| Table in `jansahayak` | Write behaviour |
+|---|---|
+| `normalized_schemes` | Store the current record, classification, analysis and content hash. On approval, retain `AI_SOURCE_CHECKED`, the verification date, last success and a digest of the evidence text. |
+| `scheme_versions` | Save the previous version before a substantive update. Repeated content can update analysis without incrementing the version. |
+| `scheme_sources` and `scheme_aliases` | Retain citations and alternate names. Evidence can include a PDF page and separate URLs for fields from a second source. |
+| `normalization_runs` | Track persistence runs and their counts. |
+| `candidates` | Mirror HF follow-up under `hf_verification_backlog` with `pending` or `resolved` status. This is a private work list in the same database. |
+
+[Persistence](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/normalize_catalogue.py) takes a PostgreSQL transaction-level advisory lock to serialize catalogue writers. The current supervisor processes one record at a time and commits each completed record. An interruption can therefore leave a partially completed run without losing earlier checkpoints. [Backlog synchronization](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/pending_verification.py) runs before and after processing.
 
 ### Schedule and results
 
-**500 is the daily limit on attempts.** Each attempt can check a new lead or revisit an existing entry. Only some of those attempts add a new scheme.
-
-| Workflow setting | Meaning |
+| Control | Behaviour at the pinned revision |
 |---|---|
-| Daily windows in India | 04:00, 08:00, 13:00, 18:00 and 23:00 IST. The 04:00 window also schedules source discovery. GitHub may delay starts. |
-| Batch | Up to 100 candidates per scheduled run, with a 25-minute analysis budget. Manual limits range from 1 to 100. Qualifying workflow pushes request 10. |
-| Daily budget | Up to 500 attempts per Indian calendar day across scheduled, manual and push runs. Refreshes use capacity. Actual throughput depends on evidence, readiness, quotas and time. |
-| Reports | Open [Autonomous scheme intelligence](https://github.com/naveenmohanka/JanSahayak/actions/workflows/autonomous-catalogue.yml), select a run and inspect its summary or the `autonomous-catalogue-report` artifact. Check `stop_reason` when a batch ends early. |
+| [Scheduled workflow](.github/workflows/autonomous-catalogue.yml) | 04:00, 08:00, 13:00, 18:00 and 23:00 IST. Source discovery is scheduled at 04:00. Qualifying workflow pushes can stage the national snapshot. |
+| [Daily budget](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_queue.py) | At most 100 candidates per scheduled batch and 500 attempts per Indian calendar day across triggers. Manual batches accept 1–100. Workflow pushes request 10. Analysis has a 25-minute budget. |
+| Selection | Reserve space for refreshes, prioritize source-ready first passes, then balance evidence quality, age, retries and publisher diversity. Leads without a permitted URL do not spend a research slot. |
+| Rechecks | Normal delays are 7 days for unverified records and 14 days for verified refreshes. Fresh evidence or a qualifying extraction revision can accelerate eligible later-day retries. Retryable provider failures use a separate delay. |
+| Failure containment | Readiness failure stops the run. Provider stop flags, consecutive or total failures, retry limits and time remaining can end a batch early. Inspect `stop_reason` and `deferred`. |
 
-**Example run.** The engine processes 40 records. Eight become verified for the first time and two existing entries pass a refresh. The other 30 can include missing evidence, duplicates or interrupted checks.
+### Retrieval and Android delivery
 
-| What you want to know | Report field | Example |
+```mermaid
+flowchart TD
+    N[("Verified normalized records")] --> V["GET /v2/schemes"]
+    V --> F["Filter by location, category and window"]
+    F --> R["Rank and paginate"]
+    R --> B["Android full catalogue"]
+    N --> P["Project supported records with known scope"]
+    P --> C["Merge with reviewed schemes by ID"]
+    C --> A["GET /catalogue"]
+    A --> O["Validate and save a public copy"]
+    O --> L["Offline search and life events"]
+    C --> D["POST /discover-schemes"]
+    D --> E["Match location and need, then evaluate rules"]
+    E --> M["Personal results and Mitra follow-ups"]
+```
+
+**Full catalogue.** The [Android repository](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/NormalizedCatalogueRepository.kt) requests pages of 30 verified records. A non-empty query selects smart search. [Server-side ranking](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/smart_search.py) applies filters before scoring up to 5,000 candidates and exposes `search_truncated` if the pool exceeds the cap. Exact names receive priority. The scorer combines weighted terms and aliases with optional [vector similarity](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/search_vectors.py). A second pass can reorder up to ten non-exact candidates. The reranker can only select IDs from its shortlist. Without vectors, the service can use intent expansion or local relevance.
+
+**Public copy.** The [projection](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/autonomous_scheme_projection.py) maps supported verified records with known geographic scope to the app’s scheme format. The [loader](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_catalogue.py) combines these with reviewed records and supports a bundled catalogue. [Android](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteCatalogueRepository.kt) checks counts, unique IDs, active status and the absence of personal assessments before caching. Offline mode reads this public file without a network request. A newly verified item can take a refresh to appear on a phone.
+
+**Personal discovery.** [Discovery](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_discovery.py) matches active schemes by state, district and issue. The [recommendation service](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/scheme_recommendation.py) evaluates [personal rules](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/eligibility_engine.py) and [local availability](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/availability_engine.py) separately. Automatically extracted criteria remain manual-review text. The worker clears executable conditions and rule groups on autonomous approval.
+
+**Application dates.** The [lifecycle engine](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/application_lifecycle.py) checks evidence at request time. A known deadline passes through `RECENTLY_CLOSED` for 30 days after closing, then `ARCHIVED`. Upcoming, recently closed and archived schemes are excluded from active recommendations. Missing or stale evidence can produce `UNVERIFIED` even when the scheme itself is verified.
+
+## Decision trace
+
+### One recorded workflow run
+
+[Actions run 52512945376](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512945376/job/162462997066) executed a 10-record push batch on 29 December 2026. This excerpt shows the approved record’s route history. It shows provider call durations, excluding fetch, validation and database time.
+
+```json
+{
+  "id": "DISC-56A0DE5123A368C31187C277",
+  "result": "approved",
+  "diagnostics": {
+    "route_events": [
+      {"stage": "extract", "route": "gemini_flash_lite", "family": "gemini", "kind": "ok", "elapsed_ms": 2175, "script": "devanagari"},
+      {"stage": "verify", "route": "gemini_flash_lite", "family": "gemini", "kind": "ok", "elapsed_ms": 1113}
+    ]
+  }
+}
+```
+
+The same model handled both prompts on this record. The batch logged **nine successful extraction calls** and **one newly verified scheme**. A successful model call says the adapter returned a usable response. The worker still checks the claims.
+
+| Recorded outcome | Count | What to investigate |
+|---|---:|---|
+| `scope_unknown` | 4 | Locate explicit coverage in the source. |
+| `identity_not_grounded` | 2 | Check the title match and selected page. |
+| `insufficient_core_evidence` | 1 | Locate missing benefits, criteria or instructions. |
+| `provider_unavailable` | 1 | Inspect the route event and retry delay. |
+| `source_or_provider_unavailable` | 1 | Inspect source diagnostics before assigning a cause. |
+| `approved` | 1 | Inspect the transition to distinguish a new entry from a refresh. |
+
+The run had **1 new verification, 0 approved refreshes and 10 processed**. Its approval rate (`published / processed`) and new publication yield (`newly_verified / processed`) were both 10%. The rates diverge when refreshes succeed. Neither is defined for a zero-record run. This small batch cannot establish long-term accuracy or throughput.
+
+### Reproduce the decision boundary
+
+The [engine fixture](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/tests/test_autonomous_scheme_engine.py) uses a synthetic student assistance scheme. It supplies a known document and model output, so reviewers can change one claim at a time without provider keys or a production database. This fixture is separate from the run above.
+
+| Test input on the fixture date | Expected result |
+|---|---|
+| Source states Bihar residency, college enrolment and an explicit closing date | Validated state `bihar` and deadline `2027-01-31` |
+| Replace the quoted benefit with an invented ₹100,000 payment | Reject the unsupported benefit. The required core evidence is incomplete. |
+| Change the claimed state to Punjab while leaving the Bihar quote intact | Reject the geographic claim. |
+| Change only the closing year to 2028 | Discard the unsupported application window. Valid core facts remain usable. |
+| Return a negative reviewer verdict after successful extraction | Record `independent_review_rejected`. |
+| Approve the grounded record and evaluate it with an empty profile | `VERIFIED_SCHEME`, application window `OPEN` on the fixture date, personal eligibility `UNKNOWN`. |
+| Fail the next refresh | Preserve the previous facts and last successful verification date. |
+
+From the [backend checkout](#backend-setup), run the focused tests below. They use local fixtures and mocked provider responses.
+
+```bash
+python -m pytest -q tests/test_hf_national_catalogue.py tests/test_autonomous_scheme_engine.py tests/test_multi_model_router.py tests/test_autonomous_daily_budget.py
+```
+
+## Evaluation
+
+All measurements below come from GitHub Actions at [`4fe0a90`](https://github.com/naveenmohanka/JanSahayak/commit/4fe0a90eab92540ba014a169c47ed13cdd698a9c). The tests measure different parts of the system.
+
+| Run | Result | Interpretation |
 |---|---|---|
-| How many records did the engine process? | `processed` | 40 |
-| How many schemes became verified for the first time? | `newly_verified` | **8** |
-| How many existing entries passed another check? | `verified_refreshes` | 2 |
-| What share of attempts passed? | `published` divided by `processed` | 10 / 40 = **25%** |
-| What share added a new verified scheme? | `newly_verified` divided by `processed` | 8 / 40 = **20%** |
+| [Backend regression](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512671151/job/162462088856) | 575 passed, 3 skipped, 10 passing subtests | Recorded pytest result for the pinned backend. |
+| [Retrieval](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512671170/job/162462088648) | Hit@3 **1.0000**, recall@3 **0.9815**, mean reciprocal rank **0.9722** | Local fallback on [18 labelled queries](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/evaluations/search_cases.json) across English (7), Hindi (5) and Hinglish (6). This evaluates ranking only. |
+| [Load benchmark](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512671308/job/162462088960) | Median **416.09 ms**, p95 **550.14 ms** | 5,000 synthetic records, four workers and eight in-process requests. Excludes HTTP, database and Gemini latency. |
+| [Ranking cap](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512671308/job/162462088960) | 6,000 inputs, 5,000 ranked, `truncated=true` | Confirms the cap. A match outside the selected pool can be missed. |
 
-If the engine processed zero records, neither rate is measurable. The private `hf_pending_total` counts outstanding Hugging Face leads across runs.
+[Search evaluation method](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/ai-accuracy-evaluation.md) · [Load test method](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/catalogue-load-testing.md) · [PostgreSQL integration run](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512458386)
 
-[Worker workflow](.github/workflows/autonomous-catalogue.yml) · [Backend file index](docs/backend-files.md) · [Database design](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/postgres-catalogue.md) · [Evaluation guide](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/ai-accuracy-evaluation.md)
+## Features
+
+### Demo walkthrough
+
+Use the [Mitra preview](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantScreen.kt) for this walkthrough. The public catalogue must have loaded at least once for the offline step.
+
+| Action | What to observe | Engineering detail |
+|---|---|---|
+| Open **Ask Mitra → Life events → Starting college** | Local topic matches appear. Choose **Draft in Ask Mitra** and edit the question before sending. | [Topic matching](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/LifeEvents.kt) runs locally. A life event does not establish eligibility. |
+| Supply state, district and need | Review the search, confirm it and inspect returned conditions. | [Mitra intake](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantViewModel.kt) can fall back to guided questions. The app sends a separate discovery request after confirmation. |
+| Inspect a scheme | Review the benefit, required documents, dates and source where available. Compare results or ask for application steps. | [Result mapping](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/RemoteSchemeDiscoveryRepository.kt) and [guidance](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/services/mitra_guide.py) separate the discovery result from conversational follow-up. |
+| Start a new chat and open **Mitra Live** | Preview a voice, consent to hands-free mode, then use **Talk now** to interrupt. | [Voice state](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantVoice.kt) controls listening, playback and turn-taking. Review and backgrounding stop automatic listening. |
+| Refresh **Offline mode**, close the app and enable airplane mode | Reopen the public copy, search and expand a record. Check the saved time. | [Offline guide](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraLocalGuide.kt) reads the validated file. Fresh guidance, remote searches and updated deadlines require connectivity. |
+
+```mermaid
+sequenceDiagram
+    actor U as Citizen
+    participant A as Android
+    participant M as Mitra API
+    participant S as Discovery API
+    U->>A: Type a need or consent to live voice
+    A->>M: POST /mitra/interpret
+    M-->>A: Draft and next required field
+    A-->>U: Review the completed search
+    U->>A: Confirm
+    A->>S: POST /discover-schemes
+    S-->>A: Recommendations, conditions and gaps
+    A-->>U: Show results and sources
+    U->>A: Ask about a result
+    A->>M: POST /mitra/guide
+    M-->>A: Guidance for the selected results
+```
+
+### Android components
+
+| Capability | Implementation |
+|---|---|
+| Discovery | [Home](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/home/HomeScreen.kt), [catalogue filters](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/schemes/NormalizedCatalogueScreen.kt), [eligibility form](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/eligibility/EligibilityScreen.kt) and [profile recommendations](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/schemes/ProfileRecommendationsScreen.kt) serve different search intents. |
+| Household and planning | [Family Planner](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/MitraWorkspace.kt) helps compare options by household member and track self-reported steps. [Room](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/local/JanSahayakDatabase.kt) stores household and bookmark data. [DataStore](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/data/repository/ProfilePreferencesRepository.kt) holds preferences. |
+| Documents | [Local text recognition](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/documents/LocalDocumentReader.kt) uses ML Kit for Latin and Devanagari. Suggestions require confirmation. |
+| Voice | [Voice selection](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraSpeech.kt) prioritizes the selected language and Indian locale, then quality and latency. Available voices depend on the Android speech engine. |
+| Conversation memory | [Workspace storage](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/workspace/WorkspaceStore.kt) encrypts opt-in local memory with an Android Keystore key. Users can restore or clear it. |
+
+## Download
+
+[JanSahayak 1.0.0 APK](https://github.com/naveenmohanka/JanSahayak/releases/download/v1.0.0/JanSahayak-1.0.0.apk) · [Release history](https://github.com/naveenmohanka/JanSahayak/releases) · [Tagged source](https://github.com/naveenmohanka/JanSahayak/tree/v1.0.0)
+
+Version 1.0.0 is debug-signed for direct testing. Review the installer prompt and download from the project release page. Production distribution requires protected release signing.
+
+## What's new
+
+The preview work spans separate branches. Choose the checkout that contains the feature you want to inspect. The release tag fixes the source of the downloadable APK.
+
+| Preview branch | Changes | Implementation |
+|---|---|---|
+| [Mitra UI](https://github.com/naveenmohanka/JanSahayak/tree/feature/mitra-ui-polish) | Mitra Live, six life events, offline reading, ENG / हिन्दी controls and a New chat icon | [Live](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraLive.kt) · [Chat controls](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantChrome.kt) · [Header](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraHeader.kt) |
+| [Motion](https://github.com/naveenmohanka/JanSahayak/tree/feature/android-mitra-motion) | Animated ring around Ask Mitra and coordinated forward and back navigation | [Orbit](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-mitra-motion/app/src/main/java/com/kiit/jansahayak/ui/components/MitraOrbit.kt) · [Transitions](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-mitra-motion/app/src/main/java/com/kiit/jansahayak/core/navigation/ScreenMotion.kt) |
+| [Profile and About](https://github.com/naveenmohanka/JanSahayak/tree/feature/android-about-developer-credits) | Separate About screen with GitHub and LinkedIn links for the team | [Developer credits](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-about-developer-credits/app/src/main/java/com/kiit/jansahayak/features/profile/AboutScreen.kt) |
+| [Civic UI](https://github.com/naveenmohanka/JanSahayak/tree/feature/android-civic-ui-refresh) | Official information links and a Bihar discovery directory | [Official links](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-civic-ui-refresh/app/src/main/java/com/kiit/jansahayak/features/schemes/OfficialSchemeInformationLink.kt) · [Regional view](https://github.com/naveenmohanka/JanSahayak/blob/feature/android-civic-ui-refresh/app/src/main/java/com/kiit/jansahayak/features/schemes/BiharDiscoveryScreen.kt) |
+
+## Privacy and responsible use
+
+- The app can send questions, search criteria and profile details to the backend. Configured AI services may process assistant requests. Keep Aadhaar numbers, bank details, passwords and OTPs out of chat.
+- Voice mode requires consent. The device’s speech service may process audio online. Hands-free mode automatically sends recognized turns until interrupted or paused.
+- The offline catalogue contains public records. Saved copies can go out of date. Confirm deadlines, availability and application requirements with the department.
+- For automated source collection, the project respects its source policy and robots checks. A portal that users can visit manually may be unavailable to the worker.
 
 ## Repository and branch layout
 
-This repository maintains separate branches for documentation/automation, Android and backend development. Select the correct branch before opening a project.
-
-| Branch or ref | Purpose |
+| Checkout | What to open |
 |---|---|
-| [main](https://github.com/naveenmohanka/JanSahayak/tree/main) | Project README, documentation and central GitHub Actions workflows. |
-| [release/v1.0.0](https://github.com/naveenmohanka/JanSahayak/tree/release/v1.0.0) | Android source used for the 1.0.0 APK. |
-| [v1.0.0](https://github.com/naveenmohanka/JanSahayak/tree/v1.0.0) | Immutable release source snapshot for version 1.0.0. |
-| [feature/android-civic-ui-refresh](https://github.com/naveenmohanka/JanSahayak/tree/feature/android-civic-ui-refresh) | Civic interface, official links and regional discovery. |
-| [feature/android-mitra-motion](https://github.com/naveenmohanka/JanSahayak/tree/feature/android-mitra-motion) | Animated assistant button and forward/back transitions. |
-| [feature/android-about-developer-credits](https://github.com/naveenmohanka/JanSahayak/tree/feature/android-about-developer-credits) | About screen and social links. |
-| [feature/mitra-ui-polish](https://github.com/naveenmohanka/JanSahayak/tree/feature/mitra-ui-polish) | Mitra Live, life events, offline mode and chat controls. |
-| [jan-sahayak-backend](https://github.com/naveenmohanka/JanSahayak/tree/jan-sahayak-backend) | FastAPI backend, catalogue services, scripts and Python tests. |
-
-The `main` file view contains the project documentation and workflows. The Android Studio project lives in the Android branch or release tag. The backend source lives in its own branch. See the [release runbook](docs/ci-cd.md) and [team credits](docs/contributors.md).
+| [main](https://github.com/naveenmohanka/JanSahayak/tree/main) | README, source indexes, release verification and centrally scheduled workflows |
+| [Android release](https://github.com/naveenmohanka/JanSahayak/tree/release/v1.0.0) or a [preview branch](#whats-new) | Android Studio project root containing `settings.gradle.kts` |
+| [jan-sahayak-backend](https://github.com/naveenmohanka/JanSahayak/tree/jan-sahayak-backend) | Python service, SQL, source policies, workers, fixtures and tests |
 
 ## Project structure
 
-### Android Studio project
+| Start here | Follow the implementation |
+|---|---|
+| [Android entry point](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/MainActivity.kt) | `core/navigation` → `features` → `data/repository` → `data/remote` or `data/local` |
+| [Backend entry point](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/main.py) | `app/api` and `app/schemas` → `app/services` → `app/engine` and the database |
+| [Scheduled ingestion](.github/workflows/autonomous-catalogue.yml) | `scripts` → internal scheme agent → evidence checks → `db` |
+| [Backend file index](docs/backend-files.md) | Expand directories to inspect the committed schemas, services, data, migrations and regression suites. |
+| [Android file index](#android-file-index) | Compare the exact file versions across the four previews and release branch. |
 
-```text
-JanSahayak/
-├── settings.gradle.kts          # Gradle modules and repositories
-├── build.gradle.kts             # Root build configuration
-├── gradle.properties           # Gradle settings
-├── gradlew / gradlew.bat        # Gradle wrapper
-├── gradle/libs.versions.toml     # Dependency and plugin versions
-└── app/
-    ├── build.gradle.kts         # Android config, versions and API URL
-    ├── schemas/                 # Room schema exports
-    └── src/
-        ├── main/
-        │   ├── AndroidManifest.xml
-        │   ├── res/             # Icons, themes, strings and XML rules
-        │   └── java/com/kiit/jansahayak/
-        │       ├── MainActivity.kt
-        │       ├── core/
-        │       │   ├── di/      # Shared dependency setup
-        │       │   └── navigation/ # Routes and navigation host
-        │       ├── data/
-        │       │   ├── local/   # Room database, DAOs and entities
-        │       │   ├── model/   # App domain models
-        │       │   ├── mapper/  # API-to-app model mapping
-        │       │   ├── remote/  # Retrofit APIs, DTOs and HTTP client
-        │       │   └── repository/ # Data access and persistence
-        │       ├── features/   # Screens, state and ViewModels
-        │       └── ui/         # Shared theme and components
-        ├── test/               # JVM unit tests
-        └── androidTest/        # Instrumented and Compose UI tests
+## Android Studio setup
+
+### Requirements
+
+- Android Studio with Kotlin/Gradle support and a compatible JDK. CI uses Java 25.
+- Android SDK platform 37 and platform tools. The app's minimum Android API is 26.
+- An Android device or emulator and internet access for Gradle dependencies and the hosted API.
+
+### Open the Mitra preview
+
+Use a separate folder to keep your current Android Studio checkout intact. This branch contains the Mitra preview. The motion and About changes have their own branches.
+
+```powershell
+git clone --branch feature/mitra-ui-polish --single-branch https://github.com/naveenmohanka/JanSahayak.git JanSahayak-Mitra
+cd JanSahayak-Mitra
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
 ```
 
-Inside `features/`, `home/` owns the home screen and search, `schemes/` the catalogue and details, `eligibility/` the assessment form, `mitra/` chat, voice and family workspace, `documents/` document review, and `profile/`, `household/` and `saved/` personal data screens. `onboarding/` contains language and guest onboarding screens.
+Open the folder containing `settings.gradle.kts`, sync Gradle and choose **Run app**. To test offline reading, refresh the catalogue while connected, close the app, switch on airplane mode and reopen **Ask Mitra → Offline mode**. Check that the saved time, search and expandable details remain available.
 
-### Backend · jan-sahayak-backend
+<details>
+<summary><strong>Build the 1.0.0 release source or connect to a local API</strong></summary>
 
-```text
-├── main.py                  # FastAPI app, health and discovery routes
-├── requirements.txt         # Python dependencies
-├── app/
-│   ├── api/                 # Catalogue, Mitra and internal agent routes
-│   ├── schemas/             # Pydantic request and response models
-│   ├── engine/              # Eligibility, availability and lifecycle logic
-│   └── services/            # Search, recommendations, evidence and Mitra
-├── data/                    # Bundled scheme, alias and review data
-├── db/                      # SQL, migrations and database CA material
-├── scripts/                 # Collection, normalization and review workers
-├── tests/                   # Python unit and API contract tests
-├── evaluations/             # AI evaluation material
-├── docs/                    # Backend design and operations notes
-└── .github/workflows/       # Automation in the relevant branch
+### Open the release source
+
+```powershell
+git clone --branch v1.0.0 --single-branch https://github.com/naveenmohanka/JanSahayak.git JanSahayak-1.0
+cd JanSahayak-1.0
 ```
+
+1. Open the cloned `JanSahayak-1.0` root in Android Studio, where `settings.gradle.kts` is located.
+2. Install the requested SDK platform if prompted and allow Gradle sync to finish.
+3. Select the `app` run configuration and an emulator or USB-connected device.
+4. Run the app. The default debug build connects to the hosted Render backend.
+5. Grant microphone permission only if you choose to use voice input.
+
+To build from the terminal on Windows
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. On macOS/Linux use `./gradlew` instead of `.\gradlew.bat`.
+
+### Connect to a local backend
+
+For an Android emulator, run the FastAPI server on port 8000 and build with
+
+```powershell
+.\gradlew.bat :app:assembleDebug -PjanSahayakApiTarget=emulator
+```
+
+The emulator target uses `http://10.0.2.2:8000/`. A physical phone needs a reachable development server address and matching debug network configuration. The `device` target in `app/build.gradle.kts` contains a development IP that may need updating for your network. Release builds accept an HTTPS base URL ending in a slash through `janSahayakReleaseApiUrl`.
+
+</details>
+
+## Backend setup
+
+Use a separate checkout and Python 3.12, matching backend CI.
+
+```powershell
+git clone --branch jan-sahayak-backend --single-branch https://github.com/naveenmohanka/JanSahayak.git JanSahayak-backend
+cd JanSahayak-backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Open [local API documentation](http://127.0.0.1:8000/docs) or [local health](http://127.0.0.1:8000/health). On macOS/Linux activate the virtual environment with `source .venv/bin/activate`.
+
+<details>
+<summary><strong>Server and workflow configuration</strong></summary>
+
+### Configuration
+
+| Variable | Purpose |
+|---|---|
+| `CATALOGUE_DATABASE_URL` | PostgreSQL connection for catalogue reads, where configured. |
+| `CATALOGUE_INGEST_URL` | Restricted writer connection for authorized ingestion jobs. |
+| `GEMINI_API_KEY` | Provider credential for AI features that require Gemini. |
+| `MITRA_MODEL` | Model identifier for configured Mitra calls. |
+| `SCHEME_AGENT_MODEL` | Model override for the single-provider scheme agent. |
+| `SCHEME_AGENT_V3_ENABLED` | Opt into the multi-provider catalogue router. |
+| `SCHEME_AGENT_FREE_PROVIDERS`, `SCHEME_AGENT_TESTED_ROUTES` | Restrict the router to explicitly selected providers and evaluated routes. |
+| `SCHEME_GEMINI_API_KEY`, `GROQ_API_KEY` | Optional catalogue provider credentials, held server-side. |
+| `TAVILY_API_KEY` | Optional search credential for the source discovery workflow. |
+
+Keep credentials in local environment variables or the deployment platform's secret store. Never commit database URLs, API keys, personal profiles or OTPs. Some features require a configured database or provider and may be unavailable in an unconfigured local environment. See [PostgreSQL notes](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/postgres-catalogue.md).
+
+</details>
+
+Run the backend tests in the activated environment.
+
+```powershell
+python -m pytest
+```
+
+## API overview
+
+The public API exposes these routes. The worker’s authenticated `/internal/scheme-agent/ready` and `/internal/scheme-agent/analyze` routes stay outside the public schema.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/health` | Service health and public revision information |
+| GET | `/catalogue` | Public catalogue |
+| POST | `/discover-schemes` | Profile and need-based discovery |
+| GET | `/v2/schemes` | Paginated normalized catalogue |
+| GET | `/v2/schemes/bihar-discovery` | Bihar discovery directory |
+| GET | `/v2/schemes/recommendation-fields` | Available recommendation fields |
+| GET | `/v2/schemes/{canonical_id}` | Scheme details |
+| POST | `/v2/schemes/{canonical_id}/eligibility` | Evaluate available eligibility evidence |
+| POST | `/v2/schemes/recommendations` | Profile recommendations |
+| POST | `/mitra/interpret` | Interpret a Mitra conversation turn |
+| POST | `/mitra/guide` | Guided follow-up actions |
+| POST | `/mitra/workspace` | Family planning guidance |
+| POST | `/mitra/chat` | Scheme-context chat |
+
+Explore the [hosted OpenAPI documentation](https://jansahayak-backend-bxv9.onrender.com/docs) for request schemas. Hosted availability can vary during cold starts.
+
+## Testing and delivery
+
+| Layer | How to verify it |
+|---|---|
+| Android | [Preview build](https://github.com/naveenmohanka/JanSahayak/actions/runs/52531286370) ran debug unit tests and built debug, release and instrumentation APKs. Run `.\gradlew.bat :app:connectedDebugAndroidTest` with an emulator or device for runtime checks. |
+| Agent | Run the [decision tests](#reproduce-the-decision-boundary), [quote reference tests](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/tests/test_scheme_quote_refs.py) and [route tests](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/tests/test_multi_model_router.py). The [route evaluator](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/evaluate_model_route.py) is a separate opt-in live provider test. |
+| Catalogue | [PostgreSQL checks](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/.github/workflows/catalogue-postgres.yml) exercise the database path. The [operations runbook](docs/ci-cd.md) describes release verification and deployment checks. |
+| Operations | Open [Autonomous scheme intelligence](https://github.com/naveenmohanka/JanSahayak/actions/workflows/autonomous-catalogue.yml) and inspect the run summary. The `autonomous-catalogue-report` artifact contains decisions. The source discovery report covers URL matches. |
+
+## Keeping this guide current
+
+Update the feature table with each preview and record measured results against a specific run. When the worker revision changes, compare the two architecture diagrams and the operating limits with the pinned source.
+
+The [source index workflow](.github/workflows/docs-index.yml) checks six branch snapshots daily and on demand. If they change, it prepares a **source-index-preview** artifact for review. It has read-only repository access. Publish index changes through a documentation PR.
+
+From `main` with Python 3.12 and internet access, run `python ci/update_docs.py` to refresh the Android section and [backend index](docs/backend-files.md). Run `python ci/update_docs.py --check` to detect drift. Register additional Android branches in [the generator](ci/update_docs.py).
+
+## Team
+
+| Contributor | Contributions |
+|---|---|
+| [Naveen Mohanka](https://github.com/naveenmohanka) | Project integration, Android and backend development |
+| [Mahi Jaiswal](https://github.com/MAHI-JAIS16) | FastAPI backend, scheme data and eligibility tests |
+| [Muskan Ohdar](https://github.com/muskanohdar) | Android onboarding, UI, profile and local persistence |
+
+See [original contribution links](docs/contributors.md) and the [GitHub contributors graph](https://github.com/naveenmohanka/JanSahayak/graphs/contributors).
 
 ## Android file index
 
-This map covers Git-tracked files from four Android development branches and the 1.0.0 release branch. It combines file paths for reference. Each branch is its own checkout. Local edits, Android Studio settings outside Git, generated builds and the unpublished `preview/android-ui` checkout are outside this map.
+This map covers tracked files in four Android preview branches and the 1.0.0 release branch. Each checkout has its own file set. Local edits, generated builds and unpublished branches are excluded.
 
 <!-- android-map:start -->
 
@@ -917,146 +1090,6 @@ Expand a group to browse the files. **All** means the same file content across e
 </details>
 
 <!-- android-map:end -->
-
-## Android Studio setup
-
-### Requirements
-
-- Android Studio with Kotlin/Gradle support and a compatible JDK. CI uses Java 25.
-- Android SDK platform 37 and platform tools. The app's minimum Android API is 26.
-- An Android device or emulator and internet access for Gradle dependencies and the hosted API.
-
-### Open the Mitra preview
-
-Use a separate folder to keep your current Android Studio checkout intact. This branch contains the Mitra preview. The motion and About changes have their own branches.
-
-```powershell
-git clone --branch feature/mitra-ui-polish --single-branch https://github.com/naveenmohanka/JanSahayak.git JanSahayak-Mitra
-cd JanSahayak-Mitra
-.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
-```
-
-Open the folder containing `settings.gradle.kts`, sync Gradle and choose **Run app**. To test offline reading, refresh the catalogue while connected, close the app, switch on airplane mode and reopen **Ask Mitra → Offline mode**. Check that the saved time, search and expandable details remain available.
-
-### Open the release source
-
-```powershell
-git clone --branch v1.0.0 --single-branch https://github.com/naveenmohanka/JanSahayak.git JanSahayak-1.0
-cd JanSahayak-1.0
-```
-
-1. Open the cloned `JanSahayak-1.0` root in Android Studio, where `settings.gradle.kts` is located.
-2. Install the requested SDK platform if prompted and allow Gradle sync to finish.
-3. Select the `app` run configuration and an emulator or USB-connected device.
-4. Run the app. The default debug build connects to the hosted Render backend.
-5. Grant microphone permission only if you choose to use voice input.
-
-To build from the terminal on Windows
-
-```powershell
-.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
-```
-
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. On macOS/Linux use `./gradlew` instead of `.\gradlew.bat`.
-
-### Connect to a local backend
-
-For an Android emulator, run the FastAPI server on port 8000 and build with
-
-```powershell
-.\gradlew.bat :app:assembleDebug -PjanSahayakApiTarget=emulator
-```
-
-The emulator target uses `http://10.0.2.2:8000/`. A physical phone needs a reachable development server address and matching debug network configuration. The `device` target in `app/build.gradle.kts` contains a development IP that may need updating for your network. Release builds accept an HTTPS base URL ending in a slash through `janSahayakReleaseApiUrl`.
-
-## Backend setup
-
-Clone the backend branch separately
-
-```powershell
-git clone --branch jan-sahayak-backend --single-branch https://github.com/naveenmohanka/JanSahayak.git JanSahayak-backend
-cd JanSahayak-backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
-```
-
-Open [local API documentation](http://127.0.0.1:8000/docs) or [local health](http://127.0.0.1:8000/health). On macOS/Linux activate the virtual environment with `source .venv/bin/activate`.
-
-### Configuration
-
-| Variable | Purpose |
-|---|---|
-| `CATALOGUE_DATABASE_URL` | PostgreSQL connection for catalogue reads, where configured. |
-| `CATALOGUE_INGEST_URL` | Restricted writer connection for authorized ingestion jobs. |
-| `GEMINI_API_KEY` | Provider credential for AI features that require Gemini. |
-| `MITRA_MODEL` | Model identifier for configured Mitra calls. |
-| `SCHEME_AGENT_MODEL` | Model override for the single-provider scheme agent. |
-| `SCHEME_AGENT_V3_ENABLED` | Opt into the multi-provider catalogue router. |
-| `SCHEME_AGENT_FREE_PROVIDERS`, `SCHEME_AGENT_TESTED_ROUTES` | Restrict the router to explicitly selected providers and evaluated routes. |
-| `SCHEME_GEMINI_API_KEY`, `GROQ_API_KEY` | Optional catalogue provider credentials, held server-side. |
-| `TAVILY_API_KEY` | Optional search credential for the source discovery workflow. |
-
-Keep credentials in local environment variables or the deployment platform's secret store. Never commit database URLs, API keys, personal profiles or OTPs. Some features require a configured database or provider and may be unavailable in an unconfigured local environment. See [PostgreSQL notes](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/docs/postgres-catalogue.md).
-
-Run the backend tests
-
-```powershell
-python -m pytest
-```
-
-## API overview
-
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/health` | Service health and public revision information |
-| GET | `/catalogue` | Public catalogue |
-| POST | `/discover-schemes` | Profile and need-based discovery |
-| GET | `/v2/schemes` | Paginated normalized catalogue |
-| GET | `/v2/schemes/bihar-discovery` | Bihar discovery directory |
-| GET | `/v2/schemes/recommendation-fields` | Available recommendation fields |
-| GET | `/v2/schemes/{canonical_id}` | Scheme details |
-| POST | `/v2/schemes/{canonical_id}/eligibility` | Evaluate available eligibility evidence |
-| POST | `/v2/schemes/recommendations` | Profile recommendations |
-| POST | `/mitra/interpret` | Interpret a Mitra conversation turn |
-| POST | `/mitra/guide` | Guided follow-up actions |
-| POST | `/mitra/workspace` | Family planning guidance |
-| POST | `/mitra/chat` | Scheme-context chat |
-
-Explore the [hosted OpenAPI documentation](https://jansahayak-backend-bxv9.onrender.com/docs) for request schemas. Hosted availability can vary during cold starts.
-
-## Testing and delivery
-
-- [GitHub Actions](https://github.com/naveenmohanka/JanSahayak/actions) runs repository checks and configured Android/backend workflows.
-- Android unit tests run with `:app:testDebugUnitTest`. Instrumented tests require a connected device or emulator and can be run with `:app:connectedDebugAndroidTest`.
-- Backend tests cover API contracts, catalogue processing, eligibility, retrieval and Mitra behavior.
-- [Release v1.0.0](https://github.com/naveenmohanka/JanSahayak/releases/tag/v1.0.0) contains the downloadable APK. The build is debug-signed for testing.
-- [Release and CI/CD runbook](docs/ci-cd.md) describes branch roles, checks and deployment verification.
-
-## Privacy and responsible use
-
-Voice recognition may be processed by the device's speech provider. Search and assistant inputs may be sent to the backend or configured AI provider. Review text before sending and avoid entering Aadhaar numbers, bank details, passwords or OTPs. Private Mitra memory is opt-in and encrypted locally using Android Keystore. You can erase saved memory from the workspace.
-
-## Keeping this guide current
-
-When a feature changes, update [What's new](#whats-new) with the user action, branch and implementation link. Keep the engine diagrams and schedule aligned with the backend revision pinned in the workflow. Document tested behavior separately from release availability.
-
-The [source index workflow](.github/workflows/docs-index.yml) checks daily and can also run on demand. When a branch changes, download the **source-index-preview** artifact from the [workflow runs](https://github.com/naveenmohanka/JanSahayak/actions/workflows/docs-index.yml) to review the refreshed maps. The workflow has read-only repository access. A documentation PR publishes the changes.
-
-On `main`, run `python ci/update_docs.py` with Python 3.12 and internet access. Review the diff and include both indexes in the documentation PR. Use `python ci/update_docs.py --check` to detect drift. The generator reads GitHub metadata for six branches and changes only the marked Android section and [backend file index](docs/backend-files.md). Add new Android branches to `ANDROID` in [the generator](ci/update_docs.py).
-
-[Android changes](https://github.com/naveenmohanka/JanSahayak/commits/feature/mitra-ui-polish) · [Backend changes](https://github.com/naveenmohanka/JanSahayak/commits/jan-sahayak-backend) · [Project changes](https://github.com/naveenmohanka/JanSahayak/commits/main)
-
-## Team
-
-| Contributor | Contributions |
-|---|---|
-| [Naveen Mohanka](https://github.com/naveenmohanka) | Project integration, Android and backend development |
-| [Mahi Jaiswal](https://github.com/MAHI-JAIS16) | FastAPI backend, scheme data and eligibility tests |
-| [Muskan Ohdar](https://github.com/muskanohdar) | Android onboarding, UI, profile and local persistence |
-
-See [original contribution links](docs/contributors.md) and the [GitHub contributors graph](https://github.com/naveenmohanka/JanSahayak/graphs/contributors).
 
 ---
 
