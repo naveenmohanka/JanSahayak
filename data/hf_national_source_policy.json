@@ -119,6 +119,27 @@
           "/sites/default/files/2021-10/State-Awards-to-Teachers-2021.pdf"
         ]
       }
+    },
+    "Rajasthan": {
+      "sje.rajasthan.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://sje.rajasthan.gov.in/Default.aspx?PageID=2246",
+        "robots_url": "https://sje.rajasthan.gov.in/robots.txt",
+        "reviewed_on": "2026-12-29",
+        "path_prefixes": [
+          "/Default.aspx"
+        ],
+        "exact_urls": [
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=114",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=1165",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=1164",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=344",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=139",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=111",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=115"
+        ],
+        "notes": "Website policy permits accurate reproduction with attribution, excluding third-party material. Exact public pages only."
+      }
     }
   }
 }

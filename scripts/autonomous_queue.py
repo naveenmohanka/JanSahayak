@@ -129,10 +129,13 @@ def select_queue(db, limit, diagnostics=None):
         # source. The agent records the missing-source reason without calling AI.
         if (not verified and row.get("hf_import")
                 and previous.get("engine") != ENGINE):
-            hf_first.append((bool(urls), row))
             if not urls:
+                # Pending verification is synchronized separately. Do not spend
+                # research slots on leads with no permitted source.
                 stats["hf_first_without_source"] += 1
                 stats["no_permitted_source"] += 1
+                continue
+            hf_first.append((True, row))
             continue
         if not urls:
             stats["no_permitted_source"] += 1
