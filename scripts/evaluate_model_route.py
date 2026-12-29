@@ -10,6 +10,7 @@ from app.services.scheme_model_adapters import fits, invoke
 from app.services.scheme_model_config import configured_routes
 from app.services.scheme_model_router import RouteFailure
 from scripts.autonomous_validation import validate
+from scripts.evidence_gap_report import evidence_gap
 from scripts.ai_route_state import ROUTES
 
 NAME = "Synthetic Student Assistance Scheme"
@@ -57,7 +58,7 @@ def check(route, text, case):
     raw=checked_invoke(route,EXTRACT,encoded,"extract",case,"extract")
     facts,reason=validate(row,doc,raw,date.today())
     if not facts:
-        return {"result":reason}
+        return {"result":reason,"evidence_gap":evidence_gap(reason,raw,doc)}
     proposed={**facts,"window_evidence":raw.get("window")}
     encoded=payload("verify",doc,proposed)
     if not fits(route,VERIFY,encoded,"verify"):

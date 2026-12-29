@@ -7,6 +7,7 @@ from google import genai
 from google.genai import errors, types
 
 from app.services.scheme_model_router import RouteFailure
+from app.services.scheme_quote_refs import mark_document, resolve_quotes
 from scripts.agent_retry_policy import provider_status, retry_after_seconds
 
 
@@ -114,6 +115,9 @@ def endpoint_and_key(route):
 
 def compatible_call(route, system, encoded, stage, timeout):
     url, key = endpoint_and_key(route)
+    refs = {}
+    if route.provider == "groq" and stage == "extract":
+        system, encoded, refs = mark_document(system, encoded, 5400)
     max_output = 2400 if stage == "extract" else 600
     payload = {"model": route.model, "messages": [{"role": "system", "content": system},
                {"role": "user", "content": encoded}], "temperature": 0,
@@ -134,7 +138,7 @@ def compatible_call(route, system, encoded, stage, timeout):
         if len(response.content) > 200000:
             raise RouteFailure("invalid_response")
         raw = response.json()["choices"][0]["message"]["content"]
-        return parse(raw, stage)
+        return resolve_quotes(parse(raw, stage), refs)
     except (httpx.TimeoutException, httpx.TransportError):
         raise RouteFailure("transport_unknown") from None
     except RouteFailure:
