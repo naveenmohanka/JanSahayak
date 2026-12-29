@@ -25,6 +25,10 @@ on:
     # Run source discovery once per day at 04:00 IST, not in all five batches.
     - cron: '30 22 * * *'
     - cron: '30 2,7,12,17 * * *'
+    # Backup checks at 05:47, 09:47, 14:47, 19:47 and 23:24 IST.
+    # The worker fills only the elapsed shortfall. No source scan or HF import.
+    - cron: '17 0,4,9,14 * * *'
+    - cron: '54 17 * * *'
 
 permissions:
   contents: read
@@ -46,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4fe0a90eab92540ba014a169c47ed13cdd698a9c
+          ref: 4e514644622eb789a37635aa8c24a0f494c7831f
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -119,6 +123,12 @@ jobs:
           if path.is_file():
               report = json.loads(path.read_text())
               print("- Matched candidates:", report["matched_candidates"])
+              print("- Reviewed detail pages:", report.get("reviewed_detail_search", {}))
+              if "web_search" in report:
+                  web = report["web_search"]
+                  for key in ("leads_without_permitted_link", "queries", "failures",
+                              "reviewed_matches", "unreviewed_matches"):
+                      print(f"- Web search {key}: {web.get(key, 'unknown')}")
               print("- Records updated with research links:", report["records_updated"])
               print("- Newly verified by source finder:", report["new_verified"])
               print("- Source-ready candidates by scope before scan:", report["already_source_ready_by_scope"])
@@ -140,13 +150,18 @@ jobs:
       - name: Research and validate candidate batch
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+          CATCH_UP: ${{ github.event.schedule == '17 0,4,9,14 * * *' || github.event.schedule == '54 17 * * *' }}
           BATCH_LIMIT: ${{ github.event_name == 'push' && '10' || inputs.limit || '100' }}
         run: |
           if [ -z "$CATALOGUE_INGEST_URL" ]; then
             echo "::error::Existing catalogue importer connection is missing"
             exit 1
           fi
-          .agent/bin/python -m scripts.autonomous_catalogue --limit "$BATCH_LIMIT" --time-budget 1500 --out autonomous-report.json
+          args=()
+          if [ "$CATCH_UP" = "true" ]; then
+            args+=(--catch-up)
+          fi
+          .agent/bin/python -m scripts.autonomous_catalogue --limit "$BATCH_LIMIT" --time-budget 1500 --out autonomous-report.json "${args[@]}"
       - name: Summarize autonomous outcomes
         if: ${{ !cancelled() && hashFiles('autonomous-report.json') != '' }}
         run: |
@@ -167,7 +182,27 @@ jobs:
           for key, value in report.items():
               if key != "decisions":
                   print(f"- {key}: {value}")
-          print("Only evidence-validated, independently approved records are published.")
+          # Compare successful calls only. A structured extraction may have no model.
+          from collections import Counter
+          reviews = Counter()
+          for decision in report.get("decisions", []):
+              events = decision.get("diagnostics", {}).get("route_events", [])
+              ok = [e for e in events if e.get("kind") == "ok" and e.get("route")]
+              checks = [e for e in ok if e["stage"] == "verify"]
+              if not checks:
+                  continue
+              extracted = [e for e in ok if e["stage"] == "extract"]
+              reviewer = checks[-1]
+              if not extracted:
+                  reviews["no comparable extraction"] += 1
+              elif any(e["route"] == reviewer["route"] for e in extracted):
+                  reviews["same route"] += 1
+              elif any(e.get("family") == reviewer.get("family") for e in extracted):
+                  reviews["other route in same family"] += 1
+              else:
+                  reviews["other family"] += 1
+          print("- Reviewer routing:", dict(reviews))
+          print("Publication requires evidence validation and reviewer approval. The same model may perform both calls.")
           PY
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && hashFiles('autonomous-report.json') != '' }}

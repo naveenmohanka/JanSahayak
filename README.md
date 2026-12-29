@@ -380,7 +380,7 @@ stateDiagram-v2
 
 | Control | Behaviour at the pinned revision |
 |---|---|
-| [Scheduled workflow](.github/workflows/autonomous-catalogue.yml) | 04:00, 08:00, 13:00, 18:00 and 23:00 IST. Source discovery is scheduled at 04:00. Qualifying workflow pushes can stage the national snapshot. |
+| [Scheduled workflow](.github/workflows/autonomous-catalogue.yml) | Primary runs at 04:00, 08:00, 13:00, 18:00 and 23:00 IST. Backup checks at 05:47, 09:47, 14:47, 19:47 and 23:24 IST fill missed attempts within the same daily cap. Source discovery is scheduled at 04:00. Qualifying workflow pushes can stage the national snapshot. |
 | [Daily budget](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/scripts/autonomous_queue.py) | At most 100 candidates per scheduled batch and 500 attempts per Indian calendar day across triggers. Manual batches accept 1–100. Workflow pushes request 10. Analysis has a 25-minute budget. |
 | Selection | Reserve space for refreshes, prioritize source-ready first passes, then balance evidence quality, age, retries and publisher diversity. Leads without a permitted URL do not spend a research slot. |
 | Rechecks | Normal delays are 7 days for unverified records and 14 days for verified refreshes. Fresh evidence or a qualifying extraction revision can accelerate eligible later-day retries. Retryable provider failures use a separate delay. |
