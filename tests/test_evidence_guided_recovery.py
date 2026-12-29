@@ -171,3 +171,31 @@ class EvidenceRecoveryTests(TestCase):
         chosen, _ = self.selected(base+[complete,incomplete], limit=1)
         self.assertEqual(chosen,[complete])
 
+
+    def test_grounded_scope_quote_can_repair_without_keyword_hints(self):
+        first = deepcopy(RAW)
+        first["geography"] = {"level": "unknown", "states": [],
+                              "evidence": QUOTES["eligibility"]}
+        calls, diagnostics = [], {"_repair_allowance": 1}
+        def model(stage, name, document, claims=None):
+            calls.append(stage)
+            if stage == "verify":
+                self.assertIs(document, DOC)
+                return {"approved": True}
+            if len(calls) == 1:
+                return first
+            self.assertIn("validation_feedback", document)
+            self.assertIn("jurisdiction", document["validation_feedback"]["instruction"])
+            return RAW
+        with patch("scripts.evidence_repair.evidence_hints", return_value={}):
+            _, reason, _ = analyze(ROW, NOW.date(), fetch=lambda _: DOC,
+                                   model=model, diagnostics=diagnostics)
+        self.assertEqual(reason, "approved")
+        self.assertEqual(calls, ["extract", "extract", "verify"])
+        self.assertTrue(diagnostics["repair_attempted"])
+
+    def test_ungrounded_scope_without_hints_does_not_retry(self):
+        from scripts.evidence_repair import promising_gap
+        gap = {"reason": "scope_unknown", "identity_quote_grounded": True,
+               "scope_quote_grounded": False}
+        self.assertFalse(promising_gap(gap, {}))

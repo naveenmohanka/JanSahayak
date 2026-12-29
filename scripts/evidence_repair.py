@@ -5,7 +5,7 @@ from scripts.autonomous_validation import validate
 from scripts.evidence_gap_report import evidence_gap
 from scripts.evidence_hints import evidence_hints
 
-EXTRACTION_REVISION = "evidence-guided-v2"
+EXTRACTION_REVISION = "evidence-guided-v3"
 MAX_REPAIRS = 8
 REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 
@@ -35,7 +35,7 @@ def promising_gap(gap, hints):
     if not gap or gap["reason"] not in REPAIRABLE or not gap["identity_quote_grounded"]:
         return False
     if gap["reason"] == "scope_unknown":
-        return bool(hints.get("geography"))
+        return bool(gap["scope_quote_grounded"] or hints.get("geography"))
     fields = gap["missing_core"]
     return 0 < len(fields) <= 2 and all(hints.get(field) for field in fields)
 
@@ -59,7 +59,14 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
     retry_doc = model_document(document, name, hints, {
         "reason": gap["reason"], "missing_core": gap["missing_core"],
         "scope_quote_grounded": gap["scope_quote_grounded"],
-        "instruction": "Re-extract complete record using only exact source quotations."
+        "instruction": (
+            "Re-extract the complete record using exact source quotations. "
+            "For geography, provide level central, state or district, a nonempty states "
+            "list, and districts for district scope. Use only explicit scheme jurisdiction "
+            "in the source; leave unknown if unsupported."
+            if reason == "scope_unknown" else
+            "Re-extract complete record using only exact source quotations."
+        )
     })
     if retry_doc is document:
         return raw, facts, reason
