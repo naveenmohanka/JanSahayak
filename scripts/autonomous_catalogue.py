@@ -24,6 +24,21 @@ WORKERS = 1
 MAX_CONSECUTIVE_FAILURES = 3
 MAX_TOTAL_PROVIDER_FAILURES = 6
 MAX_BATCH_RETRIES = 20
+MAX_TRANSIENT_PAUSES = 1
+MAX_TRANSIENT_PAUSE_SECONDS = 120
+
+
+def transient_pause(stop_reason, failures, pauses, remaining_seconds):
+    """Resume only after the full advertised transient cooldown, once per batch."""
+    if stop_reason != "provider_transient" or pauses >= MAX_TRANSIENT_PAUSES or not failures:
+        return 0
+    if any(f.get("kind") != "transient" for f in failures):
+        return 0
+    waits = [f.get("retry_after_seconds") for f in failures]
+    if any(not isinstance(w, int) or w <= 0 for w in waits):
+        return 0
+    wait = max(waits)
+    return wait if wait <= MAX_TRANSIENT_PAUSE_SECONDS and remaining_seconds >= wait + 180 else 0
 
 
 def compatible_scope(left, right):
@@ -146,7 +161,7 @@ def run(db, limit, time_budget):
     transitions = Counter()
     records = []
     consecutive = 0
-    retries = repairs = recovered = 0
+    retries = repairs = recovered = pauses = 0
     failure_kinds = Counter()
     stop_reason = queue_stats.get("budget_stop_reason")
     retry_budget = min(MAX_BATCH_RETRIES, max(3, limit // 5))
@@ -161,6 +176,7 @@ def run(db, limit, time_budget):
             can_repair = (repairs < repair_budget and consecutive == 0
                           and counts["provider_unavailable"] < 3 and retry_budget - retries >= 3
                           and time_budget - (time.monotonic() - start) >= 180)
+            batch_failures = []
             for candidate, facts, reason, doc, diagnostics in pool.map(
                     lambda row: process(row, today, retry_budget - retries, int(can_repair)),
                     queue[index:index + WORKERS]):
@@ -174,6 +190,7 @@ def run(db, limit, time_budget):
                 repairs += int(diagnostics.get("repair_attempted") is True)
                 failure = diagnostics.get("provider_failure", {})
                 if failure:
+                    batch_failures.append(failure)
                     failure_kinds[failure["kind"]] += 1
                 if reason == "provider_unavailable":
                     consecutive += 1
@@ -198,6 +215,14 @@ def run(db, limit, time_budget):
             persist_records(batch, [], {"input_sightings": len(batch),
                             "possible_duplicate_groups": 0, "source_failures_by_type": {}}, db)
             db.commit()
+            wait = transient_pause(stop_reason, batch_failures, pauses,
+                                   time_budget - (time.monotonic() - start))
+            if wait and index + WORKERS < len(queue):
+                pauses += 1
+                print(json.dumps({"provider_pause_seconds": wait}), file=sys.stderr, flush=True)
+                time.sleep(wait)
+                stop_reason = None
+                consecutive = 0
             if len(records) % 10 == 0 or stop_reason or len(records) == len(queue):
                 print(json.dumps({"catalogue_progress": {"processed": len(records),
                     "queued": len(queue), "newly_verified": transitions["newly_verified"],
@@ -211,7 +236,8 @@ def run(db, limit, time_budget):
             "newly_verified": transitions["newly_verified"],
             "verified_refreshes": transitions["verified_refreshes"],
             "provider_failure_kinds": dict(failure_kinds), "provider_retries": retries,
-            "provider_calls_recovered": recovered, "retry_budget": retry_budget,
+            "provider_calls_recovered": recovered, "provider_transient_pauses": pauses,
+            "retry_budget": retry_budget,
             "stop_reason": stop_reason or "queue_complete",
             "deferred": len(queue) - len(records),
             "decisions": [{"id": row["canonical_id"], "result": row["analysis"]["result"],
