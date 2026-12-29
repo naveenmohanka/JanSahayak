@@ -27,7 +27,8 @@ def lead(identifier, *, hf=True, source=False, previous=None):
 def test_first_pass_prioritizes_hf_and_keeps_no_source_private():
     rows = [lead("no-source"), lead("ready", source=True), lead("other", hf=False, source=True)]
     with patch("scripts.autonomous_queue.candidate_urls",
-               side_effect=lambda row: ["https://example.gov.in/detail"] if row["source"] else []):
+               side_effect=lambda row: ["https://example.gov.in/detail"] if row["source"] else []), \
+         patch("scripts.candidate_research.candidate_urls", return_value=["https://example.gov.in/detail"]):
         stats = {}
         selected = select_queue(DB(rows), 2, stats)
     assert [row["canonical_id"] for row in selected] == ["ready", "other"]
