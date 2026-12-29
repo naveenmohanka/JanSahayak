@@ -136,7 +136,7 @@ jobs:
       - name: Research and validate candidate batch
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
-          BATCH_LIMIT: ${{ inputs.limit || '100' }}
+          BATCH_LIMIT: ${{ github.event_name == 'push' && '10' || inputs.limit || '100' }}
         run: |
           if [ -z "$CATALOGUE_INGEST_URL" ]; then
             echo "::error::Existing catalogue importer connection is missing"
