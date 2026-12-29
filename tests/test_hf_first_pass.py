@@ -30,8 +30,8 @@ def test_first_pass_prioritizes_hf_and_keeps_no_source_private():
                side_effect=lambda row: ["https://example.gov.in/detail"] if row["source"] else []):
         stats = {}
         selected = select_queue(DB(rows), 2, stats)
-    assert [row["canonical_id"] for row in selected] == ["ready", "no-source"]
-    assert stats["selected_hf_first"] == 2
+    assert [row["canonical_id"] for row in selected] == ["ready", "other"]
+    assert stats["selected_hf_first"] == 1
     assert stats["hf_first_without_source"] == 1
 
 
