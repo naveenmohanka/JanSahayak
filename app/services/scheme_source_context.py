@@ -21,7 +21,31 @@ def bounded_context(system, encoded, stage, budget):
             return None
         # Preserve original sentence text, including negations. Never cut a
         # sentence to squeeze it into the budget.
-        sentences = [part.strip() for part in BOUNDARY.split(source) if part.strip()]
+        # Hints and link lists can dominate a request even after selecting
+        # text. Keep original URLs on the worker side for validation.
+        doc = {key: value for key, value in doc.items()
+               if key not in {"evidence_hints", "links"}}
+        links = request["document"].get("links") or []
+        doc["links"] = [link for link in links if isinstance(link, dict)
+                        and link.get("research_hint") is True
+                        and len(str(link.get("url", ""))) <= 300][:5]
+        request = {key: value for key, value in request.items()
+                   if key not in {"evidence_hints"}}
+        sentences = []
+        for part in BOUNDARY.split(source):
+            part = part.strip()
+            if not part:
+                continue
+            # Web pages often contain very long unpunctuated text. Slice at
+            # whitespace only; each fragment remains an exact source span.
+            while len(part) > 500:
+                end = part.rfind(" ", 250, 501)
+                if end < 0:
+                    break
+                sentences.append(part[:end])
+                part = part[end:].lstrip()
+            if part:
+                sentences.append(part)
         if not sentences:
             return None
         claims = request.get("claims") or {}
