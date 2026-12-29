@@ -30,7 +30,37 @@ A government directory might name a scholarship without saying who qualifies, wh
 
 ## Architecture
 
-[![The phone reads public data through FastAPI. A scheduled worker collects evidence and writes versioned decisions to PostgreSQL.](docs/architecture/system.svg)](docs/architecture/system.svg)
+### Two paths through one catalogue
+
+```mermaid
+flowchart TD
+    subgraph ReadPath["READ / Android request"]
+        R1["<b>1 · Android app</b><br/>Compose screens and ViewModels<br/>Room, DataStore and offline catalogue"]
+        R2["<b>2 · FastAPI on Render</b><br/>Public catalogue and discovery routes<br/>Mitra interprets questions and guides users"]
+        R3["<b>3 · Matching and retrieval</b><br/>Filter by scope, lifecycle and topic<br/>Rank results or evaluate profile rules"]
+        R1 <-->|HTTPS / Retrofit| R2
+        R2 <-->|Service calls and results| R3
+    end
+
+    subgraph WritePath["WRITE / Scheduled research"]
+        W1["<b>1 · Source discovery</b><br/>Hugging Face leads and curated directories<br/>Official pages, guidelines and PDFs"]
+        W2["<b>2 · GitHub Actions worker</b><br/>Select due leads and fetch source text<br/>Call the internal AI API with GitHub OIDC"]
+        W3["<b>3 · Worker decision</b><br/>Check evidence, reviewer verdict and duplicates<br/>Record a reason or publish with source references"]
+        W1 -->|Permitted sources only| W2
+        W2 -->|Proposed claims and review verdict| W3
+    end
+
+    DB["<b>PostgreSQL · Catalogue storage</b><br/>Reviewed schemes / normalized records / source references<br/>Private backlog / previous versions / run history"]
+    R3 <-->|Catalogue reads| DB
+    W3 -->|Restricted database writer| DB
+
+    classDef read fill:#e7f0ff,stroke:#477bc2,color:#133466
+    classDef write fill:#e2f5ed,stroke:#278367,color:#114536
+    classDef db fill:#103338,stroke:#278367,color:#f5fffc
+    class R1,R2,R3 read
+    class W1,W2,W3 write
+    class DB db
+```
 
 **Read path.** The app sends a search or personal assessment request to FastAPI over HTTPS. The server filters the existing catalogue and ranks results or evaluates the supplied profile. Offline mode reads a previously validated public copy directly from the phone.
 
@@ -47,7 +77,55 @@ A government directory might name a scholarship without saying who qualifies, wh
 
 The [workflow](.github/workflows/autonomous-catalogue.yml) pins the worker to [backend revision `4fe0a90`](https://github.com/naveenmohanka/JanSahayak/commit/4fe0a90eab92540ba014a169c47ed13cdd698a9c). The stages below follow the nationwide Hugging Face import through the autonomous review path. Curated schemes and reviewed regional records can also enter the public catalogue.
 
-[![Nine stages from a pinned CSV to Android with the policy, retry and recovery controls at each step.](docs/architecture/engine.svg)](docs/architecture/engine.svg)
+### How a lead earns a place in the catalogue
+
+```mermaid
+flowchart TD
+    subgraph Steps["PROCESSING PATH"]
+        S1["<b>01 · Stage the Hugging Face snapshot</b><br/>Check CSV digest, slug, name and scope hint.<br/>Insert missing canonical IDs as NEEDS_REVIEW."]
+        S2["<b>02 · Find a permitted source</b><br/>Match the title against directories and PDFs.<br/>Screen optional search results by scope and URL."]
+        S3["<b>03 · Schedule a bounded attempt</b><br/>Mix first passes, retries and verified refreshes.<br/>Check provider readiness and remaining budget."]
+        S4["<b>04 · Fetch official evidence</b><br/>Check access, robots rules and redirects.<br/>Parse HTML or focus on relevant PDF pages."]
+        S5["<b>05 · Extract and classify</b><br/>Read labelled fields or request structured AI output.<br/>Capture kind, topic, identity, scope and quotes."]
+        S6["<b>06 · Validate every proposed field</b><br/>Match source text, scheme identity and geography.<br/>Require all four core fields before review."]
+        S7["<b>07 · Request a separate verdict</b><br/>Send the document and proposed facts for review.<br/>Require an explicit approval from the reviewer."]
+        S8["<b>08 · Check duplicates and persist</b><br/>Compare aliases, geographic scope and detail IDs.<br/>Retain source references and version changes."]
+        S9["<b>09 · Serve verified records</b><br/>Serve public records through FastAPI.<br/>Android validates responses and caches public data."]
+        S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
+    end
+
+    subgraph Controls["CONTROLS AND EXCEPTIONS"]
+        C1["<b>Repeat import</b><br/>Skip existing IDs. Keep HF claims<br/>and URLs as research hints only."]
+        C2["<b>No permitted URL</b><br/>Keep the lead private. No AI slot<br/>is spent on this record."]
+        C3["<b>Budget exhausted</b><br/>Defer work. The daily ceiling is<br/>500 attempts across all runs."]
+        C4["<b>Unavailable or blocked</b><br/>Try another permitted source<br/>within the three-attempt limit."]
+        C5["<b>Unconfirmed scheme</b><br/>A non-scheme or unknown kind<br/>cannot pass validation."]
+        C6["<b>Missing evidence</b><br/>Try a targeted repair or combine<br/>compatible, linked official pages."]
+        C7["<b>No positive verdict</b><br/>Hold rejected claims. Defer or retry<br/>temporary provider failures."]
+        C8["<b>Possible duplicate</b><br/>Hold the new record. Preserve prior<br/>facts if a verified refresh fails."]
+        C9["<b>Publication boundary</b><br/>Verification, application dates and<br/>personal eligibility are separate."]
+        C1 ~~~ C2 ~~~ C3 ~~~ C4 ~~~ C5 ~~~ C6 ~~~ C7 ~~~ C8 ~~~ C9
+    end
+
+    S1 -.-> C1
+    S2 -.-> C2
+    S3 -.-> C3
+    S4 -.-> C4
+    S5 -.-> C5
+    S6 -.-> C6
+    S7 -.-> C7
+    S8 -.-> C8
+    S9 -.-> C9
+
+    classDef read fill:#e7f0ff,stroke:#477bc2,color:#133466
+    classDef write fill:#e2f5ed,stroke:#278367,color:#114536
+    classDef db fill:#103338,stroke:#278367,color:#f5fffc
+    classDef exception fill:#fff1d9,stroke:#ba812b,color:#603700
+    class S1,S2,S3,S4,S8,C9 write
+    class S5,S6,S7 read
+    class S9 db
+    class C1,C2,C3,C4,C5,C6,C7,C8 exception
+```
 
 [01 Import](#import-and-identity) · [02–04 Research](#source-discovery-and-fetch) · [05–07 AI and validation](#extraction-and-verification) · [08 Storage](#publication-and-recovery) · [09 Delivery](#retrieval-and-android-delivery)
 
