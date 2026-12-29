@@ -98,11 +98,17 @@ internal fun MitraLocalGuide(
                             Text(if (hi) "इंटरनेट से जुड़कर पहले योजना सूची डाउनलोड करें।" else
                                 "Bihar student guides are included. Connect to download the full catalogue.", color = CivicInk)
                         }
-                        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (loading) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                            if (refresh > 0) Text(if (hi) "सूची अपडेट हो रही है। सहेजी हुई सूची उपलब्ध है।"
+                                else "Updating online. You can keep reading offline.", color = CivicDeep)
+                        }
                         if (failed) Text(if (hi) "नई सूची सेव नहीं हुई।" else "Couldn’t save an update.",
                             color = MaterialTheme.colorScheme.error)
                         TextButton(onClick = { refresh++ }, enabled = !loading, modifier = Modifier.testTag("offline_sync")) {
-                            Text(if (hi) "इंटरनेट से सूची अपडेट करें" else "Update from internet", color = CivicGreen)
+                            Text(if (failed) {
+                                if (hi) "फिर प्रयास करें" else "Retry update"
+                            } else if (hi) "इंटरनेट से सूची अपडेट करें" else "Update from internet", color = CivicGreen)
                         }
                     }
                 }

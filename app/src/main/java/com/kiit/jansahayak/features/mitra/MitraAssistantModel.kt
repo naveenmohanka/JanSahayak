@@ -42,6 +42,7 @@ data class AssistantState(
     val messages: List<MitraMessage> = emptyList(),
     val busy: Boolean = false,
     val guided: Boolean = false,
+    val retryIntake: Boolean = false,
     val results: List<Scheme>? = null,
     val guide: GuideAnswer? = null,
     val focus: List<String> = emptyList(),

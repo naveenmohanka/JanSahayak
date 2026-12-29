@@ -1,5 +1,6 @@
 package com.kiit.jansahayak.features.mitra
 
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -52,12 +53,20 @@ internal fun MitraAssistantScreen(
     val topics = remember(state.messages, state.draft.state) {
         studentTopics(state.messages.lastOrNull { it.role == "user" }?.content.orEmpty(), state.draft.state)
     }
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(state.busy) {
+        slow = false
+        if (state.busy) {
+            delay(3500)
+            slow = true
+        }
+    }
     val hasResults = !state.results.isNullOrEmpty()
     val canAct = !state.busy && !voice.listening && !voice.speaking
     LaunchedEffect(state.messages.size, state.busy, state.error, state.draft.nextField()) {
         if (state.messages.isNotEmpty()) {
             // Privacy notice occupies item zero. Keep the newest reply and actions together.
-            list.scrollToItem(if (state.busy || state.error != null) state.messages.size + 1 else state.messages.size)
+            list.scrollToItem(state.messages.size)
         }
     }
     Column(Modifier.fillMaxSize().background(HomeCream)
@@ -86,6 +95,28 @@ internal fun MitraAssistantScreen(
                 items(state.messages) { MitraMessageBubble(it, hi) }
                 if (state.busy) item {
                     LinearProgressIndicator(Modifier.fillMaxWidth(), color = CivicGreen)
+                    Text(if (slow) {
+                        if (hi) "सर्वर शुरू होने में समय लग सकता है। तब तक ऑफ़लाइन सूची देखें।"
+                        else "The server may still be starting. You can browse offline while you wait."
+                    } else if (hi) "जाँच जारी है…" else "Checking online…",
+                        color = CivicDeep, modifier = Modifier.testTag("mitra_loading"))
+                }
+                if (state.busy || state.retryIntake || state.error != null) item {
+                    Row {
+                        if (state.retryIntake && !state.busy) TextButton(
+                            onClick = { voice.disable(); vm.retryIntake(hi) },
+                            modifier = Modifier.testTag("mitra_retry")) {
+                            Text(if (hi) "फिर प्रयास करें" else "Retry online")
+                        }
+                        if (state.error != null && state.draft.nextField() == "review" && !hasResults)
+                            TextButton(onClick = { vm.confirm(hi) }, enabled = canAct) {
+                                Text(if (hi) "फिर खोजें" else "Retry search")
+                            }
+                        TextButton(onClick = { voice.disable(); localGuide = false },
+                            modifier = Modifier.testTag("busy_offline")) {
+                            Text(if (hi) "ऑफ़लाइन देखें" else "Browse offline")
+                        }
+                    }
                 }
                 state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
                 if (topics.isNotEmpty()) item { StudentGuide(hi, topics) }
