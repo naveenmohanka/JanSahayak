@@ -100,7 +100,7 @@ jobs:
         env:
           CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
-          SCHEME_WEB_SEARCH_ENABLED: ${{ (github.event.schedule == '30 22 * * *' || inputs.find_sources == true) && 'true' || 'false' }}
+          SCHEME_WEB_SEARCH_ENABLED: ${{ (github.event.schedule == '30 22 * * *' || inputs.find_sources == true || (github.event_name == 'push' && contains(github.event.head_commit.message, 'Run Tavily discovery now'))) && 'true' || 'false' }}
         run: |
           test -n "$CATALOGUE_INGEST_URL"
           .agent/bin/python -m scripts.official_source_finder --apply --out official-source-report.json
