@@ -184,6 +184,12 @@ def run(db=None, seeds=None, dry_records=None):
                                           "failure_reason": error.code if isinstance(error, SourceAccessError)
                                           else "policy_or_redirect_denied" if isinstance(error, PermissionError)
                                           else "source_unavailable_or_invalid"})
+    # Search the reviewed official detail URLs as well as directory pages.
+    from scripts.reviewed_source_search import search as search_reviewed
+    detail_matches, detail_stats = search_reviewed(rows)
+    for identifier, links in detail_matches.items():
+        combined[identifier].update(links)
+    report["reviewed_detail_search"] = detail_stats
     report["matched_candidates"] = len(combined)
     if db is not None:
         db.execute("SELECT pg_advisory_xact_lock(hashtext('jansahayak.normalized_schemes'))")

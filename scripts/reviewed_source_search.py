@@ -1,0 +1,59 @@
+"""Search already approved official detail URLs for exact HF titles.
+
+No URLs are guessed. Each fetch rechecks the existing source and robots policy.
+The daily rotation bounds requests and covers every configured detail URL.
+"""
+import json
+import subprocess
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from scripts.autonomous_research import research
+from scripts.import_hf_bihar import approved_candidate_source
+from scripts.source_title_index import TitleIndex
+
+POLICY = Path(__file__).resolve().parents[1] / "data/hf_national_source_policy.json"
+DAILY_URL_LIMIT = 40
+
+
+def reviewed_urls(policy):
+    return sorted({(scope, url)
+                   for scope, hosts in policy.get("scopes", {}).items()
+                   for entry in hosts.values() if entry.get("status") == "approved"
+                   for url in entry.get("exact_urls", [])
+                   if approved_candidate_source({"state_hint": scope}, url)})
+
+
+def daily_slice(urls, today):
+    if not urls:
+        return []
+    pages = (len(urls) + DAILY_URL_LIMIT - 1) // DAILY_URL_LIMIT
+    start = (today.toordinal() % pages) * DAILY_URL_LIMIT
+    return urls[start:start + DAILY_URL_LIMIT]
+
+
+def search(rows, *, today=None, policy=None, read=research):
+    today = today or datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    policy = policy if policy is not None else json.loads(POLICY.read_text(encoding="utf-8"))
+    indexes = {}
+    for scope in {scope for scope, _ in reviewed_urls(policy)}:
+        leads = [row for row in rows if (row.get("hf_import") or {}).get("state_hint") == scope
+                 and row.get("classification") != "VERIFIED_SCHEME"]
+        indexes[scope] = TitleIndex(leads)
+    matches = defaultdict(dict)
+    stats = {"checked": 0, "failed": 0}
+    for scope, url in daily_slice(reviewed_urls(policy), today):
+        allowed = lambda target: approved_candidate_source({"state_hint": scope}, target)
+        try:
+            doc = read(url, allowed_url=allowed)
+            if doc["url"] != url:
+                raise ValueError("Unexpected redirect")
+            stats["checked"] += 1
+            for identifier in indexes[scope].match(doc.get("heading", "")):
+                matches[identifier][url] = {"directory": url, "match": "exact_detail_title"}
+        except (OSError, ValueError, EOFError, subprocess.SubprocessError):
+            stats["failed"] += 1
+    return dict(matches), stats
