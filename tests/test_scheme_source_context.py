@@ -27,3 +27,12 @@ class SourceContextTests(TestCase):
         result=bounded_context("sys",self.request(text,{"eligibility":[quote]}),"verify",1500)
         self.assertIn(quote,json.loads(result[1])["document"]["text"])
         self.assertIsNone(bounded_context("sys",self.request(text,{"eligibility":["Invented claim"]}),"verify",1500))
+
+    def test_large_metadata_and_unpunctuated_text(self):
+        text="Student Grant " + ("navigation " * 1500) + "Eligible residents of Bihar may apply."
+        data=json.loads(self.request(text))
+        data["document"]["links"]=[{"url":"https://example.gov.in/"+"x"*1000}]*20
+        data["document"]["evidence_hints"]={"eligibility":["x"*10000]}
+        result=bounded_context("sys",json.dumps(data),"extract",2000)
+        self.assertIsNotNone(result)
+        self.assertIn("Eligible residents of Bihar may apply.",json.loads(result[1])["document"]["text"])
