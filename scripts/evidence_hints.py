@@ -6,7 +6,7 @@ CUES = {
     "benefits": re.compile(r"\b(?:benefits?|financial assistance|grant|stipend|pension|subsidy|scholarship|amount)\b|लाभ|सहायता राशि|अनुदान|લાભ|સહાય|மானியம்", re.I),
     "eligibility": re.compile(r"\b(?:eligibility|eligible|applicant must|applicants? should|qualify|criteria)\b|पात्रता|योग्यता|પાત્રતા|લાયકાત|தகுதி", re.I),
     "application_steps": re.compile(r"\b(?:how to apply|application procedure|apply online|submit|registration|application form|apply at|apply through)\b|आवेदन प्रक्रिया|आवेदन करें|आवेदन पत्र|અરજી|விண்ணப்ப", re.I),
-    "geography": re.compile(r"\b(?:residents? of|resident[s]? in|domicil(?:e|ed)|jurisdiction|applicable (?:in|to)|eligible (?:in|residents)|across india|all india|all states|nationwide|entire country|state sponsored|district residents?)\b|अधिकार क्षेत्र|राज्य प्रवर्तित योजना|निवासी|समस्त भारत|सभी राज्य|देश भर|રહેવાસી|તમામ રાજ્યો|மாநிலத்தில்|குடியிருப்பு", re.I),
+    "geography": re.compile(r"\b(?:residents? of|resident[s]? in|domicil(?:e|ed)|jurisdiction|applicable (?:in|to)|eligible (?:in|residents)|across india|all india|throughout india|all over india|across the country|throughout the country|all states|nationwide|entire country|state sponsored|district residents?)\b|अधिकार क्षेत्र|राज्य प्रवर्तित योजना|निवासी|समस्त भारत|सभी राज्य|देश भर|રહેવાસી|તમામ રાજ્યો|மாநிலத்தில்|குடியிருப்பு", re.I),
 }
 MAX_HINTS_PER_FIELD = 2
 
@@ -38,3 +38,29 @@ def evidence_hints(text):
             result[field] = hints
     return result
 
+
+
+def scoped_geography_hints(text, expected):
+    """Prefer literal jurisdiction passages matching the lead's scope hint."""
+    if not text or not isinstance(expected, str):
+        return []
+    from scripts.autonomous_validation import (state_in_scope, state_key, normalized,
+        HINDI_NATIONWIDE, GUJARATI_NATIONWIDE, hindi_scope_contains, gujarati_scope_contains)
+    state = state_key(expected)
+    central = expected.casefold() == "central"
+    matches = []
+    for cue in CUES["geography"].finditer(text):
+        start, end = max(0, cue.start() - 160), min(len(text), cue.end() + 220)
+        fragment = text[start:end].strip()
+        normalized_fragment = normalized(fragment)
+        if central:
+            relevant = (re.search(r"\b(?:all india|across india|throughout india|all over india|nationwide|all states|entire country|across the country|throughout the country)\b", normalized_fragment)
+                        or any(hindi_scope_contains(normalized_fragment, p) for p in HINDI_NATIONWIDE)
+                        or any(gujarati_scope_contains(normalized_fragment, p) for p in GUJARATI_NATIONWIDE))
+        else:
+            relevant = state_in_scope(state, normalized_fragment)
+        if relevant and len(fragment) >= 8 and not any(fragment in old or old in fragment for old in matches):
+            matches.append(fragment)
+        if len(matches) >= MAX_HINTS_PER_FIELD:
+            break
+    return matches
