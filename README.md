@@ -9,19 +9,83 @@
 [![Catalogue](https://img.shields.io/badge/Engine-run%20history-16424B?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/naveenmohanka/JanSahayak/actions/workflows/autonomous-catalogue.yml)
 [![API](https://img.shields.io/badge/FastAPI-OpenAPI-08634F?style=flat-square&logo=fastapi&logoColor=white)](https://jansahayak-backend-bxv9.onrender.com/docs)
 
-[System map](#architecture) · [Scheme engine](#scheme-engine) · [Decision trace](#decision-trace) · [Benchmarks](#evaluation) · [App demo](#features) · [Build](#android-studio-setup) · [Files](#android-file-index)
+[At a glance](#at-a-glance) · [Current status](#current-status) · [System map](#architecture) · [Scheme engine](#scheme-engine) · [Decision trace](#decision-trace) · [Benchmarks](#evaluation) · [App demo](#features) · [Build](#android-studio-setup) · [Files](#android-file-index)
 
 </div>
 
 A government directory might name a scholarship without saying who qualifies, whether applications are open or where to apply. JanSahayak checks those claims against official evidence in the background. People can search by need and location, review eligibility conditions and ask **Mitra** for help in English or Hindi.
 
+> **Example need:** *"Main Bihar ka student hoon, college fees ke liye financial help chahiye."*
+
+## At a glance
+
+```mermaid
+flowchart TD
+    subgraph Collect["1 · COLLECT"]
+        A["Scheme leads"] --> B{"Permitted official<br/>source found?"}
+    end
+    subgraph Prove["2 · PROVE"]
+        C["AI extracts claims<br/>with exact quotes"] --> D{"Worker checks identity,<br/>scope and core fields"}
+        D -->|Pass| R{"Separate reviewer<br/>prompt approves?"}
+        R -->|Yes| U{"Possible duplicate?"}
+    end
+    subgraph Serve["3 · SERVE"]
+        DB[("Verified catalogue")] --> API["FastAPI"]
+        API --> APP["Android app and Mitra"]
+    end
+    H["Held, deferred or retried"]
+    B -->|Yes| C
+    B -->|No| H
+    D -->|Fail| H
+    R -->|No| H
+    U -->|Yes| H
+    U -->|No| DB
+    classDef src fill:#e7f0ff,stroke:#477bc2,color:#133466
+    classDef check fill:#e2f5ed,stroke:#278367,color:#114536
+    classDef hold fill:#fff1d9,stroke:#ba812b,color:#603700
+    classDef db fill:#103338,stroke:#278367,color:#f5fffc
+    class A,C,API,APP src
+    class B,D,R,U check
+    class H hold
+    class DB db
+```
+
 **Three independent decisions drive a result.** The catalogue worker verifies what the source says. The eligibility engine evaluates rules against a profile. The lifecycle engine checks dates. A scheme can be **verified**, **open** and still have **unknown personal eligibility**. [See the regression test](#decision-trace).
+
+```mermaid
+flowchart LR
+    S["Official evidence"] --> V{"Verification<br/>What does the source say?"}
+    T["Application dates"] --> L{"Lifecycle<br/>Is it open?"}
+    P["User profile"] --> E{"Eligibility<br/>Do the rules match?"}
+    V --> O["Result shown to the user<br/>Three separate answers"]
+    L --> O
+    E --> O
+    classDef src fill:#e7f0ff,stroke:#477bc2,color:#133466
+    classDef check fill:#e2f5ed,stroke:#278367,color:#114536
+    classDef hold fill:#fff1d9,stroke:#ba812b,color:#603700
+    classDef db fill:#103338,stroke:#278367,color:#f5fffc
+    class S,T,P src
+    class V,L,E check
+    class O db
+```
 
 | Evidence from recorded runs | Result | Scope |
 |---|---:|---|
 | [National import](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512945376/job/162462997066) | **4,693** | Candidate identities in the input snapshot |
 | [Multilingual retrieval](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512671170) | **18 / 18** | At least one relevant result in the top three on a small offline evaluation |
 | [Backend regression suite](https://github.com/naveenmohanka/JanSahayak/actions/runs/52512671151) | **575 passed** | 3 skipped, plus 10 passing subtests |
+
+## Current status
+
+At the [29 December 2026 import checkpoint](#import-and-identity):
+
+| Snapshot state | Records | Share |
+|---|---:|---:|
+| Previously verified | 154 | 3.3% |
+| Awaiting verification | 70 | 1.5% |
+| Needs a permitted source | 4,469 | 95.2% |
+
+**We would rather show "unknown" than guess.** Source coverage is the largest constraint, and it is the next thing to improve. The results above do not measure the factual accuracy of published schemes.
 
 [Download test APK](https://github.com/naveenmohanka/JanSahayak/releases/download/v1.0.0/JanSahayak-1.0.0.apk) · [Mitra preview source](https://github.com/naveenmohanka/JanSahayak/tree/feature/mitra-ui-polish) · [API health](https://jansahayak-backend-bxv9.onrender.com/health)
 
@@ -357,6 +421,27 @@ flowchart TD
 
 **Application dates.** The [lifecycle engine](https://github.com/naveenmohanka/JanSahayak/blob/jan-sahayak-backend/app/engine/application_lifecycle.py) checks evidence at request time. A known deadline passes through `RECENTLY_CLOSED` for 30 days after closing, then `ARCHIVED`. Upcoming, recently closed and archived schemes are excluded from active recommendations. Missing or stale evidence can produce `UNVERIFIED` even when the scheme itself is verified.
 
+```mermaid
+flowchart TD
+    Q["Request for a scheme"] --> A{"Date evidence<br/>present and fresh?"}
+    A -->|Missing or stale| U["Can become UNVERIFIED"]
+    A -->|Yes| B{"Where is today<br/>in the window?"}
+    B -->|Before opening| N["Upcoming"]
+    B -->|Inside window| O["OPEN"]
+    B -->|Closed within 30 days| C["RECENTLY_CLOSED"]
+    B -->|Closed longer ago| R["ARCHIVED"]
+    N --> X["Excluded from active recommendations"]
+    C --> X
+    R --> X
+    classDef src fill:#e7f0ff,stroke:#477bc2,color:#133466
+    classDef check fill:#e2f5ed,stroke:#278367,color:#114536
+    classDef hold fill:#fff1d9,stroke:#ba812b,color:#603700
+    classDef db fill:#103338,stroke:#278367,color:#f5fffc
+    class Q src
+    class A,B,O check
+    class U,N,C,R,X hold
+```
+
 ## Decision trace
 
 ### One recorded workflow run
@@ -425,6 +510,23 @@ All measurements below come from GitHub Actions at [`4fe0a90`](https://github.co
 ## Features
 
 ### Demo walkthrough
+
+```mermaid
+flowchart LR
+    subgraph Online["With internet"]
+        A["GET /catalogue"] --> B["Validate response"] --> C[("Saved public copy")]
+    end
+    subgraph Offline["Without internet"]
+        D["Open Offline mode"] --> E["Search and expand records"] --> F["Check the saved time"]
+    end
+    C --> D
+    classDef src fill:#e7f0ff,stroke:#477bc2,color:#133466
+    classDef check fill:#e2f5ed,stroke:#278367,color:#114536
+    classDef hold fill:#fff1d9,stroke:#ba812b,color:#603700
+    classDef db fill:#103338,stroke:#278367,color:#f5fffc
+    class A,B,D,E,F src
+    class C db
+```
 
 Use the [Mitra preview](https://github.com/naveenmohanka/JanSahayak/blob/feature/mitra-ui-polish/app/src/main/java/com/kiit/jansahayak/features/mitra/MitraAssistantScreen.kt) for this walkthrough. The public catalogue must have loaded at least once for the offline step.
 
@@ -896,7 +998,6 @@ Expand a group to browse the files. **All** means the same file content across e
 
 <details>
 <summary><strong>data / mapper</strong> · 2 files</summary>
-
 | File | Source |
 |---|---|
 | `data/mapper/SchemeRecommendationMapper.kt` | [All](https://github.com/naveenmohanka/JanSahayak/blob/75662e6d1003bdfd792a7d7c403ab39a7a1f7c68/app/src/main/java/com/kiit/jansahayak/data/mapper/SchemeRecommendationMapper.kt) |
