@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "directories": [
+    {
+      "scope": "Goa",
+      "url": "https://education.goa.gov.in/schemes-scholarships/",
+      "pdf_path_prefix": "/wp-content/uploads/2024/11/",
+      "max_pdfs": 14
+    }
+  ]
+}

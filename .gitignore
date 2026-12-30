@@ -1,0 +1,12 @@
+**/.env
+**/.env.*
+!**/.env.example
+**/local.properties
+**/*.jks
+**/*.keystore
+**/.gradle/
+**/build/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.idea/

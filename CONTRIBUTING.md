@@ -1,3 +1,7 @@
+# Repository layout
+
+Work in `android/` for the Android project and `backend/` for FastAPI. See [setup and CI](docs/monorepo-integration.md). Submit focused PRs to `main` after the unified layout is adopted.
+
 # Contributing to JanSahayak
 
 JanSahayak helps people find government schemes, understand the conditions and check the official source. A student can find a relevant scholarship while their eligibility is still **unknown**. Keeping that distinction clear takes work across the catalogue, the API and the Android app.

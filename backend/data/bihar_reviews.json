@@ -1,0 +1,296 @@
+[
+  {
+    "slug": "fpbbocwwb",
+    "title": "Family Pension",
+    "source": "https://bocwboard.bihar.gov.in/scheme-view-details?id=VTJGc2RHVmtYMTl2citHS0t5Sitvc1orZUprOTd3Vm5DRkRjRXVKUmxPVT0",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "The Bihar construction workers board provides a survivor pension when a registered pensioner dies.",
+    "benefits": [
+      "The surviving spouse may receive half of the pension amount, with a minimum of ₹100."
+    ],
+    "eligibility": [
+      "The applicant must be the spouse of a deceased pensioner covered by the board."
+    ],
+    "documents": [
+      "Government certificate listing dependants or family members",
+      "Pensioner’s death certificate",
+      "Aadhaar number for the dependant or nominee",
+      "Applicant’s self-attested certificate of life"
+    ],
+    "steps": [
+      "Use the Bihar board portal to sign in or register and select Family Pension.",
+      "Submit the online claim within two years of the pensioner’s death."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "name": "Family Pension (BBOCWWB)",
+    "id": "DISC-17818C7B6A7BBBF23934F594",
+    "reviewed_on": "2026-12-27"
+  },
+  {
+    "slug": "fafcbbocwwb",
+    "title": "Funeral Assistance",
+    "source": "https://bocwboard.bihar.gov.in/scheme-view-details?id=VTJGc2RHVmtYMS8wSW9QYjZOOU9IUHZGakZCSExMYnJHdUJMYnVPUGtPdz0",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "Bihar provides funeral assistance to the family or nominee of a registered construction worker.",
+    "benefits": [
+      "The board provides ₹5,000 towards funeral expenses."
+    ],
+    "eligibility": [
+      "The claimant must be a dependant or nominee of a deceased worker registered with the board."
+    ],
+    "documents": [
+      "Worker’s death certificate",
+      "Nominee’s bank account number and the dependant’s or nominee’s Aadhaar number",
+      "Affidavit confirming no Disaster Management Department benefit was received",
+      "Certificate listing dependants or family members",
+      "For an accident, also provide the FIR and post-mortem report. Check with the board about a panchanama where applicable or if a report is missing."
+    ],
+    "steps": [
+      "Select Funeral Assistance after signing in or registering on the board portal. Check the evidence required for the cause of death.",
+      "Submit the application online within two years of the worker’s death."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "name": "Financial Assistance for Cremation (BBOCWWB)",
+    "id": "DISC-A4F9BAF86833C8F3E3FE215F",
+    "reviewed_on": "2026-12-27"
+  },
+  {
+    "slug": "mbsbbocwwb",
+    "title": "Maternity Benefit",
+    "source": "https://bocwboard.bihar.gov.in/scheme-view-details?id=VTJGc2RHVmtYMThQYjhJZHhCS0lvbUhYcjBqWjBFMzdLeEc3NHVJcDhsOD0",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "health",
+    "description": "Bihar provides income support around childbirth for registered construction workers.",
+    "benefits": [
+      "The benefit covers 90 days at Bihar’s minimum daily wage for unskilled work on the date of delivery. It can supplement other departmental benefits."
+    ],
+    "eligibility": [
+      "The worker must have at least one year of board membership. Only the first two deliveries qualify."
+    ],
+    "documents": [
+      "Birth certificate or hospital record confirming delivery",
+      "Certificate from the competent authority for the first immunisation"
+    ],
+    "steps": [
+      "Sign in or register with the Bihar board and choose Maternity Benefit.",
+      "Submit the claim online within one year of childbirth."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "name": "Maternity Benefits Scheme (BBOCWWB)",
+    "id": "DISC-925ED99681F1A55860FE7180",
+    "reviewed_on": "2026-12-27"
+  },
+  {
+    "slug": "cpsbocwwb",
+    "title": "Cash Reward",
+    "source": "https://bocwboard.bihar.gov.in/scheme-view-details?id=VTJGc2RHVmtYMSszR1F6UXE1N2xJMTNlMzZpeFhmMTRaTnhVT2tGeEhzYz0",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "education",
+    "description": "Children of registered construction workers in Bihar can receive an award for Class 10 or 12 results.",
+    "benefits": [
+      "Scoring at least 80% qualifies for ₹25,000. The award is ₹15,000 for 70% to below 80%, and ₹10,000 for 60% to below 70%."
+    ],
+    "eligibility": [
+      "At least one year of board membership is required. Up to two children per worker can benefit each year.",
+      "The child must pass a Class 10 or 12 examination conducted by a board under Bihar state and meet a qualifying marks band."
+    ],
+    "documents": [
+      "Class 10 or 12 marksheet and provisional pass certificate",
+      "Copies of the student’s bank passbook and Aadhaar card"
+    ],
+    "steps": [
+      "Sign in or register on the Bihar board portal and select Cash Reward.",
+      "Apply online within one year of the date on which the marksheet was issued."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "name": "Cash Prizes Scheme (BBOCWWB)",
+    "id": "DISC-1FDE4DDA9EEEC8A6F238D1F4",
+    "reviewed_on": "2026-12-27"
+  },
+  {
+    "slug": "dpbbocwwb",
+    "title": "Disability Pension (BBOCWWB)",
+    "source": "https://web.umang.gov.in/landing/scheme/detail/dpbbocwwb.html",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "social_security",
+    "description": "Bihar’s construction worker disability pension is separate from the general state disability pension.",
+    "benefits": [
+      "UMANG lists monthly assistance of ₹1,000 for qualifying permanent disability.",
+      "One-time assistance is ₹75,000 for total permanent disability or ₹50,000 for partial disability. Confirm the applicable category with the board."
+    ],
+    "eligibility": [
+      "The applicant must be a building or construction worker with an active Bihar board registration.",
+      "The disability must be permanent, total or partial, resulting from illness or an accident."
+    ],
+    "documents": [
+      "Worker registration number, Aadhaar card and passport photo",
+      "Residence proof, ration card and bank details or passbook copy",
+      "Disability certificate from the Civil Surgeon-cum-Chief Medical Officer and a life certificate",
+      "Where relevant, government hospital admission and discharge records and doctor-countersigned medical bills",
+      "Declaration and any additional evidence the board requests"
+    ],
+    "steps": [
+      "Open the Bihar board portal and use the labour login with your registration details.",
+      "Select Disability Pension, complete the form, attach the applicable medical records and submit online."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "name": "Disability Pension (BBOCWWB)",
+    "id": "DISC-A31C5E9C33C02FD7D9FDE1F2",
+    "reviewed_on": "2026-12-27"
+  },
+  {
+    "slug": "fasbbocwwb",
+    "title": "Financial Assistance for Studies (BBOCWWB)",
+    "source": "https://web.umang.gov.in/landing/scheme/detail/fasbbocwwb.html",
+    "department": "Bihar Building and Other Construction Workers Welfare Board",
+    "category": "education",
+    "description": "The Bihar board supports children of construction workers studying technical or professional courses.",
+    "benefits": [
+      "Selected government institutions such as IITs, IIMs and AIIMS qualify for tuition coverage.",
+      "Other eligible government courses have one-time awards of ₹20,000 for B.Tech, ₹10,000 for polytechnic or nursing diplomas, or ₹5,000 for ITI, including approved equivalents."
+    ],
+    "eligibility": [
+      "The parent must be a registered construction worker with active board membership and at least one continuous year of membership.",
+      "The child must have admission to or be studying a qualifying regular course in a government institution."
+    ],
+    "documents": [
+      "Worker’s Aadhaar and student identification",
+      "Admission or enrolment proof and tuition receipt",
+      "Residence proof, ration card and bank details",
+      "Declaration, caste certificate if relevant and any further records requested by the board"
+    ],
+    "steps": [
+      "On the Bihar board portal, open the scheme application section and provide the registered worker’s number.",
+      "Select Financial Assistance for Studies, attach admission and fee documents, complete the form and submit online."
+    ],
+    "channel": "online",
+    "application": "https://bocwboard.bihar.gov.in/",
+    "name": "Financial Assistance for Studies (BBOCWWB)",
+    "id": "DISC-611BDFC57A4424B904D9355D",
+    "reviewed_on": "2026-12-27"
+  },
+  {
+    "slug": "cmbky",
+    "title": "क्लस्टर में बागवानी की योजना (2026-27)",
+    "source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppClusterScheme.aspx",
+    "department": "Directorate of Horticulture, Agriculture Department, Bihar",
+    "category": "agriculture",
+    "description": "Bihar’s 2026–27 cluster horticulture scheme supports selected fruit and aromatic crops, including dragon fruit.",
+    "benefits": [
+      "The ceiling per acre is ₹2 lakh for dragon fruit and ₹1 lakh for listed crops such as guava, lemon and aromatic plants, including planting material. The two instalments are split 65% and 35%."
+    ],
+    "eligibility": [
+      "The supported area is 0.25 to 10 acres. Check that your crop and cluster are included.",
+      "Non-owners seeking support for papaya expansion must provide the prescribed agreement."
+    ],
+    "documents": [
+      "Land ownership certificate or revenue receipt, or the prescribed agreement where allowed",
+      "Family lineage record if the applicant’s name is unclear on the land record or revenue receipt"
+    ],
+    "steps": [
+      "Check the bank details registered for direct benefit transfer. Review the cluster conditions on the Bihar horticulture form.",
+      "If the terms apply, accept them, fill out the online application and upload legible land records. Errors can lead to rejection."
+    ],
+    "channel": "online",
+    "application": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppClusterScheme.aspx",
+    "name": "Cluster Mei Bagwani Ki Yojana",
+    "id": "DISC-611CD2C8EC1D850366634F8A",
+    "reviewed_on": "2026-12-27"
+  },
+  {
+    "slug": "fvy",
+    "title": "गेंदा फूल उत्पादन एवं प्रसंस्करण योजना (2026-27)",
+    "source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppFlowerDevScheme.aspx",
+    "department": "Directorate of Horticulture, Agriculture Department, Bihar",
+    "category": "agriculture",
+    "description": "Bihar’s flower development scheme supports marigold cultivation in selected clusters during the 2026–27 season.",
+    "benefits": [
+      "Cultivation assistance is 50% of the ₹80,000 per hectare unit cost.",
+      "For an eligible marigold grower’s goods vehicle, assistance is limited to half of the actual price or ₹3,25,000, whichever is lower."
+    ],
+    "eligibility": [
+      "Farmers must apply within a selected 25-hectare cluster. Each farmer can receive cultivation support for 0.1 to 2 hectares.",
+      "Growers without their own land may use the department’s agreement. The vehicle component is for marigold growers."
+    ],
+    "documents": [
+      "Land possession certificate and current receipt, or the prescribed agreement for non-owners",
+      "Lineage record if the applicant’s name is unclear on the ownership or revenue record",
+      "For vehicle assistance, combine the vehicle quotation, land records and marigold cultivation agreement into one upload"
+    ],
+    "steps": [
+      "Check your cluster and select the relevant component on the Bihar horticulture form.",
+      "Upload the applicable land documents and any vehicle evidence, then submit online."
+    ],
+    "channel": "online",
+    "application": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppFlowerDevScheme.aspx",
+    "name": "Phool Vikash Yojana",
+    "id": "DISC-CF73D8F885F2201DC451AE35",
+    "reviewed_on": "2026-12-27"
+  },
+  {
+    "slug": "cvyb",
+    "title": "चाय विकास योजना (2026-27)",
+    "source": "https://horticulture.bihar.gov.in/HortMIS/ChaiVikasYojana/OnlineApp.aspx",
+    "department": "Directorate of Horticulture, Agriculture Department, Bihar",
+    "category": "agriculture",
+    "description": "Bihar’s Chai Vikas Yojana supports tea growers. This entry covers new planting in the five districts listed for 2026–27.",
+    "benefits": [
+      "New planting support is split 75% and 25%. Payment of the balance in 2027–28 requires 90% plant survival."
+    ],
+    "eligibility": [
+      "New planting is limited to Kishanganj, Araria, Supaul, Purnia and Katihar. Farmers buy the plants themselves and cannot also take the other horticulture components under this scheme."
+    ],
+    "documents": [],
+    "steps": [
+      "Review the conditions on the Bihar tea development form. The notice does not list a complete document checklist. Confirm the required attachments with the department.",
+      "Use the new planting application if the terms apply. The separate shed subsidy has different conditions for existing growers."
+    ],
+    "channel": "online",
+    "application": "https://horticulture.bihar.gov.in/HortMIS/ChaiVikasYojana/OnlineApp.aspx",
+    "districts": [
+      "Kishanganj",
+      "Araria",
+      "Supaul",
+      "Purnia",
+      "Katihar"
+    ],
+    "documents_note": "The published notice gives no checklist for the planting component.",
+    "name": "Chai Vikas Yojana",
+    "id": "DISC-8FB1616CB26FEE174F6572A2",
+    "reviewed_on": "2026-12-27"
+  },
+  {
+    "slug": "cmfbs",
+    "title": "मुख्यमंत्री परिवार लाभ योजना",
+    "source": "https://state.bihar.gov.in/cache/39/Chhatra%20Yojna/Mukhyamantri%20Samajik%20Sahayata%20Evam%20Protsahan%20Chhatra%20Yojna/CMFBS.pdf",
+    "department": "Social Welfare Department, Bihar",
+    "category": "social_security",
+    "description": "Bihar’s Chief Minister Family Benefit Scheme provides financial help after a qualifying accidental or crime-related death. This is a state scheme separate from the national family benefit programme.",
+    "benefits": [
+      "The state guidance lists a one-time ₹20,000 grant per qualifying death, including multiple deaths in one accident."
+    ],
+    "eligibility": [
+      "The applicant is a family member or close dependant of a person from a poor household.",
+      "The state guidance covers accidental death at any age or death due to a criminal incident at ages 18–60. Suicide is excluded."
+    ],
+    "documents": [
+      "Prescribed application form from the block RTPS counter"
+    ],
+    "steps": [
+      "Ask the Right to Public Services (RTPS) counter at your block office for the current form and supporting documents. The state note does not give a full checklist.",
+      "Submit the completed application at the block RTPS counter."
+    ],
+    "channel": "offline",
+    "application": null,
+    "name": "Chief Minister Family Benefit Scheme",
+    "id": "DISC-0C5AA893B2AE6346C176F32C",
+    "reviewed_on": "2026-12-27"
+  }
+]

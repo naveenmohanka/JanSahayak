@@ -1,0 +1,283 @@
+[
+  {
+    "status": "past_window",
+    "slugs": [
+      "majajuy",
+      "mapvuy",
+      "mauyb",
+      "mmuyb",
+      "myuyb"
+    ],
+    "source": "https://udyami.bihar.gov.in/",
+    "note": "One Udyami process has five category variants. The 2025–26 intake was extended to 23 March 2026. Later selection lists do not establish another application round."
+  },
+  {
+    "status": "past_window",
+    "slugs": [
+      "brfsy"
+    ],
+    "source": "https://esahkari.bihar.gov.in/coop/MIS/default.aspx",
+    "note": "The cooperative portal gives 31 October for Kharif 2026. No later application window was established for this review."
+  },
+  {
+    "status": "past_window",
+    "slugs": [
+      "kiay"
+    ],
+    "source": "https://dbtagriculture.bihar.gov.in/InputTest/Input2526Rabi/OnlineApplication2223.aspx",
+    "note": "The notice covers a specific October storm and named panchayats. The 2–3 December 2026 window was local to this event. It cannot be assigned to the entire statewide lead."
+  },
+  {
+    "status": "past_window",
+    "slugs": [
+      "pmssb"
+    ],
+    "source": "https://pmsonline.bihar.gov.in/2026-27/pms/pms_online/Default.aspx",
+    "note": "The BC/EBC portal is narrower than the generic lead. The initial round ended in September and the cited reopening ended 30 November. Confirm subsequent extensions and category scope."
+  },
+  {
+    "status": "past_window",
+    "slugs": [
+      "pmsscstb"
+    ],
+    "source": "https://scstpmsonline.bihar.gov.in/2026-27/pms/pms_online/",
+    "note": "The SC/ST portal’s initial window ended on 30 September. Confirm the applicable extension or next registration notice before publishing."
+  },
+  {
+    "status": "past_window",
+    "slugs": [
+      "mvpmeuy"
+    ],
+    "source": "https://betastate.bihar.gov.in/file_2/FileUpload/2025/Feb/04-Feb-2025/30/LatestNews/133831378967655575.pdf",
+    "note": "The coaching intake in the located notice ended on 31 January 2025. A new admission notice is needed."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "akckvy"
+    ],
+    "source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppPotatoKufriChipsona.aspx",
+    "note": "Kufri Chipsona 1 form is for 2024–25. Lady Rosetta is a separate variety."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "cmbkyii"
+    ],
+    "source": "https://horticulture.bihar.gov.in/HORTMIS/AreaExpansionStateScheme/OnlineAppClusterScheme2.aspx",
+    "note": "Cluster II is a 2024–25 form. Do not copy current Cluster I terms."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "mbyavy"
+    ],
+    "source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppMangoState.aspx",
+    "note": "Only an earlier state mango round (2024–25) matched the cited form."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "mbyavyb"
+    ],
+    "source": "https://horticulture.bihar.gov.in/MainSite/SanctionOrder.aspx",
+    "note": "Fig (Anjeer) scheme has multi-year approval through 2026–27. Located 2025–26 disbursement and earlier form, but no 2026–27 fresh intake and checklist; do not use banana claims."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "mbykvy"
+    ],
+    "source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppBananaState.aspx",
+    "note": "The state banana form refers to 2024–25."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "mbypvy"
+    ],
+    "source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppPapayaState.aspx",
+    "note": "The dataset links to a mango form. The matching papaya form is from 2024–25."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "mbysvy"
+    ],
+    "source": "https://horticulture.bihar.gov.in/HortMIS/AreaExpansionStateScheme/OnlineAppStrawberryState.aspx",
+    "note": "The strawberry development form is for 2025–26."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "mkvb"
+    ],
+    "source": "https://horticulture.bihar.gov.in/HORTMIS/InputBasedStateScheme/OnlineAppMushroomState.aspx",
+    "note": "Found 2024–25 and 2025–26 mushroom kit guidance. A project registration form alone does not confirm this benefit in 2026–27."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "pby"
+    ],
+    "source": "https://dairy.bihar.gov.in/Scheme/Pashu_Bima_Yojna_25-26.pdf",
+    "note": "The insurance circular is for 2025–26. Confirm current premium, enrolment, species and insurer."
+  },
+  {
+    "status": "past_cycle",
+    "slugs": [
+      "mbydfvy"
+    ],
+    "source": "https://horticulture.bihar.gov.in/MainSite/Documents/SOP/2.3_2025-09-04.pdf",
+    "note": "Independent Dragon Fruit mission is confirmed. The 2026–27 SOP component pays second installment for the 2025–26 plantation; a later fresh intake was not found."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "mbyb",
+      "mvyb"
+    ],
+    "source": "https://horticulture.bihar.gov.in/HORTMIS/MakhanaBoard/MBOnlineApp.aspx",
+    "note": "The current National Makhana Board lists production, seed and training activities. These do not establish equivalent terms for the two state leads."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "kjmpampky",
+      "ntkjky",
+      "pktnampy",
+      "tmvsy-ajjap"
+    ],
+    "source": "https://fisheries.bihar.gov.in/Accordion.aspx",
+    "note": "Current fisheries headings differ from these older interventions. A pen project, renovation, plateau pond or targeted special package needs its own matching order."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "mbpym"
+    ],
+    "source": "https://medhasoft.bihar.gov.in/",
+    "note": "The Balika-only matric lead overlaps BR-MATRIC-001, whose programme includes boys. Do not publish twice or merge different eligibility scopes."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "mksybb"
+    ],
+    "source": "https://wcdc.bihar.gov.in/MKSYDetails",
+    "note": "The old BPL fixed-deposit scheme differs from the early-childhood transfer component of Kanya Utthan. Confirm the current intake for the older route."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "mapvmy"
+    ],
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/176_2_2026.pdf",
+    "note": "The revised income notice concerns BC merit support. It does not settle the separate EBC merit award."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "cmnsy"
+    ],
+    "source": "https://wcdc.bihar.gov.in/Helpline",
+    "note": "State women’s services are documented separately. The helpline alone does not establish every Nari Shakti component or a common intake."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "jnpedak"
+    ],
+    "source": "https://bcebconline.bihar.gov.in/cay/Default.aspx",
+    "note": "A digital library is listed as a hostel facility. Independent membership and coverage need a separate service order."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "mgpny"
+    ],
+    "source": "https://www.bvm.bihar.gov.in/cache/sc_guidline/scheme-guidelines-mukhyamantri-gramin-peyjal-nishchay-yojana.pdf",
+    "note": "The water programme is an infrastructure intervention. Confirm an individual request or connection route before presenting it as an applicant benefit."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "sagb"
+    ],
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2292323&lang=2&reg=48",
+    "note": "The adolescent nutrition component requires current age and targeted district coverage. Do not reuse general Anganwadi eligibility."
+  },
+  {
+    "status": "past_window",
+    "slugs": [
+      "bsaavy"
+    ],
+    "source": "https://minority.bihar.gov.in/schoolmis/Default.aspx",
+    "note": "Latest 2026–27 admissions notices and school portal found. The 9th/11th round ended in November and the merit-list admission in December; a fresh intake has not been confirmed."
+  },
+  {
+    "status": "more_evidence",
+    "slugs": [
+      "bsjis"
+    ],
+    "source": "https://state.bihar.gov.in/cache/10/Old%20Office%20Document/Old%20Act%20and%20Policy/Journalist%20Insurance%20Scheme%202014.pdf",
+    "note": "Earlier journalist insurance rules need a current enrolment circular, premium and policy cover."
+  },
+  {
+    "status": "more_evidence",
+    "slugs": [
+      "bsmssy"
+    ],
+    "source": "https://betastate.bihar.gov.in/minoritywelfare/DyPageView?PageTitleID=1878",
+    "note": "Programme listing found. Need institutional recognition conditions and a current application route for madrasas."
+  },
+  {
+    "status": "scope_unclear",
+    "slugs": [
+      "marry"
+    ],
+    "source": "https://betastate.bihar.gov.in/minoritywelfare/DyPageView?PageTitleID=1178",
+    "note": "7 December 2026 allocation identifies the earlier employment loan as the predecessor of Minority Udyami. Review as the same pathway; do not republish the obsolete loan or double count the Udyami lead."
+  },
+  {
+    "status": "more_evidence",
+    "slugs": [
+      "mdscy"
+    ],
+    "source": "https://vidhansabha.bihar.gov.in/pdf/proceeding/17th_13th/28-11-2024.pdf",
+    "note": "Confirm battery tricycle travel-distance, income and disability criteria and current form independently of general Sambal provisions."
+  },
+  {
+    "status": "more_evidence",
+    "slugs": [
+      "mgawb",
+      "mmvsksy"
+    ],
+    "source": "https://state.bihar.gov.in/cache/12/Budget/Budget/Gender%20budget%202022-23%20Final.pdf",
+    "note": "Rural house construction and land purchase have different selection rules. Confirm current state lists and thresholds separately from PMAY."
+  },
+  {
+    "status": "more_evidence",
+    "slugs": [
+      "mgpy"
+    ],
+    "source": "https://egazette.bihar.gov.in/GazettePrinting/GazettePublished/823_2_2018.pdf",
+    "note": "The original rural vehicle rules predate subsequent phases. Confirm current vehicle, quota and intake rules independently of the block bus programme."
+  },
+  {
+    "status": "more_evidence",
+    "slugs": [
+      "mmpveapvkvpy"
+    ],
+    "source": "https://bsbcpdcorporation.bihar.gov.in/BSBCFDC/SchemeDetails.aspx",
+    "note": "Corporation describes skills training. Need current admission criteria, courses and enrolment channel."
+  },
+  {
+    "status": "more_evidence",
+    "slugs": [
+      "mmssy"
+    ],
+    "source": "https://betastate.bihar.gov.in/minoritywelfare/DyPageView?PageTitleID=10012",
+    "note": "Training age group confirmed. Need a verified course notice and government-linked application route before using a third-party login."
+  }
+]

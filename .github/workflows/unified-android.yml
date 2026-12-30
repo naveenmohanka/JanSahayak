@@ -1,0 +1,67 @@
+name: Unified Android CI
+on:
+  push:
+    branches: [integration/unified-project, main]
+    paths: ['android/**', '.github/workflows/unified-android.yml']
+  pull_request:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/unified-android.yml']
+permissions:
+  contents: read
+concurrency:
+  group: unified-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: 'platform-tools platforms;android-37.0'
+      - name: Check Kotlin source size
+        run: python3 android/ci/check_android_file_size.py
+      - name: Test and build Android
+        working-directory: android
+        run: bash gradlew --stacktrace :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test persistence, offline, Motion and About
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: >-
+            cd android && bash gradlew :app:connectedDebugAndroidTest
+            -Pandroid.testInstrumentationRunnerArguments.class=com.kiit.jansahayak.data.local.JanSahayakMigrationTest,com.kiit.jansahayak.data.local.HouseholdPersistenceTest,com.kiit.jansahayak.DemoColdStartTest,com.kiit.jansahayak.MitraMotionTest,com.kiit.jansahayak.AboutScreenUiTest,com.kiit.jansahayak.core.navigation.ScreenMotionTest
+      - name: Prepare signed debug APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk JanSahayak-Demo.apk
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify JanSahayak-Demo.apk
+          sha256sum JanSahayak-Demo.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JanSahayak-Demo
+          path: JanSahayak-Demo.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-test-reports
+          path: |
+            android/app/build/test-results/testDebugUnitTest/
+            android/app/build/outputs/androidTest-results/connected/
+          retention-days: 7
