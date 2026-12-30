@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-28",
+  "sources": [
+    {
+      "scope": "Goa",
+      "policy_url": "https://www.goa.gov.in/copyright/",
+      "terms_url": "https://www.goa.gov.in/terms/",
+      "target_url": "https://www.goa.gov.in/government/schemes/",
+      "kind": "directory",
+      "review_status": "reuse_reviewed"
+    },
+    {
+      "scope": "Goa",
+      "policy_url": "https://goaprintingpress.gov.in/copyright-policy/",
+      "terms_url": "https://goaprintingpress.gov.in/hyperlinking-policy/",
+      "target_url": "https://goaprintingpress.gov.in/downloads/2627/2627-37-SI-OG.pdf",
+      "kind": "pdf",
+      "review_status": "reuse_reviewed"
+    },
+    {
+      "scope": "Goa",
+      "policy_url": "https://goaprintingpress.gov.in/copyright-policy/",
+      "terms_url": "https://goaprintingpress.gov.in/hyperlinking-policy/",
+      "target_url": "https://goaprintingpress.gov.in/downloads/2627/2627-37-SI-EOG-2.pdf",
+      "kind": "pdf",
+      "review_status": "reuse_reviewed"
+    },
+    {
+      "scope": "Tamil Nadu",
+      "policy_url": "https://tnsocialwelfare.tn.gov.in/en/copyright-policy",
+      "terms_url": "https://tnsocialwelfare.tn.gov.in/en/terms-conditions",
+      "target_url": "https://tnsocialwelfare.tn.gov.in/en/specilisations",
+      "kind": "directory",
+      "review_status": "reuse_reviewed"
+    },
+    {
+      "scope": "Central",
+      "policy_url": "https://socialjustice.gov.in/common/1381",
+      "terms_url": "https://socialjustice.gov.in/common/1381",
+      "target_url": "https://socialjustice.gov.in/schemes/39",
+      "kind": "detail",
+      "review_status": "reuse_reviewed"
+    }
+  ]
+}

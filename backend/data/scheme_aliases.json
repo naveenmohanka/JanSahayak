@@ -1,0 +1,17 @@
+{
+  "aliases": [
+    {
+      "canonical_id": "PM-KISAN-001",
+      "canonical_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+      "aliases": [
+        "PM-KISAN",
+        "PM Kisan",
+        "Pradhan Mantri Kisan Samman Nidhi"
+      ],
+      "alias_type": "official",
+      "evidence_url": "https://pmkisan.gov.in/"
+    }
+  ]
+}
+
+

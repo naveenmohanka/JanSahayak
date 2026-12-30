@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "scopes": {
+    "Madhya Pradesh": {
+      "cmhelpline.mp.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://cmhelpline.mp.gov.in/allpolicies.aspx",
+        "robots_url": "https://cmhelpline.mp.gov.in/robots.txt",
+        "reviewed_on": "2026-12-28",
+        "path_prefixes": [
+          "/KnowYourEntitleDetail.aspx",
+          "/Schmedetail.aspx"
+        ],
+        "exact_urls": [
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=2",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=336",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=373",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=382",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=387",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=391",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=408",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=409",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=411",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=419",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=421",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=423",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=436",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=437",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=604",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=706",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=775",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=794",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=797",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=798",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=813",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=816",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=817",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=889",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=891",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=892",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=941",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=111",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=112",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=114",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=16",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=19",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=200",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=210",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=215",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=252",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=26",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=279",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=280",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=281",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=285",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=303",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=312",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=314",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=38",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=385",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=412",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=430",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=434",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=5",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=52",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=551",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=552",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=553",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=590",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=598",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=6",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=602",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=604",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=610",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=611",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=7",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=796",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=8",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=810",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=811",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=812",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=824",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=858",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=870",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=871",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=893",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=896",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=897",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=9",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=914",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=953",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=962",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=966",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=980",
+          "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=981",
+          "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=250",
+          "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=255",
+          "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=355",
+          "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=367",
+          "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=373",
+          "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=422",
+          "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=572"
+        ],
+        "note": "Copyright policy expressly permits accurate reproduction with attribution; public robots.txt permits these scheme-detail paths. Only exact pinned HF scheme URLs; no login or list scraping, third-party sources excluded. Each fetch still checks robots and TLS."
+      }
+    },
+    "Goa": {
+      "education.goa.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://education.goa.gov.in/copyright-policy/",
+        "robots_url": "https://education.goa.gov.in/robots.txt",
+        "reviewed_on": "2026-12-28",
+        "path_prefixes": [
+          "/schemes/",
+          "/schemes-scholarships/",
+          "/wp-content/uploads/2024/11/",
+          "/wp-content/uploads/2025/06/CM-Vashistha-Guru-Puraskar-2025.pdf",
+          "/sites/default/files/2020-11/schemes-gssa.pdf",
+          "/sites/default/files/2021-10/State-Awards-to-Teachers-2021.pdf"
+        ]
+      }
+    },
+    "Rajasthan": {
+      "sje.rajasthan.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://sje.rajasthan.gov.in/Default.aspx?PageID=2246",
+        "robots_url": "https://sje.rajasthan.gov.in/robots.txt",
+        "reviewed_on": "2026-12-29",
+        "path_prefixes": [
+          "/Default.aspx"
+        ],
+        "exact_urls": [
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=114",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=1165",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=1164",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=344",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=139",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=111",
+          "https://sje.rajasthan.gov.in/Default.aspx?PageID=115"
+        ],
+        "notes": "Website policy permits accurate reproduction with attribution, excluding third-party material. Exact public pages only."
+      }
+    },
+    "Central": {
+      "www.ugc.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://www.ugc.gov.in/Home/WebsitePolicies",
+        "robots_url": "https://www.ugc.gov.in/robots.txt",
+        "reviewed_on": "2026-12-29",
+        "path_prefixes": [
+          "/pdfnews/"
+        ],
+        "exact_urls": [
+          "https://www.ugc.gov.in/pdfnews/4188867_BSR-Faculty-Fellowship-revised-guidelines.pdf"
+        ],
+        "notes": "UGC copyright policy permits accurate attributed reuse except third-party material. Runtime robots and source checks remain required."
+      },
+      "www.pmindia.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://www.pmindia.gov.in/en/website-policies/",
+        "robots_url": "https://www.pmindia.gov.in/robots.txt",
+        "reviewed_on": "2026-12-29",
+        "path_prefixes": [
+          "/en/news_updates/"
+        ],
+        "exact_urls": [
+          "https://www.pmindia.gov.in/en/news_updates/cabinet-approves-implementation-of-the-pradhan-mantri-awaas-yojana-gramin-pmay-g-during-fy-2024-25-to-2028-29/"
+        ],
+        "notes": "PMO copyright policy permits attributed accurate reuse except third-party material. Cabinet announcement is a supplementary source; verify current eligibility and application independently."
+      }
+    },
+    "Maharashtra": {
+      "dte.maharashtra.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://dte.maharashtra.gov.in/copyright-policy/",
+        "robots_url": "https://dte.maharashtra.gov.in/robots.txt",
+        "reviewed_on": "2026-12-30",
+        "path_prefixes": [
+          "/dr-panjabrao-deshmukh-vastigruh-nirvah-bhatta-yojna/"
+        ],
+        "exact_urls": [
+          "https://dte.maharashtra.gov.in/dr-panjabrao-deshmukh-vastigruh-nirvah-bhatta-yojna/"
+        ]
+      }
+    }
+  }
+}
