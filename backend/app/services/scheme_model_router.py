@@ -17,6 +17,7 @@ class RouteFailure(Exception):
     status: int | None = None
     retry_after: int | None = None
     model_specific: bool = False
+    technical_code: str | None = None
 
 
 class RouterFailure(Exception):
@@ -81,7 +82,10 @@ class ModelRouter:
             prior = set(extracted_families) & FAMILIES
             routes = sorted(routes, key=lambda r: r.family in prior or r.family == "other")
         last = None
+        gemini_recovery = False
         for route in routes:
+            if gemini_recovery and route.provider != "gemini":
+                continue
             now = int(clock())
             if self.cooldowns.get(route.id, 0) > now:
                 continue
@@ -98,6 +102,14 @@ class ModelRouter:
                 attempts.append({"route": route.id, "family": route.family,
                                  "kind": failure.kind,
                                  "elapsed_ms": min(120000, round((monotonic()-call_start)*1000))})
+                # One eligible Gemini extraction after a known Groq format/size
+                # failure. Never replay a verdict or an unclassified 400.
+                if (stage == "extract" and route.provider == "groq"
+                        and failure.kind == "request_rejected" and failure.status == 400
+                        and failure.technical_code in ("json_validate_failed", "context_length_exceeded")):
+                    attempts[-1]["kind"] = failure.technical_code
+                    gemini_recovery = True
+                    continue
                 # Never replay an ambiguous transport failure, invalid model result
                 # or candidate-specific rejection. Fail closed rather than model-shop.
                 if failure.kind not in {"rate_limited", "transient", "configuration"}:
@@ -110,6 +122,8 @@ class ModelRouter:
                 for affected_route in affected:
                     self.cooldowns[affected_route.id] = max(
                         self.cooldowns.get(affected_route.id, 0), until)
+                if gemini_recovery:
+                    raise RouterFailure(failure, meta()) from None
                 continue
             attempts.append({"route": route.id, "family": route.family, "kind": "ok",
                              "elapsed_ms": min(120000, round((monotonic()-call_start)*1000))})
