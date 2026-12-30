@@ -48,14 +48,28 @@ def search(rows, *, today=None, policy=None, read=research):
     matches = defaultdict(dict)
     stats = {"checked": 0, "failed": 0}
     active = [(scope, url) for scope, url in urls if scope in indexes]
-    for scope, url in daily_slice(active, today):
+    # Newly reviewed identity aliases should get a prompt first pass while
+    # retaining the same total request ceiling for the rotating scan.
+    from scripts.reviewed_source_identity import entries
+    priority = {(e["scope"], e["url"]) for e in entries()}
+    first = [item for item in active if item in priority][:DAILY_URL_LIMIT]
+    remaining = [item for item in active if item not in priority]
+    rotation = daily_slice(remaining, today)
+    selected = (first + rotation[:DAILY_URL_LIMIT - len(first)])
+    for scope, url in selected:
         allowed = lambda target: approved_candidate_source({"state_hint": scope}, target)
         try:
             doc = read(url, allowed_url=allowed)
             if doc["url"] != url:
                 raise ValueError("Unexpected redirect")
             stats["checked"] += 1
-            for identifier in indexes[scope].match(doc.get("heading", "")):
+            from scripts.reviewed_source_identity import matching_candidates
+            scoped_rows = [row for row in rows
+                           if (row.get("hf_import") or {}).get("state_hint") == scope
+                           and row.get("classification") != "VERIFIED_SCHEME"]
+            identifiers = indexes[scope].match(doc.get("heading", ""))
+            identifiers.update(matching_candidates(scope, url, doc, scoped_rows))
+            for identifier in identifiers:
                 matches[identifier][url] = {"directory": url, "match": "exact_detail_title"}
         except (OSError, ValueError, EOFError, subprocess.SubprocessError):
             stats["failed"] += 1

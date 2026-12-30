@@ -211,7 +211,8 @@ def validate(candidate, document, raw, today, *, allow_partial=False):
     normal_identity = bool(name and identity and identity_matches(name, identity)
                            and identity_matches(name, document["heading"] + " " + document["text"][:1200]))
     native_match = native_identity(candidate, document, identity)
-    if not (normal_identity or native_match):
+    from scripts.reviewed_source_identity import reviewed_identity
+    if not (normal_identity or native_match or reviewed_identity(candidate, document, identity)):
         return None, "identity_not_grounded"
     raw_facts = raw.get("facts")
     facts = quoted_facts(raw_facts if isinstance(raw_facts, dict) else {}, document)
