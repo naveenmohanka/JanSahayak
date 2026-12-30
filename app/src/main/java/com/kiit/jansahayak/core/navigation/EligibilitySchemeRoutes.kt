@@ -13,6 +13,7 @@ import com.kiit.jansahayak.features.schemes.SchemesScreen
 import com.kiit.jansahayak.features.schemes.SchemeDetailScreen
 import com.kiit.jansahayak.features.schemes.OfficialSchemePortalScreen
 import com.kiit.jansahayak.features.mitra.MitraScreen
+import com.kiit.jansahayak.features.prescreen.BiharPrescreenScreen
 
 internal fun NavGraphBuilder.eligibilityAndSchemeRoutes(
     navController: NavHostController,
@@ -27,6 +28,7 @@ internal fun NavGraphBuilder.eligibilityAndSchemeRoutes(
                         navController.navigate(Routes.ELIGIBILITY_RESULTS)
                     },
                     viewModel = eligibilityViewModel,
+                    onPrescreen = { navController.navigate(Routes.BIHAR_PRESCREEN) { launchSingleTop = true } },
                     selectedLanguage = selectedLanguage
                 )
             }
@@ -80,10 +82,15 @@ internal fun NavGraphBuilder.eligibilityAndSchemeRoutes(
                 )
             }
 
+            composable(Routes.BIHAR_PRESCREEN) {
+                BiharPrescreenScreen(selectedLanguage, onBack = { navController.popBackStack() })
+            }
+
             composable(Routes.MITRA) {
                 MitraScreen(
                     onBack = { navController.popBackStack() },
                     onDiscoverSchemes = { navController.navigate(Routes.ELIGIBILITY) { launchSingleTop = true } },
+                    onPrescreen = { navController.navigate(Routes.BIHAR_PRESCREEN) { launchSingleTop = true } },
                     selectedLanguage = selectedLanguage
                 )
             }

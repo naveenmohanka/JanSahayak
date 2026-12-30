@@ -8,6 +8,7 @@ object Routes {
     const val GUEST_ONBOARDING = "phone_verification"
     const val HOME = "home"
     const val ELIGIBILITY = "eligibility"
+    const val BIHAR_PRESCREEN = "bihar_prescreen"
     const val ELIGIBILITY_RESULTS = "eligibility_results"
     const val MITRA = "mitra"
     const val SCHEMES = "schemes"

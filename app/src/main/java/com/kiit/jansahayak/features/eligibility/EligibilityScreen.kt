@@ -22,7 +22,8 @@ fun EligibilityScreen(
     onBack: () -> Unit,
     onContinue: () -> Unit,
     viewModel: EligibilityViewModel = viewModel(),
-    selectedLanguage: String = "English"
+    selectedLanguage: String = "English",
+    onPrescreen: (() -> Unit)? = null
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val hindi = selectedLanguage.equals("Hindi", true) || selectedLanguage in listOf("हिंदी", "हिन्दी")
@@ -39,7 +40,7 @@ fun EligibilityScreen(
         includeFarmer = viewModel::onIncludeFarmerProfileChanged,
         farmer = viewModel::onFarmerProfileChanged, retryFarmer = viewModel::loadFarmerProfile,
         discover = viewModel::discoverSchemes
-    ))
+    ), onPrescreen)
 }
 
 internal data class EligibilityFormActions(
@@ -57,7 +58,8 @@ internal data class EligibilityFormActions(
 
 @Composable
 internal fun EligibilityFormContent(
-    state: EligibilityUiState, hindi: Boolean, onBack: () -> Unit, actions: EligibilityFormActions
+    state: EligibilityUiState, hindi: Boolean, onBack: () -> Unit, actions: EligibilityFormActions,
+    onPrescreen: (() -> Unit)? = null
 ) {
     val bottomSpace = mitraButtonDiameter() + 24.dp +
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -72,6 +74,9 @@ internal fun EligibilityFormContent(
                 if (hindi) "संबंधित योजनाएँ खोजने के लिए अपनी जानकारी दर्ज करें।"
                 else "Enter your details to discover relevant schemes.", hindi
             )
+            if (onPrescreen != null) OutlinedButton(onClick = onPrescreen, modifier = Modifier.fillMaxWidth()) {
+                Text(if (hindi) "बिहार योजना पूर्व-जाँच" else "Bihar scheme pre-screen")
+            }
             Text(if (hindi) "* आवश्यक जानकारी" else "* Required fields",
                 color = CivicMuted, style = MaterialTheme.typography.bodySmall)
             LocationFormSection(state, hindi, actions)

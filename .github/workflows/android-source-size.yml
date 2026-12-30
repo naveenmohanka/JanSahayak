@@ -3,7 +3,7 @@ on:
   push:
     branches: [refactor/android-file-size, integration/stage2-android, integration/api-persistence]
   pull_request:
-    branches: [integration/stage2-android, integration/api-persistence]
+    branches: [integration/stage2-android, integration/api-persistence, feature/android-civic-ui-refresh]
 permissions:
   contents: read
 jobs:

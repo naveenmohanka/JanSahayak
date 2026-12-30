@@ -23,7 +23,8 @@ import com.kiit.jansahayak.features.schemes.ApplicationLifecycleBadge
 @Composable
 internal fun MitraAssistantScreen(
     vm: MitraAssistantViewModel, selectedLanguage: String, onBack: () -> Unit,
-    onDiscover: () -> Unit, onSchemeChat: (String?) -> Unit
+    onDiscover: () -> Unit, onSchemeChat: (String?) -> Unit,
+    onPrescreen: (() -> Unit)? = null
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var language by rememberSaveable(selectedLanguage) {
@@ -61,6 +62,10 @@ internal fun MitraAssistantScreen(
             TextButton(onClick = { voice.disable(); vm.reset() }, enabled = !state.busy) {
                 Text(if (hi) "नई चैट" else "New chat", color = CivicGreen)
             }
+        }
+        if (onPrescreen != null) TextButton(onClick = { voice.disable(); onPrescreen() }, enabled = canAct,
+            modifier = Modifier.fillMaxWidth()) {
+            Text(if (hi) "बिहार योजना पूर्व-जाँच" else "Bihar scheme pre-screen", color = CivicGreen)
         }
         LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth().testTag("mitra_assistant_chat"),
             contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
