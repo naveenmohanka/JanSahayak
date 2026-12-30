@@ -37,6 +37,10 @@ concurrency:
   group: autonomous-catalogue-engine
   cancel-in-progress: false
 
+defaults:
+  run:
+    working-directory: backend
+
 jobs:
   analyze:
     if: ${{ vars.AUTONOMOUS_CATALOGUE_ENABLED != 'false' }}
@@ -50,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 25b18bbefa97975ea6cde779319276c993fe91ae
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Install bounded worker dependencies
         run: |
@@ -68,11 +72,11 @@ jobs:
           test -n "$CATALOGUE_INGEST_URL"
           .agent/bin/python -m scripts.hf_national_catalogue --apply | tee hf-national-report.json
       - name: Save nationwide database import report
-        if: ${{ !cancelled() && hashFiles('hf-national-report.json') != '' }}
+        if: ${{ !cancelled() && hashFiles('backend/hf-national-report.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: hf-national-report
-          path: hf-national-report.json
+          path: backend/hf-national-report.json
           retention-days: 30
       - name: Install optional discovery OCR
         if: ${{ github.event.schedule == '30 22 * * *' || inputs.find_sources == true || github.event_name == 'push' }}
@@ -90,11 +94,11 @@ jobs:
           set -o pipefail
           .agent/bin/python -m scripts.source_policy_preflight --out source-preflight.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save source access review report
-        if: ${{ !cancelled() && hashFiles('source-preflight.json') != '' }}
+        if: ${{ !cancelled() && hashFiles('backend/source-preflight.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: source-preflight
-          path: source-preflight.json
+          path: backend/source-preflight.json
           retention-days: 30
       - name: Find permitted official scheme sources
         id: find_sources
@@ -141,11 +145,11 @@ jobs:
           print("Discovery adds research links only. No scheme is published by this stage.")
           PY
       - name: Save official source coverage report
-        if: ${{ !cancelled() && hashFiles('official-source-report.json') != '' }}
+        if: ${{ !cancelled() && hashFiles('backend/official-source-report.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: official-source-report
-          path: official-source-report.json
+          path: backend/official-source-report.json
           retention-days: 30
       - name: Research and validate candidate batch
         env:
@@ -163,7 +167,7 @@ jobs:
           fi
           .agent/bin/python -m scripts.autonomous_catalogue --limit "$BATCH_LIMIT" --time-budget 1500 --out autonomous-report.json "${args[@]}"
       - name: Summarize autonomous outcomes
-        if: ${{ !cancelled() && hashFiles('autonomous-report.json') != '' }}
+        if: ${{ !cancelled() && hashFiles('backend/autonomous-report.json') != '' }}
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
@@ -205,8 +209,9 @@ jobs:
           print("Publication requires evidence validation and reviewer approval. The same model may perform both calls.")
           PY
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && hashFiles('autonomous-report.json') != '' }}
+        if: ${{ !cancelled() && hashFiles('backend/autonomous-report.json') != '' }}
         with:
           name: autonomous-catalogue-report
-          path: autonomous-report.json
+          path: backend/autonomous-report.json
           retention-days: 30
+
