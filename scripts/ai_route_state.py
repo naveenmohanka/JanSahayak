@@ -12,7 +12,8 @@ FAMILIES = {"gemini", "gpt_oss", "qwen", "other"}
 SCRIPTS = {"english", "devanagari", "gujarati", "bengali", "tamil", "telugu", "kannada",
            "malayalam", "odia", "gurmukhi", "mixed", "unknown"}
 KINDS = {"ok", "rate_limited", "transient", "configuration",
-         "request_rejected", "invalid_response", "transport_unknown"}
+         "request_rejected", "invalid_response", "transport_unknown",
+         "json_validate_failed", "context_length_exceeded"}
 # Worker is a single sequential process. State is restored from committed candidates.
 active_cooldowns = {}
 

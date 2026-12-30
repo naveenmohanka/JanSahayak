@@ -65,13 +65,24 @@ def bounded_context(system, encoded, stage, budget):
                 return None
         name = str(request.get("candidate_name", "")).casefold()
         words = set(re.findall(r"\w{4,}", name))
+        # Hints may have been dropped to fit the request. Rank actual source
+        # sentences for the missing field instead of repeating the first pass.
+        feedback = doc.get("validation_feedback") if stage == "extract" else None
+        targets = set()
+        if isinstance(feedback, dict):
+            missing = feedback.get("missing_core")
+            if isinstance(missing, list):
+                targets.update(key for key in CUES if key in missing)
+            if feedback.get("reason") == "scope_unknown":
+                targets.add("geography")
         scores = []
         mandatory = set()
         for i, sentence in enumerate(sentences):
             lower = sentence.casefold()
             if any(q in sentence for q in quotes):
                 mandatory.add(i)
-            score = sum(bool(pattern.search(sentence)) for pattern in CUES.values()) * 4
+            score = sum(16 if key in targets else 4 for key, pattern in CUES.items()
+                        if pattern.search(sentence))
             score += min(5, sum(word in lower for word in words))
             if name and name in lower:
                 score += 12
