@@ -23,7 +23,8 @@ class CatalogueScheduleTest(unittest.TestCase):
             self.assertEqual(WORKFLOW.count(cron), 2)
         self.assertIn("group: autonomous-catalogue-engine", WORKFLOW)
         self.assertIn("cancel-in-progress: false", WORKFLOW)
-        self.assertRegex(WORKFLOW, r"ref: [a-f0-9]{40}\s")
+        self.assertIn("ref: ${{ github.sha }}", WORKFLOW)
+        self.assertIn("working-directory: backend", WORKFLOW)
         self.assertIn("github.event_name == 'push' && '10' || inputs.limit || '100'", BATCH)
 
     def test_pass_worker_flag_only_on_recovery(self):
@@ -65,3 +66,4 @@ class CatalogueScheduleTest(unittest.TestCase):
         self.assertIn("'other family': 1", result.stdout)
         self.assertIn("'no comparable extraction': 1", result.stdout)
         self.assertNotIn("private-id", result.stdout)
+
