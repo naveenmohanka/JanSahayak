@@ -5,7 +5,6 @@ on:
     paths: ['android/**', '.github/workflows/unified-android.yml']
   pull_request:
     branches: [main]
-    paths: ['android/**', '.github/workflows/unified-android.yml']
 permissions:
   contents: read
 concurrency:
@@ -13,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   android:
+    name: unified-android
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
