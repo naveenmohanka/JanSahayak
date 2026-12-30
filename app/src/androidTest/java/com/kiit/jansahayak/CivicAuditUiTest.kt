@@ -33,7 +33,7 @@ class CivicAuditUiTest {
         compose.setContent {
             JanSahayakTheme {
                 val vm: ProfileViewModel = viewModel(initializer = { ProfileViewModel(repo) })
-                ProfileScreen(onBack = {}, viewModel = vm)
+                ProfileScreen(onBack = {}, onAboutClick = {}, viewModel = vm)
             }
         }
         compose.onNodeWithText("Edit Profile").performClick()
@@ -48,6 +48,21 @@ class CivicAuditUiTest {
         compose.waitUntil(timeoutMillis = 5000) {
             compose.onAllNodesWithText("Audit Tester").fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test fun aboutOptionNavigatesInsteadOfShowingTheOldDialog() {
+        val repo = ProfilePreferencesRepository(FailingOnceStore())
+        var opened = false
+        compose.setContent {
+            JanSahayakTheme {
+                val vm: ProfileViewModel = viewModel(initializer = { ProfileViewModel(repo) })
+                ProfileScreen(onBack = {}, onAboutClick = { opened = true }, viewModel = vm)
+            }
+        }
+        compose.onNodeWithTag("profile_list").performScrollToNode(hasText("About JanSahayak"))
+        compose.onNodeWithText("About JanSahayak").performClick()
+        compose.runOnIdle { assertEquals(true, opened) }
+        compose.onNodeWithText("Close").assertDoesNotExist()
     }
 
     @Test fun hindiLabelsKeepOriginalSelectionValues() {

@@ -1,11 +1,11 @@
 name: Hackathon demo APK
 on:
   push:
-    branches: [integration/hackathon-demo]
+    branches: [integration/demo-motion-about]
 permissions:
   contents: read
 concurrency:
-  group: jansahayak-demo
+  group: jansahayak-demo-motion-about
   cancel-in-progress: true
 jobs:
   verify:
@@ -38,7 +38,7 @@ jobs:
           disable-animations: true
           script: >-
             bash gradlew :app:connectedDebugAndroidTest
-            -Pandroid.testInstrumentationRunnerArguments.class=com.kiit.jansahayak.data.local.JanSahayakMigrationTest,com.kiit.jansahayak.data.local.HouseholdPersistenceTest,com.kiit.jansahayak.DemoColdStartTest
+            -Pandroid.testInstrumentationRunnerArguments.class=com.kiit.jansahayak.data.local.JanSahayakMigrationTest,com.kiit.jansahayak.data.local.HouseholdPersistenceTest,com.kiit.jansahayak.DemoColdStartTest,com.kiit.jansahayak.MitraMotionTest,com.kiit.jansahayak.AboutScreenUiTest,com.kiit.jansahayak.core.navigation.ScreenMotionTest
       - name: Verify signature and prepare one APK
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk JanSahayak-Demo.apk

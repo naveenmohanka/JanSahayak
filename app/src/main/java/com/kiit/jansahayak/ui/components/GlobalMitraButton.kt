@@ -1,6 +1,7 @@
 package com.kiit.jansahayak.ui.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -48,24 +49,36 @@ fun GlobalMitraButton(
         ),
         label = "mitraLiftDp"
     )
-    Surface(
-        onClick = onClick,
+    val orbit = floatTransition.animateFloat(
+        initialValue = -45f,
+        targetValue = 315f,
+        animationSpec = infiniteRepeatable(tween(4000, easing = LinearEasing)),
+        label = "mitraOrbitDegrees"
+    )
+    Box(
         modifier = modifier.size(mitraButtonDiameter())
-            .graphicsLayer { translationY = -lift.value.dp.toPx() },
-        shape = CircleShape,
-        color = CivicGreen,
-        contentColor = Color.White,
-        shadowElevation = 10.dp
+            .graphicsLayer { translationY = -lift.value.dp.toPx() }
     ) {
-        Box(Modifier.fillMaxSize().padding(7.dp), contentAlignment = Alignment.Center) {
-            Text(
-                modifier = Modifier.widthIn(max = (48f * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp),
-                text = if (selectedLanguage.equals("Hindi", true)) "मित्र से पूछें" else "Ask Mitra",
-                fontSize = 14.sp,
-                lineHeight = 17.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.fillMaxSize(),
+            shape = CircleShape,
+            color = CivicGreen,
+            contentColor = Color.White,
+            shadowElevation = 10.dp
+        ) {
+            Box(Modifier.fillMaxSize().padding(7.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    modifier = Modifier.widthIn(max = (48f * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp),
+                    text = if (selectedLanguage.equals("Hindi", true)) "मित्र से पूछें" else "Ask Mitra",
+                    fontSize = 14.sp,
+                    lineHeight = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
+        // Decoration has no click handler or semantics. Only this layer rotates.
+        Box(Modifier.matchParentSize().graphicsLayer { rotationZ = orbit.value }.mitraOrbit())
     }
 }

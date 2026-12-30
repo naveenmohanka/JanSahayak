@@ -19,7 +19,6 @@ import com.kiit.jansahayak.features.schemes.DetailNotice
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.KeyboardType
 import com.kiit.jansahayak.ui.theme.*
-import com.kiit.jansahayak.BuildConfig
 
 
 
@@ -138,10 +137,6 @@ internal fun ProfileDialogs(
                 "Profile, household, saved farmer answers and saved schemes are stored on this device. Eligibility inputs and Mitra messages are sent to the JanSahayak service when used; Mitra uses Google Gemini to generate replies. When you use voice, Android speech services may process audio or reply text. Do not enter Aadhaar numbers, bank details, passwords or OTPs in chat. Android settings let you manage microphone permission or clear local app storage. Clearing storage deletes local app data and resets preferences; it does not delete any information previously sent to a service. A formal privacy policy is not yet available.",
                 "प्रोफ़ाइल, परिवार, किसान के सहेजे गए जवाब और योजनाएँ इस डिवाइस में रहती हैं। पात्रता की जानकारी और मित्र चैट उपयोग करने पर जनसहायक सेवा को भेजी जाती हैं; मित्र जवाब बनाने के लिए Google Gemini इस्तेमाल करता है। आवाज़ का उपयोग करने पर Android की वाणी सेवाएँ ऑडियो या जवाब का पाठ प्रोसेस कर सकती हैं। चैट में आधार नंबर, बैंक विवरण, पासवर्ड या OTP न डालें। Android सेटिंग्स से माइक्रोफ़ोन अनुमति बदलें या स्थानीय ऐप डेटा मिटाएँ। डेटा मिटाने से स्थानीय जानकारी हटेगी और सेटिंग्स रीसेट होंगी; पहले सेवा को भेजी गई जानकारी नहीं मिटेगी। औपचारिक गोपनीयता नीति अभी उपलब्ध नहीं है।"
             )
-            ProfileAction.ABOUT -> t(
-                "JanSahayak helps people discover government schemes and understand eligibility. It is not a government approval service. Version ${BuildConfig.VERSION_NAME}.",
-                "जनसहायक सरकारी योजनाएँ खोजने और पात्रता समझने में मदद करता है। यह सरकारी मंज़ूरी देने वाली सेवा नहीं है। संस्करण ${BuildConfig.VERSION_NAME}।"
-            )
             else -> null
         }
 
@@ -155,7 +150,7 @@ internal fun ProfileDialogs(
                         when (activeAction) {
                             ProfileAction.SUPPORT -> t("Help & Support", "सहायता")
                             ProfileAction.PRIVACY -> t("Privacy & Security", "गोपनीयता और सुरक्षा")
-                            else -> t("About JanSahayak", "जनसहायक के बारे में")
+                            else -> ""
                         }
                     )
                 },

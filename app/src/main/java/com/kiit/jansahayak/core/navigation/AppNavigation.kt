@@ -4,6 +4,8 @@ package com.kiit.jansahayak.core.navigation
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
+import androidx.compose.ui.FrameRateCategory
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -28,6 +30,7 @@ import com.kiit.jansahayak.features.eligibility.EligibilityStatus
 import com.kiit.jansahayak.features.home.HomeScreen
 import com.kiit.jansahayak.features.mitra.MitraScreen
 import com.kiit.jansahayak.features.profile.ProfileScreen
+import com.kiit.jansahayak.features.profile.AboutScreen
 import com.kiit.jansahayak.features.household.HouseholdProfileScreen
 import com.kiit.jansahayak.features.saved.SavedSchemesScreen
 import com.kiit.jansahayak.features.schemes.SchemeDetailScreen
@@ -53,7 +56,13 @@ fun AppNavigation() {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    val keyboardVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    val visibleEntries by navController.visibleEntries.collectAsStateWithLifecycle()
+    // Only request a high refresh rate while destinations overlap. Don't pin it for the idle ring.
+    val inTransition = visibleEntries.size > 1
+    val homeDockVisible = visibleEntries.any { it.destination.route == Routes.HOME }
 
     Box(
         modifier = Modifier
@@ -63,7 +72,8 @@ fun AppNavigation() {
                 currentRoute == Routes.SCHEME_DETAIL || currentRoute == Routes.OFFICIAL_SCHEME_PORTAL ||
                 currentRoute == Routes.ELIGIBILITY ||
                 currentRoute == Routes.ELIGIBILITY_RESULTS || currentRoute == Routes.SAVED ||
-                currentRoute == Routes.PROFILE || currentRoute == Routes.HOUSEHOLD_PROFILE ||
+                currentRoute == Routes.PROFILE || currentRoute == Routes.ABOUT ||
+                currentRoute == Routes.HOUSEHOLD_PROFILE ||
                 currentRoute == Routes.LANGUAGE_SELECTION || currentRoute == Routes.GUEST_ONBOARDING)
                 HomeCream else CivicPaper)
             // Immersive bars can disappear, but physical display cutouts still need safe space.
@@ -73,8 +83,13 @@ fun AppNavigation() {
             navController = navController,
             // Preview mode: one native branded splash, then Home. Onboarding routes remain available.
             startDestination = Routes.HOME,
+            enterTransition = { screenEnter(targetState.destination.route == Routes.MITRA) },
+            exitTransition = { screenExit(targetState.destination.route == Routes.MITRA) },
+            popEnterTransition = { screenReturn(initialState.destination.route == Routes.MITRA) },
+            popExitTransition = { screenDismiss(initialState.destination.route == Routes.MITRA) },
             modifier = Modifier
                 .fillMaxSize()
+                .then(if (inTransition) Modifier.preferredFrameRate(FrameRateCategory.High) else Modifier)
                 .then(
                     if (currentRoute in Routes.mitraButtonRoutes &&
                         currentRoute != Routes.HOME && currentRoute != Routes.SCHEMES &&
@@ -144,6 +159,7 @@ fun AppNavigation() {
             composable(Routes.PROFILE) {
                 ProfileScreen(
                     onBack = { navController.popBackStack() },
+                    onAboutClick = { navController.navigate(Routes.ABOUT) { launchSingleTop = true } },
                     onHouseholdClick = {
                         navController.navigate(
                             Routes.householdProfile(
@@ -153,6 +169,13 @@ fun AppNavigation() {
                             )
                         )
                     }
+                )
+            }
+
+            composable(Routes.ABOUT) {
+                AboutScreen(
+                    selectedLanguage = profile.language,
+                    onBack = { navController.popBackStack() }
                 )
             }
 
@@ -174,7 +197,7 @@ fun AppNavigation() {
             }
         }
 
-        if (!keyboardVisible && currentRoute in Routes.mitraButtonRoutes &&
+        if (!keyboardVisible && !homeDockVisible && currentRoute in Routes.mitraButtonRoutes &&
             currentRoute != Routes.MITRA && currentRoute != Routes.HOME
         ) {
             GlobalMitraButton(
