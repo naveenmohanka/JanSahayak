@@ -42,8 +42,8 @@ android {
         applicationId = "com.kiit.jansahayak"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.2.0"
 
         buildConfigField(
             "String",
@@ -57,7 +57,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".demo"
-            versionNameSuffix = "-demo"
+            versionNameSuffix = "-test"
             buildConfigField("String", "API_BASE_URL", "\"$debugApiBaseUrl\"")
         }
 

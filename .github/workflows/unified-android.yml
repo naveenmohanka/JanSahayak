@@ -46,15 +46,20 @@ jobs:
           script: >-
             cd android && bash gradlew :app:connectedDebugAndroidTest
             -Pandroid.testInstrumentationRunnerArguments.class=com.kiit.jansahayak.data.local.JanSahayakMigrationTest,com.kiit.jansahayak.data.local.HouseholdPersistenceTest,com.kiit.jansahayak.DemoColdStartTest,com.kiit.jansahayak.MitraMotionTest,com.kiit.jansahayak.AboutScreenUiTest,com.kiit.jansahayak.core.navigation.ScreenMotionTest
-      - name: Prepare signed debug APK
+      - name: Prepare signed testing APK
+        id: apk
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk JanSahayak-Demo.apk
-          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify JanSahayak-Demo.apk
-          sha256sum JanSahayak-Demo.apk
+          VERSION=$(python3 -c 'import json; print(json.load(open("android/app/build/outputs/apk/debug/output-metadata.json"))["elements"][0]["versionName"])')
+          APK="JanSahayak-${VERSION}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify "$APK"
+          sha256sum "$APK"
+          echo "file=$APK" >> "$GITHUB_OUTPUT"
+          echo "name=JanSahayak-${VERSION}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: JanSahayak-Demo
-          path: JanSahayak-Demo.apk
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.file }}
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v4
