@@ -134,6 +134,12 @@ def state_in_scope(state, text):
     )
 
 
+def district_in_scope(district, text):
+    # Never accept a substring such as Gaya inside a longer district name.
+    district = normalized(district)
+    return bool(district) and regional_scope_contains(text, district)
+
+
 def quote(value, document, limit=500):
     if not isinstance(value, str) or len(value) > limit or len(value.strip()) < 8:
         return None
@@ -252,7 +258,7 @@ def validate(candidate, document, raw, today, *, allow_partial=False):
                 (expected == "Central" and level != "central") or
                 (expected != "Central" and expected.casefold() not in states)):
             return None, "hf_scope_mismatch"
-    if not all(v.casefold() in scope_text for v in districts) or (level == "district" and not districts):
+    if not all(district_in_scope(v, scope_text) for v in districts) or (level == "district" and not districts):
         return None, "scope_unknown"
     link = raw.get("application_url")
     allowed = {item["url"] for item in document["links"]} | {document["url"]}
