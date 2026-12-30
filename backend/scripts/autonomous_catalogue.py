@@ -27,6 +27,8 @@ MAX_TOTAL_PROVIDER_FAILURES = 6
 MAX_BATCH_RETRIES = 20
 MAX_TRANSIENT_PAUSES = 1
 MAX_TRANSIENT_PAUSE_SECONDS = 120
+MAX_QUOTA_PAUSES = 2
+MAX_QUOTA_PAUSE_SECONDS = 120
 
 
 def transient_pause(stop_reason, failures, pauses, remaining_seconds):
@@ -40,6 +42,19 @@ def transient_pause(stop_reason, failures, pauses, remaining_seconds):
         return 0
     wait = max(waits)
     return wait if wait <= MAX_TRANSIENT_PAUSE_SECONDS and remaining_seconds >= wait + 180 else 0
+
+
+def quota_pause(stop_reason, failures, pauses, remaining_seconds):
+    """Wait for an explicit quota reset, within the batch's time and pause budgets."""
+    if stop_reason != "provider_rate_limited" or pauses >= MAX_QUOTA_PAUSES or not failures:
+        return 0
+    if any(f.get("kind") != "rate_limited" for f in failures):
+        return 0
+    waits = [f.get("retry_after_seconds") for f in failures]
+    if any(type(w) is not int or w <= 0 for w in waits):
+        return 0
+    wait = max(waits)
+    return wait if wait <= MAX_QUOTA_PAUSE_SECONDS and remaining_seconds >= wait + 180 else 0
 
 
 def process(candidate, today, retry_allowance=None, repair_allowance=0):
@@ -154,7 +169,7 @@ def run(db, limit, time_budget, *, catch_up=False):
     transitions = Counter()
     records = []
     consecutive = 0
-    retries = repairs = recovered = pauses = 0
+    retries = repairs = recovered = pauses = quota_pauses = 0
     failure_kinds = Counter()
     stop_reason = queue_stats.get("budget_stop_reason")
     retry_budget = min(MAX_BATCH_RETRIES, max(3, limit // 5))
@@ -213,6 +228,14 @@ def run(db, limit, time_budget, *, catch_up=False):
             db.commit()
             wait = transient_pause(stop_reason, batch_failures, pauses,
                                    time_budget - (time.monotonic() - start))
+            quota_wait = quota_pause(stop_reason, batch_failures, quota_pauses,
+                                     time_budget - (time.monotonic() - start))
+            if quota_wait and index + WORKERS < len(queue):
+                quota_pauses += 1
+                print(json.dumps({"provider_quota_pause_seconds": quota_wait}), file=sys.stderr, flush=True)
+                time.sleep(quota_wait)
+                stop_reason = None
+                consecutive = 0
             if wait and index + WORKERS < len(queue):
                 pauses += 1
                 print(json.dumps({"provider_pause_seconds": wait}), file=sys.stderr, flush=True)
@@ -236,6 +259,7 @@ def run(db, limit, time_budget, *, catch_up=False):
             "verified_refreshes": transitions["verified_refreshes"],
             "provider_failure_kinds": dict(failure_kinds), "provider_retries": retries,
             "provider_calls_recovered": recovered, "provider_transient_pauses": pauses,
+            "provider_quota_pauses": quota_pauses,
             "retry_budget": retry_budget,
             "stop_reason": stop_reason or "queue_complete",
             "deferred": len(queue) - len(records),
