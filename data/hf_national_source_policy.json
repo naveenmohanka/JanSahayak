@@ -168,6 +168,20 @@
         ],
         "notes": "PMO copyright policy permits attributed accurate reuse except third-party material. Cabinet announcement is a supplementary source; verify current eligibility and application independently."
       }
+    },
+    "Maharashtra": {
+      "dte.maharashtra.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://dte.maharashtra.gov.in/copyright-policy/",
+        "robots_url": "https://dte.maharashtra.gov.in/robots.txt",
+        "reviewed_on": "2026-12-30",
+        "path_prefixes": [
+          "/dr-panjabrao-deshmukh-vastigruh-nirvah-bhatta-yojna/"
+        ],
+        "exact_urls": [
+          "https://dte.maharashtra.gov.in/dr-panjabrao-deshmukh-vastigruh-nirvah-bhatta-yojna/"
+        ]
+      }
     }
   }
 }
