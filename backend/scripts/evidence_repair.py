@@ -58,6 +58,15 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
     gap = evidence_gap(reason, raw, document)
     if diagnostics is not None and gap:
         diagnostics.setdefault("validation_gaps", []).append(gap)
+    if reason in REPAIRABLE and isinstance(raw, dict):
+        from scripts.structured_mp_evidence import restore_geography
+        proposal = restore_geography(candidate, document, raw)
+        if proposal:
+            repaired, result = validator(candidate, document, proposal, today)
+            if repaired:
+                if diagnostics is not None:
+                    diagnostics["restored_fields"] = ["geography"]
+                return proposal, repaired, result
     if reason in REPAIRABLE | {"identity_not_grounded"} and isinstance(raw, dict):
         proposal, restored = recover(raw, document, name)
         if restored:
@@ -137,4 +146,3 @@ def repair_summary(records, budget):
                 approved += int(analysis.get("result") == "approved")
     return {"repair_budget": budget, "repair_attempts": attempts,
             "repair_validated": validated, "repair_approved": approved}
-
