@@ -9,8 +9,10 @@ from urllib.parse import urlsplit
 from regional_indexes import CHD, DHE
 from district_portals import same_publisher
 from collect_indexes import REGIONS, BUDGET, CENTRAL, HORT, KERALA, DISTRICTS, MSME, SOURCE
+from bihar_source_policy import sources as bihar_sources
+from bihar_sources import official_url
 
-SOURCES = {CENTRAL: "DBT Bharat", HORT: "Bihar Horticulture", KERALA: "Kerala Social Justice",
+SOURCES = {**{s["index_url"]: s["name"] for s in bihar_sources()}, CENTRAL: "DBT Bharat", HORT: "Bihar Horticulture", KERALA: "Kerala Social Justice",
            MSME: "Ministry of MSME", SOURCE: "Bihar DBT", **DISTRICTS, **REGIONS,
            **{url: f"Union Budget 2026-27 · {label} · Application status unverified"
               for url, label in BUDGET.items()}}
@@ -66,6 +68,11 @@ def build(reports, previous):
             entries[identity] = dict(id=identity[1], name=name, source=source,
                                      publisher=SOURCES[source], first=first, seen=date,
                                      url=public_url(source, row.get("listed_url") or source))
+            if row.get("export_provenance") and official_url(row.get("listed_url")):
+                entries[source, identity[1]]["url"] = row["listed_url"]
+            if row.get("export_provenance"):
+                entries[source, identity[1]]["export_provenance"] = row["export_provenance"]
+                entries[source, identity[1]]["export_facts"] = row["export_facts"]
     if not seen:
         raise SystemExit("No publishable source data. Preserve previous feed.")
     unique = {}

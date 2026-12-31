@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "key": "agriculture",
+      "name": "Bihar Agriculture",
+      "index_url": "https://dbtagriculture.bihar.gov.in/Krishimis/WebPortal/Scheme.aspx",
+      "host": "dbtagriculture.bihar.gov.in",
+      "detail_prefixes": [
+        "/Krishimis/Download/"
+      ],
+      "automation": {
+        "status": "review_required",
+        "evidence_url": null,
+        "reviewed_on": null
+      },
+      "export": null
+    },
+    {
+      "key": "msme",
+      "name": "Bihar MSME SETU",
+      "index_url": "https://msmesetu.bihar.gov.in/schemes/state",
+      "host": "msmesetu.bihar.gov.in",
+      "detail_prefixes": [
+        "/schemes/"
+      ],
+      "automation": {
+        "status": "review_required",
+        "evidence_url": "https://msmesetu.bihar.gov.in/terms-of-use",
+        "reviewed_on": null
+      },
+      "export": null
+    },
+    {
+      "key": "rtps",
+      "name": "Bihar RTPS",
+      "index_url": "https://serviceonline.bihar.gov.in/",
+      "host": "serviceonline.bihar.gov.in",
+      "detail_prefixes": [],
+      "automation": {
+        "status": "review_required",
+        "evidence_url": null,
+        "reviewed_on": null
+      },
+      "export": null
+    }
+  ]
+}

@@ -6,6 +6,11 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.robotparser import RobotFileParser
 
+if __package__:
+    from .bihar_source_policy import block_reason as bihar_block_reason
+else:
+    from bihar_source_policy import block_reason as bihar_block_reason
+
 USER_AGENT = "JanSahayakCatalogue/1.0 (+public-scheme-discovery)"
 POLICY_HOLDS = {
     "myscheme.gov.in": "myScheme automated access requires written authorization",
@@ -24,7 +29,7 @@ def automation_block_reason(url):
     for domain, reason in POLICY_HOLDS.items():
         if host == domain or host.endswith("." + domain):
             return reason
-    return None
+    return bihar_block_reason(url)
 
 
 def require_access(url):
