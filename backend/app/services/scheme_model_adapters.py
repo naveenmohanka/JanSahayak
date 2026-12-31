@@ -114,6 +114,23 @@ def endpoint_and_key(route):
     raise RouteFailure("configuration")
 
 
+def groq_extraction_error(response):
+    """Allowlist technical codes only. Never log the body or failed generation."""
+    if response.status_code != 400 or len(response.content) > 200000:
+        return None
+    try:
+        body = response.json()
+    except (ValueError, RecursionError):
+        return None
+    error = body.get("error") if isinstance(body, dict) else None
+    if not isinstance(error, dict) or error.get("type") != "invalid_request_error":
+        return None
+    code = error.get("code")
+    if code in ("json_validate_failed", "context_length_exceeded"):
+        return code
+    return None
+
+
 def compatible_call(route, system, encoded, stage, timeout):
     url, key = endpoint_and_key(route)
     refs = {}
@@ -140,6 +157,10 @@ def compatible_call(route, system, encoded, stage, timeout):
         with httpx.Client(timeout=timeout, follow_redirects=False) as client:
             response = client.post(url, json=payload, headers={"Authorization": "Bearer " + key})
         if response.status_code != 200:
+            if route.provider == "groq" and stage == "extract":
+                code = groq_extraction_error(response)
+                if code:
+                    raise RouteFailure("request_rejected", 400, technical_code=code)
             raise classify(response.status_code, response.headers)
         if len(response.content) > 200000:
             raise RouteFailure("invalid_response")
