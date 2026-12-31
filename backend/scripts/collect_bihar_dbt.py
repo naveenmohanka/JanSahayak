@@ -85,6 +85,9 @@ def main():
     if args.html:
         raw = args.html.read_bytes()
     else:
+        from scripts.import_hf_bihar import approved_source
+        if not approved_source(SOURCE):
+            raise SystemExit("Bihar DBT registry access and reuse require a reviewed source policy")
         check_robots(SOURCE)
         with urlopen(SOURCE, timeout=30) as response:
             if response.url != SOURCE:

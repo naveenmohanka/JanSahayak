@@ -100,6 +100,12 @@ jobs:
           name: source-preflight
           path: backend/source-preflight.json
           retention-days: 30
+      - name: Stage reviewed Bihar DBT registry
+        if: ${{ github.event.schedule == '30 22 * * *' || inputs.find_sources == true }}
+        env:
+          CATALOGUE_INGEST_URL: ${{ secrets.CATALOGUE_INGEST_URL }}
+        run: |
+          .agent/bin/python -m scripts.import_bihar_dbt --collect --apply >> "$GITHUB_STEP_SUMMARY"
       - name: Find permitted official scheme sources
         id: find_sources
         if: ${{ github.event.schedule == '30 22 * * *' || inputs.find_sources == true || github.event_name == 'push' }}
@@ -214,4 +220,5 @@ jobs:
           name: autonomous-catalogue-report
           path: backend/autonomous-report.json
           retention-days: 30
+
 

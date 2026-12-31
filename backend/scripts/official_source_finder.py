@@ -17,6 +17,7 @@ from urllib.parse import urljoin, urlsplit
 from scripts.autonomous_research import DocumentParser, SourceAccessError, pdf_document, read_official
 from scripts.source_access import automation_block_reason
 from scripts.source_title_index import TitleIndex, contains_title
+from scripts.discovery_scope import scope_of
 from scripts.import_hf_bihar import approved_candidate_source
 from scripts.normalize_catalogue import persist_records, source_reference, stable_content_hash
 
@@ -28,7 +29,7 @@ MAX_MATCHES_PER_CANDIDATE = 3
 
 def candidates_for_scope(records, scope):
     return [r for r in records if r.get("classification") in ("DISCOVERY_CANDIDATE", "NEEDS_REVIEW")
-            and (r.get("hf_import") or {}).get("state_hint", "Bihar") == scope and r.get("hf_import")]
+            and scope_of(r) == scope]
 
 
 def pdf_batch(links, limit, today):
@@ -130,7 +131,7 @@ def attach_matches(rows, matches):
         for url, evidence in sorted(found.items()):
             if url in known or additions >= MAX_MATCHES_PER_CANDIDATE:
                 continue
-            if not approved_candidate_source(original["hf_import"], url):
+            if not approved_candidate_source({"state_hint": scope_of(original)}, url):
                 continue
             ref = source_reference(url, "Official government directory", "scheme_detail",
                                    {**evidence, "verification": "research_lead_only"}, last_seen=today)
@@ -155,7 +156,7 @@ def run(db=None, seeds=None, dry_records=None):
     if db is not None and db.execute("SELECT current_user").fetchone()[0] != "catalogue_ingest":
         raise ValueError("Unexpected database role")
     rows = dry_records if db is None else [r[0] for r in db.execute(
-        "SELECT record FROM jansahayak.normalized_schemes WHERE record ? 'hf_import'").fetchall()]
+        "SELECT record FROM jansahayak.normalized_schemes WHERE record ? 'hf_import' OR record ? 'bihar_dbt_import'").fetchall()]
     if db is not None:
         db.commit()
     # Count blocked hosts without making network requests to them; prioritize the

@@ -170,8 +170,13 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
         approved_source = lambda url: approved_candidate_source(hf_metadata, url)
         if not any(approved_source(url) for url in queue):
             return None, "source_policy_blocked", None
+    elif candidate.get("bihar_dbt_import"):
+        from scripts.import_hf_bihar import approved_source
+        if not any(approved_source(url) for url in queue):
+            return None, "source_policy_blocked", None
+    restricted = bool(hf_metadata or candidate.get("bihar_dbt_import"))
     fetch = fetch or (lambda url: research(url, candidate_name=name,
-                      **({"allowed_url": approved_source} if hf_metadata else {})))
+                      **({"allowed_url": approved_source} if restricted else {})))
     model = model or (lambda stage, name, document, claims=None:
                       ask(stage, name, document, claims, diagnostics))
     seen = set()
@@ -181,7 +186,7 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
     partials = []
     while queue and attempts < MAX_SOURCE_ATTEMPTS:
         url = queue.pop(0)
-        if url in seen or not permitted_url(url) or (hf_metadata and not approved_source(url)):
+        if url in seen or not permitted_url(url) or (restricted and not approved_source(url)):
             continue
         seen.add(url)
         attempts += 1
@@ -192,7 +197,7 @@ def analyze(candidate, today, fetch=None, model=None, diagnostics=None):
                 diagnostics.setdefault("source_failures", []).append(source_failure(error, url))
             continue
         # The fetch implementation already enforces trusted redirects and robots.
-        if not permitted_url(current.get("url")) or (hf_metadata and not approved_source(current.get("url"))):
+        if not permitted_url(current.get("url")) or (restricted and not approved_source(current.get("url"))):
             blocked_follow = True
             continue
         from scripts.mp_scheme_evidence import official_title

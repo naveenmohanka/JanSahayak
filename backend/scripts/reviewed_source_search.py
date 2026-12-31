@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 from scripts.autonomous_research import research
 from scripts.import_hf_bihar import approved_candidate_source
 from scripts.source_title_index import TitleIndex
+from scripts.discovery_scope import scope_of
 
 POLICY = Path(__file__).resolve().parents[1] / "data/hf_national_source_policy.json"
 DAILY_URL_LIMIT = 40
@@ -37,11 +38,20 @@ def daily_slice(urls, today):
 
 def search(rows, *, today=None, policy=None, read=research):
     today = today or datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    use_bihar_policy = policy is None
     policy = policy if policy is not None else json.loads(POLICY.read_text(encoding="utf-8"))
     indexes = {}
     urls = reviewed_urls(policy)
+    if use_bihar_policy:
+        # Bihar's separate policy may contain explicitly reviewed exact detail URLs.
+        from scripts.import_hf_bihar import load_policy
+        urls = sorted(set(urls) | {("Bihar", url)
+            for entry in load_policy().values() if entry.get("status") == "approved"
+            for url in entry.get("exact_urls", [])
+            if url != "https://dbt.bihar.gov.in/wp/SchemeList.aspx"
+            and approved_candidate_source({"state_hint": "Bihar"}, url)})
     for scope in {scope for scope, _ in urls}:
-        leads = [row for row in rows if (row.get("hf_import") or {}).get("state_hint") == scope
+        leads = [row for row in rows if scope_of(row) == scope
                  and row.get("classification") != "VERIFIED_SCHEME"]
         if leads:
             indexes[scope] = TitleIndex(leads)
@@ -65,7 +75,7 @@ def search(rows, *, today=None, policy=None, read=research):
             stats["checked"] += 1
             from scripts.reviewed_source_identity import matching_candidates
             scoped_rows = [row for row in rows
-                           if (row.get("hf_import") or {}).get("state_hint") == scope
+                           if scope_of(row) == scope
                            and row.get("classification") != "VERIFIED_SCHEME"]
             identifiers = indexes[scope].match(doc.get("heading", ""))
             identifiers.update(matching_candidates(scope, url, doc, scoped_rows))
