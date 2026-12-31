@@ -63,6 +63,30 @@ def full_sentence(clause, text):
             (text.startswith(clause) or any(end + clause in text for end in (". ", "। ", ": "))))
 
 
+def embedded_residence_scope(scope, eligibility, document):
+    """Recover a missing scope from a complete sentence in grounded eligibility."""
+    if scope is not None and (
+        not isinstance(scope, dict) or scope.get("level") not in (None, "unknown")
+        or scope.get("states") or scope.get("districts") or scope.get("evidence")
+    ):
+        return None
+    text = normalized(" ".join(eligibility))
+    if LOCAL.search(text):
+        return None
+    proposals = []
+    for clause in eligibility:
+        for match in re.finditer(r"(?:^|(?<=[.।])\s+)([^.।\n]{8,450}[.।])(?=\s|$)", clause):
+            sentence = match.group(1).strip()
+            proposal = scope_passage({"level": "unknown", "states": []}, [sentence])
+            if proposal and full_sentence(sentence, normalized(document["text"])):
+                proposals.append(proposal)
+    if not proposals:
+        return None
+    states = {p["states"][0] for p in proposals}
+    mentioned = {state for state in STATES if state_in_scope(state, text)}
+    return proposals[0] if len(states) == 1 and mentioned == states else None
+
+
 def labelled_steps(text):
     # One complete, explicitly labelled instruction. Don't fill from an
     # unlabelled contact link, a heading alone or a multi-scheme directory.
@@ -149,6 +173,8 @@ def recover(raw, document, name):
             raw = {**raw, "facts": {**fields, "application_steps": [step]}}
             changed.append("application_steps")
     scope = grounded_scope(raw.get("geography", {}), facts.get("eligibility", []), document)
+    if not scope:
+        scope = embedded_residence_scope(raw.get("geography"), facts.get("eligibility", []), document)
     if scope and full_sentence(scope["evidence"], normalized(document["text"])):
         raw = {**raw, "geography": scope}
         changed.append("geography")
