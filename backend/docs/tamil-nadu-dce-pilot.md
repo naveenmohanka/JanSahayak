@@ -18,3 +18,13 @@ candidates. The normal evidence and reviewer gates decide publication. The
 directory does not establish a current application window or required documents
 for every scheme. Missing fields remain unknown. No live database writes or
 deployment were performed during this pilot.
+
+## One-time reviewed import
+
+The import uses the pinned DCE row extract in
+`data/tamil_nadu_dce_evidence.json`. Its full-page digest records the official
+response fetched through the guarded reader on the review date. The import
+checks the extract digest and matches every claim to the reviewed row. It does
+not fetch the site from GitHub Actions. The default CLI mode still checks the
+live source and its access rules. Re-review the source and update the evidence
+and digest before importing additional or changed rows.
