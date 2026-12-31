@@ -1,0 +1,41 @@
+name: Catalogue evidence pack
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'backend/scripts/catalogue_audit.py'
+      - 'backend/scripts/retrieval_challenge.py'
+      - 'backend/evaluations/retrieval_challenge.json'
+      - '.github/workflows/catalogue-evidence.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.txt pytest
+      - name: Run 40 local queries (no paid model calls)
+        working-directory: backend
+        run: |
+          mkdir -p evidence-output
+          python -m scripts.retrieval_challenge --output evidence-output/retrieval-results.json
+          cp evaluations/retrieval_challenge.json evidence-output/retrieval-labels.json
+      - name: Export sample from public catalogue
+        working-directory: backend
+        run: |
+          set -o pipefail
+          python -m scripts.catalogue_audit export evidence-output/scheme-audit.csv | tee evidence-output/catalogue-snapshot.json
+          python -m scripts.catalogue_audit report evidence-output/scheme-audit.csv > evidence-output/audit-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalogue-evidence
+          path: backend/evidence-output/
+          retention-days: 30
