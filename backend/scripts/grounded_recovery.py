@@ -80,10 +80,14 @@ def labelled_steps(text):
 
 def grounded_scope(scope, eligibility, document):
     """Repair shape only when a literal residence clause agrees with the model."""
+    if scope is None:
+        scope = {"level": "unknown", "states": [], "districts": [], "evidence": ""}
     if not isinstance(scope, dict):
         return None
     evidence = quote(scope.get("evidence"), document)
     if not evidence:
+        # Do not replace an asserted but unverified quote. A missing scope
+        # can be recovered only from a complete residence sentence.
         return scope_passage(scope, eligibility)
     if scope.get("level") != "state" or scope.get("districts") not in (None, []):
         return None

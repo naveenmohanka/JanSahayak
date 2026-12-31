@@ -4,7 +4,7 @@ import pytest
 
 from scripts.autonomous_agent import analyze
 from scripts.autonomous_validation import quote, identity_matches
-from scripts.grounded_recovery import labelled_steps, scope_passage
+from scripts.grounded_recovery import grounded_scope, labelled_steps, scope_passage
 from tests.test_evidence_guided_recovery import DOC, RAW, ROW, NOW, QUOTES
 
 
@@ -101,3 +101,21 @@ def test_missing_state_needs_complete_standalone_residence_sentence():
     for clause in ["Applicants must reside in Bihar", "Applicants must reside in Bihar or Goa.",
                    "Applicants must reside in Bihar and other states."]:
         assert run_case(clause, scope=scope)[1] == "scope_unknown"
+
+
+def test_missing_scope_requires_literal_agreeing_residence():
+    clause = "Applicants must reside in Bihar."
+    doc = {"text": "Example scheme. " + clause}
+    scope = {"level": "state", "states": ["Bihar"], "districts": [],
+             "evidence": "Invented evidence about Bihar"}
+    assert not grounded_scope(scope, [clause], doc)
+    scope = {**scope, "evidence": ""}
+    assert grounded_scope(scope, [clause], doc)["evidence"] == clause
+    assert grounded_scope(None, [clause], doc)["states"] == ["bihar"]
+    assert not grounded_scope({**scope, "states": ["Goa"]}, [clause], doc)
+    assert not grounded_scope({**scope, "level": "district"}, [clause], doc)
+    assert not grounded_scope(scope, ["The office is located in Bihar."], doc)
+    assert not grounded_scope(scope, ["Applicants must reside in Bihar or Goa."], doc)
+    office = "The office is located in Bihar."
+    assert not grounded_scope({**scope, "evidence": office}, [clause],
+                              {"text": doc["text"] + " " + office})
