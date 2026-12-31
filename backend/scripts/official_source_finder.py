@@ -65,6 +65,10 @@ def match_directory(seed, rows, read=read_official, read_pdf=None):
     final, mime, charset, body = read(index, allowed)
     if final != index or mime not in ("text/html", "application/xhtml+xml"):
         raise ValueError("Unexpected directory response")
+    from scripts.tamil_nadu_scholarships import SOURCE as TN_DCE_SOURCE, match_rows
+    if index == TN_DCE_SOURCE:
+        found = match_rows(body.decode(charset, errors="replace"), rows)
+        return found, {"owned_row_matches": len(found)}
     doc = DocumentParser()
     doc.feed(body.decode(charset, errors="replace"))
     doc.close()
