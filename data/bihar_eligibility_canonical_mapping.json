@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "source_branch": "jan-sahayak-backend",
+  "source_catalogue_path": "data/schemes.json",
+  "mapping_policy": "Only exact programme identity is mapped. Similar acronyms, umbrella schemes, historical variants and component variants remain unmapped.",
+  "mappings": [
+    {
+      "rule_id": "BRULE-BLUY-001",
+      "external_catalogue_record_id": "BR-ADD-011",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-MMUY-001",
+      "external_catalogue_record_id": "BR-ADD-010",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-SHATABDI-001",
+      "external_catalogue_record_id": "BR-DBT-002",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-JSSK-001",
+      "external_catalogue_record_id": "BR-DBT-009",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-JSY-001",
+      "external_catalogue_record_id": "BR-DBT-010",
+      "canonical_scheme_id": "JSY-001",
+      "mapping_status": "mapped_exact_parent_scheme",
+      "mapping_note": "Exact programme identity. The backend record is the national JSY parent scheme; this rule pack contains Bihar implementation conditions only."
+    },
+    {
+      "rule_id": "BRULE-BCEBC-HOSTEL-001",
+      "external_catalogue_record_id": "BR-DBT-013",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-SCST-HOSTEL-001",
+      "external_catalogue_record_id": "BR-ADD-028",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-MIN-HOSTEL-001",
+      "external_catalogue_record_id": "BR-ADD-029",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-GEN-SCHOLARSHIP-001",
+      "external_catalogue_record_id": "BR-DBT-047",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-SCST-MEDHAVRITI-001",
+      "external_catalogue_record_id": "BR-DBT-054",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-MVPY-001",
+      "external_catalogue_record_id": "BR-DBT-050",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    },
+    {
+      "rule_id": "BRULE-KRISHI-INPUT-2026-001",
+      "external_catalogue_record_id": "BR-DBT-024",
+      "canonical_scheme_id": null,
+      "mapping_status": "not_mapped_canonical_record_absent_or_identity_not_exact",
+      "mapping_note": "No exact canonical record was verified in data/schemes.json on jan-sahayak-backend; retain the external catalogue ID and rule_id until catalogue reconciliation."
+    }
+  ]
+}

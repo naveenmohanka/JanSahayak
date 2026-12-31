@@ -14,6 +14,7 @@ from app.api.mitra import router as mitra_router
 from app.api.demo_otp import router as demo_otp_router
 from app.api.catalogue import router as catalogue_router
 from app.api.scheme_agent import router as scheme_agent_router
+from app.api.bihar_eligibility_prescreen import router as bihar_eligibility_prescreen_router
 
 
 app = FastAPI(
@@ -27,6 +28,7 @@ app.include_router(mitra_router)
 app.include_router(demo_otp_router)
 app.include_router(catalogue_router)
 app.include_router(scheme_agent_router)
+app.include_router(bihar_eligibility_prescreen_router)
 
 
 @app.get("/")
