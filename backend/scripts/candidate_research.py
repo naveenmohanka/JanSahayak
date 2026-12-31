@@ -43,6 +43,10 @@ def candidate_urls(row):
     metadata = row.get("hf_import")
     if metadata:
         from scripts.import_hf_bihar import approved_candidate_source
+        from scripts.mp_scheme_evidence import directory_detail_url
+        directory_url = directory_detail_url(metadata)
+        if directory_url:
+            values.insert(0, directory_url)
         values.extend((metadata.get("original_url"), metadata.get("application_url_hint")))
         values = [url for url in values if approved_candidate_source(metadata, url)]
     if row.get("bihar_dbt_import"):
@@ -125,6 +129,12 @@ def new_evidence_urls(row, urls):
         return set()
     known = set(previous)
     exact = set()
+    # A separately reviewed exact official record link is a new research
+    # opportunity even if the reference has not yet been persisted.
+    from scripts.mp_scheme_evidence import directory_detail_url
+    directory_url = directory_detail_url(row.get("hf_import"))
+    if directory_url:
+        exact.add(directory_url)
     for ref in row.get("source_references") or []:
         if not isinstance(ref, dict) or ref.get("source_type") != "scheme_detail":
             continue
@@ -136,4 +146,3 @@ def new_evidence_urls(row, urls):
                 and isinstance(ref.get("url"), str)):
             exact.add(ref["url"])
     return {url for url in urls if url in exact and url_fingerprint(url) not in known}
-
