@@ -103,11 +103,13 @@ def test_missing_state_needs_complete_standalone_residence_sentence():
         assert run_case(clause, scope=scope)[1] == "scope_unknown"
 
 
-def test_ungrounded_scope_quote_requires_literal_agreeing_residence():
+def test_missing_scope_requires_literal_agreeing_residence():
     clause = "Applicants must reside in Bihar."
     doc = {"text": "Example scheme. " + clause}
     scope = {"level": "state", "states": ["Bihar"], "districts": [],
              "evidence": "Invented evidence about Bihar"}
+    assert not grounded_scope(scope, [clause], doc)
+    scope = {**scope, "evidence": ""}
     assert grounded_scope(scope, [clause], doc)["evidence"] == clause
     assert grounded_scope(None, [clause], doc)["states"] == ["bihar"]
     assert not grounded_scope({**scope, "states": ["Goa"]}, [clause], doc)
