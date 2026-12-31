@@ -6,6 +6,7 @@ from collections import Counter
 ROUTE_HEADER = "X-Scheme-Agent-Route"
 COOLDOWN_HEADER = "X-Scheme-Agent-Cooldowns"
 FAMILY_HEADER = "X-Scheme-Agent-Extract-Families"
+EXTRACT_ROUTES_HEADER = "X-Scheme-Agent-Extract-Routes"
 ROUTES = ("gemini_hydrogen", "gemini_flash_lite", "groq_gpt_oss",
           "cloudflare_gpt_oss", "openrouter_free", "gemini_helium")
 FAMILIES = {"gemini", "gpt_oss", "qwen", "other"}
@@ -62,6 +63,10 @@ def request_headers(stage, diagnostics):
                            if event.get("stage") == "extract" and event.get("kind") == "ok"
                            and event.get("family") in FAMILIES})
         headers[FAMILY_HEADER] = compact(families)
+        prior = sorted({event["route"] for event in diagnostics.get("route_events", [])
+                        if event.get("stage") == "extract" and event.get("kind") == "ok"
+                        and event.get("route") in ROUTES})
+        headers[EXTRACT_ROUTES_HEADER] = compact(prior)
     return headers
 
 
@@ -90,11 +95,33 @@ def observe_route(headers, stage, diagnostics):
             diagnostics.setdefault("route_events", []).append(record)
 
 
+def model_key(route):
+    # Groq and Cloudflare host the same GPT-OSS-120B model; a provider change
+    # alone is not an independently trained reviewer. Dynamic OpenRouter
+    # identity cannot be established from the route ID alone.
+    return "gpt_oss_120b" if route in {"groq_gpt_oss", "cloudflare_gpt_oss"} else route
+
+
+def review_relationship(event, prior):
+    if not prior:
+        return "no_recorded_model_extraction"
+    if any(model_key(e["route"]) == model_key(event["route"]) for e in prior):
+        return "same_model_route_or_known_alias"
+    family = event.get("family")
+    families = {e.get("family") for e in prior}
+    if family not in FAMILIES - {"other"} or not families <= FAMILIES - {"other"}:
+        return "model_family_unknown"
+    if family in families:
+        return "same_family_different_route"
+    return "different_known_family"
+
+
 def route_summary(records):
     results = {}
     for row in records:
         analysis = row.get("analysis") or {}
         events = (analysis.get("diagnostics") or {}).get("route_events") or []
+        prior = []
         for event in events:
             route = event.get("route")
             if route not in ROUTES:
@@ -107,6 +134,10 @@ def route_summary(records):
                 counts["script:" + event["script"] + ":" + event["kind"]] += 1
             if event["kind"] == "ok":
                 counts[event["stage"] + "_ok"] += 1
+                if event["stage"] == "extract":
+                    prior.append(event)
+                elif event["stage"] == "verify":
+                    counts["review:" + review_relationship(event, prior)] += 1
         # Count a publication once, by the final successful verification route.
         verifications = [event for event in events if event.get("stage") == "verify"
                          and event.get("kind") == "ok" and event.get("route") in ROUTES]
