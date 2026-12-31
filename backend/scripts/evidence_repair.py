@@ -6,7 +6,7 @@ from scripts.evidence_gap_report import evidence_gap
 from scripts.grounded_recovery import recover
 from scripts.evidence_hints import evidence_hints, scoped_geography_hints
 
-EXTRACTION_REVISION = "evidence-guided-v9"
+EXTRACTION_REVISION = "evidence-guided-v10"
 MAX_REPAIRS = 8
 REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 
