@@ -11,7 +11,8 @@ def test_normalized_catalogue_page_is_bounded_and_backward_compatible(monkeypatc
     response = client.get("/v2/schemes?classification=VERIFIED_SCHEME&limit=2&offset=1")
     assert response.status_code == 200
     data = response.json()
-    assert data["total"] == 35
+    from app.services.scheme_catalogue import load_bundled_schemes
+    assert data["total"] == sum(s.status.value == "active" for s in load_bundled_schemes())
     assert data["limit"] == 2
     assert data["offset"] == 1
     assert len(data["items"]) == 2

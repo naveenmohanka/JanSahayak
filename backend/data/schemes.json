@@ -4277,5 +4277,229 @@
         ],
         "last_verified": "2026-12-25",
         "status": "active"
+    },
+    {
+        "scheme_id": "RYTHU-BHAROSA-TS",
+        "name": "Rythu Bharosa",
+        "government_level": "state",
+        "applicable_states": [
+            "Telangana"
+        ],
+        "applicable_districts": null,
+        "category": "agriculture",
+        "issue_categories": [
+            "agriculture"
+        ],
+        "description": "Telangana provides crop investment support to eligible landholders.",
+        "benefits": [
+            "The state reports support of Rs. 12,000 per acre per year for eligible agricultural land."
+        ],
+        "eligibility_criteria": [
+            {
+                "condition_id": "rythu-bharosa-ts-manual",
+                "field": "official_review",
+                "description": "Land must be eligible agricultural land recorded in Bhu Bharati. Non-arable land is excluded; eligible forest-rights patta holders are also covered.",
+                "evaluation_mode": "manual",
+                "rule_type": "informational",
+                "source_reference_id": "rythu-bharosa-ts-source"
+            }
+        ],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": null,
+        "application_window": null,
+        "online_application_steps": [],
+        "offline_application_steps": [
+            {
+                "step_id": "rythu-bharosa-ts-guidance",
+                "step_number": 1,
+                "title": "Check with the department",
+                "description": "Ask the local Agriculture Extension Officer to check the land record and current enrolment process. Current intake and document requirements need official confirmation.",
+                "source_reference_id": "rythu-bharosa-ts-source"
+            }
+        ],
+        "department_name": "Agriculture Department",
+        "availability_note": "Programme reported in the 2026 state outlook. Current enrolment dates and individual eligibility are unconfirmed.",
+        "official_source": "https://www.telangana.gov.in/wp-content/uploads/2026/08/Socio-Economic-Outlook-2026.pdf",
+        "source_references": [
+            {
+                "source_id": "rythu-bharosa-ts-source",
+                "field": "5.8.1 Rythu Bharosa",
+                "source_name": "Government of Telangana, Socio Economic Outlook 2026",
+                "url": "https://www.telangana.gov.in/wp-content/uploads/2026/08/Socio-Economic-Outlook-2026.pdf",
+                "verified_on": "2026-12-31"
+            }
+        ],
+        "last_verified": "2026-12-31",
+        "status": "active"
+    },
+    {
+        "scheme_id": "RYTHU-BIMA-TS",
+        "name": "Rythu Bima",
+        "government_level": "state",
+        "applicable_states": [
+            "Telangana"
+        ],
+        "applicable_districts": null,
+        "category": "insurance",
+        "issue_categories": [
+            "insurance"
+        ],
+        "description": "A group life insurance programme for enrolled landholding farmers in Telangana.",
+        "benefits": [
+            "The state pays the premium. On the death of an insured farmer, the designated nominee receives Rs. 5 lakh."
+        ],
+        "eligibility_criteria": [
+            {
+                "condition_id": "rythu-bima-ts-manual",
+                "field": "official_review",
+                "description": "The programme covers enrolled landholding farmers aged 18 to 59. The nominee must be recorded for the policy.",
+                "evaluation_mode": "manual",
+                "rule_type": "informational",
+                "source_reference_id": "rythu-bima-ts-source"
+            }
+        ],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": null,
+        "application_window": null,
+        "online_application_steps": [],
+        "offline_application_steps": [
+            {
+                "step_id": "rythu-bima-ts-guidance",
+                "step_number": 1,
+                "title": "Check with the department",
+                "description": "Contact the local agriculture office for current enrolment or claim instructions and required records. Current intake and document requirements need official confirmation.",
+                "source_reference_id": "rythu-bima-ts-source"
+            }
+        ],
+        "department_name": "Agriculture Department",
+        "availability_note": "Programme reported in the 2026 state outlook. Current enrolment dates and individual eligibility are unconfirmed.",
+        "official_source": "https://www.telangana.gov.in/wp-content/uploads/2026/08/Socio-Economic-Outlook-2026.pdf",
+        "source_references": [
+            {
+                "source_id": "rythu-bima-ts-source",
+                "field": "5.8.2 Rythu Bima",
+                "source_name": "Government of Telangana, Socio Economic Outlook 2026",
+                "url": "https://www.telangana.gov.in/wp-content/uploads/2026/08/Socio-Economic-Outlook-2026.pdf",
+                "verified_on": "2026-12-31"
+            }
+        ],
+        "last_verified": "2026-12-31",
+        "status": "active"
+    },
+    {
+        "scheme_id": "GRUHA-JYOTHI-TS",
+        "name": "Gruha Jyothi",
+        "government_level": "state",
+        "applicable_states": [
+            "Telangana"
+        ],
+        "applicable_districts": null,
+        "category": "energy",
+        "issue_categories": [
+            "energy"
+        ],
+        "description": "Telangana provides a domestic electricity subsidy to eligible households.",
+        "benefits": [
+            "Eligible households may receive free domestic electricity up to 200 units per month for one service connection."
+        ],
+        "eligibility_criteria": [
+            {
+                "condition_id": "gruha-jyothi-ts-manual",
+                "field": "official_review",
+                "description": "The state describes a valid Food Security Card, Aadhaar linkage and a domestic service connection number for eligible households.",
+                "evaluation_mode": "manual",
+                "rule_type": "informational",
+                "source_reference_id": "gruha-jyothi-ts-source"
+            }
+        ],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": null,
+        "application_window": null,
+        "online_application_steps": [],
+        "offline_application_steps": [
+            {
+                "step_id": "gruha-jyothi-ts-guidance",
+                "step_number": 1,
+                "title": "Check with the department",
+                "description": "Check the current Praja Palana or other approved enrolment channel with the local electricity distributor. Current intake and document requirements need official confirmation.",
+                "source_reference_id": "gruha-jyothi-ts-source"
+            }
+        ],
+        "department_name": "Energy Department",
+        "availability_note": "Programme reported in the 2026 state outlook. Current enrolment dates and individual eligibility are unconfirmed.",
+        "official_source": "https://www.telangana.gov.in/wp-content/uploads/2026/08/Socio-Economic-Outlook-2026.pdf",
+        "source_references": [
+            {
+                "source_id": "gruha-jyothi-ts-source",
+                "field": "8.2.1.4 Gruha Jyothi Scheme",
+                "source_name": "Government of Telangana, Socio Economic Outlook 2026",
+                "url": "https://www.telangana.gov.in/wp-content/uploads/2026/08/Socio-Economic-Outlook-2026.pdf",
+                "verified_on": "2026-12-31"
+            }
+        ],
+        "last_verified": "2026-12-31",
+        "status": "active"
+    },
+    {
+        "scheme_id": "RAJIV-AAROGYASRI-TS",
+        "name": "Rajiv Aarogyasri",
+        "government_level": "state",
+        "applicable_states": [
+            "Telangana"
+        ],
+        "applicable_districts": null,
+        "category": "health",
+        "issue_categories": [
+            "health"
+        ],
+        "description": "A cashless health coverage programme for eligible low-income families in Telangana.",
+        "benefits": [
+            "The state reports coverage of up to Rs. 10 lakh per family per year for covered treatments."
+        ],
+        "eligibility_criteria": [
+            {
+                "condition_id": "rajiv-aarogyasri-ts-manual",
+                "field": "official_review",
+                "description": "The state identifies below-poverty-line households as beneficiaries. Treatment and hospital eligibility must be checked with the programme.",
+                "evaluation_mode": "manual",
+                "rule_type": "informational",
+                "source_reference_id": "rajiv-aarogyasri-ts-source"
+            }
+        ],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": null,
+        "application_window": null,
+        "online_application_steps": [],
+        "offline_application_steps": [
+            {
+                "step_id": "rajiv-aarogyasri-ts-guidance",
+                "step_number": 1,
+                "title": "Check with the department",
+                "description": "Ask an empanelled hospital or the programme help desk to check family and treatment eligibility before admission. Current intake and document requirements need official confirmation.",
+                "source_reference_id": "rajiv-aarogyasri-ts-source"
+            }
+        ],
+        "department_name": "Health, Medical and Family Welfare Department",
+        "availability_note": "Programme reported in the 2026 state outlook. Current enrolment dates and individual eligibility are unconfirmed.",
+        "official_source": "https://www.telangana.gov.in/wp-content/uploads/2026/08/Socio-Economic-Outlook-2026.pdf",
+        "source_references": [
+            {
+                "source_id": "rajiv-aarogyasri-ts-source",
+                "field": "Health and Well-Being, Rajiv Aarogyasri",
+                "source_name": "Government of Telangana, Socio Economic Outlook 2026",
+                "url": "https://www.telangana.gov.in/wp-content/uploads/2026/08/Socio-Economic-Outlook-2026.pdf",
+                "verified_on": "2026-12-31"
+            }
+        ],
+        "last_verified": "2026-12-31",
+        "status": "active"
     }
 ]
