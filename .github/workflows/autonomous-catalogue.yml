@@ -18,7 +18,12 @@ on:
         type: boolean
   push:
     branches: [main]
-    paths: ['.github/workflows/autonomous-catalogue.yml']
+    paths:
+      - '.github/workflows/autonomous-catalogue.yml'
+      - 'backend/scripts/autonomous_agent.py'
+      - 'backend/scripts/autonomous_validation.py'
+      - 'backend/scripts/grounded_recovery.py'
+      - 'backend/scripts/evidence_repair.py'
   schedule:
     # Five sequential windows per day: 04:00, 08:00, 13:00, 18:00, 23:00 IST.
     # The persisted worker budget caps combined scheduled/manual/push attempts at 500/day.
