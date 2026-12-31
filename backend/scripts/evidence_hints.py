@@ -49,6 +49,23 @@ def scoped_geography_hints(text, expected):
     state = state_key(expected)
     central = expected.casefold() == "central"
     matches = []
+    if not central:
+        # Prefer complete residence requirements over windows around a state
+        # name, which can otherwise pick up an office address or a fragment.
+        # These are hints only. The original source and reviewer remain gates.
+        from scripts.grounded_recovery import scope_passage
+        sentences = re.finditer(
+            r"(?:^|(?<=[.!?।])\s+|\n+)([^.!?।\n]{8,450}[.।])(?=\s|$)", text
+        )
+        for match in sentences:
+            sentence = match.group(1).strip()
+            if not state_in_scope(state, normalized(sentence)):
+                continue
+            scope = scope_passage({"level": "state", "states": []}, [sentence])
+            if scope and scope["states"] == [state] and sentence not in matches:
+                matches.append(sentence)
+            if len(matches) >= MAX_HINTS_PER_FIELD:
+                return matches
     for cue in CUES["geography"].finditer(text):
         start, end = max(0, cue.start() - 160), min(len(text), cue.end() + 220)
         fragment = text[start:end].strip()
@@ -64,3 +81,4 @@ def scoped_geography_hints(text, expected):
         if len(matches) >= MAX_HINTS_PER_FIELD:
             break
     return matches
+
