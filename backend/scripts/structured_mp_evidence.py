@@ -58,10 +58,41 @@ def structured_record(candidate, document):
     }
 
 def eligible_source(candidate):
-    from scripts.mp_scheme_evidence import approved_detail_id
+    from scripts.mp_scheme_evidence import approved_detail_id, directory_detail_url
     meta = candidate.get("hf_import") or {}
     return (meta.get("state_hint") == "Madhya Pradesh"
-            and bool(approved_detail_id(meta.get("application_url_hint"))))
+            and bool(approved_detail_id(meta.get("application_url_hint")) or directory_detail_url(meta)))
+
+
+def restore_geography(candidate, document, raw):
+    """Use the official labelled jurisdiction when extraction omitted it."""
+    from scripts.autonomous_validation import normalized, state_key, quoted_facts, STATES, state_in_scope
+    from scripts.grounded_recovery import LOCAL
+    if not isinstance(raw, dict) or raw.get("kind") != "scheme":
+        return None
+    scope = raw.get("geography")
+    if scope is None:
+        scope = {}
+    if not isinstance(scope, dict) or scope.get("evidence") or scope.get("districts"):
+        return None
+    states = scope.get("states") or []
+    if (scope.get("level") not in (None, "unknown", "state") or not isinstance(states, list)
+            or (states and (len(states) != 1 or not isinstance(states[0], str)
+                            or state_key(states[0]) != "madhya pradesh"))):
+        return None
+    if not state_scope(candidate, document, SCOPE):
+        return None
+    if normalized(document.get("text", "")).count(normalized(SCOPE)) != 1:
+        return None
+    fields = raw.get("facts")
+    if not isinstance(fields, dict):
+        return None
+    eligibility = normalized(" ".join(quoted_facts(fields, document).get("eligibility", [])))
+    if not eligibility or LOCAL.search(eligibility) or any(
+            state_in_scope(state, eligibility) for state in STATES if state != "madhya pradesh"):
+        return None
+    return {**raw, "geography": {"level": "state", "states": ["Madhya Pradesh"],
+                                 "districts": [], "evidence": SCOPE}}
 
 
 def revision_retry(candidate, previous):
