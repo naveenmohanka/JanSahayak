@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "source": "https://tndce.tn.gov.in/Home/scholarship",
+  "reviewed_on": "2026-12-31",
+  "reviews": [
+    {
+      "id": "TN-DCE-RIMC-DEHRADUN",
+      "name": "R. I. M. C. Dehradun Scholarship, Tamil Nadu",
+      "source_row": [
+        "R. I. M. C. Dehradun Scholarship, Tamil Nadu",
+        "Directorate of Collegiate Education, Government of Tamil Nadu",
+        "The students studying in Rashtriya Indian Military College, Dehradun are eligible for this scholarship.",
+        "INR 4,000 per month",
+        "Apply offline through the Directorate of Collegiate Education"
+      ],
+      "description": "Scholarship for students studying in Rashtriya Indian Military College, Dehradun.",
+      "benefits": [
+        "INR 4,000 per month"
+      ],
+      "eligibility": [
+        "The students studying in Rashtriya Indian Military College, Dehradun are eligible for this scholarship."
+      ],
+      "steps": [
+        "Apply offline through the Directorate of Collegiate Education"
+      ]
+    },
+    {
+      "id": "TN-DCE-EVR-NAGAMMAI",
+      "name": "EVR Nagammai Scholarship, Tamil Nadu",
+      "source_row": [
+        "EVR Nagammai Scholarship, Tamil Nadu",
+        "Directorate of Collegiate Education, Government of Tamil Nadu",
+        "This scholarship is applicable only for girl students who are pursuing postgraduate degree courses in Arts and Science from a recognised college in Tamil Nadu.",
+        "Variable financial assistance",
+        "Apply offline through the Directorate of Collegiate Education"
+      ],
+      "description": "Scholarship for eligible girls pursuing postgraduate arts and science courses in Tamil Nadu.",
+      "benefits": [
+        "Variable financial assistance"
+      ],
+      "eligibility": [
+        "This scholarship is applicable only for girl students who are pursuing postgraduate degree courses in Arts and Science from a recognised college in Tamil Nadu."
+      ],
+      "steps": [
+        "Apply offline through the Directorate of Collegiate Education"
+      ]
+    }
+  ]
+}
