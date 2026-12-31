@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from scripts.ai_route_state import FAMILIES, clean_cooldowns, merge_cooldowns
+from scripts.ai_route_state import FAMILIES, ROUTES, clean_cooldowns, merge_cooldowns, model_key
 
 # Conservative rolling windows for the two confirmed Gemini free-model quotas.
 # Actual provider quotas remain authoritative (including shared/project limits).
@@ -66,7 +66,7 @@ class ModelRouter:
         return True
 
     def run(self, routes, invoke, *, stage, incoming=None, extracted_families=(),
-            clock=time.time, monotonic=time.monotonic):
+            extracted_routes=(), clock=time.time, monotonic=time.monotonic):
         start = monotonic()
         self.cooldowns = merge_cooldowns(self.cooldowns, incoming, now=int(clock()))
         attempts = []
@@ -80,7 +80,9 @@ class ModelRouter:
             # stays stable within each group. Do not pretend an unknown model is
             # an independent family, and retain the original reviewer prompt.
             prior = set(extracted_families) & FAMILIES
-            routes = sorted(routes, key=lambda r: r.family in prior or r.family == "other")
+            prior_models = {model_key(r) for r in extracted_routes if r in ROUTES}
+            routes = sorted(routes, key=lambda r: (
+                r.family in prior or r.family == "other", model_key(r.id) in prior_models))
         last = None
         gemini_recovery = False
         for route in routes:

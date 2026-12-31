@@ -22,7 +22,7 @@ from app.services.normalized_catalogue import search_normalized_schemes
 STOP = set("a an the on at through in from us do how can you your by this that would could my am cannot not afford mera meri mere karna kaise mujhe nahi hain ho hai koi krna ke aur पर मैं है हैं हो को कैसे to for of in is are i me my want need help scheme schemes government benefit benefits how can get please and or with support yojana yojna mujhe chahiye ke ki ka ko hai mein se aur liye kya मुझे चाहिए के की का को है में से और लिए क्या योजना योजनाएं सरकारी".split())
 # Language bridge for common public-service topics, also used when AI is offline.
 CONCEPTS = (
-    ("scholarship", "education", "student", "college", "school", "padhai", "chatravriti", "school fees", "tuition", "पढाई", "फीस", "scholarships", "students", "छात्रवृत्ति", "पढ़ाई", "शिक्षा"),
+    ("scholarship", "education", "student", "college", "school", "padhai", "chatravriti", "school fees", "tuition", "पढाई", "फीस", "scholarships", "students", "छात्रवृत्ति", "पढ़ाई", "शिक्षा", "छात्र", "छात्रा", "विद्यार्थी", "स्नातक", "diploma", "scholrshp"),
     ("farmer", "agriculture", "crop", "farming", "kisan", "farms", "farmers", "crops", "फसलों", "किसानों", "kisaan", "kheti", "fasal", "किसान", "खेती", "फसल", "कृषि"),
     ("housing", "house", "home", "awas", "ghar", "makaan", "makan", "आवासीय", "awaas", "homeless", "shelter", "आवास", "घर", "मकान"),
     ("health", "hospital", "medical", "treatment", "ilaj", "ilaaj", "hospitalization", "दवाई", "अस्पतालों", "swasthya", "इलाज", "अस्पताल", "स्वास्थ्य"),
@@ -30,7 +30,7 @@ CONCEPTS = (
     ("widow", "vidhwa", "विधवा"),
     ("disability", "disabled", "divyang", "दिव्यांग", "विकलांग"),
     ("employment", "job", "work", "rojgar", "naukri", "रोजगार", "नौकरी"),
-    ("business", "enterprise", "enterprises", "microenterprise", "mudra", "entrepreneur", "self employment", "udyam", "vyapar", "dukan", "shop", "startup", "karobar", "दुकान", "व्यवसाय", "व्यापार", "उद्यम"),
+    ("business", "enterprise", "enterprises", "microenterprise", "mudra", "entrepreneur", "self employment", "udyam", "udyog", "vyapar", "dukan", "shop", "startup", "karobar", "दुकान", "व्यवसाय", "व्यापार", "उद्यम"),
     ("women", "woman", "mahila", "महिला", "स्त्री"),
     ("maternity", "pregnancy", "pregnant", "garbh", "गर्भवती", "मातृत्व"),
     ("food", "ration", "grain", "anaj", "राशन", "अनाज"),
@@ -64,8 +64,38 @@ def tokens(value):
 def _term(value):
     return frozenset(tokens(value))
 
+def _one_edit(a, b):
+    if abs(len(a) - len(b)) > 1 or a == b:
+        return False
+    if len(a) == len(b):
+        changes = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+        return len(changes) == 1 or (len(changes) == 2 and changes[1] == changes[0] + 1
+                                    and a[changes[0]] == b[changes[1]] and a[changes[1]] == b[changes[0]])
+    short, long = sorted((a, b), key=len)
+    return any(long[:i] + long[i+1:] == short for i in range(len(long)))
+
+
+@lru_cache(maxsize=512)
+def _spelling_hint(word):
+    # Limited, transparent typo recovery only over known single-word welfare
+    # vocabulary, never over scheme IDs, user details or arbitrary text.
+    if not word.isascii() or not word.isalpha() or len(word) < 5:
+        return None
+    lexicon = {term for group in CONCEPTS for term in group
+               if term.isascii() and term.isalpha() and len(term) >= 5}
+    if word in lexicon:
+        return None
+    matches = {term for term in lexicon if _one_edit(word, term)}
+    return next(iter(matches)) if len(matches) == 1 else None
+
+
 def detected_concepts(query):
     words = tokens(query)
+    # Only use fuzzy hints as a fallback when no known concept matched.
+    exact = [group for group in CONCEPTS if any(_term(term) and _term(term) <= words for term in group)]
+    if not exact:
+        words.update(hint for token in list(words) if (hint := _spelling_hint(token)))
+
     if re.search(r"(?:age|umar|उम्र)\s*(?:is\s*)?(?:[6-9]\d|10\d)\b|\b(?:[6-9]\d|10\d)\s*(?:years old|साल|saal)", query.casefold()):
         words.add("elderly")
     return [group for group in CONCEPTS if any(_term(term) and _term(term) <= words for term in group)]
@@ -76,7 +106,7 @@ def bridge(query):
 # A loan or insurance is a mechanism, not an independent welfare need if the
 # original question gives a specific domain (e.g. student loan or farm insurance).
 MECHANISMS = {"loan", "insurance", "income support"}
-GENERIC = set("financial finance assistance grant aid money payment cash amount program programme funding fees".split())
+GENERIC = set("financial finance assistance grant grants aid money payment cash amount program programme funding fees free".split())
 
 def domain_matches(record, groups):
     if not groups:
@@ -213,6 +243,11 @@ def rank_records(query, records):
             continue
         points = score(row, query, original, aliases | (ai - original)) if ai else lexical[rid]
         cosine = vectors.get(rid, 0)
+        # Generic words alone ("free", "grant") are not evidence of relevance.
+        # A literal name, meaningful lexical term or reviewed semantic hit is.
+        strong = score(row, query, original - GENERIC, (aliases | (ai - original)) - GENERIC)
+        if not strong:
+            points = 0
         if not points or not in_domain:
             # A vector-only result needs a strong relative score AND confirmation by the judge.
             if cosine < max(0.40, peak - 0.09):

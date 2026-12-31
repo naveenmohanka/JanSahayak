@@ -18,7 +18,7 @@ from app.services.scheme_model_config import ready_routes, v3_enabled
 from app.services.scheme_model_router import ModelRouter, RouterFailure
 from app.services.scheme_language_routing import prefer_language, detect_script
 from app.services.scheme_model_adapters import fits, invoke
-from scripts.ai_route_state import ROUTE_HEADER, COOLDOWN_HEADER, FAMILY_HEADER, compact, read_header
+from scripts.ai_route_state import ROUTE_HEADER, COOLDOWN_HEADER, FAMILY_HEADER, EXTRACT_ROUTES_HEADER, compact, read_header
 
 router = APIRouter(prefix="/internal/scheme-agent", include_in_schema=False)
 SLOTS = BoundedSemaphore(1)
@@ -122,7 +122,7 @@ def ready(authorization: str | None = Header(default=None)):
     return {"ready": True}
 
 
-def route_v3(request, encoded, cooldowns, families):
+def route_v3(request, encoded, cooldowns, families, extracted_routes=None):
     system = EXTRACT if request.stage == "extract" else VERIFY
     configured = ready_routes()
     routes = [route for route in configured if fits(route, system, encoded, request.stage)]
@@ -132,10 +132,12 @@ def route_v3(request, encoded, cooldowns, families):
         routes = prefer_language(routes, encoded)
     prior = read_header(families)
     prior = [v for v in prior[:5] if isinstance(v, str)] if isinstance(prior, list) else []
+    prior_routes = read_header(extracted_routes)
+    prior_routes = [v for v in prior_routes[:6] if isinstance(v, str)] if isinstance(prior_routes, list) else []
     try:
         result, metadata = MODEL_ROUTER.run(
             routes, lambda route, timeout: invoke(route, system, encoded, request.stage, timeout),
-            stage=request.stage, incoming=read_header(cooldowns), extracted_families=prior)
+            stage=request.stage, incoming=read_header(cooldowns), extracted_families=prior, extracted_routes=prior_routes)
         if request.stage == "extract":
             metadata["script"] = detect_script(encoded)
         return JSONResponse(result, headers={ROUTE_HEADER: compact(metadata)})
@@ -153,7 +155,8 @@ def route_v3(request, encoded, cooldowns, families):
 @router.post("/analyze")
 def analyze(request: AgentRequest, authorization: str | None = Header(default=None),
             route_cooldowns: str | None = Header(default=None, alias=COOLDOWN_HEADER),
-            extract_families: str | None = Header(default=None, alias=FAMILY_HEADER)):
+            extract_families: str | None = Header(default=None, alias=FAMILY_HEADER),
+            extract_routes: str | None = Header(default=None, alias=EXTRACT_ROUTES_HEADER)):
     if not authorize(authorization):
         raise safe_error(403, "authorization", "Unauthorized catalogue workflow")
     payload = request.model_dump()
@@ -164,7 +167,7 @@ def analyze(request: AgentRequest, authorization: str | None = Header(default=No
         raise safe_error(429, "busy", "Catalogue agent busy", retry_after=3)
     try:
         if v3_enabled():
-            return route_v3(request, encoded, route_cooldowns, extract_families)
+            return route_v3(request, encoded, route_cooldowns, extract_families, extract_routes)
         model = os.getenv("SCHEME_AGENT_MODEL") or os.getenv("MITRA_MODEL")
         key = os.getenv("GEMINI_API_KEY")
         if not model or not key:
