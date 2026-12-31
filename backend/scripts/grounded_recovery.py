@@ -86,9 +86,9 @@ def grounded_scope(scope, eligibility, document):
         return None
     evidence = quote(scope.get("evidence"), document)
     if not evidence:
-        # An invented quote cannot be evidence. Keep the model's scope shape
-        # and require a complete, independently grounded residence sentence.
-        return scope_passage({**scope, "evidence": ""}, eligibility)
+        # Do not replace an asserted but unverified quote. A missing scope
+        # can be recovered only from a complete residence sentence.
+        return scope_passage(scope, eligibility)
     if scope.get("level") != "state" or scope.get("districts") not in (None, []):
         return None
     states = scope.get("states")
