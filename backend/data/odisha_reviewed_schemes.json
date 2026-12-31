@@ -1,0 +1,189 @@
+[
+    {
+        "scheme_id": "SUBHADRA-OD",
+        "name": "Subhadra Yojana",
+        "government_level": "state",
+        "applicable_states": [
+            "Odisha"
+        ],
+        "applicable_districts": null,
+        "category": "women",
+        "issue_categories": [
+            "women"
+        ],
+        "description": "Financial assistance for eligible women in Odisha.",
+        "benefits": [
+            "The state provides Rs. 10,000 per year in two instalments during the scheme period, subject to continued eligibility."
+        ],
+        "eligibility_criteria": [
+            {
+                "condition_id": "subhadra-od-manual-0",
+                "field": "official_review",
+                "description": "The 2024 guidelines require Odisha residence and age 21 or above but below 60 on the qualifying date. NFSA/SFSS coverage or the specified family-income limit and other exclusions apply.",
+                "evaluation_mode": "manual",
+                "rule_type": "informational",
+                "source_reference_id": "subhadra-od-source"
+            }
+        ],
+        "eligibility_rule_groups": [],
+        "required_documents": [
+            "The guidelines require an Aadhaar-enabled, DBT-enabled single-holder bank account and e-KYC. Confirm the current form and supporting documents locally."
+        ],
+        "required_document_details": [],
+        "application_url": "https://subhadra.odisha.gov.in/",
+        "application_window": null,
+        "online_application_steps": [],
+        "offline_application_steps": [
+            {
+                "step_id": "subhadra-od-step-1",
+                "step_number": 1,
+                "title": "Check the official process",
+                "description": "Check the official Subhadra portal or obtain a form at an Anganwadi, block or urban local body office. The guidelines describe submission through Mo Seba Kendras or Common Service Centres.",
+                "source_reference_id": "subhadra-od-source"
+            }
+        ],
+        "department_name": "Women and Child Development Department",
+        "availability_note": "Current intake, individual eligibility and any updated requirements need confirmation from the department.",
+        "official_source": "https://wcd.odisha.gov.in/node/184943",
+        "source_references": [
+            {
+                "source_id": "subhadra-od-source",
+                "field": "scheme information",
+                "source_name": "Government of Odisha, Women and Child Development Department",
+                "url": "https://wcd.odisha.gov.in/node/184943",
+                "verified_on": "2026-12-31"
+            }
+        ],
+        "last_verified": "2026-12-31",
+        "status": "active"
+    },
+    {
+        "scheme_id": "MAMATA-PMMVY-OD",
+        "name": "MAMATA-PMMVY",
+        "government_level": "state",
+        "applicable_states": [
+            "Odisha"
+        ],
+        "applicable_districts": null,
+        "category": "health",
+        "issue_categories": [
+            "health"
+        ],
+        "description": "Odisha jointly implements MAMATA and PMMVY as conditional maternity assistance from April 2025.",
+        "benefits": [
+            "Eligible beneficiaries may receive Rs. 10,000 for a boy or Rs. 12,000 for a girl, subject to the scheme conditions."
+        ],
+        "eligibility_criteria": [
+            {
+                "condition_id": "mamata-pmmvy-od-manual-0",
+                "field": "official_review",
+                "description": "The department specifies age 18 years 7 months to 55 at the last menstrual period and at least one qualifying category. The first two live births are generally covered, with an exception for specified PVTG communities.",
+                "evaluation_mode": "manual",
+                "rule_type": "informational",
+                "source_reference_id": "mamata-pmmvy-od-source"
+            },
+            {
+                "condition_id": "mamata-pmmvy-od-manual-1",
+                "field": "official_review",
+                "description": "Government or public-sector regular employment and comparable maternity benefits can exclude applicants. The department lists income and other eligibility conditions.",
+                "evaluation_mode": "manual",
+                "rule_type": "informational",
+                "source_reference_id": "mamata-pmmvy-od-source"
+            }
+        ],
+        "eligibility_rule_groups": [],
+        "required_documents": [
+            "The department lists Aadhaar, a linked personal bank or post office account and passbook, linked mobile, MCP card and ABHA number. One qualifying-category proof is also required."
+        ],
+        "required_document_details": [],
+        "application_url": null,
+        "application_window": null,
+        "online_application_steps": [],
+        "offline_application_steps": [
+            {
+                "step_id": "mamata-pmmvy-od-step-1",
+                "step_number": 1,
+                "title": "Check the official process",
+                "description": "Register the pregnancy with the local Anganwadi Centre and ask the worker about the current claim process.",
+                "source_reference_id": "mamata-pmmvy-od-source"
+            },
+            {
+                "step_id": "mamata-pmmvy-od-step-2",
+                "step_number": 2,
+                "title": "Check the official process",
+                "description": "The programme links instalments to antenatal care and to birth registration and scheduled infant vaccination.",
+                "source_reference_id": "mamata-pmmvy-od-source"
+            }
+        ],
+        "department_name": "Women and Child Development Department",
+        "availability_note": "Current intake, individual eligibility and any updated requirements need confirmation from the department.",
+        "official_source": "https://wcd.odisha.gov.in/en/ICDS/mamata-pmmvy",
+        "source_references": [
+            {
+                "source_id": "mamata-pmmvy-od-source",
+                "field": "scheme information",
+                "source_name": "Government of Odisha, Women and Child Development Department",
+                "url": "https://wcd.odisha.gov.in/en/ICDS/mamata-pmmvy",
+                "verified_on": "2026-12-31"
+            }
+        ],
+        "last_verified": "2026-12-31",
+        "status": "active"
+    },
+    {
+        "scheme_id": "MBPY-OD",
+        "name": "Madhu Babu Pension Yojana",
+        "government_level": "state",
+        "applicable_states": [
+            "Odisha"
+        ],
+        "applicable_districts": null,
+        "category": "social_security",
+        "issue_categories": [
+            "social_security"
+        ],
+        "description": "Odisha provides social security pension support to eligible residents under category-specific rules.",
+        "benefits": [
+            "Monthly pension is provided to eligible beneficiaries. A January 2025 notification specifies Rs. 3,500 for beneficiaries aged 80 or above or with at least 80 percent disability."
+        ],
+        "eligibility_criteria": [
+            {
+                "condition_id": "mbpy-od-manual-0",
+                "field": "official_review",
+                "description": "The rules cover categories including older persons, widows and persons with disabilities. Residency, income, other pension rules and category-specific exceptions apply. Check the amended rules with the department.",
+                "evaluation_mode": "manual",
+                "rule_type": "informational",
+                "source_reference_id": "mbpy-od-source"
+            }
+        ],
+        "eligibility_rule_groups": [],
+        "required_documents": [],
+        "required_document_details": [],
+        "application_url": null,
+        "application_window": null,
+        "online_application_steps": [],
+        "offline_application_steps": [
+            {
+                "step_id": "mbpy-od-step-1",
+                "step_number": 1,
+                "title": "Check the official process",
+                "description": "Contact the local block or urban local body social security office for the current application form and category requirements.",
+                "source_reference_id": "mbpy-od-source"
+            }
+        ],
+        "department_name": "Social Security and Empowerment of Persons with Disabilities Department",
+        "availability_note": "Current intake, individual eligibility and any updated requirements need confirmation from the department.",
+        "official_source": "https://ssepd.odisha.gov.in/sites/default/files/2026-03/18%20GUIDELINES%20ON%20MADHU%20BABU%20PENSION%20YOJNA%20%28MBPY%29_0.pdf",
+        "source_references": [
+            {
+                "source_id": "mbpy-od-source",
+                "field": "scheme information",
+                "source_name": "Government of Odisha, Social Security and Empowerment of Persons with Disabilities Department",
+                "url": "https://ssepd.odisha.gov.in/sites/default/files/2026-03/18%20GUIDELINES%20ON%20MADHU%20BABU%20PENSION%20YOJNA%20%28MBPY%29_0.pdf",
+                "verified_on": "2026-12-31"
+            }
+        ],
+        "last_verified": "2026-12-31",
+        "status": "active"
+    }
+]
