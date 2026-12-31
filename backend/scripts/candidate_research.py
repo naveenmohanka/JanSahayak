@@ -45,6 +45,9 @@ def candidate_urls(row):
         from scripts.import_hf_bihar import approved_candidate_source
         values.extend((metadata.get("original_url"), metadata.get("application_url_hint")))
         values = [url for url in values if approved_candidate_source(metadata, url)]
+    if row.get("bihar_dbt_import"):
+        from scripts.import_hf_bihar import approved_source
+        values = [url for url in values if approved_source(url)]
     urls = list(dict.fromkeys(url for url in values if permitted_url(url)))
     fresh = new_evidence_urls(row, urls)
     return [url for url in urls if url in fresh] + [url for url in urls if url not in fresh]

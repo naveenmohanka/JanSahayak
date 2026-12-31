@@ -566,6 +566,10 @@ def collect_source(url):
         token = http_trace.set(attempt["http_requests"])
         try:
             require_access(endpoint)
+            if url == SOURCE:
+                from import_hf_bihar import approved_source
+                if not approved_source(endpoint):
+                    raise PermissionError("Bihar DBT registry access and reuse not reviewed")
             if url in PRIORITY:
                 check_robots(endpoint)
             attempt["index_fetch_attempted"] = True
