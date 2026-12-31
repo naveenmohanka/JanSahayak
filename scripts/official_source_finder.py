@@ -187,6 +187,19 @@ def run(db=None, seeds=None, dry_records=None):
                                             for (s,h),n in blocked.most_common(25)],
               "explicit_policy_holds": [{"scope": s, "host": h, "leads": n}
                                         for (s,h),n in held.most_common(25)]}
+    # Exact reviewed grid-to-HF record-ID matches are research leads, not
+    # claims of identity, eligibility or current availability.
+    from scripts.mp_scheme_evidence import directory_detail_url
+    mp_matches = 0
+    for row in candidates_for_scope(rows, "Madhya Pradesh"):
+        url = directory_detail_url(row.get("hf_import"))
+        if url:
+            combined[row["canonical_id"]][url] = {
+                "directory": "https://cmhelpline.mp.gov.in/KnowYourEntitleGrid.aspx?pointvalue=1&status=ByText",
+                "match": "official_record_id",
+            }
+            mp_matches += 1
+    report["reviewed_mp_directory_matches"] = mp_matches
     for seed in seeds:
         try:
             found, stats = match_directory(seed, candidates_for_scope(rows, seed["scope"]))

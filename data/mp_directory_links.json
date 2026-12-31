@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-31",
+  "directory_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleGrid.aspx?pointvalue=1&status=ByText",
+  "links": {
+    "aipmh": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=953",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=953"
+    },
+    "akjy": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=598",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=598"
+    },
+    "asst": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=810",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=810"
+    },
+    "atpipordasspsrsfms": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=38",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=38"
+    },
+    "bcsmas": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=590",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=590"
+    },
+    "bsymp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=285",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=285"
+    },
+    "cds": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=813",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=813"
+    },
+    "cfllcbwa": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=312",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=312"
+    },
+    "chdicbwa": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=314",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=314"
+    },
+    "cmrpvls": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=602",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=602"
+    },
+    "csc": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=5",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=5"
+    },
+    "csismp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=434",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=434"
+    },
+    "dapjakmsis": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=387",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=387"
+    },
+    "dbramsas": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=436",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=436"
+    },
+    "dfbsscsts": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=797",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=797"
+    },
+    "edssgc": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=382",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=382"
+    },
+    "estascs": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=817",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=817"
+    },
+    "fanpvwws": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=551",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=551"
+    },
+    "fdotbts": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=412",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=412"
+    },
+    "feotteuyobcamc": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=871",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=871"
+    },
+    "fufs": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=385",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=385"
+    },
+    "gis": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=200",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=200"
+    },
+    "gpcs": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=419",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=419"
+    },
+    "hfsaed": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=437",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=437"
+    },
+    "hipprmpdds": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=552",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=552"
+    },
+    "ihs": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=811",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=811"
+    },
+    "itswptcse": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=824",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=824"
+    },
+    "jey": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=279",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=279"
+    },
+    "jhst": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=896",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=896"
+    },
+    "jsskmp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=280",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=280"
+    },
+    "jsymp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=281",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=281"
+    },
+    "kccp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=914",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=914"
+    },
+    "kdpckv": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=892",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=892"
+    },
+    "ksas": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=303",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=303"
+    },
+    "kspyscg": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=2",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=2"
+    },
+    "maps": {
+      "hf_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=572",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=572"
+    },
+    "mdadp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=981",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=981"
+    },
+    "mkdmaeasybeaskm": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=336",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=336"
+    },
+    "mkmy": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=966",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=966"
+    },
+    "mmdpp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=980",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=980"
+    },
+    "mmmsy": {
+      "hf_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=255",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=255"
+    },
+    "mmny": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=706",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=706"
+    },
+    "mpmpmsa": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=553",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=553"
+    },
+    "mppteas": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=870",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=870"
+    },
+    "nkymp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=941",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=941"
+    },
+    "nscbbr": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=430",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=430"
+    },
+    "nvpy": {
+      "hf_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=367",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=367"
+    },
+    "pfgfsp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=112",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=112"
+    },
+    "pmcssc": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=7",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=7"
+    },
+    "pmsc": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=26",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=26"
+    },
+    "pmsocsc": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=6",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=6"
+    },
+    "prtwp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=114",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=114"
+    },
+    "ptoopfc": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=858",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=858"
+    },
+    "rccdcwrfv": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=962",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=962"
+    },
+    "rfcp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=111",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=111"
+    },
+    "rof": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=52",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=52"
+    },
+    "rofpsssisspi": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=893",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=893"
+    },
+    "rsds": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=798",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=798"
+    },
+    "sas": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=16",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=16"
+    },
+    "say": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=775",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=775"
+    },
+    "scbshas": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=610",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=610"
+    },
+    "scddrge": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=408",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=408"
+    },
+    "scgca": {
+      "hf_url": "https://www.cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=937",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=937"
+    },
+    "scymp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=422",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=422"
+    },
+    "sfagmp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=252",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=252"
+    },
+    "sfg": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=391",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=391"
+    },
+    "sfmstsa": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=796",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=796"
+    },
+    "sgbcs": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=411",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=411"
+    },
+    "sgscs": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=409",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=409"
+    },
+    "sgsts": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=889",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=889"
+    },
+    "sgstsc9t10": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=891",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=891"
+    },
+    "shst": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=897",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=897"
+    },
+    "spmssc910": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=421",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=421"
+    },
+    "ssocsc": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=8",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=8"
+    },
+    "ssocscmp": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=9",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=9"
+    },
+    "ssspy": {
+      "hf_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=355",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=355"
+    },
+    "stadspecm": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=794",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=794"
+    },
+    "strs": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=19",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=19"
+    },
+    "svpmss": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=423",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=423"
+    },
+    "sws": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?Schemeid=816",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=816"
+    },
+    "toaifse": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=215",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=215"
+    },
+    "uky": {
+      "hf_url": "https://cmhelpline.mp.gov.in/Schmedetail.aspx?Schemeid=250",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=250"
+    },
+    "vppy": {
+      "hf_url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByVibhag&pointvalue=2&Schemeid=210",
+      "url": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=ByText&pointvalue=1&Schemeid=210"
+    }
+  }
+}
