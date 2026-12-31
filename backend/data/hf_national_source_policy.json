@@ -1,6 +1,22 @@
 {
   "schema_version": 1,
   "scopes": {
+    "Tamil Nadu": {
+      "tndce.tn.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://tndce.tn.gov.in/Home/privacy_policies",
+        "terms_url": "https://tndce.tn.gov.in/Home/terms_conditions",
+        "robots_url": "https://tndce.tn.gov.in/robots.txt",
+        "reviewed_on": "2026-12-31",
+        "path_prefixes": [
+          "/Home/scholarship"
+        ],
+        "exact_urls": [
+          "https://tndce.tn.gov.in/Home/scholarship"
+        ],
+        "notes": "DCE copyright policy permits accurate attributed reproduction excluding third-party material. Scoped pilot uses only DCE-owned rows; robots returned 404 on review. Recheck robots at runtime."
+      }
+    },
     "Madhya Pradesh": {
       "cmhelpline.mp.gov.in": {
         "status": "approved",

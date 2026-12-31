@@ -190,8 +190,12 @@ def research(url, candidate_name="", allowed_url=None):
             text, page = focused_text(pages, candidate_name, MAX_TEXT)
             heading, links = text[:1200], []
         elif mime in ("text/html", "application/xhtml+xml"):
-            text, heading, links = html_document(body.decode(charset, errors="replace"),
-                                                 final, candidate_name)
+            from scripts.tamil_nadu_scholarships import SOURCE as TN_DCE_SOURCE, focused_row
+            html = body.decode(charset, errors="replace")
+            if final == TN_DCE_SOURCE:
+                text, heading, links = focused_row(html, candidate_name)
+            else:
+                text, heading, links = html_document(html, final, candidate_name)
             page = None
         else:
             raise ValueError("Unsupported source type")
