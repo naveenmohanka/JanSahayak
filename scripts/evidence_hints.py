@@ -2,11 +2,11 @@
 import re
 
 CUES = {
-    "description": re.compile(r"\b(?:objective|purpose|aim|scheme provides|scheme aims)\b|उद्देश्य|મુખ્ય હેતુ|હેતુ", re.I),
+    "description": re.compile(r"\b(?:objectives?|purpose|aims?|scheme provides|scheme aims|about the scheme|scheme overview)\b|उद्देश्य|મુખ્ય હેતુ|હેતુ", re.I),
     "benefits": re.compile(r"\b(?:benefits?|financial assistance|grant|stipend|pension|subsidy|scholarship|amount)\b|लाभ|सहायता राशि|अनुदान|લાભ|સહાય|மானியம்", re.I),
     "eligibility": re.compile(r"\b(?:eligibility|eligible|applicant must|applicants? should|qualify|criteria)\b|पात्रता|योग्यता|પાત્રતા|લાયકાત|தகுதி", re.I),
-    "application_steps": re.compile(r"\b(?:how to apply|application procedure|apply online|submit|registration|application form|apply at|apply through)\b|आवेदन प्रक्रिया|आवेदन करें|आवेदन पत्र|અરજી|விண்ணப்ப", re.I),
-    "geography": re.compile(r"\b(?:residents? of|resident[s]? in|domicil(?:e|ed)|jurisdiction|applicable (?:in|to)|eligible (?:in|residents)|across india|all india|throughout india|all over india|across the country|throughout the country|all states|nationwide|entire country|state sponsored|district residents?)\b|अधिकार क्षेत्र|राज्य प्रवर्तित योजना|निवासी|समस्त भारत|सभी राज्य|देश भर|રહેવાસી|તમામ રાજ્યો|மாநிலத்தில்|குடியிருப்பு", re.I),
+    "application_steps": re.compile(r"\b(?:how to apply|application (?:procedure|process|steps)|procedure for applying|apply online|submit|registration|application form|apply (?:at|through|via|by|in person)|applications? (?:must|should|shall) be (?:sent|filed|made))\b|आवेदन (?:की प्रक्रिया|करने की प्रक्रिया|कैसे करें|प्रक्रिया|करें|पत्र)|जमा करें|અરજી|விண்ணப்ப", re.I),
+    "geography": re.compile(r"\b(?:residents? of|residents? in|reside in|domicil(?:e|ed)|jurisdiction|applicable (?:in|to)|eligible (?:in|residents)|across india|all india|throughout india|all over india|across the country|throughout the country|all states|nationwide|entire country|state sponsored|district residents?)\b|अधिकार क्षेत्र|राज्य प्रवर्तित योजना|निवासी|समस्त भारत|सभी राज्य|देश भर|રહેવાસી|તમામ રાજ્યો|மாநிலத்தில்|குடியிருப்பு", re.I),
 }
 MAX_HINTS_PER_FIELD = 2
 

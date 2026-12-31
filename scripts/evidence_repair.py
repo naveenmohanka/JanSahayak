@@ -6,7 +6,7 @@ from scripts.evidence_gap_report import evidence_gap
 from scripts.grounded_recovery import recover
 from scripts.evidence_hints import evidence_hints, scoped_geography_hints
 
-EXTRACTION_REVISION = "evidence-guided-v7"
+EXTRACTION_REVISION = "evidence-guided-v8"
 MAX_REPAIRS = 8
 REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 
@@ -62,10 +62,15 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
         proposal, restored = recover(raw, document, name)
         if restored:
             repaired, result = validator(candidate, document, proposal, today)
-            if repaired:
+            # Keep validated partials available for linked official sources.
+            if repaired or (result == "insufficient_core_evidence"
+                            and validator(candidate, document, proposal, today, allow_partial=True)[0]):
                 if diagnostics is not None:
                     diagnostics["restored_fields"] = restored
-                return proposal, repaired, result
+                if repaired:
+                    return proposal, repaired, result
+                raw, reason = proposal, result
+                gap = evidence_gap(reason, raw, document)
     # At most one extra extraction per candidate, with a shared batch allowance.
     # Never retry unknown identities, non-schemes, rejected reviewers, or any
     # source that did not pass the original fetch/access/identity checks.
@@ -83,8 +88,11 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
         "instruction": (
             "Re-extract the complete record using exact source quotations. "
             "For geography, provide level central, state or district, a nonempty states "
-            "list, and districts for district scope. Fill states with explicitly named states in the grounded scope quote when supported. For explicit nationwide scope use central and [all]. A dataset hint alone is never evidence. Use only explicit scheme jurisdiction "
-            "in the source; leave unknown if unsupported."
+            "list of English state keys. For district scope copy each district name exactly "
+            "in its original script and include both state and district in the quote. "
+            "Do not widen a district restriction. For explicit nationwide scope use central "
+            "and [all]. A dataset hint alone is never evidence. Use only explicit scheme "
+            "jurisdiction in the source; leave unknown if unsupported."
             if reason == "scope_unknown" else
             "Re-extract complete record using only exact source quotations."
         )
@@ -93,8 +101,23 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
         return raw, facts, reason
     diagnostics["repair_attempted"] = True
     diagnostics["repair_reason"] = reason
-    retry_raw = model("extract", name, retry_doc)
+    from scripts.autonomous_agent import AgentUnavailable
+    try:
+        retry_raw = model("extract", name, retry_doc)
+    except AgentUnavailable as error:
+        # A rejected optional repair must not erase the first extraction
+        # or prevent an already permitted, linked source from filling gaps.
+        if error.kind != "request_rejected" or error.stage != "extract":
+            raise
+        diagnostics["repair_result"] = "request_rejected"
+        diagnostics["repair_failure"] = error.diagnostic()
+        return raw, facts, reason
     retry_facts, retry_reason = validator(candidate, document, retry_raw, today)
+    if (retry_facts and isinstance(scope, dict)
+            and (scope.get("level") == "district" or scope.get("districts"))
+            and retry_facts["government_level"] != "district"):
+        diagnostics["repair_result"] = "scope_unknown"
+        return raw, facts, reason
     diagnostics["repair_result"] = retry_reason
     if retry_facts:
         return retry_raw, retry_facts, retry_reason

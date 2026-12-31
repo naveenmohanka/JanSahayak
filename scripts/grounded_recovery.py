@@ -3,7 +3,7 @@ import re
 
 from scripts.candidate_research import text_key
 from scripts.autonomous_validation import (
-    STATES, normalized, quoted_facts, state_in_scope, state_key,
+    STATES, normalized, quote, quoted_facts, state_in_scope, state_key,
 )
 
 # Only restore missing quotes. Never replace a conflicting value or infer a
@@ -20,9 +20,10 @@ HINDI = re.compile(
     r"(?:आवेदक|अभ्यर्थी|विद्यार्थी|छात्र|लाभार्थी) (?:को )?(?P<place>.+?)"
     r"(?: राज्य)? (?:का|की|के) (?:स्थायी |मूल )?निवासी (?:होना|होनी|होने) (?:चाहिए|अनिवार्य|आवश्यक)")
 STEP_LABEL = re.compile(
-    r"(?<!\w)(?:how to apply|application (?:procedure|process)|आवेदन (?:कैसे करें|की प्रक्रिया|प्रक्रिया))"
-    r"\s*[:ः–-]\s*", re.I)
-ACTION = re.compile(r"(?:submit|apply|register|visit|fill|send|upload)\b|जमा करें|आवेदन करें|पंजीकरण करें", re.I)
+    r"(?<!\w)(?:how to apply|application (?:procedure|process|steps)|procedure for applying|"
+    r"आवेदन (?:कैसे करें|की प्रक्रिया|प्रक्रिया|करने की प्रक्रिया)|અરજી કરવાની પ્રક્રિયા)"
+    r"(?:\s*[:ः–-]\s*|[ \t]*\n\s*)", re.I)
+ACTION = re.compile(r"(?:submit|apply|register|visit|fill|send|upload)\b|जमा करें|आवेदन करें|पंजीकरण करें|અરજી કરો|રજૂ કરો", re.I)
 
 
 def scope_passage(scope, eligibility):
@@ -72,9 +73,61 @@ def labelled_steps(text):
     if not match:
         return None
     step = match.group()
-    if not ACTION.search(step) or re.search(r"\b(?:not|never|except|closed|unavailable)\b|नहीं|बंद", step, re.I):
+    if not ACTION.search(step) or re.search(r"\b(?:not|never|except|closed|unavailable)\b|नहीं|बंद|નથી|નહીં|બંધ", step, re.I):
         return None
     return step
+
+
+def grounded_scope(scope, eligibility, document):
+    """Repair shape only when a literal residence clause agrees with the model."""
+    if not isinstance(scope, dict):
+        return None
+    evidence = quote(scope.get("evidence"), document)
+    if not evidence:
+        return scope_passage(scope, eligibility)
+    if scope.get("level") != "state" or scope.get("districts") not in (None, []):
+        return None
+    states = scope.get("states")
+    if isinstance(states, str):
+        states = [states]
+    if states is None:
+        states = []
+    # A nonempty quote can be an office address, an exception or a fragment.
+    # Only reuse a complete eligibility sentence containing that same quote.
+    if not isinstance(states, list):
+        return None
+    for clause in eligibility:
+        if normalized(evidence) not in normalized(clause):
+            continue
+        # Require an unambiguous standalone residence sentence even if
+        # the model supplied a state. Check the other clauses for conflicts.
+        proposal = scope_passage({"level": "state", "states": []}, [clause])
+        if not proposal:
+            continue
+        if states and (len(states) != 1 or not isinstance(states[0], str)
+                       or state_key(states[0]) != proposal["states"][0]):
+            continue
+        if not scope_passage({"level": "state", "states": proposal["states"]}, eligibility):
+            continue
+        if (isinstance(scope.get("states"), list) and states and scope.get("districts", []) == []
+                and normalized(evidence) == normalized(clause)):
+            return None
+        return proposal
+    return None
+
+
+def expanded_title(name, heading, identity, document):
+    """Accept an omitted parenthetical initialism only with the exact full title."""
+    if not isinstance(identity, str) or not quote(identity, document):
+        return False
+    title = text_key(heading)
+    if title != text_key(name) or not quote(heading, {"text": document["text"][:1200]}):
+        return False
+    match = re.fullmatch(r"(.+?)\s*\(([A-Z]{3,12})\)", heading)
+    if not match or text_key(match[1]) != text_key(identity):
+        return False
+    words = text_key(match[1]).split()
+    return len(words) >= 3 and "".join(w[0] for w in words).upper() == match[2]
 
 
 def recover(raw, document, name):
@@ -83,20 +136,19 @@ def recover(raw, document, name):
     if not isinstance(fields, dict):
         return raw, []
     facts = quoted_facts(fields, document)
-    if not all(facts.get(key) for key in ("description", "benefits", "eligibility")):
-        return raw, []
     changed = []
     heading = document.get("heading", "").strip()
-    if (not raw.get("identity") and len(heading.split()) >= 3
-            and text_key(heading) == text_key(name) and heading in document["text"][:1200]):
+    if ((not raw.get("identity") and len(heading.split()) >= 3
+         and text_key(heading) == text_key(name) and heading in document["text"][:1200])
+            or expanded_title(name, heading, raw.get("identity"), document)):
         raw = {**raw, "identity": heading}
         changed.append("identity")
-    if not fields.get("application_steps"):
+    if not fields.get("application_steps") and all(facts.get(k) for k in ("description", "benefits", "eligibility")):
         step = labelled_steps(document["text"])
         if step:
             raw = {**raw, "facts": {**fields, "application_steps": [step]}}
             changed.append("application_steps")
-    scope = scope_passage(raw.get("geography", {}), facts["eligibility"])
+    scope = grounded_scope(raw.get("geography", {}), facts.get("eligibility", []), document)
     if scope and full_sentence(scope["evidence"], normalized(document["text"])):
         raw = {**raw, "geography": scope}
         changed.append("geography")

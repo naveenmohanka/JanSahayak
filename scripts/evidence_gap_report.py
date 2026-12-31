@@ -1,6 +1,6 @@
 """Count validation gaps without retaining quotes, model text or claim values."""
 from collections import Counter
-from scripts.autonomous_validation import (quote, quoted_facts, normalized, state_key, state_in_scope,
+from scripts.autonomous_validation import (quote, quoted_facts, normalized, state_key, state_in_scope, district_in_scope,
     HINDI_NATIONWIDE, GUJARATI_NATIONWIDE, hindi_scope_contains, gujarati_scope_contains)
 import re
 
@@ -31,7 +31,7 @@ def scope_issue(scope, document):
             return "nationwide_not_explicit"
     elif not all(state_in_scope(v, text) for v in states):
         return "state_not_in_quote"
-    if (level == "district" and not districts) or not all(v.casefold() in text for v in districts):
+    if (level == "district" and not districts) or not all(district_in_scope(v, text) for v in districts):
         return "district_not_in_quote"
     return "other_scope_rejection"
 
