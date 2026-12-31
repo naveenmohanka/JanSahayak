@@ -1,9 +1,11 @@
 """Import two reviewed DCE scholarship rows through the restricted catalogue writer.
 
-Dry run by default. The live directory must still match the reviewed snapshot.
+Dry run by default. Check the live directory or explicitly use the pinned reviewed evidence.
 No application window or documents are inferred from the directory.
 """
 import argparse
+import hashlib
+from html import escape
 import json
 import os
 from datetime import date, datetime
@@ -15,6 +17,8 @@ from scripts.import_hf_bihar import approved_candidate_source
 from scripts.normalize_catalogue import normalize_catalogue, source_reference, stable_content_hash
 
 PACK = Path(__file__).resolve().parents[1] / "data/tamil_nadu_dce_reviews.json"
+EVIDENCE = PACK.with_name("tamil_nadu_dce_evidence.json")
+EVIDENCE_SHA256 = "94d5ba60f987a856116197f6ae35a8dc32d56d7d58e62cc1996e7e97c0d0e1c9"
 
 
 def reviewed_records(html, pack):
@@ -74,17 +78,37 @@ def select_new(records, existing):
     return selected, skipped
 
 
+def snapshot_html(pack):
+    """Use only the pinned, previously fetched official rows for this one-time import."""
+    raw = EVIDENCE.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != EVIDENCE_SHA256:
+        raise ValueError("Evidence snapshot digest mismatch")
+    evidence = json.loads(raw)
+    if (evidence["source"] != SOURCE or evidence["reviewed_on"] != pack["reviewed_on"]
+            or evidence["access"] != "guarded_https_robots_allowed"):
+        raise ValueError("Evidence provenance mismatch")
+    return "<table>" + "".join(
+        "<tr>" + "".join("<td>" + escape(cell) + "</td>" for cell in row) + "</tr>"
+        for row in evidence["rows"]) + "</table>"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--reviewed-snapshot", action="store_true",
+                        help="Use pinned previously reviewed official rows without network access")
     args = parser.parse_args()
     pack = json.loads(PACK.read_text(encoding="utf-8"))
-    from scripts.autonomous_research import read_official
-    allowed = lambda url: approved_candidate_source({"state_hint": "Tamil Nadu"}, url)
-    final, mime, charset, body = read_official(SOURCE, allowed)
-    if final != SOURCE or mime not in ("text/html", "application/xhtml+xml"):
-        raise ValueError("Unexpected source response")
-    records = reviewed_records(body.decode(charset, errors="strict"), pack)
+    if args.reviewed_snapshot:
+        html = snapshot_html(pack)
+    else:
+        from scripts.autonomous_research import read_official
+        allowed = lambda url: approved_candidate_source({"state_hint": "Tamil Nadu"}, url)
+        final, mime, charset, body = read_official(SOURCE, allowed)
+        if final != SOURCE or mime not in ("text/html", "application/xhtml+xml"):
+            raise ValueError("Unexpected source response")
+        html = body.decode(charset, errors="strict")
+    records = reviewed_records(html, pack)
     if not args.apply:
         print(json.dumps({"validated": len(records), "dry_run": True}))
         return

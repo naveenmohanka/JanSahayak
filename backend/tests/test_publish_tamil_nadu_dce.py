@@ -36,3 +36,9 @@ def test_changed_source_and_duplicate_are_not_published():
     records = reviewed_records(html, pack)
     selected, skipped = select_new(records, records)
     assert not selected and len(skipped) == 2
+
+
+def test_pinned_evidence_matches_reviewed_rows():
+    from scripts.publish_tamil_nadu_dce import snapshot_html
+    pack = json.loads(PACK.read_text())
+    assert len(reviewed_records(snapshot_html(pack), pack)) == 2

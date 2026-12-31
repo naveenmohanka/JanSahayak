@@ -54,4 +54,4 @@ jobs:
         run: |
           set -o pipefail
           test -n "$CATALOGUE_INGEST_URL"
-          python -m scripts.publish_tamil_nadu_dce --apply | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m scripts.publish_tamil_nadu_dce --reviewed-snapshot --apply | tee -a "$GITHUB_STEP_SUMMARY"
