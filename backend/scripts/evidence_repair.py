@@ -6,7 +6,7 @@ from scripts.evidence_gap_report import evidence_gap
 from scripts.grounded_recovery import recover
 from scripts.evidence_hints import evidence_hints, scoped_geography_hints
 
-EXTRACTION_REVISION = "evidence-guided-v11"
+EXTRACTION_REVISION = "evidence-guided-v12"
 MAX_REPAIRS = 8
 REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 
@@ -17,7 +17,9 @@ def eligible_for_revision_retry(row, previous):
     return (row.get("classification") != "VERIFIED_SCHEME"
             and previous.get("engine") == "autonomous-v1"
             and previous.get("result") in REPAIRABLE
-            and (previous.get("extraction_revision") != EXTRACTION_REVISION
+            and ((previous.get("extraction_revision") != EXTRACTION_REVISION
+                  and (previous.get("extraction_revision") != "evidence-guided-v11"
+                       or previous.get("result") == "scope_unknown"))
                  or revision_retry(row, previous)))
 
 
@@ -58,6 +60,15 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
     gap = evidence_gap(reason, raw, document)
     if diagnostics is not None and gap:
         diagnostics.setdefault("validation_gaps", []).append(gap)
+    if reason == "scope_unknown" and isinstance(raw, dict):
+        from scripts.labelled_scope_recovery import labelled_scope
+        proposal = labelled_scope(candidate, document, raw)
+        if proposal:
+            repaired, result = validator(candidate, document, proposal, today)
+            if repaired:
+                if diagnostics is not None:
+                    diagnostics["restored_fields"] = ["geography"]
+                return proposal, repaired, result
     if reason in REPAIRABLE and isinstance(raw, dict):
         from scripts.structured_mp_evidence import restore_geography
         proposal = restore_geography(candidate, document, raw)
@@ -146,3 +157,4 @@ def repair_summary(records, budget):
                 approved += int(analysis.get("result") == "approved")
     return {"repair_budget": budget, "repair_attempts": attempts,
             "repair_validated": validated, "repair_approved": approved}
+
