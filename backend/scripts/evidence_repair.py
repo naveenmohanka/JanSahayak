@@ -4,6 +4,8 @@ import json
 from scripts.autonomous_validation import validate, quote
 from scripts.evidence_gap_report import evidence_gap
 from scripts.grounded_recovery import recover
+from scripts.reviewed_source_identity import component_quote, component_retry
+from scripts.candidate_research import text_key
 from scripts.evidence_hints import evidence_hints, scoped_geography_hints
 
 EXTRACTION_REVISION = "evidence-guided-v12"
@@ -14,6 +16,8 @@ REPAIRABLE = {"scope_unknown", "insufficient_core_evidence"}
 def eligible_for_revision_retry(row, previous):
     """One re-evaluation per extraction revision for source-grounded gaps only."""
     from scripts.structured_mp_evidence import revision_retry
+    if component_retry(row, previous):
+        return True
     return (row.get("classification") != "VERIFIED_SCHEME"
             and previous.get("engine") == "autonomous-v1"
             and previous.get("result") in REPAIRABLE
@@ -53,6 +57,9 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
     scoped = scoped_geography_hints(text, expected)
     if scoped:
         hints["geography"] = scoped
+    label = component_quote(candidate, document)
+    if label:
+        hints["identity"] = [label]
     raw = model("extract", name, model_document(document, name, hints))
     facts, reason = validator(candidate, document, raw, today)
     if facts:
@@ -60,6 +67,21 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
     gap = evidence_gap(reason, raw, document)
     if diagnostics is not None and gap:
         diagnostics.setdefault("validation_gaps", []).append(gap)
+    if reason == "identity_not_grounded" and expected == "Puducherry" and isinstance(raw, dict):
+        if diagnostics is not None:
+            diagnostics["component_title_checked"] = True
+        # Never replace a conflicting identity with the candidate's title.
+        identity = raw.get("identity")
+        missing = identity is None or (isinstance(identity, str) and not identity.strip())
+        compatible = isinstance(identity, str) and text_key(identity) in {text_key(name), text_key(label)}
+        if label and raw.get("kind") == "scheme" and (missing or compatible):
+            raw = {**raw, "identity": label}
+            facts, reason = validator(candidate, document, raw, today)
+            if reason != "identity_not_grounded" and diagnostics is not None:
+                diagnostics["restored_fields"] = ["identity"]
+            if facts:
+                return raw, facts, reason
+            gap = evidence_gap(reason, raw, document)
     if reason == "scope_unknown" and isinstance(raw, dict):
         from scripts.labelled_scope_recovery import labelled_scope
         proposal = labelled_scope(candidate, document, raw)
@@ -67,7 +89,7 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
             repaired, result = validator(candidate, document, proposal, today)
             if repaired:
                 if diagnostics is not None:
-                    diagnostics["restored_fields"] = ["geography"]
+                    diagnostics.setdefault("restored_fields", []).append("geography")
                 return proposal, repaired, result
     if reason in REPAIRABLE and isinstance(raw, dict):
         from scripts.structured_mp_evidence import restore_geography
@@ -76,7 +98,7 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
             repaired, result = validator(candidate, document, proposal, today)
             if repaired:
                 if diagnostics is not None:
-                    diagnostics["restored_fields"] = ["geography"]
+                    diagnostics.setdefault("restored_fields", []).append("geography")
                 return proposal, repaired, result
     if reason in REPAIRABLE | {"identity_not_grounded"} and isinstance(raw, dict):
         proposal, restored = recover(raw, document, name)
@@ -86,7 +108,7 @@ def extract_with_repair(candidate, document, today, model, diagnostics, validato
             if repaired or (result == "insufficient_core_evidence"
                             and validator(candidate, document, proposal, today, allow_partial=True)[0]):
                 if diagnostics is not None:
-                    diagnostics["restored_fields"] = restored
+                    diagnostics.setdefault("restored_fields", []).extend(restored)
                 if repaired:
                     return proposal, repaired, result
                 raw, reason = proposal, result
@@ -157,4 +179,3 @@ def repair_summary(records, budget):
                 approved += int(analysis.get("result") == "approved")
     return {"repair_budget": budget, "repair_attempts": attempts,
             "repair_validated": validated, "repair_approved": approved}
-
