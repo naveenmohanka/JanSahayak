@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
+from scripts.application_directions import reconcile_steps
 from scripts.candidate_research import source_fingerprints
 from scripts.dic_sections import PUBLISHER as DIC_PUBLISHER
 from scripts.catalogue_duplicates import is_duplicate, review_pairs
@@ -163,6 +164,11 @@ def run(db, limit, time_budget, *, catch_up=False):
     reviewed = [as_record(row[0]) for row in db.execute(
         "SELECT record FROM jansahayak.normalized_schemes WHERE classification='VERIFIED_SCHEME'"
     ).fetchall()]
+    corrected = reconcile_steps(db, reviewed)
+    if corrected:
+        # A failed refresh must retain the corrected version too.
+        queue = [corrected.get(row["canonical_id"], row) for row in queue]
+        reviewed = [corrected.get(row["canonical_id"], row) for row in reviewed]
     db.commit()
     start = time.monotonic()
     audit = review_pairs(reviewed)
@@ -252,6 +258,7 @@ def run(db, limit, time_budget, *, catch_up=False):
                     file=sys.stderr, flush=True)
     return {"engine": ENGINE, "queued": len(queue), "processed": len(records),
             "queue_stats": queue_stats, "published_duplicate_review": audit,
+            "application_steps_corrected": len(corrected),
             "outcomes": dict(counts), "published": counts["approved"],
             "restored_fields": dict(Counter(
                 field for row in records
