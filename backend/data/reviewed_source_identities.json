@@ -8,5 +8,36 @@
       "Dr. Punjabrao Deshmukh Hostel Subsistence Allowance Scheme"
     ],
     "review_note": "The DTE page uses both the Marathi transliteration and English hostel allowance name for the same scheme."
+  },
+  {
+    "scope": "Maharashtra",
+    "canonical_name": "Rajarshi Chhatrapati Shahu Maharaj Education Fee Scholarship Scheme",
+    "url": "https://dte.maharashtra.gov.in/rajarshi-chhatrapati-shahu-maharaj/",
+    "official_names": [
+      "Rajarshi Chhatrapati Shahu Maharaj Education Fee Scholarship Scheme",
+      "Rajarshi Chhatrapati Shahu Maharaj"
+    ],
+    "review_note": "DTE scholarship index links this title to the page whose heading names the education fee scheme."
+  },
+  {
+    "scope": "Maharashtra",
+    "canonical_name": "Scholarship for Meritorious Boys and Girls for Higher Education Abroad",
+    "url": "https://dte.maharashtra.gov.in/foreign-scholarship-2022/",
+    "official_names": [
+      "Scholarship for Meritorious Boys and Girls for Higher Education Abroad",
+      "Foreign Scholarship 2019",
+      "Scholarships for Higher Education Abroad to meritorious boys and girls belonging to Economically weaker sections of Open category"
+    ],
+    "review_note": "The DTE page explicitly identifies the earlier scheme name and its revised name under the June 2026 resolution."
+  },
+  {
+    "scope": "Maharashtra",
+    "canonical_name": "Scholarship Scheme for Minority Students of the State pursuing Higher Professional Courses (Part - 1 excluding Medical Courses)",
+    "url": "https://dte.maharashtra.gov.in/scholarship-for-students-of-minority-communities-pursuing-higher-and-professional-courses/",
+    "official_names": [
+      "Scholarship Scheme for Minority Students of the State pursuing Higher Professional Courses (Part - 1 excluding Medical Courses)",
+      "Scholarship for students of minority communities pursuing Higher and Professional courses"
+    ],
+    "review_note": "The DTE page explicitly labels Part 1 as excluding medical courses. Match the full canonical title only."
   }
 ]
