@@ -12,6 +12,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from scripts.autonomous_research import research
+from scripts.candidate_research import text_key
 from scripts.import_hf_bihar import approved_candidate_source
 from scripts.source_title_index import TitleIndex
 from scripts.discovery_scope import scope_of
@@ -28,12 +29,24 @@ def reviewed_urls(policy):
                    if approved_candidate_source({"state_hint": scope}, url)})
 
 
-def daily_slice(urls, today):
-    if not urls:
+def daily_slice(urls, today, limit=DAILY_URL_LIMIT):
+    """Advance by the number actually fetched. Wrap without repeats in a day."""
+    if not urls or limit <= 0:
         return []
-    pages = (len(urls) + DAILY_URL_LIMIT - 1) // DAILY_URL_LIMIT
-    start = (today.toordinal() % pages) * DAILY_URL_LIMIT
-    return urls[start:start + DAILY_URL_LIMIT]
+    if len(urls) <= limit:
+        return urls[:]
+    start = (today.toordinal() * limit) % len(urls)
+    batch = urls[start:start + limit]
+    return batch + urls[:limit - len(batch)]
+
+
+def select_urls(active, priority, today):
+    """Keep room for ordinary pages even when the priority list overflows."""
+    fast = [item for item in active if item in priority]
+    regular = [item for item in active if item not in priority]
+    fast_slots = min(len(fast), max(DAILY_URL_LIMIT // 2, DAILY_URL_LIMIT - len(regular)))
+    return (daily_slice(fast, today, fast_slots)
+            + daily_slice(regular, today, DAILY_URL_LIMIT - fast_slots))
 
 
 def priority_urls(policy):
@@ -43,6 +56,24 @@ def priority_urls(policy):
             for entry in hosts.values() if entry.get("status") == "approved"
             for url in entry.get("priority_exact_urls", [])
             if url in entry.get("exact_urls", [])}
+
+
+def pending_components(aliases, rows):
+    """Once attached, return a component to normal rotation on the next run."""
+    by_name = defaultdict(list)
+    for entry in aliases:
+        if "page_title" in entry:
+            by_name[entry["scope"], text_key(entry["canonical_name"])].append(entry["url"])
+    scopes = {scope for scope, _ in by_name}
+    pending = set()
+    for row in rows:
+        scope = scope_of(row)
+        if scope not in scopes or row.get("classification") == "VERIFIED_SCHEME":
+            continue
+        for url in by_name.get((scope, text_key(row["canonical_name"])), ()):
+            if not any(ref.get("url") == url for ref in row.get("source_references", [])):
+                pending.add((scope, url))
+    return pending
 
 
 def search(rows, *, today=None, policy=None, read=research):
@@ -70,13 +101,12 @@ def search(rows, *, today=None, policy=None, read=research):
     # Newly reviewed identity aliases should get a prompt first pass while
     # retaining the same total request ceiling for the rotating scan.
     from scripts.reviewed_source_identity import entries
-    priority = {(e["scope"], e["url"]) for e in entries()}
+    aliases = entries()
+    bound = {(e["scope"], e["url"]) for e in aliases if "page_title" in e}
+    priority = {(e["scope"], e["url"]) for e in aliases} - bound
+    priority.update(pending_components(aliases, rows))
     priority.update(priority_urls(policy))
-    first = [item for item in active if item in priority][:DAILY_URL_LIMIT]
-    remaining = [item for item in active if item not in priority]
-    rotation = daily_slice(remaining, today)
-    selected = (first + rotation[:DAILY_URL_LIMIT - len(first)])
-    for scope, url in selected:
+    for scope, url in select_urls(active, priority, today):
         allowed = lambda target: approved_candidate_source({"state_hint": scope}, target)
         try:
             doc = read(url, allowed_url=allowed)
@@ -87,11 +117,13 @@ def search(rows, *, today=None, policy=None, read=research):
             scoped_rows = [row for row in rows
                            if scope_of(row) == scope
                            and row.get("classification") != "VERIFIED_SCHEME"]
-            identifiers = indexes[scope].match(doc.get("heading", ""))
+            # For individually reviewed components, generic navigation labels
+            # cannot establish a match to a different programme.
+            identifiers = (set() if (scope, url) in bound else
+                           indexes[scope].match(doc.get("heading", "")))
             identifiers.update(matching_candidates(scope, url, doc, scoped_rows))
             for identifier in identifiers:
                 matches[identifier][url] = {"directory": url, "match": "exact_detail_title"}
         except (OSError, ValueError, EOFError, subprocess.SubprocessError):
             stats["failed"] += 1
     return dict(matches), stats
-
