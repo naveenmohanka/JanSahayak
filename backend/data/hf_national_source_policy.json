@@ -314,7 +314,9 @@
           "/grant-of-margin-money-for-availing-the-capital-loan",
           "/plant-training",
           "/advanced-high-skill-training",
-          "/entrepreneurship-development-programme-edp"
+          "/entrepreneurship-development-programme-edp",
+          "/development-of-coir",
+          "/development-of-handicrafts"
         ],
         "exact_urls": [
           "https://dic.py.gov.in/training-handicrafts",
@@ -327,9 +329,11 @@
           "https://dic.py.gov.in/grant-of-margin-money-for-availing-the-capital-loan",
           "https://dic.py.gov.in/plant-training",
           "https://dic.py.gov.in/advanced-high-skill-training",
-          "https://dic.py.gov.in/entrepreneurship-development-programme-edp"
+          "https://dic.py.gov.in/entrepreneurship-development-programme-edp",
+          "https://dic.py.gov.in/development-of-coir",
+          "https://dic.py.gov.in/development-of-handicrafts"
         ],
-        "notes": "District Industries Centre, Government of Puducherry. Accurate, attributed reuse of department-owned material only. Exclude third-party content. Individual detail links reviewed from https://dic.py.gov.in/development-of-handicrafts on 2027-01-01. No directory, download or form access. Recheck robots and TLS at runtime."
+        "notes": "District Industries Centre, Government of Puducherry. Accurate, attributed reuse of department-owned material only. Exclude third-party content. Individual detail links reviewed from https://dic.py.gov.in/development-of-handicrafts on 2027-01-01. No directory, download or form access. Recheck robots and TLS at runtime. The two programme pages linked at https://dic.py.gov.in/programmes-schemes are restricted to isolated, individually reviewed accordion rows. No page-wide evidence."
       }
     }
   }
