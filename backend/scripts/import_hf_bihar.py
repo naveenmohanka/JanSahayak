@@ -172,6 +172,13 @@ def dataset_scope(value):
 
 def approved_candidate_source(metadata, url):
     state = metadata.get("state_hint", "Bihar")
+    if state == "Puducherry" and isinstance(url, str):
+        from scripts.dic_sections import COMPONENTS
+        # Scope-only policy checks may enumerate the exact pages. A dataset
+        # application hint alone cannot attach a page to another component.
+        if url in COMPONENTS and "slug" in metadata and not any(
+                slug == metadata["slug"] for slug, _, _ in COMPONENTS[url]):
+            return False
     if state == "Bihar":
         return approved_source(url)
     # Only explicitly configured states may have a source approval policy.

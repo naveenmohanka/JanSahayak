@@ -12,6 +12,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from scripts.autonomous_research import research
+from scripts import dic_sections
 from scripts.candidate_research import text_key
 from scripts.import_hf_bihar import approved_candidate_source
 from scripts.source_title_index import TitleIndex
@@ -97,7 +98,9 @@ def search(rows, *, today=None, policy=None, read=research):
             indexes[scope] = TitleIndex(leads)
     matches = defaultdict(dict)
     stats = {"checked": 0, "failed": 0}
-    active = [(scope, url) for scope, url in urls if scope in indexes]
+    pending = dic_sections.pending(rows)
+    active = [(scope, url) for scope, url in urls if scope in indexes
+              and (url not in dic_sections.PAGES or (scope, url) in pending)]
     # Newly reviewed identity aliases should get a prompt first pass while
     # retaining the same total request ceiling for the rotating scan.
     from scripts.reviewed_source_identity import entries
@@ -105,6 +108,7 @@ def search(rows, *, today=None, policy=None, read=research):
     bound = {(e["scope"], e["url"]) for e in aliases if "page_title" in e}
     priority = {(e["scope"], e["url"]) for e in aliases} - bound
     priority.update(pending_components(aliases, rows))
+    priority.update(pending)
     priority.update(priority_urls(policy))
     for scope, url in select_urls(active, priority, today):
         allowed = lambda target: approved_candidate_source({"state_hint": scope}, target)
@@ -117,6 +121,13 @@ def search(rows, *, today=None, policy=None, read=research):
             scoped_rows = [row for row in rows
                            if scope_of(row) == scope
                            and row.get("classification") != "VERIFIED_SCHEME"]
+            if url in dic_sections.PAGES:
+                for row in scoped_rows:
+                    label = dic_sections.row_label(row, url)
+                    if label and label in doc.get("section_titles", []):
+                        matches[row["canonical_id"]][url] = {
+                            "directory": url, "match": "exact_detail_title", "section": label}
+                continue
             # For individually reviewed components, generic navigation labels
             # cannot establish a match to a different programme.
             identifiers = (set() if (scope, url) in bound else

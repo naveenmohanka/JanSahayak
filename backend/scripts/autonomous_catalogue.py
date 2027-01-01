@@ -12,6 +12,7 @@ from pathlib import Path
 
 from scripts.autonomous_agent import analyze, verify_access, AgentUnavailable
 from scripts.candidate_research import source_fingerprints
+from scripts.dic_sections import PUBLISHER as DIC_PUBLISHER
 from scripts.catalogue_duplicates import is_duplicate, review_pairs
 from scripts.ai_route_state import route_summary
 from scripts.evidence_gap_report import summarize_gaps
@@ -106,7 +107,9 @@ def apply_result(candidate, facts, reason, document, reviewed, today, now, diagn
                         "benefits": facts["benefits"], "eligibility": facts["eligibility_evidence"],
                         "documents": facts["required_documents"], "application_steps": facts["application_steps"],
                         "application_window": facts["application_window"], "validation": ENGINE}
-            ref = source_reference(document["url"], "Official scheme source", "scheme_detail", evidence,
+            publisher = (DIC_PUBLISHER if document["url"].startswith("https://dic.py.gov.in/")
+                         else "Official scheme source")
+            ref = source_reference(document["url"], publisher, "scheme_detail", evidence,
                                    last_seen=today.isoformat())
             if ref:
                 existing = [item for item in record.get("source_references", []) if item["url"] != ref["url"]]
@@ -314,4 +317,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

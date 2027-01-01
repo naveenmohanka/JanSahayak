@@ -5,6 +5,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request
 
 from scripts.candidate_research import title_in
+from scripts import dic_sections
 from scripts.source_access import automation_block_reason
 from scripts.pdf_evidence import MAX_PDF_BYTES, extract_pages, cached_pdf, remember_pdf, focused_text
 from scripts.enrich_catalogue import (
@@ -183,6 +184,10 @@ def research(url, candidate_name="", allowed_url=None):
         heading, links = text[:1200], []
     else:
         final, mime, charset, body = read_official(url, allowed_url)
+        if url in dic_sections.PAGES or final in dic_sections.PAGES:
+            if final != url or mime not in ("text/html", "application/xhtml+xml"):
+                raise ValueError("Unexpected component source")
+            return dic_sections.section_document(final, body.decode(charset, errors="strict"), candidate_name)
         if mime == "application/pdf":
             pages = extract_pages(body)
             if final == url:
