@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from scripts.candidate_research import text_key, title_in
+from scripts import dic_sections
 
 REGISTRY = Path(__file__).resolve().parents[1] / "data/reviewed_source_identities.json"
 
@@ -31,6 +32,8 @@ def matching_entries(scope, url, document):
 def reviewed_identity(candidate, document, identity):
     if not identity:
         return False
+    if document.get("url") in dic_sections.PAGES:
+        return identity == dic_sections.section_quote(candidate, document)
     scope = (candidate.get("hf_import") or {}).get("state_hint")
     for entry in matching_entries(scope, document.get("url"), document):
         if (text_key(candidate["canonical_name"]) == text_key(entry["canonical_name"])
@@ -61,6 +64,8 @@ def component_entry(candidate):
 
 def component_quote(candidate, document):
     """Copy a DIC title only when the breadcrumb and page heading repeat it."""
+    if document.get("url") in dic_sections.PAGES:
+        return dic_sections.section_quote(candidate, document)
     entry = component_entry(candidate)
     if not entry or entry["url"] != document.get("url"):
         return None
