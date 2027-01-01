@@ -24,6 +24,9 @@ on:
       - 'backend/scripts/autonomous_validation.py'
       - 'backend/scripts/grounded_recovery.py'
       - 'backend/scripts/evidence_repair.py'
+      - 'backend/scripts/reviewed_source_search.py'
+      - 'backend/data/hf_national_source_policy.json'
+      - 'backend/data/reviewed_source_identities.json'
   schedule:
     # Five sequential windows per day: 04:00, 08:00, 13:00, 18:00, 23:00 IST.
     # The persisted worker budget caps combined scheduled/manual/push attempts at 500/day.
@@ -225,5 +228,6 @@ jobs:
           name: autonomous-catalogue-report
           path: backend/autonomous-report.json
           retention-days: 30
+
 
 
