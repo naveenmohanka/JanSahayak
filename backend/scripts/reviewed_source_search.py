@@ -36,6 +36,15 @@ def daily_slice(urls, today):
     return urls[start:start + DAILY_URL_LIMIT]
 
 
+def priority_urls(policy):
+    """Only prioritize URLs already covered by an approved exact-URL policy."""
+    return {(scope, url)
+            for scope, hosts in policy.get("scopes", {}).items()
+            for entry in hosts.values() if entry.get("status") == "approved"
+            for url in entry.get("priority_exact_urls", [])
+            if url in entry.get("exact_urls", [])}
+
+
 def search(rows, *, today=None, policy=None, read=research):
     today = today or datetime.now(ZoneInfo("Asia/Kolkata")).date()
     use_bihar_policy = policy is None
@@ -62,6 +71,7 @@ def search(rows, *, today=None, policy=None, read=research):
     # retaining the same total request ceiling for the rotating scan.
     from scripts.reviewed_source_identity import entries
     priority = {(e["scope"], e["url"]) for e in entries()}
+    priority.update(priority_urls(policy))
     first = [item for item in active if item in priority][:DAILY_URL_LIMIT]
     remaining = [item for item in active if item not in priority]
     rotation = daily_slice(remaining, today)
@@ -84,3 +94,4 @@ def search(rows, *, today=None, policy=None, read=research):
         except (OSError, ValueError, EOFError, subprocess.SubprocessError):
             stats["failed"] += 1
     return dict(matches), stats
+
