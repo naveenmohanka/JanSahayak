@@ -17,7 +17,14 @@ def matching_entries(scope, url, document):
         if entry["scope"] != scope or entry["url"] != url:
             continue
         names = entry["official_names"]
-        if any(title_in(document.get("heading", ""), name) for name in names):
+        heading = document.get("heading", "")
+        if "page_title" in entry:
+            # Short component labels also occur in site-wide navigation.
+            # Require the reviewed title (including publisher) at the start.
+            title = entry["page_title"]
+            if heading == title or heading.startswith(title + " "):
+                yield entry
+        elif any(title_in(heading, name) for name in names):
             yield entry
 
 

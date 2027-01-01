@@ -295,6 +295,42 @@
         "notes": "DTE copyright policy permits accurate attributed reuse of department-owned material, excluding third-party content. The three new scheme pages are linked from https://dte.maharashtra.gov.in/scholarship/ . Only exact URLs are approved for research. Runtime robots, TLS, identity, scope and reviewer checks remain mandatory.",
         "terms_url": "https://dte.maharashtra.gov.in/terms-and-conditions-e/"
       }
+    },
+    "Puducherry": {
+      "dic.py.gov.in": {
+        "status": "approved",
+        "evidence_url": "https://dic.py.gov.in/copyright-policy",
+        "terms_url": "https://dic.py.gov.in/terms-use",
+        "robots_url": "https://dic.py.gov.in/robots.txt",
+        "reviewed_on": "2027-01-01",
+        "path_prefixes": [
+          "/training-handicrafts",
+          "/exhibition",
+          "/monthly-grant-old-crafts-persons-pension",
+          "/training-coir",
+          "/advance-high-skill-training-coir",
+          "/exposure-tour-coir-artisans",
+          "/grant-silk-societies-agency",
+          "/grant-of-margin-money-for-availing-the-capital-loan",
+          "/plant-training",
+          "/advanced-high-skill-training",
+          "/entrepreneurship-development-programme-edp"
+        ],
+        "exact_urls": [
+          "https://dic.py.gov.in/training-handicrafts",
+          "https://dic.py.gov.in/exhibition",
+          "https://dic.py.gov.in/monthly-grant-old-crafts-persons-pension",
+          "https://dic.py.gov.in/training-coir",
+          "https://dic.py.gov.in/advance-high-skill-training-coir",
+          "https://dic.py.gov.in/exposure-tour-coir-artisans",
+          "https://dic.py.gov.in/grant-silk-societies-agency",
+          "https://dic.py.gov.in/grant-of-margin-money-for-availing-the-capital-loan",
+          "https://dic.py.gov.in/plant-training",
+          "https://dic.py.gov.in/advanced-high-skill-training",
+          "https://dic.py.gov.in/entrepreneurship-development-programme-edp"
+        ],
+        "notes": "District Industries Centre, Government of Puducherry. Accurate, attributed reuse of department-owned material only. Exclude third-party content. Individual detail links reviewed from https://dic.py.gov.in/development-of-handicrafts on 2027-01-01. No directory, download or form access. Recheck robots and TLS at runtime."
+      }
     }
   }
 }

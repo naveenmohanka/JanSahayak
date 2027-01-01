@@ -133,7 +133,9 @@ def attach_matches(rows, matches):
                 continue
             if not approved_candidate_source({"state_hint": scope_of(original)}, url):
                 continue
-            ref = source_reference(url, "Official government directory", "scheme_detail",
+            publisher = ("District Industries Centre, Government of Puducherry"
+                         if urlsplit(url).hostname == "dic.py.gov.in" else "Official government directory")
+            ref = source_reference(url, publisher, "scheme_detail",
                                    {**evidence, "verification": "research_lead_only"}, last_seen=today)
             if ref:
                 refs.append(ref)
@@ -143,6 +145,31 @@ def attach_matches(rows, matches):
             record["content_hash"] = stable_content_hash(record)
             changes.append(record)
     return changes
+
+
+def match_outcomes(before, matches, changes):
+    """Measure progress against the same snapshot used to attach links."""
+    from scripts.candidate_research import candidate_urls
+    updated, first = Counter(), Counter()
+    changed = {row["canonical_id"]: row for row in changes}
+    known_only = 0
+    for row in before:
+        key = row["canonical_id"]
+        found = matches.get(key)
+        if not found:
+            continue
+        known = {ref["url"] for ref in row.get("source_references", [])}
+        if set(found) <= known:
+            known_only += 1
+        if key in changed:
+            scope = scope_of(row) or "unknown"
+            updated[scope] += 1
+            if not candidate_urls(row) and candidate_urls(changed[key]):
+                first[scope] += 1
+    return {"matched_with_only_known_links": known_only,
+            "records_updated_by_scope": dict(updated),
+            "newly_source_ready": sum(first.values()),
+            "newly_source_ready_by_scope": dict(first)}
 
 
 def run(db=None, seeds=None, dry_records=None):
@@ -247,7 +274,9 @@ def run(db=None, seeds=None, dry_records=None):
                             "possible_duplicate_groups": 0, "source_failures_by_type": {}}, db)
         db.commit()
     else:
-        changes = attach_matches(rows, combined)
+        fresh = rows
+        changes = attach_matches(fresh, combined)
+    report.update(match_outcomes(fresh, combined, changes))
     report["records_updated"] = len(changes)
     return report
 
