@@ -3,6 +3,7 @@ import re
 import unicodedata
 from datetime import date, datetime
 from scripts.candidate_research import text_key
+from scripts.application_directions import separate_steps
 from scripts.enrich_catalogue import _trusted_https
 from scripts.mp_scheme_evidence import native_identity, state_scope
 
@@ -222,6 +223,7 @@ def validate(candidate, document, raw, today, *, allow_partial=False):
         return None, "identity_not_grounded"
     raw_facts = raw.get("facts")
     facts = quoted_facts(raw_facts if isinstance(raw_facts, dict) else {}, document)
+    facts = separate_steps(candidate, document, facts)
     if not allow_partial and not all(facts.get(field) for field in ("description", "benefits", "eligibility", "application_steps")):
         return None, "insufficient_core_evidence"
     scope = raw.get("geography")
