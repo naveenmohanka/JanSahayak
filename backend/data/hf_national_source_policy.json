@@ -272,15 +272,28 @@
     "Maharashtra": {
       "dte.maharashtra.gov.in": {
         "status": "approved",
-        "evidence_url": "https://dte.maharashtra.gov.in/copyright-policy/",
+        "evidence_url": "https://dte.maharashtra.gov.in/copyright-policy-e/",
         "robots_url": "https://dte.maharashtra.gov.in/robots.txt",
-        "reviewed_on": "2026-12-30",
+        "reviewed_on": "2027-01-01",
         "path_prefixes": [
-          "/dr-panjabrao-deshmukh-vastigruh-nirvah-bhatta-yojna/"
+          "/dr-panjabrao-deshmukh-vastigruh-nirvah-bhatta-yojna/",
+          "/rajarshi-chhatrapati-shahu-maharaj/",
+          "/foreign-scholarship-2022/",
+          "/scholarship-for-students-of-minority-communities-pursuing-higher-and-professional-courses/"
         ],
         "exact_urls": [
-          "https://dte.maharashtra.gov.in/dr-panjabrao-deshmukh-vastigruh-nirvah-bhatta-yojna/"
-        ]
+          "https://dte.maharashtra.gov.in/dr-panjabrao-deshmukh-vastigruh-nirvah-bhatta-yojna/",
+          "https://dte.maharashtra.gov.in/rajarshi-chhatrapati-shahu-maharaj/",
+          "https://dte.maharashtra.gov.in/foreign-scholarship-2022/",
+          "https://dte.maharashtra.gov.in/scholarship-for-students-of-minority-communities-pursuing-higher-and-professional-courses/"
+        ],
+        "priority_exact_urls": [
+          "https://dte.maharashtra.gov.in/rajarshi-chhatrapati-shahu-maharaj/",
+          "https://dte.maharashtra.gov.in/foreign-scholarship-2022/",
+          "https://dte.maharashtra.gov.in/scholarship-for-students-of-minority-communities-pursuing-higher-and-professional-courses/"
+        ],
+        "notes": "DTE copyright policy permits accurate attributed reuse of department-owned material, excluding third-party content. The three new scheme pages are linked from https://dte.maharashtra.gov.in/scholarship/ . Only exact URLs are approved for research. Runtime robots, TLS, identity, scope and reviewer checks remain mandatory.",
+        "terms_url": "https://dte.maharashtra.gov.in/terms-and-conditions-e/"
       }
     }
   }
