@@ -39,5 +39,115 @@
       "Scholarship for students of minority communities pursuing Higher and Professional courses"
     ],
     "review_note": "The DTE page explicitly labels Part 1 as excluding medical courses. Match the full canonical title only."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "\"Training in Handicrafts\" Component of the \"Development Of Handicrafts\" Scheme",
+    "url": "https://dic.py.gov.in/training-handicrafts",
+    "official_names": [
+      "Training In Handicrafts"
+    ],
+    "page_title": "Training In Handicrafts | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "\"Exhibition\" Component of the \"Development Of Handicrafts\" Scheme",
+    "url": "https://dic.py.gov.in/exhibition",
+    "official_names": [
+      "Exhibition"
+    ],
+    "page_title": "Exhibition | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "\"Monthly Grant To Old Crafts Persons (Pension)\" Component of the \"Development of Handicrafts\" Scheme",
+    "url": "https://dic.py.gov.in/monthly-grant-old-crafts-persons-pension",
+    "official_names": [
+      "Monthly Grant To Old Crafts Persons (Pension)"
+    ],
+    "page_title": "Monthly Grant To Old Crafts Persons (Pension) | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "“Training in Coir” Component of the \"Development of Coir\" Scheme",
+    "url": "https://dic.py.gov.in/training-coir",
+    "official_names": [
+      "Training In Coir"
+    ],
+    "page_title": "Training In Coir | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "\"Advance/High Skill Training in Coir\" Component of the \"Development of Coir\" Scheme",
+    "url": "https://dic.py.gov.in/advance-high-skill-training-coir",
+    "official_names": [
+      "Advance / High Skill Training In Coir"
+    ],
+    "page_title": "Advance / High Skill Training In Coir | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "“Exposure Tour for the Coir Artisans” Component of the \"Development of Coir\" Scheme",
+    "url": "https://dic.py.gov.in/exposure-tour-coir-artisans",
+    "official_names": [
+      "Exposure Tour For The Coir Artisans"
+    ],
+    "page_title": "Exposure Tour For The Coir Artisans | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "\"Grant to Silk Societies/Agency\" Component of the \"Development of Silk\" Scheme",
+    "url": "https://dic.py.gov.in/grant-silk-societies-agency",
+    "official_names": [
+      "Grant To Silk Societies / Agency"
+    ],
+    "page_title": "Grant To Silk Societies / Agency | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "\"Grant of Margin Money for Availing the Capital Loan\" Component of the \"Development of Silk\" Scheme",
+    "url": "https://dic.py.gov.in/grant-of-margin-money-for-availing-the-capital-loan",
+    "official_names": [
+      "Grant Of Margin Money - For Availing the Capital Loan"
+    ],
+    "page_title": "Grant Of Margin Money - For Availing the Capital Loan | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "\"In-Plant Training\" Component of the \"Development of Industries\" Scheme",
+    "url": "https://dic.py.gov.in/plant-training",
+    "official_names": [
+      "In-Plant Training"
+    ],
+    "page_title": "In-Plant Training | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "\"Advance / High Skill Training\" Component of the \"Development of Industries\" Scheme",
+    "url": "https://dic.py.gov.in/advanced-high-skill-training",
+    "official_names": [
+      "Advanced / High Skill Training"
+    ],
+    "page_title": "Advanced / High Skill Training | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
+  },
+  {
+    "scope": "Puducherry",
+    "canonical_name": "\"Entrepreneureship Development Programme (EDP)\" Component of the \"Development of Industries\" Scheme",
+    "url": "https://dic.py.gov.in/entrepreneurship-development-programme-edp",
+    "official_names": [
+      "Entrepreneurship Development Programme (EDP)"
+    ],
+    "page_title": "Entrepreneurship Development Programme (EDP) | Official Website of District Industries Centre, Government of Puducherry, India",
+    "review_note": "DIC lists this component on its own detail page. Require the complete parent-qualified candidate name and exact page title."
   }
 ]
